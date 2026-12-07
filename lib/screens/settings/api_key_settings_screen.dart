@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import '../../services/ai/model_advisor.dart';
+import '../../services/ai/model_check_service.dart';
 import '../../services/chat/openai_service.dart';
 import '../../services/secure_key_store.dart';
 
@@ -37,6 +39,13 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
   // Incremented per fetch so a slow, older response can't overwrite a newer one.
   int _modelFetchGeneration = 0;
 
+  final ModelCheckService _modelCheckService = ModelCheckService();
+  ModelAdvice? _modelAdvice;
+  ModelCheckFailure? _modelCheckFailure;
+  bool _isCheckingModel = false;
+  // Same guard for the model check: only the newest request may update the UI.
+  int _modelCheckGeneration = 0;
+
   @override
   void initState() {
     super.initState();
@@ -50,6 +59,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
     await _loadCompatibilitySettings();
     await _loadSelectedModel();
     await _loadApiKey();
+    await _runModelCheck();
   }
 
   @override
@@ -137,6 +147,194 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
     _modelFetchDebounce = Timer(
       const Duration(milliseconds: 600),
       () => _fetchAvailableModels(apiKey),
+    );
+  }
+
+  /// Asks the configured API (official or custom) which models it offers and
+  /// compares them with the model the user selected. Runs automatically when
+  /// the screen opens and after saving, so a retired model is noticed.
+  Future<void> _runModelCheck() async {
+    var apiKey = _apiKeyController.text.trim();
+    if (apiKey.isEmpty) {
+      apiKey = (await SecureKeyStore.readApiKey())?.trim() ?? '';
+    }
+    final configuredModel =
+        _isCompatibilityMode
+            ? _customModelController.text.trim()
+            : _selectedModel;
+    final customBaseUrl =
+        _isCompatibilityMode ? _customUrlController.text.trim() : null;
+    // Never send a custom-endpoint key to api.openai.com just because the
+    // base URL field is still empty.
+    if (_isCompatibilityMode && (customBaseUrl == null || customBaseUrl.isEmpty)) {
+      return;
+    }
+    if (apiKey.length < 10 || configuredModel.isEmpty) return;
+
+    final generation = ++_modelCheckGeneration;
+    bool isStale() => generation != _modelCheckGeneration;
+
+    setState(() {
+      _isCheckingModel = true;
+      _modelCheckFailure = null;
+    });
+    try {
+      final advice = await _modelCheckService.check(
+        apiKey: apiKey,
+        customBaseUrl: customBaseUrl,
+        configuredModel: configuredModel,
+      );
+      if (!mounted || isStale()) return;
+      setState(() => _modelAdvice = advice);
+    } on ModelCheckException catch (error) {
+      if (!mounted || isStale()) return;
+      setState(() {
+        _modelAdvice = null;
+        _modelCheckFailure = error.failure;
+      });
+    } finally {
+      if (mounted && !isStale()) {
+        setState(() => _isCheckingModel = false);
+      }
+    }
+  }
+
+  Future<void> _useSuggestedModel(String modelId) async {
+    if (_isCompatibilityMode) {
+      setState(() => _customModelController.text = modelId);
+      await _openAIService.setCustomModel(modelId);
+    } else {
+      setState(() {
+        _selectedModel = modelId;
+        if (!_availableModels.any((m) => m.id == modelId)) {
+          _availableModels = [
+            ..._availableModels,
+            OpenAIModel(id: modelId, displayName: modelId),
+          ];
+        }
+      });
+      await _openAIService.setSelectedModel(modelId);
+    }
+    await _runModelCheck();
+  }
+
+  Widget _buildModelCheckCard(AppLocalizations localizations) {
+    final advice = _modelAdvice;
+    final colorScheme = Theme.of(context).colorScheme;
+    final bool failed = _modelCheckFailure != null;
+    final bool retired = advice?.isRetired ?? false;
+    final bool update = advice?.hasUpdate ?? false;
+    final ModelSuggestion? suggestion = update ? advice!.best : null;
+
+    final Color accent =
+        failed || retired
+            ? colorScheme.error
+            : update
+            ? colorScheme.primary
+            : colorScheme.outline;
+
+    final String title;
+    if (_isCheckingModel) {
+      title = localizations.screensSettingsModelCheckChecking;
+    } else if (failed) {
+      title = localizations.screensSettingsModelCheckFailed;
+    } else if (retired) {
+      title = localizations.screensSettingsModelCheckRetired(
+        advice!.configuredModel,
+      );
+    } else if (update && suggestion != null) {
+      if (suggestion.newerGeneration && suggestion.smallerTier) {
+        title = localizations.screensSettingsModelCheckNewerCheaper(
+          suggestion.modelId,
+        );
+      } else if (suggestion.newerGeneration) {
+        title = localizations.screensSettingsModelCheckNewer(
+          suggestion.modelId,
+        );
+      } else {
+        title = localizations.screensSettingsModelCheckCheaper(
+          suggestion.modelId,
+        );
+      }
+    } else if (advice?.status == ModelCheckStatus.unknown) {
+      title = localizations.screensSettingsModelCheckUnknown;
+    } else if (advice != null) {
+      title = localizations.screensSettingsModelCheckCurrent(
+        advice.configuredModel,
+      );
+    } else {
+      title = localizations.screensSettingsModelCheckTitle;
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (_isCheckingModel)
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: accent,
+                  ),
+                )
+              else
+                Icon(
+                  failed || retired
+                      ? Icons.warning_amber_rounded
+                      : update
+                      ? Icons.auto_awesome
+                      : Icons.verified_outlined,
+                  size: 20,
+                  color: accent,
+                ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (!_isCheckingModel)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.refresh, size: 18),
+                  tooltip: localizations.screensSettingsModelCheckRetry,
+                  onPressed: _runModelCheck,
+                ),
+            ],
+          ),
+          if (suggestion != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonalIcon(
+                onPressed:
+                    _isLoading
+                        ? null
+                        : () => _useSuggestedModel(suggestion.modelId),
+                icon: const Icon(Icons.swap_horiz, size: 18),
+                label: Text(
+                  '${localizations.screensSettingsModelCheckUse} '
+                  '${suggestion.modelId}',
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -270,6 +468,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
       setState(() {
         _hasApiKey = true;
       });
+      unawaited(_runModelCheck());
 
       final localizations = AppLocalizations.of(context);
       _showSuccessDialog(
@@ -811,6 +1010,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                                           await _openAIService.setSelectedModel(
                                             value,
                                           );
+                                          unawaited(_runModelCheck());
                                         }
                                       },
                             ),
@@ -848,7 +1048,10 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 24),
+              if (_hasApiKey) ...[
+                _buildModelCheckCard(localizations),
+                const SizedBox(height: 24),
+              ],
 
               // Error Message
               if (_errorMessage != null) ...[

@@ -3354,5 +3354,22 @@
   "screensCalendarKcalUnit": "kcal",
   "@screensCalendarKcalUnit": {"description": "Calorie unit shown after calorie totals in the diary"},
   "componentsModalsQuickAddTooLarge": "Enter at most {max}",
-  "@componentsModalsQuickAddTooLarge": {"description": "Validation error when a quick add value is above the limit", "placeholders": {"max": {"type": "String", "example": "10,000"}}}
+  "@componentsModalsQuickAddTooLarge": {"description": "Validation error when a quick add value is above the limit", "placeholders": {"max": {"type": "String", "example": "10,000"}}},
+  "screensSettingsModelCheckTitle": "Model check",
+  "screensSettingsModelCheckChecking": "Checking this API for newer models…",
+  "@screensSettingsModelCheckChecking": {"description": "Shown while the app asks the configured API which models it offers"},
+  "screensSettingsModelCheckFailed": "Could not check this API for newer models.",
+  "screensSettingsModelCheckRetry": "Check again",
+  "screensSettingsModelCheckCurrent": "{model} is current.",
+  "@screensSettingsModelCheckCurrent": {"description": "The configured model is still offered and no better sibling exists", "placeholders": {"model": {"type": "String", "example": "gpt-5-mini"}}},
+  "screensSettingsModelCheckRetired": "{model} is no longer offered by this API.",
+  "@screensSettingsModelCheckRetired": {"description": "The configured model is missing from the API's model list", "placeholders": {"model": {"type": "String", "example": "gpt-4-turbo"}}},
+  "screensSettingsModelCheckUnknown": "This API does not expose enough detail to compare models.",
+  "screensSettingsModelCheckNewer": "Newer model available: {model}",
+  "@screensSettingsModelCheckNewer": {"description": "Same family, newer generation", "placeholders": {"model": {"type": "String", "example": "gpt-5-mini"}}},
+  "screensSettingsModelCheckCheaper": "Cheaper tier available: {model}",
+  "@screensSettingsModelCheckCheaper": {"description": "Same generation, smaller/cheaper tier", "placeholders": {"model": {"type": "String", "example": "gpt-5-nano"}}},
+  "screensSettingsModelCheckNewerCheaper": "Newer and cheaper tier available: {model}",
+  "@screensSettingsModelCheckNewerCheaper": {"description": "Newer generation in a smaller tier", "placeholders": {"model": {"type": "String", "example": "gpt-5-mini"}}},
+  "screensSettingsModelCheckUse": "Use"
 }

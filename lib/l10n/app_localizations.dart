@@ -6274,6 +6274,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter at most {max}'**
   String componentsModalsQuickAddTooLarge(String max);
+
+  /// No description provided for @screensSettingsModelCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model check'**
+  String get screensSettingsModelCheckTitle;
+
+  /// Shown while the app asks the configured API which models it offers
+  ///
+  /// In en, this message translates to:
+  /// **'Checking this API for newer models…'**
+  String get screensSettingsModelCheckChecking;
+
+  /// No description provided for @screensSettingsModelCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check this API for newer models.'**
+  String get screensSettingsModelCheckFailed;
+
+  /// No description provided for @screensSettingsModelCheckRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get screensSettingsModelCheckRetry;
+
+  /// The configured model is still offered and no better sibling exists
+  ///
+  /// In en, this message translates to:
+  /// **'{model} is current.'**
+  String screensSettingsModelCheckCurrent(String model);
+
+  /// The configured model is missing from the API's model list
+  ///
+  /// In en, this message translates to:
+  /// **'{model} is no longer offered by this API.'**
+  String screensSettingsModelCheckRetired(String model);
+
+  /// No description provided for @screensSettingsModelCheckUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This API does not expose enough detail to compare models.'**
+  String get screensSettingsModelCheckUnknown;
+
+  /// Same family, newer generation
+  ///
+  /// In en, this message translates to:
+  /// **'Newer model available: {model}'**
+  String screensSettingsModelCheckNewer(String model);
+
+  /// Same generation, smaller/cheaper tier
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper tier available: {model}'**
+  String screensSettingsModelCheckCheaper(String model);
+
+  /// Newer generation in a smaller tier
+  ///
+  /// In en, this message translates to:
+  /// **'Newer and cheaper tier available: {model}'**
+  String screensSettingsModelCheckNewerCheaper(String model);
+
+  /// No description provided for @screensSettingsModelCheckUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get screensSettingsModelCheckUse;
 }
 
 class _AppLocalizationsDelegate

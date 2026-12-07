@@ -3044,5 +3044,16 @@
   "screensMenuPlatePalPromo": "PlatePal: comparte comidas con otros",
   "screensMenuPlatePalPromoSubtitle": "Consigue la app PlatePal en Google Play",
   "screensCalendarKcalUnit": "kcal",
-  "componentsModalsQuickAddTooLarge": "Introduce como máximo {max}"
+  "componentsModalsQuickAddTooLarge": "Introduce como máximo {max}",
+  "screensSettingsModelCheckTitle": "Comprobación de modelo",
+  "screensSettingsModelCheckChecking": "Comprobando si esta API ofrece modelos más recientes…",
+  "screensSettingsModelCheckFailed": "No se pudo comprobar si esta API ofrece modelos más recientes.",
+  "screensSettingsModelCheckRetry": "Comprobar de nuevo",
+  "screensSettingsModelCheckCurrent": "{model} está actualizado.",
+  "screensSettingsModelCheckRetired": "{model} ya no está disponible en esta API.",
+  "screensSettingsModelCheckUnknown": "Esta API no ofrece suficientes detalles para comparar modelos.",
+  "screensSettingsModelCheckNewer": "Modelo más reciente disponible: {model}",
+  "screensSettingsModelCheckCheaper": "Categoría más económica disponible: {model}",
+  "screensSettingsModelCheckNewerCheaper": "Modelo más reciente en una categoría más económica: {model}",
+  "screensSettingsModelCheckUse": "Usar"
 }

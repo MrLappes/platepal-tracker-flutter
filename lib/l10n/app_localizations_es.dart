@@ -3894,4 +3894,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String componentsModalsQuickAddTooLarge(String max) {
     return 'Introduce como máximo $max';
   }
+
+  @override
+  String get screensSettingsModelCheckTitle => 'Comprobación de modelo';
+
+  @override
+  String get screensSettingsModelCheckChecking =>
+      'Comprobando si esta API ofrece modelos más recientes…';
+
+  @override
+  String get screensSettingsModelCheckFailed =>
+      'No se pudo comprobar si esta API ofrece modelos más recientes.';
+
+  @override
+  String get screensSettingsModelCheckRetry => 'Comprobar de nuevo';
+
+  @override
+  String screensSettingsModelCheckCurrent(String model) {
+    return '$model está actualizado.';
+  }
+
+  @override
+  String screensSettingsModelCheckRetired(String model) {
+    return '$model ya no está disponible en esta API.';
+  }
+
+  @override
+  String get screensSettingsModelCheckUnknown =>
+      'Esta API no ofrece suficientes detalles para comparar modelos.';
+
+  @override
+  String screensSettingsModelCheckNewer(String model) {
+    return 'Modelo más reciente disponible: $model';
+  }
+
+  @override
+  String screensSettingsModelCheckCheaper(String model) {
+    return 'Categoría más económica disponible: $model';
+  }
+
+  @override
+  String screensSettingsModelCheckNewerCheaper(String model) {
+    return 'Modelo más reciente en una categoría más económica: $model';
+  }
+
+  @override
+  String get screensSettingsModelCheckUse => 'Usar';
 }

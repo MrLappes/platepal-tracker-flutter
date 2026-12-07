@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "de",
   "screensCalendarHasMealsLogged": "Mahlzeiten eingetragen",
   "screensCalendarFailedToLoadDates": "Kalenderdaten konnten nicht geladen werden",
@@ -3074,5 +3074,16 @@
   "screensMenuPlatePalPromo": "PlatePal – Mahlzeiten mit anderen teilen",
   "screensMenuPlatePalPromoSubtitle": "Hol dir die PlatePal-App bei Google Play",
   "screensCalendarKcalUnit": "kcal",
-  "componentsModalsQuickAddTooLarge": "Gib höchstens {max} ein"
+  "componentsModalsQuickAddTooLarge": "Gib höchstens {max} ein",
+  "screensSettingsModelCheckTitle": "Modellprüfung",
+  "screensSettingsModelCheckChecking": "Diese API wird auf neuere Modelle geprüft…",
+  "screensSettingsModelCheckFailed": "Diese API konnte nicht auf neuere Modelle geprüft werden.",
+  "screensSettingsModelCheckRetry": "Erneut prüfen",
+  "screensSettingsModelCheckCurrent": "{model} ist aktuell.",
+  "screensSettingsModelCheckRetired": "{model} wird von dieser API nicht mehr angeboten.",
+  "screensSettingsModelCheckUnknown": "Diese API liefert zu wenig Details für einen Modellvergleich.",
+  "screensSettingsModelCheckNewer": "Neueres Modell verfügbar: {model}",
+  "screensSettingsModelCheckCheaper": "Günstigere Modellklasse verfügbar: {model}",
+  "screensSettingsModelCheckNewerCheaper": "Neueres Modell in günstigerer Klasse verfügbar: {model}",
+  "screensSettingsModelCheckUse": "Verwenden"
 }
