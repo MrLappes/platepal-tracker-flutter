@@ -1,0 +1,920 @@
+#!/usr/bin/env python3
+"""PlatePal Tracker AI backend.
+
+A small OpenAI-compatible proxy for the PlatePal Tracker app:
+
+* issues anonymous device tokens (``POST /v1/register``)
+* gives every device a free monthly budget (default 2.00 USD) tracked in SQLite
+* proxies ``POST /v1/chat/completions`` to OpenRouter with the server-side key
+* exposes ``GET /v1/usage`` and ``GET /v1/models`` to the app
+* computes spend from OpenRouter's model prices, or its reported usage cost
+
+Only the Python standard library is required. The service is designed to run
+behind Caddy on loopback (``127.0.0.1:8092``) as the ``lappy`` user.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import http.client
+import json
+import logging
+import math
+import os
+import re
+import secrets
+import sqlite3
+import ssl
+import threading
+import time
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Callable, Iterable
+from urllib.parse import urlsplit
+
+LOG = logging.getLogger("platepal-tracker-ai")
+
+DEFAULT_MODELS = {
+    "default_model": "google/gemini-2.5-flash-lite",
+    "models": [
+        {
+            "id": "google/gemini-2.5-flash-lite",
+            "label": "Gemini 2.5 Flash Lite",
+            "tier": "cheap",
+            "vision": True,
+            "fallback_prompt_usd_per_m": 0.10,
+            "fallback_completion_usd_per_m": 0.40,
+        }
+    ],
+}
+
+TOKEN_PREFIX = "pptr_"
+TOKEN_RE = re.compile(r"^pptr_[A-Za-z0-9_-]{20,128}$")
+ALLOWED_REQUEST_FIELDS = {
+    "messages",
+    "temperature",
+    "top_p",
+    "max_tokens",
+    "max_completion_tokens",
+    "tools",
+    "tool_choice",
+    "response_format",
+    "stop",
+    "stream",
+    "stream_options",
+    "presence_penalty",
+    "frequency_penalty",
+    "seed",
+    "user",
+    "metadata",
+    "modalities",
+    "prediction",
+    "reasoning",
+}
+
+
+class ConfigError(ValueError):
+    pass
+
+
+def load_dotenv(path: Path) -> None:
+    """Load simple KEY=VALUE lines into os.environ without overriding existing env."""
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+def _json_load(path: Path, default: Any) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+@dataclass
+class ModelInfo:
+    id: str
+    label: str
+    tier: str = "cheap"
+    vision: bool = True
+    prompt_usd_per_token: float = 0.0
+    completion_usd_per_token: float = 0.0
+    price_source: str = "fallback"
+
+
+class PriceBook:
+    """Caches per-model prices from OpenRouter's public models endpoint."""
+
+    def __init__(self, models: dict[str, ModelInfo], fetcher: Callable[[], list[dict]] | None = None,
+                 ttl_seconds: int = 3600):
+        self.models = models
+        self.fetcher = fetcher
+        self.ttl_seconds = ttl_seconds
+        self.lock = threading.Lock()
+        self.fetched_at = 0.0
+
+    def add(self, info: ModelInfo) -> None:
+        self.models[info.id] = info
+
+    def get(self, model_id: str) -> ModelInfo | None:
+        return self.models.get(model_id)
+
+    def refresh(self, force: bool = False) -> None:
+        if not self.fetcher:
+            return
+        now = time.time()
+        if not force and now - self.fetched_at < self.ttl_seconds:
+            return
+        with self.lock:
+            if not force and time.time() - self.fetched_at < self.ttl_seconds:
+                return
+            try:
+                rows = self.fetcher()
+            except Exception as exc:  # network or bad payload: keep fallback prices
+                LOG.warning("could not refresh OpenRouter prices: %s", type(exc).__name__)
+                return
+            for row in rows:
+                model_id = str(row.get("id") or "")
+                if model_id not in self.models:
+                    continue
+                pricing = row.get("pricing") or {}
+                try:
+                    prompt = float(pricing.get("prompt") or 0)
+                    completion = float(pricing.get("completion") or 0)
+                except (TypeError, ValueError):
+                    continue
+                if prompt <= 0 and completion <= 0:
+                    continue
+                info = self.models[model_id]
+                info.prompt_usd_per_token = prompt
+                info.completion_usd_per_token = completion
+                info.price_source = "openrouter"
+                if row.get("name") and info.label == info.id:
+                    info.label = str(row["name"])
+            self.fetched_at = time.time()
+
+    def ensure(self, model_id: str) -> ModelInfo | None:
+        self.refresh()
+        return self.models.get(model_id)
+
+    def cost(self, model_id: str, prompt_tokens: int, completion_tokens: int) -> float:
+        info = self.models.get(model_id)
+        if not info:
+            raise ConfigError(f"unknown model: {model_id}")
+        return max(0.0, prompt_tokens * info.prompt_usd_per_token +
+                   completion_tokens * info.completion_usd_per_token)
+
+
+@dataclass
+class UpstreamResult:
+    status: int
+    headers: dict[str, str]
+    body: bytes = b""
+    stream: Iterable[bytes] | None = None
+    close: Callable[[], None] | None = None
+
+    def close_quietly(self) -> None:
+        if self.close:
+            try:
+                self.close()
+            except Exception:
+                pass
+
+
+class OpenRouterClient:
+    """Minimal HTTPS client for OpenRouter chat completions and model prices."""
+
+    def __init__(self, base_url: str, api_key: str, timeout: float = 120.0):
+        parsed = urlsplit(base_url.rstrip("/"))
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ConfigError("OPENROUTER_BASE_URL must be an https:// URL")
+        if parsed.username or parsed.password or parsed.query or parsed.fragment:
+            raise ConfigError("OPENROUTER_BASE_URL must not contain credentials or a query")
+        self.host = parsed.hostname
+        self.port = parsed.port or 443
+        self.path_prefix = parsed.path.rstrip("/")
+        self.api_key = api_key
+        self.timeout = timeout
+
+    def _connect(self) -> http.client.HTTPSConnection:
+        context = ssl.create_default_context()
+        return http.client.HTTPSConnection(self.host, self.port, timeout=self.timeout, context=context)
+
+    def fetch_models(self) -> list[dict]:
+        conn = self._connect()
+        try:
+            conn.request("GET", self.path_prefix + "/models", headers={
+                "Accept": "application/json",
+                "HTTP-Referer": "https://plate-pal.de",
+                "X-Title": "PlatePal Tracker",
+            })
+            response = conn.getresponse()
+            body = response.read()
+            if response.status != 200:
+                raise RuntimeError(f"models endpoint returned {response.status}")
+            data = json.loads(body.decode("utf-8"))
+            rows = data.get("data")
+            if not isinstance(rows, list):
+                raise RuntimeError("unexpected models response")
+            return rows
+        finally:
+            conn.close()
+
+    def chat_completion(self, payload: dict, stream: bool = False) -> UpstreamResult:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        headers = {
+            "Authorization": "Bearer " + self.api_key,
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream" if stream else "application/json",
+            "HTTP-Referer": "https://plate-pal.de",
+            "X-Title": "PlatePal Tracker",
+        }
+        conn = self._connect()
+        try:
+            conn.request("POST", self.path_prefix + "/chat/completions", body=body, headers=headers)
+            response = conn.getresponse()
+            result_headers = {key: value for key, value in response.getheaders()
+                              if key.lower() in ("content-type", "retry-after", "x-request-id")}
+            if stream and response.status == 200:
+                def chunks():
+                    try:
+                        while True:
+                            chunk = response.read(8192)
+                            if not chunk:
+                                break
+                            yield chunk
+                    finally:
+                        try:
+                            response.close()
+                        finally:
+                            conn.close()
+                return UpstreamResult(response.status, result_headers, stream=chunks(),
+                                      close=lambda: (response.close(), conn.close()))
+            data = response.read()
+            response.close()
+            conn.close()
+            return UpstreamResult(response.status, result_headers, body=data)
+        except Exception:
+            try:
+                conn.close()
+            except Exception:
+                pass
+            raise
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def month_key(dt: datetime | None = None) -> str:
+    dt = dt or utcnow()
+    return dt.astimezone(timezone.utc).strftime("%Y-%m")
+
+
+def next_reset(dt: datetime | None = None) -> str:
+    dt = (dt or utcnow()).astimezone(timezone.utc)
+    if dt.month == 12:
+        return iso(datetime(dt.year + 1, 1, 1, tzinfo=timezone.utc))
+    return iso(datetime(dt.year, dt.month + 1, 1, tzinfo=timezone.utc))
+
+
+class APIError(Exception):
+    def __init__(self, status: int, message: str, code: str = "error", error_type: str = "invalid_request_error"):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+        self.code = code
+        self.error_type = error_type
+
+
+class TrackerAIApp:
+    def __init__(self, root: Path, env: dict[str, str] | None = None,
+                 client: Any | None = None, price_book: PriceBook | None = None,
+                 clock: Callable[[], datetime] | None = None):
+        self.root = Path(root)
+        env = env if env is not None else os.environ
+        self.clock = clock or utcnow
+        config = _json_load(self.root / "models.json", DEFAULT_MODELS)
+        self.default_model = (env.get("PLATEPAL_TRACKER_DEFAULT_MODEL") or
+                              config.get("default_model") or DEFAULT_MODELS["default_model"]).strip()
+        model_rows = config.get("models") if isinstance(config.get("models"), list) else []
+        self.models: dict[str, ModelInfo] = {}
+        for row in model_rows:
+            try:
+                model_id = str(row["id"]).strip()
+            except (KeyError, TypeError):
+                continue
+            self.models[model_id] = ModelInfo(
+                id=model_id,
+                label=str(row.get("label") or model_id),
+                tier=str(row.get("tier") or "cheap"),
+                vision=bool(row.get("vision", True)),
+                prompt_usd_per_token=float(row.get("fallback_prompt_usd_per_m") or 0) / 1_000_000,
+                completion_usd_per_token=float(row.get("fallback_completion_usd_per_m") or 0) / 1_000_000,
+            )
+        if self.default_model not in self.models:
+            self.models[self.default_model] = ModelInfo(
+                id=self.default_model, label=self.default_model,
+                prompt_usd_per_token=1.0 / 1_000_000, completion_usd_per_token=3.0 / 1_000_000)
+        allowed_env = env.get("PLATEPAL_TRACKER_ALLOWED_MODELS", "").strip()
+        if allowed_env:
+            allowed = [item.strip() for item in allowed_env.split(",") if item.strip()]
+            if self.default_model not in allowed:
+                allowed.insert(0, self.default_model)
+            for model_id in allowed:
+                if model_id not in self.models:
+                    self.models[model_id] = ModelInfo(
+                        id=model_id, label=model_id,
+                        prompt_usd_per_token=1.0 / 1_000_000,
+                        completion_usd_per_token=3.0 / 1_000_000)
+            self.allowed_models = allowed
+        else:
+            self.allowed_models = list(self.models)
+
+        self.free_usd = float(env.get("PLATEPAL_TRACKER_FREE_USD", "2.00"))
+        if not math.isfinite(self.free_usd) or self.free_usd <= 0:
+            raise ConfigError("PLATEPAL_TRACKER_FREE_USD must be a positive number")
+        self.max_output_tokens = int(env.get("PLATEPAL_TRACKER_MAX_OUTPUT_TOKENS", "2048"))
+        self.max_body_bytes = int(env.get("PLATEPAL_TRACKER_MAX_BODY_BYTES", str(16 * 1024 * 1024)))
+        self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
+        self.base_url = env.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
+        self.api_key = env.get("OPENROUTER_API_KEY", "").strip()
+        self.data_dir = Path(env.get("PLATEPAL_TRACKER_DATA_DIR") or (self.root / "data"))
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.db_path = Path(env.get("PLATEPAL_TRACKER_DB") or (self.data_dir / "usage.sqlite3"))
+        self.db_lock = threading.RLock()
+        self.client = client or OpenRouterClient(self.base_url, self.api_key,
+                                                 timeout=float(env.get("PLATEPAL_TRACKER_REQUEST_TIMEOUT", "120")))
+        if price_book is None:
+            price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
+        self.prices = price_book
+        self._init_db()
+
+    # -- database ---------------------------------------------------------
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path, timeout=15)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        return conn
+
+    def _init_db(self) -> None:
+        with self.db_lock, self._connect() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    token_hash TEXT NOT NULL UNIQUE,
+                    created_at TEXT NOT NULL,
+                    ip_hash TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS requests (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    month TEXT NOT NULL,
+                    ts TEXT NOT NULL,
+                    model TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+                    completion_tokens INTEGER NOT NULL DEFAULT 0,
+                    cost_usd REAL NOT NULL DEFAULT 0,
+                    upstream_id TEXT NOT NULL DEFAULT ''
+                );
+                CREATE INDEX IF NOT EXISTS idx_requests_user_month
+                    ON requests(user_id, month, status);
+                CREATE INDEX IF NOT EXISTS idx_users_ip_created
+                    ON users(ip_hash, created_at);
+                """
+            )
+
+    # -- tokens & accounts ------------------------------------------------
+    @staticmethod
+    def token_hash(token: str) -> str:
+        return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+    def _ip_hash(self, ip: str) -> str:
+        return hashlib.sha256(("platepal-tracker-ai:" + ip).encode("utf-8")).hexdigest()[:32]
+
+    def register(self, ip: str) -> dict:
+        now = self.clock()
+        ip_hash = self._ip_hash(ip)
+        cutoff = iso(now - timedelta(days=1))
+        with self.db_lock, self._connect() as conn:
+            if self.registration_daily_limit > 0:
+                count = conn.execute(
+                    "SELECT COUNT(*) FROM users WHERE ip_hash=? AND created_at>=?",
+                    (ip_hash, cutoff)).fetchone()[0]
+                if count >= self.registration_daily_limit:
+                    raise APIError(429, "Too many new AI accounts from this network. Try again later.",
+                                   "platepal_registration_rate_limit", "rate_limit_error")
+            token = TOKEN_PREFIX + secrets.token_urlsafe(24)
+            conn.execute(
+                "INSERT INTO users(token_hash, created_at, ip_hash) VALUES (?,?,?)",
+                (self.token_hash(token), iso(now), ip_hash))
+            conn.commit()
+        return {
+            "token": token,
+            "month": month_key(now),
+            "limit_usd": round(self.free_usd, 2),
+            "used_usd": 0.0,
+            "remaining_usd": round(self.free_usd, 2),
+            "resets_at": next_reset(now),
+            "default_model": self.default_model,
+            "service_available": bool(self.api_key),
+        }
+
+    def _user_for_token(self, token: str | None) -> sqlite3.Row:
+        if not token or not TOKEN_RE.match(token):
+            raise APIError(401, "Missing or invalid device token.", "platepal_invalid_token", "authentication_error")
+        with self.db_lock, self._connect() as conn:
+            row = conn.execute("SELECT * FROM users WHERE token_hash=?",
+                               (self.token_hash(token),)).fetchone()
+        if not row:
+            raise APIError(401, "Unknown device token. Register a new account.", "platepal_invalid_token",
+                           "authentication_error")
+        return row
+
+    # -- usage ------------------------------------------------------------
+    def _month_usage(self, conn: sqlite3.Connection, user_id: int, month: str) -> tuple[float, int]:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(cost_usd),0) AS cost, COUNT(*) AS count FROM requests "
+            "WHERE user_id=? AND month=? AND status IN ('pending','settled')",
+            (user_id, month)).fetchone()
+        return float(row["cost"]), int(row["count"])
+
+    def usage(self, token: str | None) -> dict:
+        user = self._user_for_token(token)
+        now = self.clock()
+        month = month_key(now)
+        with self.db_lock, self._connect() as conn:
+            used, count = self._month_usage(conn, user["id"], month)
+        return {
+            "month": month,
+            "limit_usd": round(self.free_usd, 2),
+            "used_usd": round(used, 6),
+            "remaining_usd": round(max(0.0, self.free_usd - used), 6),
+            "request_count": count,
+            "resets_at": next_reset(now),
+            "default_model": self.default_model,
+            "service_available": bool(self.api_key),
+            "free_tier": True,
+            "upgrade_available": False,
+        }
+
+    def models_payload(self) -> dict:
+        data = []
+        for model_id in self.allowed_models:
+            info = self.models[model_id]
+            data.append({
+                "id": info.id,
+                "object": "model",
+                "owned_by": "platepal",
+                "name": info.label,
+                "tier": info.tier,
+                "vision": info.vision,
+                "prompt_usd_per_m": round(info.prompt_usd_per_token * 1_000_000, 4),
+                "completion_usd_per_m": round(info.completion_usd_per_token * 1_000_000, 4),
+            })
+        return {"object": "list", "data": data, "default_model": self.default_model}
+
+    # -- request helpers --------------------------------------------------
+    def _resolve_model(self, requested: Any) -> str:
+        requested = str(requested or "").strip()
+        if not requested or requested in ("auto", "platepal-default", self.default_model):
+            return self.default_model
+        if requested not in self.allowed_models:
+            raise APIError(400, f"Model '{requested}' is not available in PlatePal AI. Use your own API key for custom models.",
+                           "platepal_model_not_allowed")
+        return requested
+
+    @staticmethod
+    def _estimate_prompt_tokens(messages: list) -> int:
+        chars = 0
+        images = 0
+        for message in messages:
+            if not isinstance(message, dict):
+                continue
+            content = message.get("content")
+            if isinstance(content, str):
+                chars += len(content)
+            elif isinstance(content, list):
+                for part in content:
+                    if not isinstance(part, dict):
+                        continue
+                    if part.get("type") == "text":
+                        chars += len(str(part.get("text") or ""))
+                    elif part.get("type") == "image_url":
+                        images += 1
+                        url = (part.get("image_url") or {}).get("url") if isinstance(part.get("image_url"), dict) else ""
+                        if isinstance(url, str) and url.startswith("data:"):
+                            # a 1024px image is roughly 1-2k tokens; estimate conservatively
+                            chars += 4_000
+                        else:
+                            images += 1
+            for tool in message.get("tool_calls") or []:
+                chars += len(json.dumps(tool, ensure_ascii=False))
+        return max(16, math.ceil(chars / 4) + images * 200)
+
+    def _begin_request(self, user_id: int, model: str, payload: dict) -> int:
+        now = self.clock()
+        month = month_key(now)
+        info = self.prices.ensure(model)
+        if not info or (info.prompt_usd_per_token <= 0 and info.completion_usd_per_token <= 0):
+            raise APIError(503, "Model pricing is not available right now. Try again in a moment.",
+                           "platepal_pricing_unavailable", "server_error")
+        max_out = payload.get("max_completion_tokens") or payload.get("max_tokens") or 1024
+        try:
+            max_out = max(1, min(self.max_output_tokens, int(max_out)))
+        except (TypeError, ValueError):
+            max_out = self.max_output_tokens
+        payload["max_tokens"] = max_out
+        payload.pop("max_completion_tokens", None)
+        prompt_tokens = self._estimate_prompt_tokens(payload.get("messages") or [])
+        estimate = (prompt_tokens * info.prompt_usd_per_token +
+                    max_out * info.completion_usd_per_token) * 1.25
+        estimate = round(max(estimate, 0.0001), 6)
+        with self.db_lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            used, _ = self._month_usage(conn, user_id, month)
+            if used + estimate > self.free_usd + 1e-9:
+                conn.rollback()
+                raise APIError(
+                    402,
+                    "Monthly free PlatePal AI usage is used up. Add your own API key in settings or wait for the next month.",
+                    "platepal_budget_exhausted",
+                    "insufficient_quota",
+                )
+            cur = conn.execute(
+                "INSERT INTO requests(user_id, month, ts, model, status, cost_usd) VALUES (?,?,?,?,?,?)",
+                (user_id, month, iso(now), model, "pending", estimate))
+            request_id = cur.lastrowid
+            conn.commit()
+        return int(request_id)
+
+    def _settle_request(self, request_id: int, model: str, prompt_tokens: int,
+                        completion_tokens: int, reported_cost: float | None,
+                        upstream_id: str = "") -> float:
+        if reported_cost is not None and math.isfinite(reported_cost) and reported_cost >= 0:
+            cost = float(reported_cost)
+        else:
+            cost = self.prices.cost(model, prompt_tokens, completion_tokens)
+        cost = round(max(0.0, cost), 8)
+        with self.db_lock, self._connect() as conn:
+            conn.execute(
+                "UPDATE requests SET status='settled', prompt_tokens=?, completion_tokens=?, "
+                "cost_usd=?, upstream_id=? WHERE id=?",
+                (int(prompt_tokens), int(completion_tokens), cost, upstream_id[:128], request_id))
+            conn.commit()
+        return cost
+
+    def _cancel_request(self, request_id: int) -> None:
+        with self.db_lock, self._connect() as conn:
+            conn.execute("DELETE FROM requests WHERE id=? AND status='pending'", (request_id,))
+            conn.commit()
+
+    def _apply_usage(self, request: dict, model: str, request_id: int) -> float:
+        usage = request.get("usage")
+        usage = usage if isinstance(usage, dict) else {}
+        prompt_tokens = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
+        completion_tokens = int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
+        reported_cost = usage.get("cost")
+        try:
+            reported_cost = float(reported_cost) if reported_cost is not None else None
+        except (TypeError, ValueError):
+            reported_cost = None
+        if prompt_tokens == 0 and completion_tokens == 0 and reported_cost is None:
+            # Never leave a pending reservation behind on an unexpected response.
+            self._cancel_request(request_id)
+            return 0.0
+        return self._settle_request(request_id, model, prompt_tokens, completion_tokens,
+                                    reported_cost, str(request.get("id") or ""))
+
+    # -- chat completions -------------------------------------------------
+    def prepare_chat(self, token: str | None, body: Any) -> tuple[sqlite3.Row, dict, int, str]:
+        user = self._user_for_token(token)
+        if not self.api_key:
+            raise APIError(503,
+                           "PlatePal AI is not configured yet. Add your own API key in settings.",
+                           "platepal_not_configured", "service_unavailable")
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        messages = body.get("messages")
+        if not isinstance(messages, list) or not messages:
+            raise APIError(400, "messages must be a non-empty list.", "platepal_bad_request")
+        if len(messages) > 200:
+            raise APIError(400, "Too many messages.", "platepal_bad_request")
+        for message in messages:
+            if not isinstance(message, dict) or not isinstance(message.get("role"), str):
+                raise APIError(400, "Each message needs a role and content.", "platepal_bad_request")
+        model = self._resolve_model(body.get("model"))
+        payload = {key: value for key, value in body.items() if key in ALLOWED_REQUEST_FIELDS}
+        payload["model"] = model
+        payload["messages"] = messages
+        stream = bool(payload.get("stream"))
+        if stream:
+            options = payload.get("stream_options")
+            options = dict(options) if isinstance(options, dict) else {}
+            options["include_usage"] = True
+            payload["stream_options"] = options
+        request_id = self._begin_request(user["id"], model, payload)
+        return user, payload, request_id, model
+
+    def chat_completion(self, token: str | None, body: Any) -> tuple[int, dict[str, str], bytes]:
+        user, payload, request_id, model = self.prepare_chat(token, body)
+        try:
+            result = self.client.chat_completion(payload, stream=False)
+        except Exception as exc:
+            self._cancel_request(request_id)
+            LOG.warning("upstream request failed: %s", type(exc).__name__)
+            raise APIError(502, "PlatePal AI could not reach the model provider. Try again.",
+                           "platepal_upstream_unreachable", "server_error") from exc
+        try:
+            data = result.body
+            if result.status != 200:
+                self._cancel_request(request_id)
+                message = "The AI provider rejected the request."
+                try:
+                    parsed = json.loads(data.decode("utf-8"))
+                    message = str(((parsed.get("error") or {}).get("message")) or message)[:500]
+                except Exception:
+                    pass
+                status = result.status if 400 <= result.status < 600 else 502
+                content = json.dumps({"error": {"message": message, "type": "upstream_error",
+                                                "code": f"platepal_upstream_{result.status}"}}).encode()
+                return status, {"Content-Type": "application/json; charset=utf-8"}, content
+            try:
+                parsed = json.loads(data.decode("utf-8"))
+            except Exception as exc:
+                self._cancel_request(request_id)
+                raise APIError(502, "The AI provider returned an unreadable response.",
+                               "platepal_bad_upstream", "server_error") from exc
+            if not isinstance(parsed, dict):
+                self._cancel_request(request_id)
+                raise APIError(502, "The AI provider returned an unreadable response.",
+                               "platepal_bad_upstream", "server_error")
+            self._apply_usage(parsed, model, request_id)
+            headers = {"Content-Type": "application/json; charset=utf-8"}
+            return 200, headers, data
+        finally:
+            result.close_quietly()
+
+    def chat_completion_stream(self, token: str | None, body: Any):
+        user, payload, request_id, model = self.prepare_chat(token, body)
+        try:
+            result = self.client.chat_completion(payload, stream=True)
+        except Exception as exc:
+            self._cancel_request(request_id)
+            LOG.warning("upstream stream failed: %s", type(exc).__name__)
+            raise APIError(502, "PlatePal AI could not reach the model provider. Try again.",
+                           "platepal_upstream_unreachable", "server_error") from exc
+        if result.status != 200 or result.stream is None:
+            result.close_quietly()
+            self._cancel_request(request_id)
+            message = "The AI provider rejected the request."
+            try:
+                parsed = json.loads(result.body.decode("utf-8"))
+                message = str(((parsed.get("error") or {}).get("message")) or message)[:500]
+            except Exception:
+                pass
+            status = result.status if 400 <= result.status < 600 else 502
+            content = json.dumps({"error": {"message": message, "type": "upstream_error",
+                                            "code": f"platepal_upstream_{result.status}"}}).encode()
+            return status, {"Content-Type": "application/json; charset=utf-8"}, content
+
+        def generator():
+            usage: dict = {}
+            output_chars = 0
+            prompt_estimate = self._estimate_prompt_tokens(payload.get("messages") or [])
+            buffer = ""
+            settled = False
+            try:
+                for chunk in result.stream:
+                    yield chunk
+                    try:
+                        buffer += chunk.decode("utf-8", errors="ignore")
+                        while "\n" in buffer:
+                            line, buffer = buffer.split("\n", 1)
+                            line = line.strip()
+                            if not line.startswith("data:"):
+                                continue
+                            raw = line[5:].strip()
+                            if raw == "[DONE]":
+                                continue
+                            obj = json.loads(raw)
+                            if isinstance(obj, dict):
+                                if isinstance(obj.get("usage"), dict):
+                                    usage = obj["usage"]
+                                for choice in obj.get("choices") or []:
+                                    if isinstance(choice, dict):
+                                        delta = choice.get("delta") or {}
+                                        if isinstance(delta, dict):
+                                            output_chars += len(str(delta.get("content") or ""))
+                    except Exception:
+                        continue
+                prompt_tokens = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
+                completion_tokens = int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
+                reported_cost = usage.get("cost")
+                try:
+                    reported_cost = float(reported_cost) if reported_cost is not None else None
+                except (TypeError, ValueError):
+                    reported_cost = None
+                if prompt_tokens == 0 and completion_tokens == 0 and reported_cost is None:
+                    prompt_tokens = prompt_estimate
+                    completion_tokens = max(1, math.ceil(output_chars / 4))
+                self._settle_request(request_id, model, prompt_tokens, completion_tokens,
+                                     reported_cost, str(usage.get("id") or ""))
+                settled = True
+            finally:
+                result.close_quietly()
+                if not settled:
+                    self._cancel_request(request_id)
+        return 200, {"Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache"}, generator()
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "PlatePalTrackerAI/1.0"
+    protocol_version = "HTTP/1.1"
+
+    @property
+    def app(self) -> TrackerAIApp:
+        return self.server.app  # type: ignore[attr-defined]
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        LOG.info("%s - %s", self.address_string(), fmt % args)
+
+    def _send(self, status: int, headers: dict[str, str], body: bytes) -> None:
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        for key, value in headers.items():
+            self.send_header(key, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def _json(self, status: int, payload: Any) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self._send(status, {"Content-Type": "application/json; charset=utf-8"}, body)
+
+    def _error(self, error: APIError) -> None:
+        self._json(error.status, {"error": {
+            "message": error.message,
+            "type": error.error_type,
+            "code": error.code,
+        }})
+
+    def _bearer(self) -> str | None:
+        value = self.headers.get("Authorization", "")
+        if not value.startswith("Bearer "):
+            return None
+        return value[7:].strip() or None
+
+    def _client_ip(self) -> str:
+        forwarded = self.headers.get("X-Forwarded-For", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+        return self.client_address[0]
+
+    def _read_json(self) -> Any:
+        length_raw = self.headers.get("Content-Length")
+        if length_raw is None:
+            raise APIError(411, "Content-Length required.", "platepal_length_required")
+        try:
+            length = int(length_raw)
+        except ValueError:
+            raise APIError(400, "Invalid Content-Length.", "platepal_bad_request")
+        if length < 0 or length > self.app.max_body_bytes:
+            raise APIError(413, "Request body is too large.", "platepal_body_too_large")
+        raw = self.rfile.read(length)
+        try:
+            return json.loads(raw.decode("utf-8"))
+        except Exception as exc:
+            raise APIError(400, "Request body must be valid JSON.", "platepal_bad_request") from exc
+
+    def do_OPTIONS(self) -> None:
+        self._send(204, {}, b"")
+
+    def do_HEAD(self) -> None:
+        self.do_GET()
+
+    def do_GET(self) -> None:
+        started = time.monotonic()
+        try:
+            path = urlsplit(self.path).path
+            if path == "/healthz":
+                self._json(200, {
+                    "ok": True,
+                    "service": "platepal-tracker-ai",
+                    "openrouter_configured": bool(self.app.api_key),
+                    "default_model": self.app.default_model,
+                    "free_monthly_usd": round(self.app.free_usd, 2),
+                })
+                return
+            if path == "/v1/models":
+                self.app.prices.refresh()
+                self._json(200, self.app.models_payload())
+                return
+            if path == "/v1/usage":
+                self._json(200, self.app.usage(self._bearer()))
+                return
+            raise APIError(404, "Not found.", "platepal_not_found")
+        except APIError as error:
+            self._error(error)
+        except Exception:
+            LOG.exception("GET %s failed", self.path)
+            self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
+        finally:
+            LOG.info("GET %s %s %.0fms", urlsplit(self.path).path, getattr(self, "_last_status", ""),
+                     (time.monotonic() - started) * 1000)
+
+    def do_POST(self) -> None:
+        try:
+            path = urlsplit(self.path).path
+            if path == "/v1/register":
+                body = self._read_json()
+                if body is not None and not isinstance(body, dict):
+                    raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+                self._json(200, self.app.register(self._client_ip()))
+                return
+            if path == "/v1/chat/completions":
+                body = self._read_json()
+                stream = isinstance(body, dict) and bool(body.get("stream"))
+                if stream:
+                    status, headers, payload = self.app.chat_completion_stream(self._bearer(), body)
+                    if isinstance(payload, bytes):
+                        self._send(status, headers, payload)
+                        return
+                    self.send_response(status)
+                    self.send_header("Content-Type", headers.get("Content-Type", "text/event-stream; charset=utf-8"))
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("X-Accel-Buffering", "no")
+                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    try:
+                        for chunk in payload:
+                            self.wfile.write(chunk)
+                            self.wfile.flush()
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
+                    self.close_connection = True
+                    return
+                status, headers, data = self.app.chat_completion(self._bearer(), body)
+                self._send(status, headers, data)
+                return
+            raise APIError(404, "Not found.", "platepal_not_found")
+        except APIError as error:
+            self._error(error)
+        except Exception:
+            LOG.exception("POST %s failed", self.path)
+            self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
+
+
+def create_server(host: str, port: int, app: TrackerAIApp) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.app = app  # type: ignore[attr-defined]
+    server.daemon_threads = True
+    return server
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default=os.environ.get("PLATEPAL_TRACKER_AI_HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PLATEPAL_TRACKER_AI_PORT", "8092")))
+    parser.add_argument("--env-file", default=os.environ.get("PLATEPAL_TRACKER_AI_ENV_FILE", ""))
+    args = parser.parse_args()
+    if args.env_file:
+        load_dotenv(Path(args.env_file))
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    app = TrackerAIApp(Path(__file__).resolve().parent)
+    server = create_server(args.host, args.port, app)
+    LOG.info("PlatePal Tracker AI listening on http://%s:%d (model=%s, free=$%.2f/month, configured=%s)",
+             args.host, args.port, app.default_model, app.free_usd, bool(app.api_key))
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
