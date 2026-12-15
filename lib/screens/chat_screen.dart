@@ -21,6 +21,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   late ChatProvider _chatProvider;
   bool _isUserAtBottom =
       true; // track whether user is currently at the bottom (or near it)
+  bool _isActivatingManagedAi = false;
 
   @override
   void initState() {
@@ -273,6 +274,57 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 40),
+              if (!readFailed) ...[
+                FilledButton.icon(
+                  onPressed:
+                      _isActivatingManagedAi
+                          ? null
+                          : () async {
+                            setState(() => _isActivatingManagedAi = true);
+                            final error =
+                                await _chatProvider.activateManagedAi();
+                            if (!mounted) return;
+                            setState(() => _isActivatingManagedAi = false);
+                            if (error != null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    localizations
+                                        .screensChatManagedAiActivateFailed,
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                  icon:
+                      _isActivatingManagedAi
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : const Icon(Icons.auto_awesome),
+                  label: Text(localizations.screensChatTryManagedAi),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  localizations.screensChatManagedAiSubtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+              ],
               ElevatedButton.icon(
                 onPressed: () async {
                   await context.push('/settings/api-key');

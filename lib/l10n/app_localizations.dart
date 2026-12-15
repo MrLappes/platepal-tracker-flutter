@@ -6274,6 +6274,57 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter at most {max}'**
   String componentsModalsQuickAddTooLarge(String max);
+  /// In en, this message translates to:
+  /// **'Try PlatePal AI — $2 free per month'**
+  String get screensChatTryManagedAi;
+  /// In en, this message translates to:
+  /// **'No API key needed. Included free every month.'**
+  String get screensChatManagedAiSubtitle;
+  /// In en, this message translates to:
+  /// **'Couldn\'t activate PlatePal AI. Check your connection and try again.'**
+  String get screensChatManagedAiActivateFailed;
+  /// In en, this message translates to:
+  /// **'PlatePal AI'**
+  String get screensSettingsManagedAiTitle;
+  /// In en, this message translates to:
+  /// **'$2 free / month'**
+  String get screensSettingsManagedAiFreeBadge;
+  /// In en, this message translates to:
+  /// **'Use AI without your own key: every device gets $2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.'**
+  String get screensSettingsManagedAiDescription;
+  /// In en, this message translates to:
+  /// **'PlatePal AI is active'**
+  String get screensSettingsManagedAiActive;
+  /// In en, this message translates to:
+  /// **'Use PlatePal AI — $2/month free'**
+  String get screensSettingsManagedAiActivate;
+  /// In en, this message translates to:
+  /// **'Loading usage…'**
+  String get screensSettingsManagedAiLoading;
+  /// In en, this message translates to a formatted status line.
+  String screensSettingsManagedAiUsage(String remaining, String limit);
+
+  /// In en, this message translates to a formatted status line.
+  String screensSettingsManagedAiResets(String date);
+
+  /// In en, this message translates to a formatted status line.
+  String screensSettingsManagedAiModel(String model);
+
+  /// In en, this message translates to:
+  /// **'Refresh usage'**
+  String get screensSettingsManagedAiRefresh;
+  /// In en, this message translates to:
+  /// **'PlatePal AI is not available right now. You can still use your own API key below.'**
+  String get screensSettingsManagedAiUnavailable;
+  /// In en, this message translates to:
+  /// **'Unlock more usage — coming soon'**
+  String get screensSettingsManagedAiUpgrade;
+  /// In en, this message translates to:
+  /// **'More usage will be available as a monthly plan soon.'**
+  String get screensSettingsManagedAiUpgradeNote;
+  /// In en, this message translates to:
+  /// **'This month\'s free PlatePal AI usage is used up. Add your own API key in settings or try again next month.'**
+  String get componentsChatMessageBubbleErrorBudget;
 }
 
 class _AppLocalizationsDelegate

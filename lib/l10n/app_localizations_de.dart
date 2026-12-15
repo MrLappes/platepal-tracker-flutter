@@ -3891,4 +3891,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String componentsModalsQuickAddTooLarge(String max) {
     return 'Gib höchstens $max ein';
   }
+  @override
+  String get screensChatTryManagedAi => 'PlatePal AI testen – 2 \$ gratis pro Monat';
+
+  @override
+  String get screensChatManagedAiSubtitle => 'Kein API-Schlüssel nötig. Jeden Monat gratis inklusive.';
+
+  @override
+  String get screensChatManagedAiActivateFailed => 'PlatePal AI konnte nicht aktiviert werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get screensSettingsManagedAiTitle => 'PlatePal AI';
+
+  @override
+  String get screensSettingsManagedAiFreeBadge => '2 \$ gratis / Monat';
+
+  @override
+  String get screensSettingsManagedAiDescription => 'Nutze KI ohne eigenen Schlüssel: Jedes Gerät erhält 2 \$ Nutzung pro Monat gratis. Ist das aufgebraucht, nutze unten deinen eigenen API-Schlüssel oder warte auf den nächsten Monat.';
+
+  @override
+  String get screensSettingsManagedAiActive => 'PlatePal AI ist aktiv';
+
+  @override
+  String get screensSettingsManagedAiActivate => 'PlatePal AI nutzen – 2 \$/Monat gratis';
+
+  @override
+  String get screensSettingsManagedAiLoading => 'Nutzung wird geladen…';
+
+  @override
+  String screensSettingsManagedAiUsage(String remaining, String limit) {
+    return '${remaining} von ${limit} diesen Monat übrig';
+  }
+
+  @override
+  String screensSettingsManagedAiResets(String date) {
+    return 'Zurückgesetzt am ${date}';
+  }
+
+  @override
+  String screensSettingsManagedAiModel(String model) {
+    return 'Modell: ${model}';
+  }
+
+  @override
+  String get screensSettingsManagedAiRefresh => 'Nutzung aktualisieren';
+
+  @override
+  String get screensSettingsManagedAiUnavailable => 'PlatePal AI ist gerade nicht verfügbar. Du kannst unten weiterhin deinen eigenen API-Schlüssel nutzen.';
+
+  @override
+  String get screensSettingsManagedAiUpgrade => 'Mehr Nutzung freischalten – bald verfügbar';
+
+  @override
+  String get screensSettingsManagedAiUpgradeNote => 'Mehr Nutzung wird bald als Monatsabo verfügbar sein.';
+
+  @override
+  String get componentsChatMessageBubbleErrorBudget => 'Das gratis PlatePal AI-Kontingent für diesen Monat ist aufgebraucht. Hinterlege in den Einstellungen deinen eigenen API-Schlüssel oder versuche es nächsten Monat erneut.';
+
 }

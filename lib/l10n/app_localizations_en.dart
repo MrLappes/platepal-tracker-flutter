@@ -3814,4 +3814,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String componentsModalsQuickAddTooLarge(String max) {
     return 'Enter at most $max';
   }
+  @override
+  String get screensChatTryManagedAi => 'Try PlatePal AI — \$2 free per month';
+
+  @override
+  String get screensChatManagedAiSubtitle => 'No API key needed. Included free every month.';
+
+  @override
+  String get screensChatManagedAiActivateFailed => 'Couldn\'t activate PlatePal AI. Check your connection and try again.';
+
+  @override
+  String get screensSettingsManagedAiTitle => 'PlatePal AI';
+
+  @override
+  String get screensSettingsManagedAiFreeBadge => '\$2 free / month';
+
+  @override
+  String get screensSettingsManagedAiDescription => 'Use AI without your own key: every device gets \$2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.';
+
+  @override
+  String get screensSettingsManagedAiActive => 'PlatePal AI is active';
+
+  @override
+  String get screensSettingsManagedAiActivate => 'Use PlatePal AI — \$2/month free';
+
+  @override
+  String get screensSettingsManagedAiLoading => 'Loading usage…';
+
+  @override
+  String screensSettingsManagedAiUsage(String remaining, String limit) {
+    return '${remaining} of ${limit} left this month';
+  }
+
+  @override
+  String screensSettingsManagedAiResets(String date) {
+    return 'Resets ${date}';
+  }
+
+  @override
+  String screensSettingsManagedAiModel(String model) {
+    return 'Model: ${model}';
+  }
+
+  @override
+  String get screensSettingsManagedAiRefresh => 'Refresh usage';
+
+  @override
+  String get screensSettingsManagedAiUnavailable => 'PlatePal AI is not available right now. You can still use your own API key below.';
+
+  @override
+  String get screensSettingsManagedAiUpgrade => 'Unlock more usage — coming soon';
+
+  @override
+  String get screensSettingsManagedAiUpgradeNote => 'More usage will be available as a monthly plan soon.';
+
+  @override
+  String get componentsChatMessageBubbleErrorBudget => 'This month\'s free PlatePal AI usage is used up. Add your own API key in settings or try again next month.';
+
 }

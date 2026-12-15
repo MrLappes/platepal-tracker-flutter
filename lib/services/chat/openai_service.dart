@@ -71,10 +71,21 @@ enum OpenAIFailure {
 
   /// 429: rate limit or exhausted quota/credit.
   rateLimit,
+
+  /// 402: the managed PlatePal AI monthly free usage is used up.
+  budget,
 }
 
 /// What the user should do about a failed chat request; persisted by [name].
-enum ChatErrorKind { auth, rateLimit, network, server, keyUnreadable, unknown }
+enum ChatErrorKind {
+  auth,
+  rateLimit,
+  budget,
+  network,
+  server,
+  keyUnreadable,
+  unknown,
+}
 
 class OpenAIServiceException implements Exception {
   final OpenAIFailure failure;
@@ -87,6 +98,7 @@ class OpenAIServiceException implements Exception {
 
   static OpenAIFailure failureForStatus(int statusCode) => switch (statusCode) {
     401 || 403 => OpenAIFailure.auth,
+    402 => OpenAIFailure.budget,
     429 => OpenAIFailure.rateLimit,
     _ => OpenAIFailure.server,
   };
@@ -110,6 +122,47 @@ class ApiKeyTestResult {
     this.isAuthError = false,
     this.failure,
   });
+}
+
+/// Monthly free quota snapshot from the managed PlatePal AI backend.
+class ManagedUsage {
+  final String month;
+  final double limitUsd;
+  final double usedUsd;
+  final double remainingUsd;
+  final int requestCount;
+  final String? resetsAt;
+  final String defaultModel;
+  final bool serviceAvailable;
+
+  const ManagedUsage({
+    required this.month,
+    required this.limitUsd,
+    required this.usedUsd,
+    required this.remainingUsd,
+    required this.requestCount,
+    required this.resetsAt,
+    required this.defaultModel,
+    required this.serviceAvailable,
+  });
+
+  factory ManagedUsage.fromJson(Map<String, dynamic> json) {
+    double number(Object? value, double fallback) =>
+        value is num ? value.toDouble() : double.tryParse('$value') ?? fallback;
+    final limit = number(json['limit_usd'], 2.0);
+    final used = number(json['used_usd'], 0.0);
+    final remaining = number(json['remaining_usd'], (limit - used).clamp(0, limit));
+    return ManagedUsage(
+      month: '${json['month'] ?? ''}',
+      limitUsd: limit,
+      usedUsd: used,
+      remainingUsd: remaining,
+      requestCount: (json['request_count'] as num?)?.toInt() ?? 0,
+      resetsAt: json['resets_at']?.toString(),
+      defaultModel: '${json['default_model'] ?? ''}',
+      serviceAvailable: json['service_available'] == true,
+    );
+  }
 }
 
 /// Response models for chat completions
@@ -273,6 +326,16 @@ class OpenAIService {
   static const String _isCompatibilityModeKey = 'openai_compatibility_mode';
   static const String _customBaseUrlKey = 'openai_custom_base_url';
   static const String _customModelKey = 'openai_custom_model';
+  static const String _aiModeKey = 'openai_ai_mode';
+  static const String _aiModeManaged = 'managed';
+  static const String _aiModeByok = 'byok';
+
+  /// Managed PlatePal AI backend base URL (OpenAI-compatible, includes `/v1`).
+  static const String managedBaseUrl = String.fromEnvironment(
+    'PLATEPAL_AI_BASE_URL',
+    defaultValue: 'https://tracker.plate-pal.de/v1',
+  );
+  static const Duration _managedRequestTimeout = Duration(seconds: 30);
 
   // Default models to show before fetching from API
   static const List<OpenAIModel> _defaultModels = [
@@ -317,10 +380,10 @@ class OpenAIService {
   }
 
   static final RegExp _secretTokenPattern = RegExp(
-    r'(?<![A-Za-z0-9])sk-[A-Za-z0-9_*\-]{4,}',
+    r'(?<![A-Za-z0-9])(?:sk-[A-Za-z0-9_*\-]{4,}|pptr_[A-Za-z0-9_-]{20,})',
   );
 
-  /// Removes [apiKey] and anything shaped like an `sk-` key from [text].
+  /// Removes [apiKey] and anything shaped like an `sk-` or `pptr_` key from [text].
   static String redactSecrets(String text, [String? apiKey]) {
     var result = text;
     if (apiKey != null && apiKey.isNotEmpty) {
@@ -338,6 +401,7 @@ class OpenAIService {
     return switch (error.failure) {
       OpenAIFailure.auth => ChatErrorKind.auth,
       OpenAIFailure.rateLimit => ChatErrorKind.rateLimit,
+      OpenAIFailure.budget => ChatErrorKind.budget,
       OpenAIFailure.network => ChatErrorKind.network,
       OpenAIFailure.server =>
         (error.statusCode ?? 500) >= 500
@@ -383,6 +447,100 @@ class OpenAIService {
 
   Future<String?> _getApiKey() => SecureKeyStore.readApiKey();
 
+  Future<bool> getIsManagedMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_aiModeKey) == _aiModeManaged;
+  }
+
+  Future<void> setIsManagedMode(bool managed) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_aiModeKey, managed ? _aiModeManaged : _aiModeByok);
+  }
+
+  Future<http.Response> _get(Uri url, Map<String, String> headers, Duration timeout) {
+    final client = _httpClient;
+    final request =
+        client != null
+            ? client.get(url, headers: headers)
+            : http.get(url, headers: headers);
+    return request.timeout(
+      timeout,
+      onTimeout:
+          () => throw TimeoutException(
+            'Request timed out after ${timeout.inSeconds}s',
+            timeout,
+          ),
+    );
+  }
+
+  /// Returns the managed device token, registering a new anonymous account if
+  /// none is stored yet.
+  Future<String> ensureManagedToken({bool refresh = false}) async {
+    if (!refresh) {
+      final existing = await SecureKeyStore.readManagedToken();
+      if (existing != null && existing.isNotEmpty) return existing;
+    }
+    final response = await _post(
+      Uri.parse('$managedBaseUrl/register'),
+      {'Content-Type': 'application/json'},
+      jsonEncode({'client': 'platepal-tracker-flutter'}),
+      _managedRequestTimeout,
+    );
+    if (response.statusCode != 200) {
+      throw _httpFailure(response, '');
+    }
+    Object? token;
+    try {
+      token = jsonDecode(response.body)['token'];
+    } catch (_) {
+      token = null;
+    }
+    if (token is! String || token.isEmpty) {
+      throw const OpenAIServiceException(
+        OpenAIFailure.server,
+        statusCode: 200,
+      );
+    }
+    await SecureKeyStore.writeManagedToken(token);
+    return token;
+  }
+
+  Future<ManagedUsage> getManagedUsage() async {
+    var token = await ensureManagedToken();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final response = await _get(
+        Uri.parse('$managedBaseUrl/usage'),
+        {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+        _managedRequestTimeout,
+      );
+      if (response.statusCode == 401 && attempt == 0) {
+        token = await ensureManagedToken(refresh: true);
+        continue;
+      }
+      if (response.statusCode != 200) {
+        throw _httpFailure(response, token);
+      }
+      try {
+        return ManagedUsage.fromJson(
+          jsonDecode(response.body) as Map<String, dynamic>,
+        );
+      } catch (_) {
+        throw const OpenAIServiceException(
+          OpenAIFailure.server,
+          statusCode: 200,
+        );
+      }
+    }
+    throw const OpenAIServiceException(OpenAIFailure.auth, statusCode: 401);
+  }
+
+  /// Registers/loads the managed account and marks PlatePal AI as active.
+  Future<ManagedUsage> activateManagedAi() async {
+    final usage = await getManagedUsage();
+    await setIsManagedMode(true);
+    return usage;
+  }
+
   Future<bool> getIsCompatibilityMode() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_isCompatibilityModeKey) ?? false;
@@ -422,6 +580,10 @@ class OpenAIService {
   }
 
   Future<String> getSelectedModel() async {
+    if (await getIsManagedMode()) {
+      _selectedModelCache = 'auto';
+      return 'auto';
+    }
     final isCompatibility = await getIsCompatibilityMode();
     if (isCompatibility) {
       final customModel = await getCustomModel();
@@ -440,6 +602,7 @@ class OpenAIService {
   }
 
   Future<bool> isConfigured() async {
+    if (await getIsManagedMode()) return true;
     final apiKey = await _getApiKey();
     final isCompatibility = await getIsCompatibilityMode();
 
@@ -458,8 +621,28 @@ class OpenAIService {
   }
 
   Future<Uri> _getBaseUrl() async {
+    if (await getIsManagedMode()) return Uri.parse(managedBaseUrl);
     final isCompatibility = await getIsCompatibilityMode();
     return normalizeBaseUrl(isCompatibility ? await getCustomBaseUrl() : null);
+  }
+
+  /// Returns the Bearer token and model for the active AI provider.
+  Future<({String bearer, String model})> _authForChat() async {
+    if (await getIsManagedMode()) {
+      return (
+        bearer: await ensureManagedToken(),
+        model: 'auto',
+      );
+    }
+    final apiKey = await _getApiKey();
+    if (apiKey == null || apiKey.isEmpty) {
+      throw Exception('OpenAI API key not configured');
+    }
+    final cleanedApiKey = apiKey.trim().replaceAll(
+      RegExp(r'[\x00-\x1F\x7F]'),
+      '',
+    );
+    return (bearer: cleanedApiKey, model: await getSelectedModel());
   }
 
   /// Helper to check if model requires alternate max_tokens key
@@ -604,18 +787,10 @@ class OpenAIService {
     String? imageUrl,
     bool isHighDetail = false,
   }) async {
-    final apiKey = await _getApiKey();
-    if (apiKey == null || apiKey.isEmpty) {
-      throw Exception('OpenAI API key not configured');
-    }
+    final auth = await _authForChat();
+    final cleanedApiKey = auth.bearer;
 
-    // Clean the API key of any unwanted characters
-    final cleanedApiKey = apiKey.trim().replaceAll(
-      RegExp(r'[\x00-\x1F\x7F]'),
-      '',
-    );
-
-    final model = await getSelectedModel();
+    final model = auth.model;
     final baseUrl = await _getBaseUrl();
     final url = Uri.parse('$baseUrl/chat/completions');
     final headers = {
@@ -810,18 +985,10 @@ class OpenAIService {
     /// to force a specific tool, or use the string 'required' / 'auto'.
     dynamic toolChoice,
   }) async {
-    final apiKey = await _getApiKey();
-    if (apiKey == null || apiKey.isEmpty) {
-      throw Exception('OpenAI API key not configured');
-    }
+    final auth = await _authForChat();
+    final cleanedApiKey = auth.bearer;
 
-    // Clean the API key of any unwanted characters
-    final cleanedApiKey = apiKey.trim().replaceAll(
-      RegExp(r'[\x00-\x1F\x7F]'),
-      '',
-    );
-
-    final model = await getSelectedModel();
+    final model = auth.model;
     final baseUrl = await _getBaseUrl();
     final url = Uri.parse('$baseUrl/chat/completions');
     final headers = {

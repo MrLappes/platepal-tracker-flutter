@@ -37,6 +37,11 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
   // Incremented per fetch so a slow, older response can't overwrite a newer one.
   int _modelFetchGeneration = 0;
 
+  bool _isManagedMode = false;
+  bool _isLoadingManaged = false;
+  ManagedUsage? _managedUsage;
+  String? _managedError;
+
   @override
   void initState() {
     super.initState();
@@ -47,9 +52,62 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
   // Compatibility settings must be known before the saved key is used to
   // fetch models, or a custom-endpoint key would be sent to api.openai.com.
   Future<void> _loadSettings() async {
+    await _loadManagedMode();
     await _loadCompatibilitySettings();
-    await _loadSelectedModel();
+    if (!_isManagedMode) await _loadSelectedModel();
     await _loadApiKey();
+  }
+
+  Future<void> _loadManagedMode() async {
+    final managed = await _openAIService.getIsManagedMode();
+    if (!mounted) return;
+    setState(() => _isManagedMode = managed);
+    if (managed) await _refreshManagedUsage();
+  }
+
+  Future<void> _refreshManagedUsage() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoadingManaged = true;
+      _managedError = null;
+    });
+    try {
+      final usage = await _openAIService.getManagedUsage();
+      if (!mounted) return;
+      setState(() => _managedUsage = usage);
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _managedError = OpenAIService.redactSecrets(error.toString()),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoadingManaged = false);
+    }
+  }
+
+  Future<void> _enableManagedAi() async {
+    if (_isLoadingManaged) return;
+    final localizations = AppLocalizations.of(context);
+    setState(() {
+      _isLoadingManaged = true;
+      _managedError = null;
+    });
+    try {
+      final usage = await _openAIService.activateManagedAi();
+      if (!mounted) return;
+      setState(() {
+        _isManagedMode = true;
+        _managedUsage = usage;
+      });
+      _showSuccessSnackBar(localizations.screensSettingsManagedAiActive);
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _managedError = OpenAIService.redactSecrets(error.toString()),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoadingManaged = false);
+    }
   }
 
   @override
@@ -72,7 +130,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
         });
 
         // Load available models for existing API key
-        await _fetchAvailableModels(apiKey);
+        if (!_isManagedMode) await _fetchAvailableModels(apiKey);
       }
     } catch (e) {
       if (!mounted) return;
@@ -255,8 +313,9 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
         return;
       }
 
-      // If successful, save all settings
+      // If successful, save all settings and switch back to BYOK mode
       await SecureKeyStore.writeApiKey(apiKey);
+      await _openAIService.setIsManagedMode(false);
       await _openAIService.setIsCompatibilityMode(_isCompatibilityMode);
 
       if (_isCompatibilityMode) {
@@ -269,6 +328,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
 
       setState(() {
         _hasApiKey = true;
+        _isManagedMode = false;
       });
 
       final localizations = AppLocalizations.of(context);
@@ -555,7 +615,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                 ),
               ),
               const SizedBox(height: 24), // Status Card
-              if (_hasApiKey) ...[
+              if (_hasApiKey || _isManagedMode) ...[
                 Card(
                   color: Colors.green.withValues(alpha: 0.1),
                   child: Padding(
@@ -569,8 +629,11 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                localizations
-                                    .screensSettingsApiKeySettingsApiKeyConfigured,
+                                _isManagedMode
+                                    ? localizations
+                                        .screensSettingsManagedAiActive
+                                    : localizations
+                                        .screensSettingsApiKeySettingsApiKeyConfigured,
                                 style: Theme.of(
                                   context,
                                 ).textTheme.titleSmall?.copyWith(
@@ -957,8 +1020,206 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                   ),
                 ),
               ],
+
+              const SizedBox(height: 24),
+              _buildManagedCard(localizations),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  String _formatResetDate(String? raw) {
+    if (raw == null || raw.isEmpty) return '';
+    return raw.length >= 10 ? raw.substring(0, 10) : raw;
+  }
+
+  Widget _buildManagedCard(AppLocalizations localizations) {
+    final theme = Theme.of(context);
+    final usage = _managedUsage;
+    final remaining = usage?.remainingUsd ?? usage?.limitUsd ?? 2.0;
+    final limit = usage?.limitUsd ?? 2.0;
+    final progress = limit > 0 ? (usage?.usedUsd ?? 0) / limit : 0.0;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_awesome, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    localizations.screensSettingsManagedAiTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    localizations.screensSettingsManagedAiFreeBadge,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              localizations.screensSettingsManagedAiDescription,
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            if (_isManagedMode) ...[
+              if (_isLoadingManaged && usage == null)
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(localizations.screensSettingsManagedAiLoading),
+                  ],
+                )
+              else if (usage != null) ...[
+                Text(
+                  localizations.screensSettingsManagedAiActive,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: Colors.green.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: progress.clamp(0.0, 1.0).toDouble(),
+                    minHeight: 8,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  localizations.screensSettingsManagedAiUsage(
+                    '\$${remaining.toStringAsFixed(2)}',
+                    '\$${limit.toStringAsFixed(2)}',
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (usage.resetsAt != null)
+                  Text(
+                    localizations.screensSettingsManagedAiResets(
+                      _formatResetDate(usage.resetsAt),
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.outline,
+                    ),
+                  ),
+                if (usage.defaultModel.isNotEmpty)
+                  Text(
+                    localizations.screensSettingsManagedAiModel(
+                      usage.defaultModel,
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.outline,
+                    ),
+                  ),
+                if (!usage.serviceAvailable)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      localizations.screensSettingsManagedAiUnavailable,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _isLoadingManaged ? null : _refreshManagedUsage,
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: Text(localizations.screensSettingsManagedAiRefresh),
+                  ),
+                ),
+              ],
+              if (_managedError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    _managedError!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+            ] else ...[
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _isLoadingManaged ? null : _enableManagedAi,
+                  icon:
+                      _isLoadingManaged
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : const Icon(Icons.auto_awesome),
+                  label: Text(
+                    localizations.screensSettingsManagedAiActivate,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+              if (_managedError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    _managedError!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.lock_outline, size: 18),
+                label: Text(
+                  localizations.screensSettingsManagedAiUpgrade,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              localizations.screensSettingsManagedAiUpgradeNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.outline,
+              ),
+            ),
+          ],
         ),
       ),
     );

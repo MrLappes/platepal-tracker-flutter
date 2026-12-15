@@ -455,6 +455,8 @@ class MessageBubble extends StatelessWidget {
       ChatErrorKind.auth => localizations.componentsChatMessageBubbleErrorAuth,
       ChatErrorKind.rateLimit =>
         localizations.componentsChatMessageBubbleErrorRateLimit,
+      ChatErrorKind.budget =>
+        localizations.componentsChatMessageBubbleErrorBudget,
       ChatErrorKind.network =>
         localizations.componentsChatMessageBubbleErrorNetwork,
       ChatErrorKind.server =>
@@ -466,7 +468,9 @@ class MessageBubble extends StatelessWidget {
       null => null, // History saved before error kinds existed.
     };
     final opensKeySettings =
-        kind == ChatErrorKind.auth || kind == ChatErrorKind.keyUnreadable;
+        kind == ChatErrorKind.auth ||
+        kind == ChatErrorKind.keyUnreadable ||
+        kind == ChatErrorKind.budget;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

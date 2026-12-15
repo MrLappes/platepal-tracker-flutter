@@ -234,6 +234,18 @@ class ChatProvider extends ChangeNotifier {
     await _checkApiKeyConfiguration();
   }
 
+  /// Registers/loads the free managed PlatePal AI account and makes it active.
+  /// Returns null on success, otherwise a user-presentable error message.
+  Future<String?> activateManagedAi() async {
+    try {
+      await _openAIService.activateManagedAi();
+      await _checkApiKeyConfiguration();
+      return null;
+    } catch (error) {
+      return OpenAIService.redactSecrets(error.toString());
+    }
+  }
+
   Future<void> _loadMessages() async {
     var skipped = 0;
     try {
@@ -677,6 +689,7 @@ class ChatProvider extends ChangeNotifier {
       final kind = _errorKindOf(e);
       if (kind == ChatErrorKind.auth ||
           kind == ChatErrorKind.rateLimit ||
+          kind == ChatErrorKind.budget ||
           kind == ChatErrorKind.network) {
         throw _ChatFailure(kind);
       }

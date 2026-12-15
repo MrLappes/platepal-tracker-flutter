@@ -8,7 +8,7 @@ PlatePal Tracker is an open-source, local-first nutrition diary. Log meals, comp
 - **Calendar diary:** Review meals and daily calories, protein, carbs, fat, and fiber against your targets; use **Log meal** to add an entry for a selected day.
 - **Personal goals:** Calculate calorie and macro targets from your profile with the Mifflin-St Jeor formula, then customize the macro split.
 - **Statistics:** See weight trends and calorie intake over time.
-- **Optional AI chat:** Bring your own OpenAI or OpenAI-compatible API key for dish suggestions.
+- **Optional AI chat:** Use PlatePal AI with **$2 free usage every month** (no API key needed), or bring your own OpenAI or OpenAI-compatible API key. The screen also shows a disabled “unlock more usage” button for the upcoming monthly plan.
 - **Optional health connection:** Read calories burned from Health Connect (Android) or Apple Health (iOS), and write logged meal nutrition with your permission.
 - **Your data:** Export and import JSON or CSV. Imports create a local backup for undo; if backup creation fails, you can choose whether to continue without one.
 - **Your preferences:** Choose English, Spanish, or German and a light, dark, or system theme.
@@ -50,7 +50,12 @@ Run the tests with `flutter test`. App code lives in `lib/`, localization source
 
 ## AI Setup
 
-AI chat is optional. In the app's API key settings, enter your own OpenAI API key or an API key for an OpenAI-compatible service and choose a model. The key is kept in platform secure storage; no project-root `.env` file is needed. Custom endpoints must use HTTPS; HTTP is allowed only for local development hosts (localhost, loopback, or the Android emulator's `10.0.2.2` alias). Provider charges and their own privacy terms may apply. Scanning/searching Open Food Facts does not require an OpenAI key.
+AI chat is optional and has two modes:
+
+- **PlatePal AI (managed, $2 free per month):** Tap **Use PlatePal AI** in the AI settings or on the chat welcome screen. The app registers an anonymous device token and sends chat requests to the managed backend (`https://tracker.plate-pal.de/v1`). Every device gets $2.00 of included usage per UTC month; remaining usage and reset date are shown in the AI settings. When the quota is used up the app tells you to wait for next month or switch to your own key.
+- **Bring your own key:** Enter your own OpenAI API key or an API key for an OpenAI-compatible service and choose a model. The key is kept in platform secure storage; no project-root `.env` file is needed. Custom endpoints must use HTTPS; HTTP is allowed only for local development hosts (localhost, loopback, or the Android emulator's `10.0.2.2` alias). Provider charges and their own privacy terms may apply.
+
+The AI settings show a disabled **Unlock more usage — coming soon** button for the future monthly paid plan. The managed backend lives in [`ai_backend/`](ai_backend/) (stdlib Python proxy to OpenRouter with SQLite usage tracking). Scanning/searching Open Food Facts does not require an OpenAI key.
 
 ## Health Connect and Apple Health
 
@@ -58,7 +63,7 @@ With your permission, PlatePal reads calories burned and writes nutrition from l
 
 ## Privacy
 
-There is no account, advertising, or tracking. Meals, profile information, and settings are stored locally, but optional AI chat sends relevant messages and context to the chosen provider, and product searches/barcodes go to Open Food Facts. Platform backups may also copy local data. Read the [privacy policy](PRIVACY.md) for details and deletion guidance.
+There is no account, advertising, or tracking. Meals, profile information, and settings are stored locally, but optional AI chat sends relevant messages and context to the chosen provider (PlatePal AI's managed backend stores an anonymous device token and monthly usage costs, not prompts), and product searches/barcodes go to Open Food Facts. Platform backups may also copy local data. Read the [privacy policy](PRIVACY.md) for details and deletion guidance.
 
 ## Contributing
 

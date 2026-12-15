@@ -10,6 +10,9 @@ class SecureKeyStore {
   /// Same name for the legacy SharedPreferences entry and the secure entry.
   static const String apiKeyName = 'openai_api_key';
 
+  /// Anonymous device token for the managed PlatePal AI backend.
+  static const String managedTokenName = 'platepal_ai_token';
+
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
   static Future<void>? _migration;
@@ -64,6 +67,36 @@ class SecureKeyStore {
       await _storage.write(key: apiKeyName, value: legacy);
     }
     await prefs.remove(apiKeyName);
+  }
+
+  /// Reads the anonymous token for the managed PlatePal AI backend.
+  static Future<String?> readManagedToken() async {
+    try {
+      return await _storage.read(key: managedTokenName);
+    } catch (e) {
+      debugPrint(
+        'SecureKeyStore: secure storage unavailable (${e.runtimeType})',
+      );
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(managedTokenName);
+    }
+  }
+
+  static Future<void> writeManagedToken(String token) async {
+    try {
+      await _storage.write(key: managedTokenName, value: token);
+    } catch (_) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(managedTokenName, token);
+    }
+  }
+
+  static Future<void> deleteManagedToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(managedTokenName);
+    try {
+      await _storage.delete(key: managedTokenName);
+    } catch (_) {}
   }
 
   @visibleForTesting

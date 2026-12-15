@@ -3894,4 +3894,61 @@ class AppLocalizationsEs extends AppLocalizations {
   String componentsModalsQuickAddTooLarge(String max) {
     return 'Introduce como máximo $max';
   }
+  @override
+  String get screensChatTryManagedAi => 'Probar PlatePal AI: 2 \$ gratis al mes';
+
+  @override
+  String get screensChatManagedAiSubtitle => 'No hace falta clave de API. Incluido gratis cada mes.';
+
+  @override
+  String get screensChatManagedAiActivateFailed => 'No se pudo activar PlatePal AI. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get screensSettingsManagedAiTitle => 'PlatePal AI';
+
+  @override
+  String get screensSettingsManagedAiFreeBadge => '2 \$ gratis / mes';
+
+  @override
+  String get screensSettingsManagedAiDescription => 'Usa IA sin clave propia: cada dispositivo recibe 2 \$ de uso gratis al mes. Cuando se agote, usa tu propia clave de API abajo o espera al próximo mes.';
+
+  @override
+  String get screensSettingsManagedAiActive => 'PlatePal AI está activo';
+
+  @override
+  String get screensSettingsManagedAiActivate => 'Usar PlatePal AI: 2 \$/mes gratis';
+
+  @override
+  String get screensSettingsManagedAiLoading => 'Cargando uso…';
+
+  @override
+  String screensSettingsManagedAiUsage(String remaining, String limit) {
+    return 'Quedan ${remaining} de ${limit} este mes';
+  }
+
+  @override
+  String screensSettingsManagedAiResets(String date) {
+    return 'Se reinicia el ${date}';
+  }
+
+  @override
+  String screensSettingsManagedAiModel(String model) {
+    return 'Modelo: ${model}';
+  }
+
+  @override
+  String get screensSettingsManagedAiRefresh => 'Actualizar uso';
+
+  @override
+  String get screensSettingsManagedAiUnavailable => 'PlatePal AI no está disponible ahora mismo. Puedes seguir usando tu propia clave de API abajo.';
+
+  @override
+  String get screensSettingsManagedAiUpgrade => 'Desbloquear más uso: próximamente';
+
+  @override
+  String get screensSettingsManagedAiUpgradeNote => 'Pronto habrá más uso disponible como plan mensual.';
+
+  @override
+  String get componentsChatMessageBubbleErrorBudget => 'Se agotó el uso gratuito de PlatePal AI de este mes. Añade tu propia clave de API en ajustes o vuelve a intentarlo el próximo mes.';
+
 }
