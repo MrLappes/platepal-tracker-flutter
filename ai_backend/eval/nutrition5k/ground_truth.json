@@ -1,0 +1,718 @@
+{
+  "source": "Nutrition5k (Google Research, CVPR 2021)",
+  "license": "CC BY 4.0",
+  "source_url": "https://github.com/google-research-datasets/Nutrition5k",
+  "bucket": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/",
+  "dishes": [
+    {
+      "dish_id": "dish_1558636980",
+      "image": "images/dish_1558636980.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1558636980/rgb.png",
+      "ground_truth": {
+        "calories": 222.8,
+        "mass_g": 397.0,
+        "fat_g": 4.7,
+        "carb_g": 47.0,
+        "protein_g": 4.4,
+        "ingredients": [
+          {
+            "name": "apple",
+            "grams": 117.0,
+            "calories": 60.8,
+            "fat_g": 0.2,
+            "carb_g": 16.4,
+            "protein_g": 0.4
+          },
+          {
+            "name": "grapes",
+            "grams": 88.0,
+            "calories": 60.7,
+            "fat_g": 0.2,
+            "carb_g": 15.8,
+            "protein_g": 0.6
+          },
+          {
+            "name": "carrot",
+            "grams": 95.0,
+            "calories": 39.0,
+            "fat_g": 0.2,
+            "carb_g": 9.5,
+            "protein_g": 0.9
+          },
+          {
+            "name": "cherry tomatoes",
+            "grams": 89.0,
+            "calories": 16.0,
+            "fat_g": 0.2,
+            "carb_g": 3.5,
+            "protein_g": 0.8
+          },
+          {
+            "name": "almonds",
+            "grams": 8.0,
+            "calories": 46.2,
+            "fat_g": 4.0,
+            "carb_g": 1.8,
+            "protein_g": 1.8
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1558722968",
+      "image": "images/dish_1558722968.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1558722968/rgb.png",
+      "ground_truth": {
+        "calories": 560.3,
+        "mass_g": 284.0,
+        "fat_g": 40.1,
+        "carb_g": 42.3,
+        "protein_g": 21.4,
+        "ingredients": [
+          {
+            "name": "cherry tomatoes",
+            "grams": 58.0,
+            "calories": 10.4,
+            "fat_g": 0.1,
+            "carb_g": 2.3,
+            "protein_g": 0.5
+          },
+          {
+            "name": "cauliflower",
+            "grams": 60.0,
+            "calories": 15.0,
+            "fat_g": 0.2,
+            "carb_g": 3.0,
+            "protein_g": 1.1
+          },
+          {
+            "name": "almonds",
+            "grams": 76.0,
+            "calories": 439.4,
+            "fat_g": 37.6,
+            "carb_g": 17.3,
+            "protein_g": 17.0
+          },
+          {
+            "name": "corn on the cob",
+            "grams": 90.0,
+            "calories": 95.5,
+            "fat_g": 2.2,
+            "carb_g": 19.8,
+            "protein_g": 2.8
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1559845018",
+      "image": "images/dish_1559845018.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1559845018/rgb.png",
+      "ground_truth": {
+        "calories": 302.4,
+        "mass_g": 175.0,
+        "fat_g": 18.1,
+        "carb_g": 29.7,
+        "protein_g": 10.2,
+        "ingredients": [
+          {
+            "name": "almonds",
+            "grams": 36.0,
+            "calories": 208.1,
+            "fat_g": 17.8,
+            "carb_g": 8.2,
+            "protein_g": 8.1
+          },
+          {
+            "name": "mandarin oranges",
+            "grams": 53.0,
+            "calories": 28.1,
+            "fat_g": 0.2,
+            "carb_g": 6.9,
+            "protein_g": 0.4
+          },
+          {
+            "name": "potatoes",
+            "grams": 86.0,
+            "calories": 66.2,
+            "fat_g": 0.1,
+            "carb_g": 14.6,
+            "protein_g": 1.7
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1560442303",
+      "image": "images/dish_1560442303.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1560442303/rgb.png",
+      "ground_truth": {
+        "calories": 444.8,
+        "mass_g": 297.0,
+        "fat_g": 25.4,
+        "carb_g": 30.1,
+        "protein_g": 24.2,
+        "ingredients": [
+          {
+            "name": "scrambled eggs",
+            "grams": 75.0,
+            "calories": 111.0,
+            "fat_g": 8.2,
+            "carb_g": 1.2,
+            "protein_g": 7.5
+          },
+          {
+            "name": "berries",
+            "grams": 147.0,
+            "calories": 83.8,
+            "fat_g": 0.4,
+            "carb_g": 20.6,
+            "protein_g": 1.0
+          },
+          {
+            "name": "quinoa",
+            "grams": 37.0,
+            "calories": 44.4,
+            "fat_g": 0.7,
+            "carb_g": 7.8,
+            "protein_g": 1.6
+          },
+          {
+            "name": "bacon",
+            "grams": 38.0,
+            "calories": 205.6,
+            "fat_g": 16.0,
+            "carb_g": 0.5,
+            "protein_g": 14.1
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1560799590",
+      "image": "images/dish_1560799590.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1560799590/rgb.png",
+      "ground_truth": {
+        "calories": 298.0,
+        "mass_g": 163.0,
+        "fat_g": 16.5,
+        "carb_g": 28.5,
+        "protein_g": 9.9,
+        "ingredients": [
+          {
+            "name": "spinach (raw)",
+            "grams": 56.2,
+            "calories": 12.9,
+            "fat_g": 0.2,
+            "carb_g": 2.0,
+            "protein_g": 1.6
+          },
+          {
+            "name": "vinegar",
+            "grams": 4.5,
+            "calories": 0.0,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "apple",
+            "grams": 4.5,
+            "calories": 2.3,
+            "fat_g": 0.0,
+            "carb_g": 0.6,
+            "protein_g": 0.0
+          },
+          {
+            "name": "salt",
+            "grams": 0.1,
+            "calories": 0.0,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "olive oil",
+            "grams": 9.0,
+            "calories": 79.5,
+            "fat_g": 9.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "mustard",
+            "grams": 1.1,
+            "calories": 0.7,
+            "fat_g": 0.0,
+            "carb_g": 0.1,
+            "protein_g": 0.0
+          },
+          {
+            "name": "onions",
+            "grams": 9.0,
+            "calories": 3.6,
+            "fat_g": 0.0,
+            "carb_g": 0.8,
+            "protein_g": 0.1
+          },
+          {
+            "name": "pizza",
+            "grams": 74.0,
+            "calories": 196.8,
+            "fat_g": 7.2,
+            "carb_g": 24.4,
+            "protein_g": 8.1
+          },
+          {
+            "name": "cranberries",
+            "grams": 4.5,
+            "calories": 2.1,
+            "fat_g": 0.0,
+            "carb_g": 0.5,
+            "protein_g": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1561393764",
+      "image": "images/dish_1561393764.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561393764/rgb.png",
+      "ground_truth": {
+        "calories": 280.8,
+        "mass_g": 182.0,
+        "fat_g": 20.1,
+        "carb_g": 5.5,
+        "protein_g": 19.1,
+        "ingredients": [
+          {
+            "name": "broccoli",
+            "grams": 49.0,
+            "calories": 17.1,
+            "fat_g": 0.2,
+            "carb_g": 3.4,
+            "protein_g": 1.2
+          },
+          {
+            "name": "scrambled eggs",
+            "grams": 116.0,
+            "calories": 171.7,
+            "fat_g": 12.8,
+            "carb_g": 1.9,
+            "protein_g": 11.6
+          },
+          {
+            "name": "bacon",
+            "grams": 17.0,
+            "calories": 92.0,
+            "fat_g": 7.1,
+            "carb_g": 0.2,
+            "protein_g": 6.3
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1562602657",
+      "image": "images/dish_1562602657.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562602657/rgb.png",
+      "ground_truth": {
+        "calories": 610.4,
+        "mass_g": 236.0,
+        "fat_g": 44.1,
+        "carb_g": 31.0,
+        "protein_g": 24.3,
+        "ingredients": [
+          {
+            "name": "pepper",
+            "grams": 0.1,
+            "calories": 0.0,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "salt",
+            "grams": 0.3,
+            "calories": 0.0,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "hash browns",
+            "grams": 65.0,
+            "calories": 211.9,
+            "fat_g": 14.3,
+            "carb_g": 20.8,
+            "protein_g": 1.7
+          },
+          {
+            "name": "brussels sprouts",
+            "grams": 64.0,
+            "calories": 27.5,
+            "fat_g": 0.2,
+            "carb_g": 5.8,
+            "protein_g": 2.2
+          },
+          {
+            "name": "sausage",
+            "grams": 106.0,
+            "calories": 365.3,
+            "fat_g": 28.9,
+            "carb_g": 4.5,
+            "protein_g": 20.5
+          },
+          {
+            "name": "olive oil",
+            "grams": 0.6,
+            "calories": 5.7,
+            "fat_g": 0.6,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1562871537",
+      "image": "images/dish_1562871537.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562871537/rgb.png",
+      "ground_truth": {
+        "calories": 685.8,
+        "mass_g": 554.0,
+        "fat_g": 30.8,
+        "carb_g": 53.0,
+        "protein_g": 50.2,
+        "ingredients": [
+          {
+            "name": "squash",
+            "grams": 86.8,
+            "calories": 17.8,
+            "fat_g": 0.3,
+            "carb_g": 3.0,
+            "protein_g": 0.8
+          },
+          {
+            "name": "white rice",
+            "grams": 93.0,
+            "calories": 120.9,
+            "fat_g": 0.3,
+            "carb_g": 26.0,
+            "protein_g": 2.5
+          },
+          {
+            "name": "grilled chicken",
+            "grams": 161.0,
+            "calories": 364.2,
+            "fat_g": 24.0,
+            "carb_g": 0.2,
+            "protein_g": 36.4
+          },
+          {
+            "name": "pepper",
+            "grams": 0.1,
+            "calories": 0.0,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "cheese pizza",
+            "grams": 47.0,
+            "calories": 125.0,
+            "fat_g": 4.4,
+            "carb_g": 15.7,
+            "protein_g": 5.3
+          },
+          {
+            "name": "salt",
+            "grams": 0.6,
+            "calories": 0.0,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "brussels sprouts",
+            "grams": 47.2,
+            "calories": 20.3,
+            "fat_g": 0.1,
+            "carb_g": 4.3,
+            "protein_g": 1.6
+          },
+          {
+            "name": "olive oil",
+            "grams": 1.3,
+            "calories": 11.8,
+            "fat_g": 1.3,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "mushroom",
+            "grams": 117.0,
+            "calories": 25.7,
+            "fat_g": 0.4,
+            "carb_g": 3.9,
+            "protein_g": 3.6
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1564171935",
+      "image": "images/dish_1564171935.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564171935/rgb.png",
+      "ground_truth": {
+        "calories": 476.3,
+        "mass_g": 309.0,
+        "fat_g": 21.4,
+        "carb_g": 29.0,
+        "protein_g": 40.7,
+        "ingredients": [
+          {
+            "name": "salmon",
+            "grams": 145.7,
+            "calories": 259.3,
+            "fat_g": 11.7,
+            "carb_g": 0.0,
+            "protein_g": 35.0
+          },
+          {
+            "name": "salt",
+            "grams": 0.4,
+            "calories": 0.0,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "thyme",
+            "grams": 0.2,
+            "calories": 0.2,
+            "fat_g": 0.0,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "olive oil",
+            "grams": 8.9,
+            "calories": 78.5,
+            "fat_g": 8.9,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "wheat berry",
+            "grams": 111.7,
+            "calories": 101.6,
+            "fat_g": 0.6,
+            "carb_g": 21.3,
+            "protein_g": 4.7
+          },
+          {
+            "name": "arugula",
+            "grams": 5.8,
+            "calories": 1.5,
+            "fat_g": 0.0,
+            "carb_g": 0.2,
+            "protein_g": 0.2
+          },
+          {
+            "name": "brown rice",
+            "grams": 29.1,
+            "calories": 32.3,
+            "fat_g": 0.3,
+            "carb_g": 6.7,
+            "protein_g": 0.8
+          },
+          {
+            "name": "pepper",
+            "grams": 7.3,
+            "calories": 2.9,
+            "fat_g": 0.0,
+            "carb_g": 0.7,
+            "protein_g": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1564427455",
+      "image": "images/dish_1564427455.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564427455/rgb.png",
+      "ground_truth": {
+        "calories": 354.3,
+        "mass_g": 218.0,
+        "fat_g": 24.0,
+        "carb_g": 4.2,
+        "protein_g": 31.2,
+        "ingredients": [
+          {
+            "name": "grilled chicken",
+            "grams": 135.0,
+            "calories": 305.4,
+            "fat_g": 20.1,
+            "carb_g": 0.1,
+            "protein_g": 30.5
+          },
+          {
+            "name": "olives",
+            "grams": 35.0,
+            "calories": 40.2,
+            "fat_g": 3.7,
+            "carb_g": 2.2,
+            "protein_g": 0.3
+          },
+          {
+            "name": "cherry tomatoes",
+            "grams": 48.0,
+            "calories": 8.6,
+            "fat_g": 0.1,
+            "carb_g": 1.9,
+            "protein_g": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1565033220",
+      "image": "images/dish_1565033220.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565033220/rgb.png",
+      "ground_truth": {
+        "calories": 908.6,
+        "mass_g": 578.0,
+        "fat_g": 59.3,
+        "carb_g": 19.2,
+        "protein_g": 76.7,
+        "ingredients": [
+          {
+            "name": "mixed greens",
+            "grams": 55.0,
+            "calories": 15.4,
+            "fat_g": 0.2,
+            "carb_g": 2.9,
+            "protein_g": 1.2
+          },
+          {
+            "name": "olives",
+            "grams": 127.0,
+            "calories": 146.1,
+            "fat_g": 13.6,
+            "carb_g": 8.0,
+            "protein_g": 1.0
+          },
+          {
+            "name": "broccoli",
+            "grams": 92.0,
+            "calories": 32.2,
+            "fat_g": 0.4,
+            "carb_g": 6.4,
+            "protein_g": 2.2
+          },
+          {
+            "name": "chicken",
+            "grams": 233.0,
+            "calories": 384.4,
+            "fat_g": 8.4,
+            "carb_g": 0.0,
+            "protein_g": 72.2
+          },
+          {
+            "name": "vinaigrette",
+            "grams": 71.0,
+            "calories": 330.5,
+            "fat_g": 36.8,
+            "carb_g": 1.8,
+            "protein_g": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1565884766",
+      "image": "images/dish_1565884766.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565884766/rgb.png",
+      "ground_truth": {
+        "calories": 469.6,
+        "mass_g": 546.0,
+        "fat_g": 12.8,
+        "carb_g": 34.2,
+        "protein_g": 47.7,
+        "ingredients": [
+          {
+            "name": "watermelon",
+            "grams": 55.0,
+            "calories": 16.5,
+            "fat_g": 0.1,
+            "carb_g": 4.2,
+            "protein_g": 0.3
+          },
+          {
+            "name": "waffles",
+            "grams": 83.0,
+            "calories": 240.9,
+            "fat_g": 11.9,
+            "carb_g": 27.1,
+            "protein_g": 6.6
+          },
+          {
+            "name": "egg whites",
+            "grams": 408.0,
+            "calories": 212.2,
+            "fat_g": 0.8,
+            "carb_g": 2.9,
+            "protein_g": 40.8
+          }
+        ]
+      }
+    },
+    {
+      "dish_id": "dish_1567613019",
+      "image": "images/dish_1567613019.png",
+      "image_url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1567613019/rgb.png",
+      "ground_truth": {
+        "calories": 376.5,
+        "mass_g": 645.0,
+        "fat_g": 4.8,
+        "carb_g": 39.0,
+        "protein_g": 39.1,
+        "ingredients": [
+          {
+            "name": "sweet potato",
+            "grams": 151.2,
+            "calories": 114.9,
+            "fat_g": 0.0,
+            "carb_g": 27.2,
+            "protein_g": 1.5
+          },
+          {
+            "name": "olive oil",
+            "grams": 3.8,
+            "calories": 33.4,
+            "fat_g": 3.8,
+            "carb_g": 0.0,
+            "protein_g": 0.0
+          },
+          {
+            "name": "watermelon",
+            "grams": 121.0,
+            "calories": 36.3,
+            "fat_g": 0.2,
+            "carb_g": 9.2,
+            "protein_g": 0.7
+          },
+          {
+            "name": "egg whites",
+            "grams": 369.0,
+            "calories": 191.9,
+            "fat_g": 0.7,
+            "carb_g": 2.6,
+            "protein_g": 36.9
+          }
+        ]
+      }
+    }
+  ]
+}
