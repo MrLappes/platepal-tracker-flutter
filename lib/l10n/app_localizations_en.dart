@@ -1243,7 +1243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensMenuAiFeatures => 'AI & Features';
 
   @override
-  String get screensMenuApiKeySettings => 'API Key Settings';
+  String get screensMenuApiKeySettings => 'AI Settings';
 
   @override
   String get screensMenuAppearance => 'Appearance';
@@ -1252,7 +1252,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensMenuChatAgentOptions => 'Chat Agent Options';
 
   @override
-  String get screensMenuConfigureApiKey => 'Configure your OpenAI API key';
+  String get screensMenuConfigureApiKey => 'PlatePal AI (\$2 free/month) or your own API key';
 
   @override
   String get screensMenuContributors => 'Contributors';

@@ -1273,7 +1273,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensMenuAiFeatures => 'KI & Funktionen';
 
   @override
-  String get screensMenuApiKeySettings => 'API-Schlüssel Einstellungen';
+  String get screensMenuApiKeySettings => 'KI-Einstellungen';
 
   @override
   String get screensMenuAppearance => 'Erscheinungsbild';
@@ -1283,7 +1283,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensMenuConfigureApiKey =>
-      'Konfigurieren Sie Ihren OpenAI API-Schlüssel';
+      'PlatePal AI (2 \$ gratis/Monat) oder eigener API-Schlüssel';
 
   @override
   String get screensMenuContributors => 'Mitwirkende';

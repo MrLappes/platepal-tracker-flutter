@@ -523,8 +523,6 @@ class TrackerAIApp:
                         if isinstance(url, str) and url.startswith("data:"):
                             # a 1024px image is roughly 1-2k tokens; estimate conservatively
                             chars += 4_000
-                        else:
-                            images += 1
             for tool in message.get("tool_calls") or []:
                 chars += len(json.dumps(tool, ensure_ascii=False))
         return max(16, math.ceil(chars / 4) + images * 200)

@@ -1345,7 +1345,7 @@
   "@screensMenuAiFeatures": {
     "description": "IA y Características"
   },
-  "screensMenuApiKeySettings": "Configuración de Clave API",
+  "screensMenuApiKeySettings": "Ajustes de IA",
   "@screensMenuApiKeySettings": {
     "description": "Configuración de Clave API"
   },
@@ -1357,7 +1357,7 @@
   "@screensMenuChatAgentOptions": {
     "description": "Título de opciones de agente de chat"
   },
-  "screensMenuConfigureApiKey": "Configura tu clave API de OpenAI",
+  "screensMenuConfigureApiKey": "PlatePal AI (2 $ gratis/mes) o tu propia clave de API",
   "@screensMenuConfigureApiKey": {
     "description": "Configura tu clave API de OpenAI"
   },
