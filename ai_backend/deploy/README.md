@@ -20,7 +20,7 @@ Environment variables (`.env`):
 
 ```
 OPENROUTER_API_KEY=sk-or-...          # leave empty until the key is provided
-PLATEPAL_TRACKER_DEFAULT_MODEL=google/gemini-2.5-flash-lite
+PLATEPAL_TRACKER_DEFAULT_MODEL=google/gemini-3.5-flash-lite
 PLATEPAL_TRACKER_FREE_USD=2.00
 PLATEPAL_TRACKER_ALLOWED_MODELS=...   # optional comma list, default models.json
 ```

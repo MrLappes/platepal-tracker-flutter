@@ -15,7 +15,7 @@ class FakeClient:
             "id": "gen-1",
             "object": "chat.completion",
             "created": 0,
-            "model": "google/gemini-2.5-flash-lite",
+            "model": "google/gemini-3.5-flash-lite",
             "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi"}, "finish_reason": "stop"}],
             "usage": {"prompt_tokens": 1000, "completion_tokens": 1000, "total_tokens": 2000},
         }
@@ -108,9 +108,9 @@ class ServerTests(unittest.TestCase):
         sent = self.fake.calls[-1][0]
         self.assertEqual(sent["model"], self.app.default_model)
         status, usage = self.req("GET", "/v1/usage", token=token)
-        # 1000 prompt * $0.10/M + 1000 completion * $0.40/M = $0.0005
-        self.assertAlmostEqual(usage["used_usd"], 0.0005, places=6)
-        self.assertAlmostEqual(usage["remaining_usd"], 1.9995, places=6)
+        # 1000 prompt * $0.30/M + 1000 completion * $2.50/M = $0.0028
+        self.assertAlmostEqual(usage["used_usd"], 0.0028, places=6)
+        self.assertAlmostEqual(usage["remaining_usd"], 1.9972, places=6)
         self.assertEqual(usage["request_count"], 1)
 
     def test_budget_exhaustion_returns_402(self):

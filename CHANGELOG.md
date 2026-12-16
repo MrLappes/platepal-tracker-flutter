@@ -2,6 +2,19 @@
 
 Notable changes to PlatePal Tracker are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.17.0] - 2026-12-16
+
+### Added
+
+- PlatePal AI managed chat: $2.00 free usage per UTC month without an API key. The app registers an anonymous device token, shows remaining usage and reset date, and talks to the managed backend (`https://tracker.plate-pal.de/v1`).
+- AI settings screen with the free-tier card, live usage, plan/upgrade placeholder, and bring-your-own-key section kept as an option.
+- Managed backend (`ai_backend/`): stdlib Python OpenRouter proxy with SQLite device/usage ledger, budget reservation, model allowlist, usage API and model evaluation tools.
+- Default managed model is `google/gemini-3.5-flash-lite` (chosen from a two-stage Nutrition5k comparison for speed, ingredient accuracy and cost).
+
+### Changed
+
+- Chat welcome and conversation UI distinguish PlatePal AI from own-key chat and show clear budget/quota states.
+
 ## [1.16.1] - 2026-11-16
 
 ### Changed

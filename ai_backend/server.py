@@ -37,15 +37,15 @@ from urllib.parse import urlsplit
 LOG = logging.getLogger("platepal-tracker-ai")
 
 DEFAULT_MODELS = {
-    "default_model": "google/gemini-2.5-flash-lite",
+    "default_model": "google/gemini-3.5-flash-lite",
     "models": [
         {
-            "id": "google/gemini-2.5-flash-lite",
-            "label": "Gemini 2.5 Flash Lite",
+            "id": "google/gemini-3.5-flash-lite",
+            "label": "Gemini 3.5 Flash Lite",
             "tier": "cheap",
             "vision": True,
-            "fallback_prompt_usd_per_m": 0.10,
-            "fallback_completion_usd_per_m": 0.40,
+            "fallback_prompt_usd_per_m": 0.30,
+            "fallback_completion_usd_per_m": 2.50,
         }
     ],
 }
