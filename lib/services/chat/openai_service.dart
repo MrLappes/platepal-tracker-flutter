@@ -473,65 +473,39 @@ class OpenAIService {
     );
   }
 
-  /// Returns the managed device token, registering a new anonymous account if
-  /// none is stored yet.
+  /// Returns the signed-in PlatePal account session token.
+  ///
+  /// Managed AI now requires a PlatePal account; anonymous device registration
+  /// was retired. The app never sends a user's own API key to this backend.
   Future<String> ensureManagedToken({bool refresh = false}) async {
-    if (!refresh) {
-      final existing = await SecureKeyStore.readManagedToken();
-      if (existing != null && existing.isNotEmpty) return existing;
-    }
-    final response = await _post(
-      Uri.parse('$managedBaseUrl/register'),
-      {'Content-Type': 'application/json'},
-      jsonEncode({'client': 'platepal-tracker-flutter'}),
-      _managedRequestTimeout,
-    );
-    if (response.statusCode != 200) {
-      throw _httpFailure(response, '');
-    }
-    Object? token;
-    try {
-      token = jsonDecode(response.body)['token'];
-    } catch (_) {
-      token = null;
-    }
-    if (token is! String || token.isEmpty) {
+    final token = await SecureKeyStore.readAccountToken();
+    if (token == null || token.isEmpty) {
       throw const OpenAIServiceException(
-        OpenAIFailure.server,
-        statusCode: 200,
+        OpenAIFailure.auth,
+        statusCode: 401,
+        detail: 'Sign in to your PlatePal account to use PlatePal AI.',
       );
     }
-    await SecureKeyStore.writeManagedToken(token);
     return token;
   }
 
   Future<ManagedUsage> getManagedUsage() async {
-    var token = await ensureManagedToken();
-    for (var attempt = 0; attempt < 2; attempt++) {
-      final response = await _get(
-        Uri.parse('$managedBaseUrl/usage'),
-        {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
-        _managedRequestTimeout,
-      );
-      if (response.statusCode == 401 && attempt == 0) {
-        token = await ensureManagedToken(refresh: true);
-        continue;
-      }
-      if (response.statusCode != 200) {
-        throw _httpFailure(response, token);
-      }
-      try {
-        return ManagedUsage.fromJson(
-          jsonDecode(response.body) as Map<String, dynamic>,
-        );
-      } catch (_) {
-        throw const OpenAIServiceException(
-          OpenAIFailure.server,
-          statusCode: 200,
-        );
-      }
+    final token = await ensureManagedToken();
+    final response = await _get(
+      Uri.parse('$managedBaseUrl/usage'),
+      {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+      _managedRequestTimeout,
+    );
+    if (response.statusCode != 200) {
+      throw _httpFailure(response, token);
     }
-    throw const OpenAIServiceException(OpenAIFailure.auth, statusCode: 401);
+    try {
+      return ManagedUsage.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
+    } catch (_) {
+      throw const OpenAIServiceException(OpenAIFailure.server, statusCode: 200);
+    }
   }
 
   /// Registers/loads the managed account and marks PlatePal AI as active.
@@ -602,7 +576,10 @@ class OpenAIService {
   }
 
   Future<bool> isConfigured() async {
-    if (await getIsManagedMode()) return true;
+    if (await getIsManagedMode()) {
+      final token = await SecureKeyStore.readAccountToken();
+      return token != null && token.isNotEmpty;
+    }
     final apiKey = await _getApiKey();
     final isCompatibility = await getIsCompatibilityMode();
 

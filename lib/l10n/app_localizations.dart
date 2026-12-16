@@ -2218,7 +2218,7 @@ abstract class AppLocalizations {
   /// API key settings
   ///
   /// In en, this message translates to:
-  /// **'API Key Settings'**
+  /// **'AI Settings'**
   String get screensMenuApiKeySettings;
 
   /// Appearance settings section
@@ -2236,7 +2236,7 @@ abstract class AppLocalizations {
   /// Subtitle for API key settings
   ///
   /// In en, this message translates to:
-  /// **'Configure your OpenAI API key'**
+  /// **'PlatePal AI (\$2 free/month) or your own API key'**
   String get screensMenuConfigureApiKey;
 
   /// Contributors option
@@ -2410,7 +2410,7 @@ abstract class AppLocalizations {
   /// Effective date of the privacy policy
   ///
   /// In en, this message translates to:
-  /// **'Effective date: 2026-10-01'**
+  /// **'Effective date: 2026-12-16'**
   String get screensPrivacyEffectiveDate;
 
   /// Privacy policy overview heading
@@ -2422,7 +2422,7 @@ abstract class AppLocalizations {
   /// Privacy policy overview
   ///
   /// In en, this message translates to:
-  /// **'PlatePal Tracker is an offline-first nutrition tracker. We do not run servers for your app data or require an account, and the app has no analytics, advertising, or tracking SDKs. The optional network features below contact their providers when used.'**
+  /// **'PlatePal Tracker is an offline-first nutrition tracker. Local meals and your own API key need no account, and the app has no analytics, advertising, or tracking SDKs. Optional PlatePal accounts, managed AI and online dishes contact our backend only when you choose them; other network features contact their providers when used.'**
   String get screensPrivacyOverviewBody;
 
   /// Local storage section heading
@@ -2434,7 +2434,7 @@ abstract class AppLocalizations {
   /// Local storage and API key handling
   ///
   /// In en, this message translates to:
-  /// **'Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform\'s secure storage; legacy keys in SharedPreferences are migrated when possible.'**
+  /// **'Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform\'s secure storage and is never sent to our backend; legacy keys in SharedPreferences are migrated when possible. A PlatePal account session token is also kept in secure storage, and your account email is kept in app preferences.'**
   String get screensPrivacyStorageBody;
 
   /// Optional AI chat section heading
@@ -2443,11 +2443,23 @@ abstract class AppLocalizations {
   /// **'AI chat'**
   String get screensPrivacyAiTitle;
 
-  /// AI provider data sharing
+  /// Privacy policy section about optional AI chat modes
   ///
   /// In en, this message translates to:
-  /// **'AI chat is optional and requires your own API key. When used, your chat messages, attached images, and, when relevant, conversation history, your profile, meal logs or nutrition summaries, and saved dishes are sent to OpenAI or the OpenAI-compatible endpoint you configured. The key is sent to that provider for authentication. That provider handles this information under its own privacy policy; choose an endpoint you trust. We do not receive these requests.'**
+  /// **'AI chat has two optional modes. With your own API key, your key stays in platform secure storage and is sent only to the provider you configured; we do not receive those requests. With PlatePal AI, you sign in with a PlatePal account and requests go through our managed backend to its AI provider; we store your account email, monthly usage cost and request metadata, not your chat prompts. The AI provider handles message content under its own privacy policy.'**
   String get screensPrivacyAiBody;
+
+  /// Privacy policy section about accounts and online dishes
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal accounts and online dishes'**
+  String get screensPrivacyAccountTitle;
+
+  /// Privacy policy section about optional accounts and online dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you choose Save online; sharing sends the dish to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.'**
+  String get screensPrivacyAccountBody;
 
   /// Open Food Facts section heading
   ///
@@ -2518,7 +2530,7 @@ abstract class AppLocalizations {
   /// Reset, uninstall, and remaining copies
   ///
   /// In en, this message translates to:
-  /// **'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable.'**
+  /// **'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; remove online dishes in Online dishes and contact us to delete the account.'**
   String get screensPrivacyDeletionBody;
 
   /// Children's privacy section heading
@@ -2554,7 +2566,7 @@ abstract class AppLocalizations {
   /// How to contact the project about privacy
   ///
   /// In en, this message translates to:
-  /// **'For privacy questions, email mike.busam@plate-pal.de or open a GitHub issue at github.com/MrLappes/platepal-tracker-flutter/issues. We cannot access data kept only on your device; use the app and platform controls above to delete it.'**
+  /// **'For privacy questions, email mike.busam@plate-pal.de or open a GitHub issue at github.com/MrLappes/platepal-tracker-flutter/issues. We cannot access data kept only on your device; use the app and platform controls above to delete it. For account or online-dish deletion, contact us at the address above.'**
   String get screensPrivacyContactBody;
 
   /// Privacy policy menu subtitle
@@ -5439,7 +5451,7 @@ abstract class AppLocalizations {
   /// Failed chat message: the provider rejected the API key (401/403)
   ///
   /// In en, this message translates to:
-  /// **'Your API key was rejected. Check it in the API key settings.'**
+  /// **'Your API key was rejected, or you need to sign in to PlatePal AI. Check your settings.'**
   String get componentsChatMessageBubbleErrorAuth;
 
   /// Failed chat message: rate limit or quota reached (429)
@@ -6274,57 +6286,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter at most {max}'**
   String componentsModalsQuickAddTooLarge(String max);
+
+  /// Try PlatePal AI — $2 free per month
+  ///
   /// In en, this message translates to:
-  /// **'Try PlatePal AI — $2 free per month'**
+  /// **'Try PlatePal AI — \$2 free per month'**
   String get screensChatTryManagedAi;
+
+  /// No API key needed. Included free every month.
+  ///
   /// In en, this message translates to:
-  /// **'No API key needed. Included free every month.'**
+  /// **'Sign in with your PlatePal account. No API key needed; \$2 included every month.'**
   String get screensChatManagedAiSubtitle;
+
+  /// Couldn't activate PlatePal AI. Check your connection and try again.
+  ///
   /// In en, this message translates to:
   /// **'Couldn\'t activate PlatePal AI. Check your connection and try again.'**
   String get screensChatManagedAiActivateFailed;
+
+  /// PlatePal AI
+  ///
   /// In en, this message translates to:
   /// **'PlatePal AI'**
   String get screensSettingsManagedAiTitle;
+
+  /// $2 free / month
+  ///
   /// In en, this message translates to:
-  /// **'$2 free / month'**
+  /// **'\$2 free / month'**
   String get screensSettingsManagedAiFreeBadge;
+
+  /// Use AI without your own key: every device gets $2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.
+  ///
   /// In en, this message translates to:
-  /// **'Use AI without your own key: every device gets $2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.'**
+  /// **'Sign in to use AI without your own key: every PlatePal account gets \$2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.'**
   String get screensSettingsManagedAiDescription;
+
+  /// PlatePal AI is active
+  ///
   /// In en, this message translates to:
   /// **'PlatePal AI is active'**
   String get screensSettingsManagedAiActive;
+
+  /// Use PlatePal AI — $2/month free
+  ///
   /// In en, this message translates to:
-  /// **'Use PlatePal AI — $2/month free'**
+  /// **'Use PlatePal AI — \$2/month free'**
   String get screensSettingsManagedAiActivate;
+
+  /// Loading usage…
+  ///
   /// In en, this message translates to:
   /// **'Loading usage…'**
   String get screensSettingsManagedAiLoading;
-  /// In en, this message translates to a formatted status line.
+
+  /// No description provided for @screensSettingsManagedAiUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {limit} left this month'**
   String screensSettingsManagedAiUsage(String remaining, String limit);
 
-  /// In en, this message translates to a formatted status line.
+  /// No description provided for @screensSettingsManagedAiResets.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets {date}'**
   String screensSettingsManagedAiResets(String date);
 
-  /// In en, this message translates to a formatted status line.
+  /// No description provided for @screensSettingsManagedAiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model}'**
   String screensSettingsManagedAiModel(String model);
 
+  /// Refresh usage
+  ///
   /// In en, this message translates to:
   /// **'Refresh usage'**
   String get screensSettingsManagedAiRefresh;
+
+  /// PlatePal AI is not available right now. You can still use your own API key below.
+  ///
   /// In en, this message translates to:
   /// **'PlatePal AI is not available right now. You can still use your own API key below.'**
   String get screensSettingsManagedAiUnavailable;
+
+  /// Unlock more usage — coming soon
+  ///
   /// In en, this message translates to:
   /// **'Unlock more usage — coming soon'**
   String get screensSettingsManagedAiUpgrade;
+
+  /// More usage will be available as a monthly plan soon.
+  ///
   /// In en, this message translates to:
   /// **'More usage will be available as a monthly plan soon.'**
   String get screensSettingsManagedAiUpgradeNote;
+
+  /// This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month.
+  ///
   /// In en, this message translates to:
   /// **'This month\'s free PlatePal AI usage is used up. Add your own API key in settings or try again next month.'**
   String get componentsChatMessageBubbleErrorBudget;
+
+  /// Menu entry for account and cloud
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal account'**
+  String get screensMenuAccount;
+
+  /// Subtitle for the account menu entry
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, AI usage and online dishes'**
+  String get screensMenuAccountSubtitle;
+
+  /// Menu entry for optional online dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Online dishes'**
+  String get screensMenuCloudDishes;
+
+  /// Subtitle for the online dishes menu entry
+  ///
+  /// In en, this message translates to:
+  /// **'Save or share dishes online'**
+  String get screensMenuCloudDishesSubtitle;
+
+  /// Account screen title
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal account'**
+  String get screensAccountTitle;
+
+  /// Explanation of login and BYOK options
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use PlatePal AI and optional online dishes. Bring your own API key without an account — it is stored only on this device and never sent to our server.'**
+  String get screensAccountDescription;
+
+  /// Account email field
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get screensAccountEmail;
+
+  /// Account password field
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get screensAccountPassword;
+
+  /// Login button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get screensAccountLogin;
+
+  /// Register button
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get screensAccountRegister;
+
+  /// Switch to registration mode
+  ///
+  /// In en, this message translates to:
+  /// **'New to PlatePal? Create an account'**
+  String get screensAccountSwitchToRegister;
+
+  /// Switch to login mode
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get screensAccountSwitchToLogin;
+
+  /// Invalid email error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get screensAccountEmailInvalid;
+
+  /// Short password error
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters.'**
+  String get screensAccountPasswordTooShort;
+
+  /// Login failed error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in. Check your email and password.'**
+  String get screensAccountLoginFailed;
+
+  /// Registration failed error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the account. The email may already be registered.'**
+  String get screensAccountRegisterFailed;
+
+  /// Signed in account email
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String screensAccountLoggedInAs(String email);
+
+  /// Account plan label
+  ///
+  /// In en, this message translates to:
+  /// **'Plan: {plan}'**
+  String screensAccountPlan(String plan);
+
+  /// Sign out button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get screensAccountLogout;
+
+  /// Sign out confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of PlatePal on this device? Online dishes stay on the server; local data stays on this device.'**
+  String get screensAccountLogoutConfirm;
+
+  /// Refresh account status
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get screensAccountRefresh;
+
+  /// Link to online dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Online dishes'**
+  String get screensAccountCloudDishes;
+
+  /// Online dishes explanation
+  ///
+  /// In en, this message translates to:
+  /// **'Optionally back up dishes online or share them with another PlatePal account by email.'**
+  String get screensAccountCloudDishesSubtitle;
+
+  /// Account identity note
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal accounts use your email across the PlatePal apps. For PlatePal Tracker, this account is stored on our simple backend for now.'**
+  String get screensAccountTermsNote;
+
+  /// Online dishes screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Online dishes'**
+  String get screensCloudDishesTitle;
+
+  /// Online dishes privacy note
+  ///
+  /// In en, this message translates to:
+  /// **'Saving dishes online is optional. Shared dishes are matched to PlatePal accounts by email. Nothing is uploaded unless you choose it.'**
+  String get screensCloudDishesDescription;
+
+  /// Local dishes section
+  ///
+  /// In en, this message translates to:
+  /// **'Your dishes'**
+  String get screensCloudDishesYourDishes;
+
+  /// Shared dishes section
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with you'**
+  String get screensCloudDishesSharedWithYou;
+
+  /// No local dishes
+  ///
+  /// In en, this message translates to:
+  /// **'No dishes yet.'**
+  String get screensCloudDishesNoLocal;
+
+  /// No shared dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing shared with you yet.'**
+  String get screensCloudDishesNoShared;
+
+  /// Online save switch
+  ///
+  /// In en, this message translates to:
+  /// **'Saved online'**
+  String get screensCloudDishesSavedOnline;
+
+  /// Online save failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the dish online.'**
+  String get screensCloudDishesSaveFailed;
+
+  /// Online delete failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove the online copy.'**
+  String get screensCloudDishesRemoveFailed;
+
+  /// Share dish button
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get screensCloudDishesShare;
+
+  /// Share dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Share with a PlatePal account'**
+  String get screensCloudDishesShareTitle;
+
+  /// Share email field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get screensCloudDishesShareHint;
+
+  /// Confirm share button
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get screensCloudDishesShareAction;
+
+  /// List of shared emails
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with: {emails}'**
+  String screensCloudDishesSharedWith(String emails);
+
+  /// Remove share or dish
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get screensCloudDishesRemove;
+
+  /// Share update failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update sharing.'**
+  String get screensCloudDishesUnshareFailed;
+
+  /// Owner of a shared dish
+  ///
+  /// In en, this message translates to:
+  /// **'From {email}'**
+  String screensCloudDishesSharedBy(String email);
+
+  /// Import shared dish locally
+  ///
+  /// In en, this message translates to:
+  /// **'Save local copy'**
+  String get screensCloudDishesSaveLocalCopy;
+
+  /// Shared dish imported
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your dishes.'**
+  String get screensCloudDishesImported;
+
+  /// Shared dish import failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the local copy.'**
+  String get screensCloudDishesImportFailed;
+
+  /// Open account screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open account'**
+  String get screensCloudDishesOpenAccount;
+
+  /// Login required for online dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save or share dishes online.'**
+  String get screensCloudDishesLoginRequired;
+
+  /// Online dishes load failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load online dishes.'**
+  String get screensCloudDishesLoadFailed;
+
+  /// Managed AI requires login
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your PlatePal account to use the \$2 monthly free usage.'**
+  String get screensSettingsManagedAiLoginRequired;
+
+  /// Button to sign in for managed AI
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use PlatePal AI'**
+  String get screensSettingsManagedAiSignIn;
+
+  /// Signed in account label in AI settings
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String screensSettingsManagedAiSignedInAs(String email);
 }
 
 class _AppLocalizationsDelegate

@@ -79,6 +79,13 @@ class ServerTests(unittest.TestCase):
         except urllib.error.HTTPError as error:
             return error.code, json.loads(error.read().decode() or "{}")
 
+    def register_account(self, email="user@example.com", password="password123", ip=None):
+        headers = {"X-Forwarded-For": ip} if ip else None
+        status, body = self.req("POST", "/v1/auth/register",
+                               {"email": email, "password": password}, headers=headers)
+        self.assertEqual(status, 200, body)
+        return body["token"]
+
     def test_healthz(self):
         status, body = self.req("GET", "/healthz")
         self.assertEqual(status, 200)
@@ -86,13 +93,49 @@ class ServerTests(unittest.TestCase):
         self.assertTrue(body["openrouter_configured"])
         self.assertEqual(body["free_monthly_usd"], 2.0)
 
+    def test_register_login_me_logout(self):
+        status, reg = self.req("POST", "/v1/auth/register", {
+            "email": "Alice@Example.com", "password": "password123"})
+        self.assertEqual(status, 200)
+        self.assertTrue(reg["token"].startswith("pptr_"))
+        self.assertEqual(reg["account"]["email"], "alice@example.com")
+        self.assertEqual(reg["account"]["plan"], "free")
+        self.assertEqual(reg["usage"]["limit_usd"], 2.0)
+        self.assertEqual(reg["usage"]["remaining_usd"], 2.0)
+
+        status, login = self.req("POST", "/v1/auth/login", {
+            "email": "alice@example.com", "password": "password123"})
+        self.assertEqual(status, 200)
+        token = login["token"]
+        self.assertNotEqual(token, reg["token"])
+
+        status, me = self.req("GET", "/v1/auth/me", token=token)
+        self.assertEqual(status, 200)
+        self.assertEqual(me["account"]["email"], "alice@example.com")
+        self.assertEqual(me["usage"]["used_usd"], 0.0)
+
+        status, _ = self.req("POST", "/v1/auth/logout", {}, token=token)
+        self.assertEqual(status, 200)
+        status, body = self.req("GET", "/v1/auth/me", token=token)
+        self.assertEqual(status, 401)
+        self.assertEqual(body["error"]["code"], "platepal_invalid_token")
+
+        status, body = self.req("POST", "/v1/auth/register", {
+            "email": "alice@example.com", "password": "otherpass123"})
+        self.assertEqual(status, 409)
+        self.assertEqual(body["error"]["code"], "platepal_account_exists")
+        status, body = self.req("POST", "/v1/auth/login", {
+            "email": "alice@example.com", "password": "wrongpassword"})
+        self.assertEqual(status, 401)
+        self.assertEqual(body["error"]["code"], "platepal_invalid_credentials")
+
     def test_register_usage_and_budget_enforced(self):
-        status, reg = self.req("POST", "/v1/register", {})
+        status, reg = self.req("POST", "/v1/auth/register", {
+            "email": "budget@example.com", "password": "password123"})
         self.assertEqual(status, 200)
         token = reg["token"]
-        self.assertTrue(token.startswith("pptr_"))
-        self.assertEqual(reg["limit_usd"], 2.0)
-        self.assertEqual(reg["remaining_usd"], 2.0)
+        self.assertEqual(reg["usage"]["limit_usd"], 2.0)
+        self.assertEqual(reg["usage"]["remaining_usd"], 2.0)
 
         status, usage = self.req("GET", "/v1/usage", token=token)
         self.assertEqual(status, 200)
@@ -115,8 +158,7 @@ class ServerTests(unittest.TestCase):
 
     def test_budget_exhaustion_returns_402(self):
         self.app.free_usd = 0.0004
-        _, reg = self.req("POST", "/v1/register", {})
-        token = reg["token"]
+        token = self.register_account("budget2@example.com")
         status, _ = self.req("POST", "/v1/chat/completions", {
             "messages": [{"role": "user", "content": "one"}],
             "max_tokens": 100,
@@ -129,48 +171,123 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 402)
         self.assertEqual(body["error"]["code"], "platepal_budget_exhausted")
 
-    def test_rejects_unknown_model_and_missing_token(self):
+    def test_anonymous_registration_is_retired_and_chat_requires_login(self):
+        status, body = self.req("POST", "/v1/register", {})
+        self.assertEqual(status, 410)
+        self.assertEqual(body["error"]["code"], "platepal_login_required")
         status, body = self.req("POST", "/v1/chat/completions", {
             "messages": [{"role": "user", "content": "hi"}],
         })
         self.assertEqual(status, 401)
-        _, reg = self.req("POST", "/v1/register", {})
+        self.assertEqual(body["error"]["code"], "platepal_login_required")
+        token = self.register_account()
         status, body = self.req("POST", "/v1/chat/completions", {
             "model": "expensive/model",
             "messages": [{"role": "user", "content": "hi"}],
-        }, token=reg["token"])
+        }, token=token)
         self.assertEqual(status, 400)
         self.assertEqual(body["error"]["code"], "platepal_model_not_allowed")
 
     def test_unconfigured_key_returns_503(self):
         self.app.api_key = ""
-        _, reg = self.req("POST", "/v1/register", {})
+        token = self.register_account("nokey@example.com")
         status, body = self.req("POST", "/v1/chat/completions", {
             "messages": [{"role": "user", "content": "hi"}],
-        }, token=reg["token"])
+        }, token=token)
         self.assertEqual(status, 503)
         self.assertEqual(body["error"]["code"], "platepal_not_configured")
 
     def test_registration_rate_limit_per_ip(self):
         self.app.registration_daily_limit = 1
-        status, _ = self.req("POST", "/v1/register", {}, headers={"X-Forwarded-For": "1.2.3.4"})
+        status, _ = self.req("POST", "/v1/auth/register", {
+            "email": "one@example.com", "password": "password123"},
+            headers={"X-Forwarded-For": "1.2.3.4"})
         self.assertEqual(status, 200)
-        status, body = self.req("POST", "/v1/register", {}, headers={"X-Forwarded-For": "1.2.3.4"})
+        status, body = self.req("POST", "/v1/auth/register", {
+            "email": "two@example.com", "password": "password123"},
+            headers={"X-Forwarded-For": "1.2.3.4"})
         self.assertEqual(status, 429)
         self.assertEqual(body["error"]["code"], "platepal_registration_rate_limit")
-        status, _ = self.req("POST", "/v1/register", {}, headers={"X-Forwarded-For": "1.2.3.5"})
+        status, _ = self.req("POST", "/v1/auth/register", {
+            "email": "three@example.com", "password": "password123"},
+            headers={"X-Forwarded-For": "1.2.3.5"})
         self.assertEqual(status, 200)
 
     def test_upstream_error_cancels_reservation(self):
         self.fake.fail = True
-        _, reg = self.req("POST", "/v1/register", {})
+        token = self.register_account("upstream@example.com")
         status, body = self.req("POST", "/v1/chat/completions", {
             "messages": [{"role": "user", "content": "hi"}],
-        }, token=reg["token"])
+        }, token=token)
         self.assertEqual(status, 502)
-        _, usage = self.req("GET", "/v1/usage", token=reg["token"])
+        _, usage = self.req("GET", "/v1/usage", token=token)
         self.assertEqual(usage["used_usd"], 0.0)
         self.assertEqual(usage["request_count"], 0)
+
+    def test_cloud_dishes_optional_and_shared_by_email(self):
+        alice = self.register_account("alice@example.com")
+        bob = self.register_account("bob@example.com")
+        dish = {"id": "dish-1", "name": "Apple bowl", "servings": 1, "ingredients": []}
+
+        status, body = self.req("GET", "/v1/dishes", token=alice)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["dishes"], [])
+        self.assertEqual(body["shared_with_me"], [])
+
+        status, saved = self.req("PUT", "/v1/dishes/dish-1", {
+            "dish": dish, "shared_with": ["bob@example.com"]}, token=alice)
+        self.assertEqual(status, 200, saved)
+        self.assertEqual(saved["id"], "dish-1")
+        self.assertEqual(saved["shared_with"], ["bob@example.com"])
+
+        status, alice_list = self.req("GET", "/v1/dishes", token=alice)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(alice_list["dishes"]), 1)
+        self.assertEqual(alice_list["dishes"][0]["dish"]["name"], "Apple bowl")
+        self.assertEqual(alice_list["dishes"][0]["shared_with"], ["bob@example.com"])
+
+        status, bob_list = self.req("GET", "/v1/dishes", token=bob)
+        self.assertEqual(status, 200)
+        self.assertEqual(bob_list["dishes"], [])
+        self.assertEqual(len(bob_list["shared_with_me"]), 1)
+        self.assertEqual(bob_list["shared_with_me"][0]["owner_email"], "alice@example.com")
+        self.assertEqual(bob_list["shared_with_me"][0]["dish"]["name"], "Apple bowl")
+
+        status, body = self.req("POST", "/v1/dishes/dish-1/unshare", {
+            "email": "bob@example.com"}, token=alice)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["shared_with"], [])
+        _, bob_list = self.req("GET", "/v1/dishes", token=bob)
+        self.assertEqual(bob_list["shared_with_me"], [])
+
+        status, saved = self.req("PUT", "/v1/dishes/dish-1", {
+            "dish": dish, "shared_with": []}, token=alice)
+        self.assertEqual(status, 200)
+        status, body = self.req("POST", "/v1/dishes/dish-1/share", {
+            "email": "bob@example.com"}, token=alice)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["shared_with"], ["bob@example.com"])
+        status, body = self.req("POST", "/v1/dishes/dish-1/share", {
+            "email": "alice@example.com"}, token=alice)
+        self.assertEqual(status, 400)
+
+        status, body = self.req("DELETE", "/v1/dishes/dish-1", token=alice)
+        self.assertEqual(status, 200)
+        _, bob_list = self.req("GET", "/v1/dishes", token=bob)
+        self.assertEqual(bob_list["shared_with_me"], [])
+
+    def test_dishes_reject_credentials_and_need_login(self):
+        token = self.register_account("creds@example.com")
+        dish = {"id": "dish-1", "name": "Test", "api_key": "sk-test"}
+        status, body = self.req("PUT", "/v1/dishes/dish-1", {"dish": dish}, token=token)
+        self.assertEqual(status, 400)
+        self.assertEqual(body["error"]["code"], "platepal_sensitive_field")
+        status, body = self.req("PUT", "/v1/dishes/dish-1", {
+            "dish": {"id": "dish-1", "name": "Test"}})
+        self.assertEqual(status, 401)
+        self.assertEqual(body["error"]["code"], "platepal_login_required")
+        status, body = self.req("GET", "/v1/dishes")
+        self.assertEqual(status, 401)
 
     def test_models_lists_default(self):
         status, body = self.req("GET", "/v1/models")

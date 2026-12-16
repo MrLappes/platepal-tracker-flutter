@@ -286,14 +286,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             if (!mounted) return;
                             setState(() => _isActivatingManagedAi = false);
                             if (error != null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    localizations
-                                        .screensChatManagedAiActivateFailed,
-                                  ),
-                                ),
-                              );
+                              await context.push('/settings/account');
+                              if (!mounted) return;
+                              await _chatProvider.refreshApiKeyConfiguration();
+                              return;
                             }
                           },
                   icon:

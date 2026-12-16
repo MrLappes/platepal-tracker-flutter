@@ -3,11 +3,14 @@
 
 A small OpenAI-compatible proxy for the PlatePal Tracker app:
 
-* issues anonymous device tokens (``POST /v1/register``)
-* gives every device a free monthly budget (default 2.00 USD) tracked in SQLite
+* email/password accounts (``POST /v1/auth/register``, ``/v1/auth/login``) for
+  managed PlatePal AI; free monthly usage is tracked per account in SQLite
+* optional cloud dishes (``GET/PUT/DELETE /v1/dishes``) and email-based sharing
+  (``POST /v1/dishes/<id>/share``); nothing is stored unless the app opts in
 * proxies ``POST /v1/chat/completions`` to OpenRouter with the server-side key
-* exposes ``GET /v1/usage`` and ``GET /v1/models`` to the app
+* exposes ``GET /v1/auth/me``, ``GET /v1/usage`` and ``GET /v1/models``
 * computes spend from OpenRouter's model prices, or its reported usage cost
+* never receives or stores a user's own (BYOK) API key
 
 Only the Python standard library is required. The service is designed to run
 behind Caddy on loopback (``127.0.0.1:8092``) as the ``lappy`` user.
@@ -16,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import http.client
 import json
 import logging
@@ -32,7 +36,7 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Iterable
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 LOG = logging.getLogger("platepal-tracker-ai")
 
@@ -52,6 +56,57 @@ DEFAULT_MODELS = {
 
 TOKEN_PREFIX = "pptr_"
 TOKEN_RE = re.compile(r"^pptr_[A-Za-z0-9_-]{20,128}$")
+EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$")
+DISH_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+PASSWORD_ITERATIONS = 120_000
+SENSITIVE_DISH_KEYS = {
+    "api_key", "apikey", "openai_api_key", "openaiapikey",
+    "password", "token", "authorization", "secret",
+}
+
+
+def normalize_email(value: Any) -> str:
+    email = str(value or "").strip().lower()
+    if not email or len(email) > 254 or not EMAIL_RE.match(email):
+        raise APIError(400, "Enter a valid email address.", "platepal_invalid_email")
+    return email
+
+
+def validate_password(value: Any) -> str:
+    password = str(value or "")
+    if len(password) < 8 or len(password) > 200:
+        raise APIError(400, "Password must be 8 to 200 characters.", "platepal_invalid_password")
+    return password
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PASSWORD_ITERATIONS)
+    return f"pbkdf2_sha256${PASSWORD_ITERATIONS}${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str | None) -> bool:
+    try:
+        scheme, iterations, salt_hex, digest_hex = str(stored or "").split("$", 3)
+        if scheme != "pbkdf2_sha256":
+            return False
+        digest = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iterations))
+        return hmac.compare_digest(digest.hex(), digest_hex)
+    except (TypeError, ValueError):
+        return False
+
+
+def _has_sensitive_key(value: Any) -> bool:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if str(key).strip().lower() in SENSITIVE_DISH_KEYS:
+                return True
+            if _has_sensitive_key(item):
+                return True
+    elif isinstance(value, list):
+        return any(_has_sensitive_key(item) for item in value)
+    return False
 ALLOWED_REQUEST_FIELDS = {
     "messages",
     "temperature",
@@ -398,8 +453,48 @@ class TrackerAIApp:
                     ON requests(user_id, month, status);
                 CREATE INDEX IF NOT EXISTS idx_users_ip_created
                     ON users(ip_hash, created_at);
+                CREATE TABLE IF NOT EXISTS auth_sessions (
+                    token_hash TEXT PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    created_at TEXT NOT NULL,
+                    last_seen_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_auth_sessions_user
+                    ON auth_sessions(user_id);
+                CREATE TABLE IF NOT EXISTS cloud_dishes (
+                    owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    dish_id TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (owner_id, dish_id)
+                );
+                CREATE TABLE IF NOT EXISTS dish_shares (
+                    owner_id INTEGER NOT NULL,
+                    dish_id TEXT NOT NULL,
+                    recipient_email TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY (owner_id, dish_id, recipient_email),
+                    FOREIGN KEY (owner_id, dish_id)
+                        REFERENCES cloud_dishes(owner_id, dish_id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_dish_shares_recipient
+                    ON dish_shares(recipient_email);
                 """
             )
+            for name, ddl in (
+                ("email", "TEXT"),
+                ("password_hash", "TEXT"),
+                ("plan", "TEXT NOT NULL DEFAULT 'free'"),
+            ):
+                try:
+                    conn.execute(f"ALTER TABLE users ADD COLUMN {name} {ddl}")
+                except sqlite3.OperationalError:
+                    pass
+            conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email "
+                "ON users(email) WHERE email IS NOT NULL"
+            )
+            conn.commit()
 
     # -- tokens & accounts ------------------------------------------------
     @staticmethod
@@ -410,43 +505,279 @@ class TrackerAIApp:
         return hashlib.sha256(("platepal-tracker-ai:" + ip).encode("utf-8")).hexdigest()[:32]
 
     def register(self, ip: str) -> dict:
-        now = self.clock()
-        ip_hash = self._ip_hash(ip)
-        cutoff = iso(now - timedelta(days=1))
+        raise APIError(
+            410,
+            "Anonymous AI accounts are retired. Sign in with a PlatePal account.",
+            "platepal_login_required",
+            "invalid_request_error",
+        )
+
+    def _create_session(self, conn: sqlite3.Connection, user_id: int, now: datetime) -> str:
+        token = TOKEN_PREFIX + secrets.token_urlsafe(24)
+        conn.execute(
+            "INSERT INTO auth_sessions(token_hash, user_id, created_at, last_seen_at) "
+            "VALUES (?,?,?,?)",
+            (self.token_hash(token), user_id, iso(now), iso(now)))
+        return token
+
+    def _account_for_token(self, token: str | None, touch: bool = False) -> sqlite3.Row:
+        if not token or not TOKEN_RE.match(token):
+            raise APIError(401, "Sign in to use PlatePal AI.", "platepal_login_required",
+                           "authentication_error")
+        token_hash = self.token_hash(token)
+        now = iso(self.clock())
         with self.db_lock, self._connect() as conn:
-            if self.registration_daily_limit > 0:
-                count = conn.execute(
-                    "SELECT COUNT(*) FROM users WHERE ip_hash=? AND created_at>=?",
-                    (ip_hash, cutoff)).fetchone()[0]
-                if count >= self.registration_daily_limit:
-                    raise APIError(429, "Too many new AI accounts from this network. Try again later.",
-                                   "platepal_registration_rate_limit", "rate_limit_error")
-            token = TOKEN_PREFIX + secrets.token_urlsafe(24)
-            conn.execute(
-                "INSERT INTO users(token_hash, created_at, ip_hash) VALUES (?,?,?)",
-                (self.token_hash(token), iso(now), ip_hash))
-            conn.commit()
-        return {
-            "token": token,
-            "month": month_key(now),
-            "limit_usd": round(self.free_usd, 2),
-            "used_usd": 0.0,
-            "remaining_usd": round(self.free_usd, 2),
-            "resets_at": next_reset(now),
-            "default_model": self.default_model,
-            "service_available": bool(self.api_key),
-        }
+            row = conn.execute(
+                "SELECT u.* FROM auth_sessions s JOIN users u ON u.id = s.user_id "
+                "WHERE s.token_hash=?",
+                (token_hash,)).fetchone()
+            if row:
+                if touch:
+                    conn.execute("UPDATE auth_sessions SET last_seen_at=? WHERE token_hash=?",
+                                 (now, token_hash))
+                    conn.commit()
+                return row
+            legacy = conn.execute(
+                "SELECT 1 FROM users WHERE token_hash=?", (token_hash,)).fetchone()
+        if legacy:
+            raise APIError(401, "Sign in to use PlatePal AI.", "platepal_login_required",
+                           "authentication_error")
+        raise APIError(401, "Your session expired. Sign in again.", "platepal_invalid_token",
+                       "authentication_error")
 
     def _user_for_token(self, token: str | None) -> sqlite3.Row:
-        if not token or not TOKEN_RE.match(token):
-            raise APIError(401, "Missing or invalid device token.", "platepal_invalid_token", "authentication_error")
+        return self._account_for_token(token, touch=True)
+
+    def _account_data(self, user: sqlite3.Row) -> dict:
+        return {
+            "email": user["email"],
+            "plan": user["plan"] or "free",
+            "created_at": user["created_at"],
+        }
+
+    def _auth_payload(self, user: sqlite3.Row, token: str) -> dict:
+        return {
+            "token": token,
+            "account": self._account_data(user),
+            "usage": self._usage_payload(user),
+        }
+
+    def _check_registration_limit(self, conn: sqlite3.Connection, ip_hash: str, now: datetime) -> None:
+        if self.registration_daily_limit <= 0:
+            return
+        cutoff = iso(now - timedelta(days=1))
+        count = conn.execute(
+            "SELECT COUNT(*) FROM users WHERE ip_hash=? AND created_at>=?",
+            (ip_hash, cutoff)).fetchone()[0]
+        if count >= self.registration_daily_limit:
+            raise APIError(429, "Too many new accounts from this network. Try again later.",
+                           "platepal_registration_rate_limit", "rate_limit_error")
+
+    def auth_register(self, body: Any, ip: str) -> dict:
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        email = normalize_email(body.get("email"))
+        password_hash = hash_password(validate_password(body.get("password")))
+        now = self.clock()
+        ip_hash = self._ip_hash(ip)
         with self.db_lock, self._connect() as conn:
-            row = conn.execute("SELECT * FROM users WHERE token_hash=?",
-                               (self.token_hash(token),)).fetchone()
-        if not row:
-            raise APIError(401, "Unknown device token. Register a new account.", "platepal_invalid_token",
-                           "authentication_error")
-        return row
+            existing = conn.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()
+            if existing:
+                raise APIError(409, "An account with this email already exists.",
+                               "platepal_account_exists", "invalid_request_error")
+            self._check_registration_limit(conn, ip_hash, now)
+            cursor = conn.execute(
+                "INSERT INTO users(token_hash, created_at, ip_hash, email, password_hash, plan) "
+                "VALUES (?,?,?,?,?,?)",
+                ("account:" + secrets.token_hex(16), iso(now), ip_hash, email,
+                 password_hash, "free"))
+            user_id = cursor.lastrowid
+            token = self._create_session(conn, int(user_id), now)
+            conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        return self._auth_payload(user, token)
+
+    def auth_login(self, body: Any) -> dict:
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        email = str(body.get("email") or "").strip().lower()
+        password = str(body.get("password") or "")
+        now = self.clock()
+        with self.db_lock, self._connect() as conn:
+            user = conn.execute(
+                "SELECT * FROM users WHERE email=? AND password_hash IS NOT NULL",
+                (email,)).fetchone()
+            if not user or not verify_password(password, user["password_hash"]):
+                raise APIError(401, "Wrong email or password.", "platepal_invalid_credentials",
+                               "authentication_error")
+            token = self._create_session(conn, int(user["id"]), now)
+            conn.commit()
+        return self._auth_payload(user, token)
+
+    def auth_logout(self, token: str | None) -> dict:
+        if token and TOKEN_RE.match(token):
+            with self.db_lock, self._connect() as conn:
+                conn.execute("DELETE FROM auth_sessions WHERE token_hash=?",
+                             (self.token_hash(token),))
+                conn.commit()
+        return {"ok": True}
+
+    def auth_me(self, token: str | None) -> dict:
+        user = self._account_for_token(token, touch=True)
+        return {"account": self._account_data(user), "usage": self._usage_payload(user)}
+
+    # -- cloud dishes -----------------------------------------------------
+    @staticmethod
+    def _validate_dish_id(dish_id: Any) -> str:
+        value = str(dish_id or "").strip()
+        if not DISH_ID_RE.match(value):
+            raise APIError(400, "Invalid dish id.", "platepal_invalid_dish_id")
+        return value
+
+    def _validate_shared_emails(self, value: Any) -> list[str]:
+        if value is None:
+            return []
+        if not isinstance(value, list) or len(value) > 50:
+            raise APIError(400, "shared_with must be a list of up to 50 emails.",
+                           "platepal_invalid_share_list")
+        result: list[str] = []
+        for item in value:
+            email = normalize_email(item)
+            if email not in result:
+                result.append(email)
+        return result
+
+    def _dish_record(self, row: sqlite3.Row, shares: list[str], shared: bool = False) -> dict:
+        try:
+            payload = json.loads(row["payload"])
+        except (TypeError, ValueError):
+            payload = {}
+        record = {
+            "id": row["dish_id"],
+            "dish": payload,
+            "updated_at": row["updated_at"],
+            "shared_with": shares,
+            "owner_email": row["owner_email"] if shared else None,
+        }
+        if shared:
+            record["shared_with_me"] = True
+        return record
+
+    def _shares_for(self, conn: sqlite3.Connection, owner_id: int, dish_id: str) -> list[str]:
+        rows = conn.execute(
+            "SELECT recipient_email FROM dish_shares WHERE owner_id=? AND dish_id=? "
+            "ORDER BY recipient_email",
+            (owner_id, dish_id)).fetchall()
+        return [row["recipient_email"] for row in rows]
+
+    def cloud_list_dishes(self, token: str | None) -> dict:
+        user = self._account_for_token(token, touch=True)
+        conn = self._connect()
+        try:
+            own_rows = conn.execute(
+                "SELECT d.*, u.email AS owner_email FROM cloud_dishes d "
+                "JOIN users u ON u.id = d.owner_id WHERE d.owner_id=? "
+                "ORDER BY d.updated_at DESC", (user["id"],)).fetchall()
+            own = [self._dish_record(row, self._shares_for(conn, int(user["id"]), row["dish_id"]))
+                   for row in own_rows]
+            shared_rows = conn.execute(
+                "SELECT d.*, u.email AS owner_email FROM dish_shares s "
+                "JOIN cloud_dishes d ON d.owner_id=s.owner_id AND d.dish_id=s.dish_id "
+                "JOIN users u ON u.id=d.owner_id "
+                "WHERE s.recipient_email=? AND d.owner_id<>? "
+                "ORDER BY d.updated_at DESC",
+                (user["email"], user["id"])).fetchall()
+            shared = [self._dish_record(row, [], shared=True) for row in shared_rows]
+        finally:
+            conn.close()
+        return {"account": self._account_data(user), "dishes": own, "shared_with_me": shared}
+
+    def _owned_dish_row(self, conn: sqlite3.Connection, owner_id: int, dish_id: str) -> sqlite3.Row | None:
+        return conn.execute(
+            "SELECT d.*, u.email AS owner_email FROM cloud_dishes d "
+            "JOIN users u ON u.id=d.owner_id WHERE d.owner_id=? AND d.dish_id=?",
+            (owner_id, dish_id)).fetchone()
+
+    def cloud_put_dish(self, token: str | None, dish_id: str, body: Any) -> dict:
+        user = self._account_for_token(token, touch=True)
+        dish_id = self._validate_dish_id(dish_id)
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        dish = body.get("dish")
+        if not isinstance(dish, dict):
+            raise APIError(400, "dish must be a JSON object.", "platepal_bad_request")
+        if _has_sensitive_key(dish):
+            raise APIError(400, "Dishes cannot contain API keys or credentials.",
+                           "platepal_sensitive_field")
+        if "id" in dish and str(dish.get("id")) != dish_id:
+            raise APIError(400, "Dish id does not match the URL.", "platepal_invalid_dish_id")
+        dish = dict(dish)
+        dish["id"] = dish_id
+        if not isinstance(dish.get("name"), str) or not dish["name"].strip():
+            raise APIError(400, "Dish needs a name.", "platepal_bad_request")
+        payload = json.dumps(dish, ensure_ascii=False, separators=(",", ":"))
+        if len(payload.encode("utf-8")) > 500_000:
+            raise APIError(413, "Dish is too large to save online.", "platepal_dish_too_large")
+        shared_with = None
+        if "shared_with" in body:
+            shared_with = self._validate_shared_emails(body.get("shared_with"))
+        now = iso(self.clock())
+        with self.db_lock, self._connect() as conn:
+            conn.execute(
+                "INSERT INTO cloud_dishes(owner_id, dish_id, payload, updated_at) "
+                "VALUES (?,?,?,?) ON CONFLICT(owner_id, dish_id) DO UPDATE SET "
+                "payload=excluded.payload, updated_at=excluded.updated_at",
+                (user["id"], dish_id, payload, now))
+            if shared_with is not None:
+                conn.execute("DELETE FROM dish_shares WHERE owner_id=? AND dish_id=?",
+                             (user["id"], dish_id))
+                for email in shared_with:
+                    if email != (user["email"] or ""):
+                        conn.execute(
+                            "INSERT OR IGNORE INTO dish_shares(owner_id, dish_id, recipient_email, created_at) "
+                            "VALUES (?,?,?,?)", (user["id"], dish_id, email, now))
+            conn.commit()
+            row = self._owned_dish_row(conn, int(user["id"]), dish_id)
+            shares = self._shares_for(conn, int(user["id"]), dish_id)
+        return self._dish_record(row, shares)
+
+    def cloud_delete_dish(self, token: str | None, dish_id: str) -> dict:
+        user = self._account_for_token(token, touch=True)
+        dish_id = self._validate_dish_id(dish_id)
+        with self.db_lock, self._connect() as conn:
+            conn.execute("DELETE FROM cloud_dishes WHERE owner_id=? AND dish_id=?",
+                         (user["id"], dish_id))
+            conn.commit()
+        return {"ok": True}
+
+    def cloud_share_dish(self, token: str | None, dish_id: str, body: Any, share: bool) -> dict:
+        user = self._account_for_token(token, touch=True)
+        dish_id = self._validate_dish_id(dish_id)
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        email = normalize_email(body.get("email"))
+        now = iso(self.clock())
+        with self.db_lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT 1 FROM cloud_dishes WHERE owner_id=? AND dish_id=?",
+                (user["id"], dish_id)).fetchone()
+            if not row:
+                raise APIError(404, "Save the dish online before sharing it.",
+                               "platepal_dish_not_found")
+            if share:
+                if email == (user["email"] or ""):
+                    raise APIError(400, "You cannot share a dish with your own email.",
+                                   "platepal_bad_request")
+                conn.execute(
+                    "INSERT OR IGNORE INTO dish_shares(owner_id, dish_id, recipient_email, created_at) "
+                    "VALUES (?,?,?,?)", (user["id"], dish_id, email, now))
+            else:
+                conn.execute(
+                    "DELETE FROM dish_shares WHERE owner_id=? AND dish_id=? AND recipient_email=?",
+                    (user["id"], dish_id, email))
+            conn.commit()
+            shares = self._shares_for(conn, int(user["id"]), dish_id)
+        return {"id": dish_id, "shared_with": shares}
 
     # -- usage ------------------------------------------------------------
     def _month_usage(self, conn: sqlite3.Connection, user_id: int, month: str) -> tuple[float, int]:
@@ -456,8 +787,7 @@ class TrackerAIApp:
             (user_id, month)).fetchone()
         return float(row["cost"]), int(row["count"])
 
-    def usage(self, token: str | None) -> dict:
-        user = self._user_for_token(token)
+    def _usage_payload(self, user: sqlite3.Row) -> dict:
         now = self.clock()
         month = month_key(now)
         with self.db_lock, self._connect() as conn:
@@ -471,9 +801,14 @@ class TrackerAIApp:
             "resets_at": next_reset(now),
             "default_model": self.default_model,
             "service_available": bool(self.api_key),
-            "free_tier": True,
+            "free_tier": (user["plan"] or "free") == "free",
+            "plan": user["plan"] or "free",
             "upgrade_available": False,
         }
+
+    def usage(self, token: str | None) -> dict:
+        user = self._account_for_token(token, touch=True)
+        return self._usage_payload(user)
 
     def models_payload(self) -> dict:
         data = []
@@ -761,7 +1096,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
         for key, value in headers.items():
             self.send_header(key, value)
         self.end_headers()
@@ -833,6 +1168,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/usage":
                 self._json(200, self.app.usage(self._bearer()))
                 return
+            if path == "/v1/auth/me":
+                self._json(200, self.app.auth_me(self._bearer()))
+                return
+            if path == "/v1/dishes":
+                self._json(200, self.app.cloud_list_dishes(self._bearer()))
+                return
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:
             self._error(error)
@@ -847,10 +1188,24 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             if path == "/v1/register":
-                body = self._read_json()
-                if body is not None and not isinstance(body, dict):
-                    raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+                self._read_json()
                 self._json(200, self.app.register(self._client_ip()))
+                return
+            if path == "/v1/auth/register":
+                self._json(200, self.app.auth_register(self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/auth/login":
+                self._json(200, self.app.auth_login(self._read_json()))
+                return
+            if path == "/v1/auth/logout":
+                self._json(200, self.app.auth_logout(self._bearer()))
+                return
+            match = re.fullmatch(r"/v1/dishes/([^/]+)/(share|unshare)", path)
+            if match:
+                dish_id = unquote(match.group(1))
+                self._json(200, self.app.cloud_share_dish(
+                    self._bearer(), dish_id, self._read_json(),
+                    share=match.group(2) == "share"))
                 return
             if path == "/v1/chat/completions":
                 body = self._read_json()
@@ -883,6 +1238,37 @@ class Handler(BaseHTTPRequestHandler):
             self._error(error)
         except Exception:
             LOG.exception("POST %s failed", self.path)
+            self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
+
+    def do_PUT(self) -> None:
+        try:
+            path = urlsplit(self.path).path
+            match = re.fullmatch(r"/v1/dishes/([^/]+)", path)
+            if match:
+                dish_id = unquote(match.group(1))
+                self._json(200, self.app.cloud_put_dish(
+                    self._bearer(), dish_id, self._read_json()))
+                return
+            raise APIError(404, "Not found.", "platepal_not_found")
+        except APIError as error:
+            self._error(error)
+        except Exception:
+            LOG.exception("PUT %s failed", self.path)
+            self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
+
+    def do_DELETE(self) -> None:
+        try:
+            path = urlsplit(self.path).path
+            match = re.fullmatch(r"/v1/dishes/([^/]+)", path)
+            if match:
+                dish_id = unquote(match.group(1))
+                self._json(200, self.app.cloud_delete_dish(self._bearer(), dish_id))
+                return
+            raise APIError(404, "Not found.", "platepal_not_found")
+        except APIError as error:
+            self._error(error)
+        except Exception:
+            LOG.exception("DELETE %s failed", self.path)
             self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
 
 

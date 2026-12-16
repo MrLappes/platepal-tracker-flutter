@@ -1280,7 +1280,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screensMenuChatAgentOptions => 'Opciones de Agente de Chat';
 
   @override
-  String get screensMenuConfigureApiKey => 'PlatePal AI (2 \$ gratis/mes) o tu propia clave de API';
+  String get screensMenuConfigureApiKey =>
+      'PlatePal AI (2 \$ gratis/mes) o tu propia clave de API';
 
   @override
   String get screensMenuContributors => 'Contribuidores';
@@ -1371,28 +1372,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyEffectiveDate =>
-      'Fecha de entrada en vigor: 2026-10-01';
+      'Fecha de entrada en vigor: 2026-12-16';
 
   @override
   String get screensPrivacyOverviewTitle => 'En resumen';
 
   @override
   String get screensPrivacyOverviewBody =>
-      'PlatePal Tracker es una aplicación de seguimiento nutricional que funciona principalmente sin conexión. No operamos servidores para tus datos ni exigimos una cuenta, y la aplicación no incluye herramientas de análisis, publicidad ni rastreo. Las funciones de red opcionales que se describen a continuación contactan con sus proveedores cuando las usas.';
+      'PlatePal Tracker es una aplicación de seguimiento nutricional que funciona principalmente sin conexión. Las comidas locales y tu propia clave API no necesitan cuenta, y la aplicación no incluye herramientas de análisis, publicidad ni rastreo. Las cuentas PlatePal opcionales, la IA gestionada y los platos en línea contactan con nuestro backend solo cuando los usas; las demás funciones de red contactan con sus proveedores cuando las usas.';
 
   @override
   String get screensPrivacyStorageTitle => 'Datos en tu dispositivo';
 
   @override
   String get screensPrivacyStorageBody =>
-      'Los platos, registros de comidas, datos de perfil (incluidas las medidas corporales), objetivos, historial del chat y ajustes se guardan en tu dispositivo mediante SQLite o SharedPreferences. Las fotos de alimentos guardadas también pueden conservarse en el almacenamiento de la aplicación. La clave API que introduces se guarda en el almacenamiento seguro del sistema; las claves antiguas de SharedPreferences se migran cuando es posible.';
+      'Los platos, registros de comidas, datos de perfil (incluidas las medidas corporales), objetivos, historial del chat y ajustes se guardan en tu dispositivo mediante SQLite o SharedPreferences. Las fotos de alimentos guardadas también pueden conservarse en el almacenamiento de la aplicación. La clave API que introduces se guarda en el almacenamiento seguro del sistema y nunca se envía a nuestro backend; las claves antiguas de SharedPreferences se migran cuando es posible. El token de sesión de la cuenta PlatePal también se guarda en el almacenamiento seguro, y el correo de la cuenta en las preferencias de la aplicación.';
 
   @override
   String get screensPrivacyAiTitle => 'Chat con IA';
 
   @override
   String get screensPrivacyAiBody =>
-      'El chat con IA es opcional y requiere tu propia clave API. Al usarlo, tus mensajes, imágenes adjuntas y, cuando corresponde, el historial de la conversación, tu perfil, registros de comidas o resúmenes nutricionales y platos guardados se envían a OpenAI o al servicio compatible con OpenAI que hayas configurado. La clave se envía a ese proveedor para autenticarte. Ese proveedor trata la información según su propia política de privacidad; elige uno en quien confíes. Nosotros no recibimos esas solicitudes.';
+      'El chat con IA tiene dos modos opcionales. Con tu propia clave API, la clave permanece en el almacenamiento seguro del sistema y solo se envía al proveedor que configures; nosotros no recibimos esas solicitudes. Con PlatePal AI, inicias sesión con una cuenta PlatePal y las solicitudes pasan por nuestro backend gestionado hasta su proveedor de IA; guardamos el correo de tu cuenta, el coste mensual de uso y metadatos de la solicitud, no los mensajes del chat. El proveedor de IA trata el contenido según su propia política de privacidad.';
+
+  @override
+  String get screensPrivacyAccountTitle => 'Cuentas PlatePal y platos en línea';
+
+  @override
+  String get screensPrivacyAccountBody =>
+      'Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando eliges Guardar en línea; al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes eliminar platos en línea en la aplicación y solicitar la eliminación de la cuenta mediante la dirección de contacto de abajo.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1434,7 +1442,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyDeletionBody =>
-      'En Perfil, Restablecer la aplicación elimina la base de datos SQLite, SharedPreferences y la clave API guardada en este dispositivo. Desinstalarla elimina los datos privados de la aplicación. Restablecerla no elimina las imágenes guardadas, archivos exportados o copias previas a una importación, copias compartidas en otros lugares, registros ya escritos en Health Connect o Apple Health ni copias del sistema; bórralos por separado cuando corresponda.';
+      'En Perfil, Restablecer la aplicación elimina la base de datos SQLite, SharedPreferences y la clave API guardada en este dispositivo. Desinstalarla elimina los datos privados de la aplicación. Restablecerla no elimina las imágenes guardadas, archivos exportados o copias previas a una importación, copias compartidas en otros lugares, registros ya escritos en Health Connect o Apple Health ni copias del sistema; bórralos por separado cuando corresponda. Tampoco elimina tu cuenta PlatePal, los platos en línea guardados en nuestro servidor ni el historial de uso de IA; elimina los platos en línea en Platos en línea y contáctanos para eliminar la cuenta.';
 
   @override
   String get screensPrivacyChildrenTitle => 'Menores';
@@ -1455,7 +1463,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyContactBody =>
-      'Si tienes preguntas sobre privacidad, escribe a mike.busam@plate-pal.de o abre una incidencia en github.com/MrLappes/platepal-tracker-flutter/issues. No podemos acceder a los datos almacenados únicamente en tu dispositivo; usa los controles de la aplicación y del sistema descritos arriba para eliminarlos.';
+      'Si tienes preguntas sobre privacidad, escribe a mike.busam@plate-pal.de o abre una incidencia en github.com/MrLappes/platepal-tracker-flutter/issues. No podemos acceder a los datos almacenados únicamente en tu dispositivo; usa los controles de la aplicación y del sistema descritos arriba para eliminarlos. Para eliminar tu cuenta o platos en línea, contáctanos en la dirección anterior.';
 
   @override
   String get screensPrivacyMenuSubtitle =>
@@ -3358,7 +3366,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get componentsChatMessageBubbleErrorAuth =>
-      'Tu clave de API fue rechazada. Revísala en los ajustes de la clave de API.';
+      'Tu clave de API fue rechazada o necesitas iniciar sesión en PlatePal AI. Revisa tus ajustes.';
 
   @override
   String get componentsChatMessageBubbleErrorRateLimit =>
@@ -3894,14 +3902,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String componentsModalsQuickAddTooLarge(String max) {
     return 'Introduce como máximo $max';
   }
-  @override
-  String get screensChatTryManagedAi => 'Probar PlatePal AI: 2 \$ gratis al mes';
 
   @override
-  String get screensChatManagedAiSubtitle => 'No hace falta clave de API. Incluido gratis cada mes.';
+  String get screensChatTryManagedAi =>
+      'Probar PlatePal AI: 2 \$ gratis al mes';
 
   @override
-  String get screensChatManagedAiActivateFailed => 'No se pudo activar PlatePal AI. Comprueba tu conexión e inténtalo de nuevo.';
+  String get screensChatManagedAiSubtitle =>
+      'Inicia sesión con tu cuenta PlatePal. Sin clave de API; 2 \$ incluidos cada mes.';
+
+  @override
+  String get screensChatManagedAiActivateFailed =>
+      'No se pudo activar PlatePal AI. Comprueba tu conexión e inténtalo de nuevo.';
 
   @override
   String get screensSettingsManagedAiTitle => 'PlatePal AI';
@@ -3910,45 +3922,232 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screensSettingsManagedAiFreeBadge => '2 \$ gratis / mes';
 
   @override
-  String get screensSettingsManagedAiDescription => 'Usa IA sin clave propia: cada dispositivo recibe 2 \$ de uso gratis al mes. Cuando se agote, usa tu propia clave de API abajo o espera al próximo mes.';
+  String get screensSettingsManagedAiDescription =>
+      'Inicia sesión para usar IA sin clave propia: cada cuenta PlatePal recibe 2 \$ de uso gratis al mes. Cuando se agote, usa tu propia clave de API abajo o espera al próximo mes.';
 
   @override
   String get screensSettingsManagedAiActive => 'PlatePal AI está activo';
 
   @override
-  String get screensSettingsManagedAiActivate => 'Usar PlatePal AI: 2 \$/mes gratis';
+  String get screensSettingsManagedAiActivate =>
+      'Usar PlatePal AI: 2 \$/mes gratis';
 
   @override
   String get screensSettingsManagedAiLoading => 'Cargando uso…';
 
   @override
   String screensSettingsManagedAiUsage(String remaining, String limit) {
-    return 'Quedan ${remaining} de ${limit} este mes';
+    return 'Quedan $remaining de $limit este mes';
   }
 
   @override
   String screensSettingsManagedAiResets(String date) {
-    return 'Se reinicia el ${date}';
+    return 'Se reinicia el $date';
   }
 
   @override
   String screensSettingsManagedAiModel(String model) {
-    return 'Modelo: ${model}';
+    return 'Modelo: $model';
   }
 
   @override
   String get screensSettingsManagedAiRefresh => 'Actualizar uso';
 
   @override
-  String get screensSettingsManagedAiUnavailable => 'PlatePal AI no está disponible ahora mismo. Puedes seguir usando tu propia clave de API abajo.';
+  String get screensSettingsManagedAiUnavailable =>
+      'PlatePal AI no está disponible ahora mismo. Puedes seguir usando tu propia clave de API abajo.';
 
   @override
-  String get screensSettingsManagedAiUpgrade => 'Desbloquear más uso: próximamente';
+  String get screensSettingsManagedAiUpgrade =>
+      'Desbloquear más uso: próximamente';
 
   @override
-  String get screensSettingsManagedAiUpgradeNote => 'Pronto habrá más uso disponible como plan mensual.';
+  String get screensSettingsManagedAiUpgradeNote =>
+      'Pronto habrá más uso disponible como plan mensual.';
 
   @override
-  String get componentsChatMessageBubbleErrorBudget => 'Se agotó el uso gratuito de PlatePal AI de este mes. Añade tu propia clave de API en ajustes o vuelve a intentarlo el próximo mes.';
+  String get componentsChatMessageBubbleErrorBudget =>
+      'Se agotó el uso gratuito de PlatePal AI de este mes. Añade tu propia clave de API en ajustes o vuelve a intentarlo el próximo mes.';
 
+  @override
+  String get screensMenuAccount => 'Cuenta PlatePal';
+
+  @override
+  String get screensMenuAccountSubtitle =>
+      'Iniciar sesión, uso de IA y platos en línea';
+
+  @override
+  String get screensMenuCloudDishes => 'Platos en línea';
+
+  @override
+  String get screensMenuCloudDishesSubtitle =>
+      'Guardar o compartir platos en línea';
+
+  @override
+  String get screensAccountTitle => 'Cuenta PlatePal';
+
+  @override
+  String get screensAccountDescription =>
+      'Inicia sesión para usar PlatePal AI y platos opcionales en línea. También puedes usar tu propia clave de API sin cuenta: se guarda solo en este dispositivo y nunca se envía a nuestro servidor.';
+
+  @override
+  String get screensAccountEmail => 'Correo electrónico';
+
+  @override
+  String get screensAccountPassword => 'Contraseña';
+
+  @override
+  String get screensAccountLogin => 'Iniciar sesión';
+
+  @override
+  String get screensAccountRegister => 'Crear cuenta';
+
+  @override
+  String get screensAccountSwitchToRegister =>
+      '¿Nuevo en PlatePal? Crear una cuenta';
+
+  @override
+  String get screensAccountSwitchToLogin => '¿Ya tienes cuenta? Iniciar sesión';
+
+  @override
+  String get screensAccountEmailInvalid =>
+      'Introduce una dirección de correo válida.';
+
+  @override
+  String get screensAccountPasswordTooShort =>
+      'La contraseña debe tener al menos 8 caracteres.';
+
+  @override
+  String get screensAccountLoginFailed =>
+      'No se pudo iniciar sesión. Comprueba el correo y la contraseña.';
+
+  @override
+  String get screensAccountRegisterFailed =>
+      'No se pudo crear la cuenta. Puede que el correo ya esté registrado.';
+
+  @override
+  String screensAccountLoggedInAs(String email) {
+    return 'Sesión iniciada como $email';
+  }
+
+  @override
+  String screensAccountPlan(String plan) {
+    return 'Plan: $plan';
+  }
+
+  @override
+  String get screensAccountLogout => 'Cerrar sesión';
+
+  @override
+  String get screensAccountLogoutConfirm =>
+      '¿Cerrar sesión de PlatePal en este dispositivo? Los platos en línea siguen en el servidor; los datos locales se quedan en este dispositivo.';
+
+  @override
+  String get screensAccountRefresh => 'Actualizar';
+
+  @override
+  String get screensAccountCloudDishes => 'Platos en línea';
+
+  @override
+  String get screensAccountCloudDishesSubtitle =>
+      'Guarda platos en línea o compártelos por correo con otra cuenta PlatePal de forma opcional.';
+
+  @override
+  String get screensAccountTermsNote =>
+      'Las cuentas PlatePal usan tu correo en las apps de PlatePal. En PlatePal Tracker, esta cuenta se guarda por ahora en nuestro backend sencillo.';
+
+  @override
+  String get screensCloudDishesTitle => 'Platos en línea';
+
+  @override
+  String get screensCloudDishesDescription =>
+      'Guardar platos en línea es opcional. Los platos compartidos se asocian a cuentas PlatePal por correo. No se sube nada salvo que lo elijas.';
+
+  @override
+  String get screensCloudDishesYourDishes => 'Tus platos';
+
+  @override
+  String get screensCloudDishesSharedWithYou => 'Compartidos contigo';
+
+  @override
+  String get screensCloudDishesNoLocal => 'Aún no hay platos.';
+
+  @override
+  String get screensCloudDishesNoShared =>
+      'Aún no hay nada compartido contigo.';
+
+  @override
+  String get screensCloudDishesSavedOnline => 'Guardado en línea';
+
+  @override
+  String get screensCloudDishesSaveFailed =>
+      'No se pudo guardar el plato en línea.';
+
+  @override
+  String get screensCloudDishesRemoveFailed =>
+      'No se pudo eliminar la copia en línea.';
+
+  @override
+  String get screensCloudDishesShare => 'Compartir';
+
+  @override
+  String get screensCloudDishesShareTitle =>
+      'Compartir con una cuenta PlatePal';
+
+  @override
+  String get screensCloudDishesShareHint => 'Correo electrónico';
+
+  @override
+  String get screensCloudDishesShareAction => 'Compartir';
+
+  @override
+  String screensCloudDishesSharedWith(String emails) {
+    return 'Compartido con: $emails';
+  }
+
+  @override
+  String get screensCloudDishesRemove => 'Quitar';
+
+  @override
+  String get screensCloudDishesUnshareFailed =>
+      'No se pudo actualizar el uso compartido.';
+
+  @override
+  String screensCloudDishesSharedBy(String email) {
+    return 'De $email';
+  }
+
+  @override
+  String get screensCloudDishesSaveLocalCopy => 'Guardar copia local';
+
+  @override
+  String get screensCloudDishesImported => 'Guardado en tus platos.';
+
+  @override
+  String get screensCloudDishesImportFailed =>
+      'No se pudo guardar la copia local.';
+
+  @override
+  String get screensCloudDishesOpenAccount => 'Abrir cuenta';
+
+  @override
+  String get screensCloudDishesLoginRequired =>
+      'Inicia sesión para guardar o compartir platos en línea.';
+
+  @override
+  String get screensCloudDishesLoadFailed =>
+      'No se pudieron cargar los platos en línea.';
+
+  @override
+  String get screensSettingsManagedAiLoginRequired =>
+      'Inicia sesión en tu cuenta PlatePal para usar los 2 \$ gratis al mes.';
+
+  @override
+  String get screensSettingsManagedAiSignIn =>
+      'Iniciar sesión para PlatePal AI';
+
+  @override
+  String screensSettingsManagedAiSignedInAs(String email) {
+    return 'Sesión iniciada como $email';
+  }
 }

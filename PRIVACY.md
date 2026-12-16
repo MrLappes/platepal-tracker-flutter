@@ -1,18 +1,22 @@
 # PlatePal Tracker Privacy Policy
 
-Effective date: 2026-10-01
+Effective date: 2026-12-16
 
 ## At a glance
 
-PlatePal Tracker is an offline-first nutrition tracker. We do not run servers for your app data or require an account, and the app has no analytics, advertising, or tracking SDKs. The optional network features below contact their providers when used.
+PlatePal Tracker is an offline-first nutrition tracker. Local meals and your own API key need no account, and the app has no analytics, advertising, or tracking SDKs. Optional PlatePal accounts, managed AI and online dishes contact our backend only when you choose them; other network features below contact their providers when used.
 
 ## Data on your device
 
-Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform's secure storage; legacy keys in SharedPreferences are migrated when possible.
+Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform's secure storage and is never sent to our backend; legacy keys in SharedPreferences are migrated when possible. A PlatePal account session token is also kept in secure storage, and your account email is kept in app preferences.
 
 ## AI chat
 
-AI chat is optional and requires your own API key. When used, your chat messages, attached images, and, when relevant, conversation history, your profile, meal logs or nutrition summaries, and saved dishes are sent to OpenAI or the OpenAI-compatible endpoint you configured. The key is sent to that provider for authentication. That provider handles this information under its own privacy policy; choose an endpoint you trust. We do not receive these requests.
+AI chat has two optional modes. With your own API key, your key stays in platform secure storage and is sent only to the provider you configured; we do not receive those requests. When used, your chat messages, attached images, and, when relevant, conversation history, your profile, meal logs or nutrition summaries, and saved dishes are sent to that provider, which handles them under its own privacy policy. With PlatePal AI, you sign in with a PlatePal account and requests go through our managed backend to its AI provider; we store your account email, monthly usage cost and request metadata, not your chat prompts.
+
+## PlatePal accounts and online dishes
+
+Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across the PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you choose Save online; sharing sends the dish to the PlatePal account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below. For PlatePal Tracker this simple backend is used for now; PlatePal itself uses Firebase accounts with the same email identity.
 
 ## Open Food Facts
 
@@ -40,7 +44,7 @@ Android's system backup may copy the app's database and preferences, including c
 
 ## Delete your data
 
-In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable.
+In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; remove online dishes in Online dishes and contact us to delete the account.
 
 ## Children
 
@@ -52,4 +56,4 @@ We may update this policy when the app changes. The effective date above shows w
 
 ## Contact
 
-For privacy questions, email [mike.busam@plate-pal.de](mailto:mike.busam@plate-pal.de) or open a GitHub issue at [github.com/MrLappes/platepal-tracker-flutter/issues](https://github.com/MrLappes/platepal-tracker-flutter/issues). We cannot access data kept only on your device; use the app and platform controls above to delete it.
+For privacy questions, email [mike.busam@plate-pal.de](mailto:mike.busam@plate-pal.de) or open a GitHub issue at [github.com/MrLappes/platepal-tracker-flutter/issues](https://github.com/MrLappes/platepal-tracker-flutter/issues). We cannot access data kept only on your device; use the app and platform controls above to delete it. For account or online-dish deletion, contact us at the address above.

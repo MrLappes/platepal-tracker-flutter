@@ -1504,7 +1504,7 @@
   "@screensPrivacyTitle": {
     "description": "Title of the in-app privacy policy"
   },
-  "screensPrivacyEffectiveDate": "Effective date: 2026-10-01",
+  "screensPrivacyEffectiveDate": "Effective date: 2026-12-16",
   "@screensPrivacyEffectiveDate": {
     "description": "Effective date of the privacy policy"
   },
@@ -1512,7 +1512,7 @@
   "@screensPrivacyOverviewTitle": {
     "description": "Privacy policy overview heading"
   },
-  "screensPrivacyOverviewBody": "PlatePal Tracker is an offline-first nutrition tracker. We do not run servers for your app data or require an account, and the app has no analytics, advertising, or tracking SDKs. The optional network features below contact their providers when used.",
+  "screensPrivacyOverviewBody": "PlatePal Tracker is an offline-first nutrition tracker. Local meals and your own API key need no account, and the app has no analytics, advertising, or tracking SDKs. Optional PlatePal accounts, managed AI and online dishes contact our backend only when you choose them; other network features contact their providers when used.",
   "@screensPrivacyOverviewBody": {
     "description": "Privacy policy overview"
   },
@@ -1520,7 +1520,7 @@
   "@screensPrivacyStorageTitle": {
     "description": "Local storage section heading"
   },
-  "screensPrivacyStorageBody": "Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform's secure storage; legacy keys in SharedPreferences are migrated when possible.",
+  "screensPrivacyStorageBody": "Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform's secure storage and is never sent to our backend; legacy keys in SharedPreferences are migrated when possible. A PlatePal account session token is also kept in secure storage, and your account email is kept in app preferences.",
   "@screensPrivacyStorageBody": {
     "description": "Local storage and API key handling"
   },
@@ -1528,9 +1528,17 @@
   "@screensPrivacyAiTitle": {
     "description": "Optional AI chat section heading"
   },
-  "screensPrivacyAiBody": "AI chat is optional and requires your own API key. When used, your chat messages, attached images, and, when relevant, conversation history, your profile, meal logs or nutrition summaries, and saved dishes are sent to OpenAI or the OpenAI-compatible endpoint you configured. The key is sent to that provider for authentication. That provider handles this information under its own privacy policy; choose an endpoint you trust. We do not receive these requests.",
+  "screensPrivacyAiBody": "AI chat has two optional modes. With your own API key, your key stays in platform secure storage and is sent only to the provider you configured; we do not receive those requests. With PlatePal AI, you sign in with a PlatePal account and requests go through our managed backend to its AI provider; we store your account email, monthly usage cost and request metadata, not your chat prompts. The AI provider handles message content under its own privacy policy.",
   "@screensPrivacyAiBody": {
-    "description": "AI provider data sharing"
+    "description": "Privacy policy section about optional AI chat modes"
+  },
+  "screensPrivacyAccountTitle": "PlatePal accounts and online dishes",
+  "@screensPrivacyAccountTitle": {
+    "description": "Privacy policy section about accounts and online dishes"
+  },
+  "screensPrivacyAccountBody": "Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you choose Save online; sharing sends the dish to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.",
+  "@screensPrivacyAccountBody": {
+    "description": "Privacy policy section about optional accounts and online dishes"
   },
   "screensPrivacyFoodFactsTitle": "Open Food Facts",
   "@screensPrivacyFoodFactsTitle": {
@@ -1576,7 +1584,7 @@
   "@screensPrivacyDeletionTitle": {
     "description": "Data deletion section heading"
   },
-  "screensPrivacyDeletionBody": "In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable.",
+  "screensPrivacyDeletionBody": "In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; remove online dishes in Online dishes and contact us to delete the account.",
   "@screensPrivacyDeletionBody": {
     "description": "Reset, uninstall, and remaining copies"
   },
@@ -1600,7 +1608,7 @@
   "@screensPrivacyContactTitle": {
     "description": "Privacy contact section heading"
   },
-  "screensPrivacyContactBody": "For privacy questions, email mike.busam@plate-pal.de or open a GitHub issue at github.com/MrLappes/platepal-tracker-flutter/issues. We cannot access data kept only on your device; use the app and platform controls above to delete it.",
+  "screensPrivacyContactBody": "For privacy questions, email mike.busam@plate-pal.de or open a GitHub issue at github.com/MrLappes/platepal-tracker-flutter/issues. We cannot access data kept only on your device; use the app and platform controls above to delete it. For account or online-dish deletion, contact us at the address above.",
   "@screensPrivacyContactBody": {
     "description": "How to contact the project about privacy"
   },
@@ -3075,7 +3083,7 @@
   "@servicesChatAgentRestart": {"description": "Agent restart progress", "placeholders": {"attempt": {"type": "int"}}},
   "servicesChatAgentFailedStep": "Step \"{step}\" encountered an issue, attempting recovery...",
   "@servicesChatAgentFailedStep": {"description": "Failed step progress", "placeholders": {"step": {"type": "String"}}},
-  "componentsChatMessageBubbleErrorAuth": "Your API key was rejected. Check it in the API key settings.",
+  "componentsChatMessageBubbleErrorAuth": "Your API key was rejected, or you need to sign in to PlatePal AI. Check your settings.",
   "@componentsChatMessageBubbleErrorAuth": {"description": "Failed chat message: the provider rejected the API key (401/403)"},
   "componentsChatMessageBubbleErrorRateLimit": "Your AI provider's rate limit or quota was reached. Wait a moment or check your plan and credit, then try again.",
   "@componentsChatMessageBubbleErrorRateLimit": {"description": "Failed chat message: rate limit or quota reached (429)"},
@@ -3357,7 +3365,7 @@
   "@componentsModalsQuickAddTooLarge": {"description": "Validation error when a quick add value is above the limit", "placeholders": {"max": {"type": "String", "example": "10,000"}}},
   "screensChatTryManagedAi": "Try PlatePal AI — $2 free per month",
   "@screensChatTryManagedAi": {"description": "Try PlatePal AI — $2 free per month"},
-  "screensChatManagedAiSubtitle": "No API key needed. Included free every month.",
+  "screensChatManagedAiSubtitle": "Sign in with your PlatePal account. No API key needed; $2 included every month.",
   "@screensChatManagedAiSubtitle": {"description": "No API key needed. Included free every month."},
   "screensChatManagedAiActivateFailed": "Couldn't activate PlatePal AI. Check your connection and try again.",
   "@screensChatManagedAiActivateFailed": {"description": "Couldn't activate PlatePal AI. Check your connection and try again."},
@@ -3365,7 +3373,7 @@
   "@screensSettingsManagedAiTitle": {"description": "PlatePal AI"},
   "screensSettingsManagedAiFreeBadge": "$2 free / month",
   "@screensSettingsManagedAiFreeBadge": {"description": "$2 free / month"},
-  "screensSettingsManagedAiDescription": "Use AI without your own key: every device gets $2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.",
+  "screensSettingsManagedAiDescription": "Sign in to use AI without your own key: every PlatePal account gets $2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.",
   "@screensSettingsManagedAiDescription": {"description": "Use AI without your own key: every device gets $2 of included usage per month. When it runs out, bring your own API key below or wait for the next month."},
   "screensSettingsManagedAiActive": "PlatePal AI is active",
   "@screensSettingsManagedAiActive": {"description": "PlatePal AI is active"},
@@ -3388,5 +3396,105 @@
   "screensSettingsManagedAiUpgradeNote": "More usage will be available as a monthly plan soon.",
   "@screensSettingsManagedAiUpgradeNote": {"description": "More usage will be available as a monthly plan soon."},
   "componentsChatMessageBubbleErrorBudget": "This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month.",
-  "@componentsChatMessageBubbleErrorBudget": {"description": "This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month."}
+  "@componentsChatMessageBubbleErrorBudget": {"description": "This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month."},
+  "screensMenuAccount": "PlatePal account",
+  "@screensMenuAccount": {"description": "Menu entry for account and cloud"},
+  "screensMenuAccountSubtitle": "Sign in, AI usage and online dishes",
+  "@screensMenuAccountSubtitle": {"description": "Subtitle for the account menu entry"},
+  "screensMenuCloudDishes": "Online dishes",
+  "@screensMenuCloudDishes": {"description": "Menu entry for optional online dishes"},
+  "screensMenuCloudDishesSubtitle": "Save or share dishes online",
+  "@screensMenuCloudDishesSubtitle": {"description": "Subtitle for the online dishes menu entry"},
+  "screensAccountTitle": "PlatePal account",
+  "@screensAccountTitle": {"description": "Account screen title"},
+  "screensAccountDescription": "Sign in to use PlatePal AI and optional online dishes. Bring your own API key without an account — it is stored only on this device and never sent to our server.",
+  "@screensAccountDescription": {"description": "Explanation of login and BYOK options"},
+  "screensAccountEmail": "Email",
+  "@screensAccountEmail": {"description": "Account email field"},
+  "screensAccountPassword": "Password",
+  "@screensAccountPassword": {"description": "Account password field"},
+  "screensAccountLogin": "Sign in",
+  "@screensAccountLogin": {"description": "Login button"},
+  "screensAccountRegister": "Create account",
+  "@screensAccountRegister": {"description": "Register button"},
+  "screensAccountSwitchToRegister": "New to PlatePal? Create an account",
+  "@screensAccountSwitchToRegister": {"description": "Switch to registration mode"},
+  "screensAccountSwitchToLogin": "Already have an account? Sign in",
+  "@screensAccountSwitchToLogin": {"description": "Switch to login mode"},
+  "screensAccountEmailInvalid": "Enter a valid email address.",
+  "@screensAccountEmailInvalid": {"description": "Invalid email error"},
+  "screensAccountPasswordTooShort": "Password must be at least 8 characters.",
+  "@screensAccountPasswordTooShort": {"description": "Short password error"},
+  "screensAccountLoginFailed": "Couldn't sign in. Check your email and password.",
+  "@screensAccountLoginFailed": {"description": "Login failed error"},
+  "screensAccountRegisterFailed": "Couldn't create the account. The email may already be registered.",
+  "@screensAccountRegisterFailed": {"description": "Registration failed error"},
+  "screensAccountLoggedInAs": "Signed in as {email}",
+  "@screensAccountLoggedInAs": {"description": "Signed in account email", "placeholders": {"email": {"type": "String", "example": "you@example.com"}}},
+  "screensAccountPlan": "Plan: {plan}",
+  "@screensAccountPlan": {"description": "Account plan label", "placeholders": {"plan": {"type": "String", "example": "free"}}},
+  "screensAccountLogout": "Sign out",
+  "@screensAccountLogout": {"description": "Sign out button"},
+  "screensAccountLogoutConfirm": "Sign out of PlatePal on this device? Online dishes stay on the server; local data stays on this device.",
+  "@screensAccountLogoutConfirm": {"description": "Sign out confirmation"},
+  "screensAccountRefresh": "Refresh",
+  "@screensAccountRefresh": {"description": "Refresh account status"},
+  "screensAccountCloudDishes": "Online dishes",
+  "@screensAccountCloudDishes": {"description": "Link to online dishes"},
+  "screensAccountCloudDishesSubtitle": "Optionally back up dishes online or share them with another PlatePal account by email.",
+  "@screensAccountCloudDishesSubtitle": {"description": "Online dishes explanation"},
+  "screensAccountTermsNote": "PlatePal accounts use your email across the PlatePal apps. For PlatePal Tracker, this account is stored on our simple backend for now.",
+  "@screensAccountTermsNote": {"description": "Account identity note"},
+  "screensCloudDishesTitle": "Online dishes",
+  "@screensCloudDishesTitle": {"description": "Online dishes screen title"},
+  "screensCloudDishesDescription": "Saving dishes online is optional. Shared dishes are matched to PlatePal accounts by email. Nothing is uploaded unless you choose it.",
+  "@screensCloudDishesDescription": {"description": "Online dishes privacy note"},
+  "screensCloudDishesYourDishes": "Your dishes",
+  "@screensCloudDishesYourDishes": {"description": "Local dishes section"},
+  "screensCloudDishesSharedWithYou": "Shared with you",
+  "@screensCloudDishesSharedWithYou": {"description": "Shared dishes section"},
+  "screensCloudDishesNoLocal": "No dishes yet.",
+  "@screensCloudDishesNoLocal": {"description": "No local dishes"},
+  "screensCloudDishesNoShared": "Nothing shared with you yet.",
+  "@screensCloudDishesNoShared": {"description": "No shared dishes"},
+  "screensCloudDishesSavedOnline": "Saved online",
+  "@screensCloudDishesSavedOnline": {"description": "Online save switch"},
+  "screensCloudDishesSaveFailed": "Couldn't save the dish online.",
+  "@screensCloudDishesSaveFailed": {"description": "Online save failed"},
+  "screensCloudDishesRemoveFailed": "Couldn't remove the online copy.",
+  "@screensCloudDishesRemoveFailed": {"description": "Online delete failed"},
+  "screensCloudDishesShare": "Share",
+  "@screensCloudDishesShare": {"description": "Share dish button"},
+  "screensCloudDishesShareTitle": "Share with a PlatePal account",
+  "@screensCloudDishesShareTitle": {"description": "Share dialog title"},
+  "screensCloudDishesShareHint": "Email address",
+  "@screensCloudDishesShareHint": {"description": "Share email field hint"},
+  "screensCloudDishesShareAction": "Share",
+  "@screensCloudDishesShareAction": {"description": "Confirm share button"},
+  "screensCloudDishesSharedWith": "Shared with: {emails}",
+  "@screensCloudDishesSharedWith": {"description": "List of shared emails", "placeholders": {"emails": {"type": "String", "example": "a@example.com"}}},
+  "screensCloudDishesRemove": "Remove",
+  "@screensCloudDishesRemove": {"description": "Remove share or dish"},
+  "screensCloudDishesUnshareFailed": "Couldn't update sharing.",
+  "@screensCloudDishesUnshareFailed": {"description": "Share update failed"},
+  "screensCloudDishesSharedBy": "From {email}",
+  "@screensCloudDishesSharedBy": {"description": "Owner of a shared dish", "placeholders": {"email": {"type": "String", "example": "a@example.com"}}},
+  "screensCloudDishesSaveLocalCopy": "Save local copy",
+  "@screensCloudDishesSaveLocalCopy": {"description": "Import shared dish locally"},
+  "screensCloudDishesImported": "Saved to your dishes.",
+  "@screensCloudDishesImported": {"description": "Shared dish imported"},
+  "screensCloudDishesImportFailed": "Couldn't save the local copy.",
+  "@screensCloudDishesImportFailed": {"description": "Shared dish import failed"},
+  "screensCloudDishesOpenAccount": "Open account",
+  "@screensCloudDishesOpenAccount": {"description": "Open account screen"},
+  "screensCloudDishesLoginRequired": "Sign in to save or share dishes online.",
+  "@screensCloudDishesLoginRequired": {"description": "Login required for online dishes"},
+  "screensCloudDishesLoadFailed": "Couldn't load online dishes.",
+  "@screensCloudDishesLoadFailed": {"description": "Online dishes load failed"},
+  "screensSettingsManagedAiLoginRequired": "Sign in to your PlatePal account to use the $2 monthly free usage.",
+  "@screensSettingsManagedAiLoginRequired": {"description": "Managed AI requires login"},
+  "screensSettingsManagedAiSignIn": "Sign in to use PlatePal AI",
+  "@screensSettingsManagedAiSignIn": {"description": "Button to sign in for managed AI"},
+  "screensSettingsManagedAiSignedInAs": "Signed in as {email}",
+  "@screensSettingsManagedAiSignedInAs": {"description": "Signed in account label in AI settings", "placeholders": {"email": {"type": "String", "example": "you@example.com"}}}
 }

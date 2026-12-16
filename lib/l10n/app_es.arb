@@ -1461,7 +1461,7 @@
   "@screensPrivacyTitle": {
     "description": "Título de la política de privacidad en la aplicación"
   },
-  "screensPrivacyEffectiveDate": "Fecha de entrada en vigor: 2026-10-01",
+  "screensPrivacyEffectiveDate": "Fecha de entrada en vigor: 2026-12-16",
   "@screensPrivacyEffectiveDate": {
     "description": "Fecha de entrada en vigor de la política de privacidad"
   },
@@ -1469,7 +1469,7 @@
   "@screensPrivacyOverviewTitle": {
     "description": "Título del resumen de la política de privacidad"
   },
-  "screensPrivacyOverviewBody": "PlatePal Tracker es una aplicación de seguimiento nutricional que funciona principalmente sin conexión. No operamos servidores para tus datos ni exigimos una cuenta, y la aplicación no incluye herramientas de análisis, publicidad ni rastreo. Las funciones de red opcionales que se describen a continuación contactan con sus proveedores cuando las usas.",
+  "screensPrivacyOverviewBody": "PlatePal Tracker es una aplicación de seguimiento nutricional que funciona principalmente sin conexión. Las comidas locales y tu propia clave API no necesitan cuenta, y la aplicación no incluye herramientas de análisis, publicidad ni rastreo. Las cuentas PlatePal opcionales, la IA gestionada y los platos en línea contactan con nuestro backend solo cuando los usas; las demás funciones de red contactan con sus proveedores cuando las usas.",
   "@screensPrivacyOverviewBody": {
     "description": "Resumen de la política de privacidad"
   },
@@ -1477,7 +1477,7 @@
   "@screensPrivacyStorageTitle": {
     "description": "Título de la sección de almacenamiento local"
   },
-  "screensPrivacyStorageBody": "Los platos, registros de comidas, datos de perfil (incluidas las medidas corporales), objetivos, historial del chat y ajustes se guardan en tu dispositivo mediante SQLite o SharedPreferences. Las fotos de alimentos guardadas también pueden conservarse en el almacenamiento de la aplicación. La clave API que introduces se guarda en el almacenamiento seguro del sistema; las claves antiguas de SharedPreferences se migran cuando es posible.",
+  "screensPrivacyStorageBody": "Los platos, registros de comidas, datos de perfil (incluidas las medidas corporales), objetivos, historial del chat y ajustes se guardan en tu dispositivo mediante SQLite o SharedPreferences. Las fotos de alimentos guardadas también pueden conservarse en el almacenamiento de la aplicación. La clave API que introduces se guarda en el almacenamiento seguro del sistema y nunca se envía a nuestro backend; las claves antiguas de SharedPreferences se migran cuando es posible. El token de sesión de la cuenta PlatePal también se guarda en el almacenamiento seguro, y el correo de la cuenta en las preferencias de la aplicación.",
   "@screensPrivacyStorageBody": {
     "description": "Almacenamiento local y tratamiento de la clave API"
   },
@@ -1485,10 +1485,15 @@
   "@screensPrivacyAiTitle": {
     "description": "Título de la sección del chat con IA opcional"
   },
-  "screensPrivacyAiBody": "El chat con IA es opcional y requiere tu propia clave API. Al usarlo, tus mensajes, imágenes adjuntas y, cuando corresponde, el historial de la conversación, tu perfil, registros de comidas o resúmenes nutricionales y platos guardados se envían a OpenAI o al servicio compatible con OpenAI que hayas configurado. La clave se envía a ese proveedor para autenticarte. Ese proveedor trata la información según su propia política de privacidad; elige uno en quien confíes. Nosotros no recibimos esas solicitudes.",
+  "screensPrivacyAiBody": "El chat con IA tiene dos modos opcionales. Con tu propia clave API, la clave permanece en el almacenamiento seguro del sistema y solo se envía al proveedor que configures; nosotros no recibimos esas solicitudes. Con PlatePal AI, inicias sesión con una cuenta PlatePal y las solicitudes pasan por nuestro backend gestionado hasta su proveedor de IA; guardamos el correo de tu cuenta, el coste mensual de uso y metadatos de la solicitud, no los mensajes del chat. El proveedor de IA trata el contenido según su propia política de privacidad.",
   "@screensPrivacyAiBody": {
     "description": "Datos enviados al proveedor de IA"
   },
+  "screensPrivacyAccountTitle": "Cuentas PlatePal y platos en línea",
+  "@screensPrivacyAccountTitle": {
+    "description": "Sección de privacidad sobre cuentas y platos en línea"
+  },
+  "screensPrivacyAccountBody": "Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando eliges Guardar en línea; al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes eliminar platos en línea en la aplicación y solicitar la eliminación de la cuenta mediante la dirección de contacto de abajo.",
   "screensPrivacyFoodFactsTitle": "Open Food Facts",
   "@screensPrivacyFoodFactsTitle": {
     "description": "Nombre del servicio Open Food Facts"
@@ -1533,7 +1538,7 @@
   "@screensPrivacyDeletionTitle": {
     "description": "Título de la sección de eliminación de datos"
   },
-  "screensPrivacyDeletionBody": "En Perfil, Restablecer la aplicación elimina la base de datos SQLite, SharedPreferences y la clave API guardada en este dispositivo. Desinstalarla elimina los datos privados de la aplicación. Restablecerla no elimina las imágenes guardadas, archivos exportados o copias previas a una importación, copias compartidas en otros lugares, registros ya escritos en Health Connect o Apple Health ni copias del sistema; bórralos por separado cuando corresponda.",
+  "screensPrivacyDeletionBody": "En Perfil, Restablecer la aplicación elimina la base de datos SQLite, SharedPreferences y la clave API guardada en este dispositivo. Desinstalarla elimina los datos privados de la aplicación. Restablecerla no elimina las imágenes guardadas, archivos exportados o copias previas a una importación, copias compartidas en otros lugares, registros ya escritos en Health Connect o Apple Health ni copias del sistema; bórralos por separado cuando corresponda. Tampoco elimina tu cuenta PlatePal, los platos en línea guardados en nuestro servidor ni el historial de uso de IA; elimina los platos en línea en Platos en línea y contáctanos para eliminar la cuenta.",
   "@screensPrivacyDeletionBody": {
     "description": "Restablecer, desinstalar y copias restantes"
   },
@@ -1557,7 +1562,7 @@
   "@screensPrivacyContactTitle": {
     "description": "Título de la sección de contacto sobre privacidad"
   },
-  "screensPrivacyContactBody": "Si tienes preguntas sobre privacidad, escribe a mike.busam@plate-pal.de o abre una incidencia en github.com/MrLappes/platepal-tracker-flutter/issues. No podemos acceder a los datos almacenados únicamente en tu dispositivo; usa los controles de la aplicación y del sistema descritos arriba para eliminarlos.",
+  "screensPrivacyContactBody": "Si tienes preguntas sobre privacidad, escribe a mike.busam@plate-pal.de o abre una incidencia en github.com/MrLappes/platepal-tracker-flutter/issues. No podemos acceder a los datos almacenados únicamente en tu dispositivo; usa los controles de la aplicación y del sistema descritos arriba para eliminarlos. Para eliminar tu cuenta o platos en línea, contáctanos en la dirección anterior.",
   "@screensPrivacyContactBody": {
     "description": "Cómo contactar con el proyecto sobre privacidad"
   },
@@ -2847,7 +2852,7 @@
   "@servicesChatAgentRestart": {"description": "Progreso del reinicio", "placeholders": {"attempt": {"type": "int"}}},
   "servicesChatAgentFailedStep": "Se produjo un problema en el paso \"{step}\"; intentando recuperarse...",
   "@servicesChatAgentFailedStep": {"description": "Progreso de la recuperación", "placeholders": {"step": {"type": "String"}}},
-  "componentsChatMessageBubbleErrorAuth": "Tu clave de API fue rechazada. Revísala en los ajustes de la clave de API.",
+  "componentsChatMessageBubbleErrorAuth": "Tu clave de API fue rechazada o necesitas iniciar sesión en PlatePal AI. Revisa tus ajustes.",
   "@componentsChatMessageBubbleErrorAuth": {"description": "Mensaje fallido: el proveedor rechazó la clave de API (401/403)"},
   "componentsChatMessageBubbleErrorRateLimit": "Se alcanzó el límite de solicitudes o la cuota de tu proveedor de IA. Espera un momento o revisa tu plan y tu saldo, y vuelve a intentarlo.",
   "@componentsChatMessageBubbleErrorRateLimit": {"description": "Mensaje fallido: límite de solicitudes o cuota alcanzada (429)"},
@@ -3047,7 +3052,7 @@
   "componentsModalsQuickAddTooLarge": "Introduce como máximo {max}",
   "screensChatTryManagedAi": "Probar PlatePal AI: 2 $ gratis al mes",
   "@screensChatTryManagedAi": {"description": "Try PlatePal AI — $2 free per month"},
-  "screensChatManagedAiSubtitle": "No hace falta clave de API. Incluido gratis cada mes.",
+  "screensChatManagedAiSubtitle": "Inicia sesión con tu cuenta PlatePal. Sin clave de API; 2 $ incluidos cada mes.",
   "@screensChatManagedAiSubtitle": {"description": "No API key needed. Included free every month."},
   "screensChatManagedAiActivateFailed": "No se pudo activar PlatePal AI. Comprueba tu conexión e inténtalo de nuevo.",
   "@screensChatManagedAiActivateFailed": {"description": "Couldn't activate PlatePal AI. Check your connection and try again."},
@@ -3055,7 +3060,7 @@
   "@screensSettingsManagedAiTitle": {"description": "PlatePal AI"},
   "screensSettingsManagedAiFreeBadge": "2 $ gratis / mes",
   "@screensSettingsManagedAiFreeBadge": {"description": "$2 free / month"},
-  "screensSettingsManagedAiDescription": "Usa IA sin clave propia: cada dispositivo recibe 2 $ de uso gratis al mes. Cuando se agote, usa tu propia clave de API abajo o espera al próximo mes.",
+  "screensSettingsManagedAiDescription": "Inicia sesión para usar IA sin clave propia: cada cuenta PlatePal recibe 2 $ de uso gratis al mes. Cuando se agote, usa tu propia clave de API abajo o espera al próximo mes.",
   "@screensSettingsManagedAiDescription": {"description": "Use AI without your own key: every device gets $2 of included usage per month. When it runs out, bring your own API key below or wait for the next month."},
   "screensSettingsManagedAiActive": "PlatePal AI está activo",
   "@screensSettingsManagedAiActive": {"description": "PlatePal AI is active"},
@@ -3078,5 +3083,105 @@
   "screensSettingsManagedAiUpgradeNote": "Pronto habrá más uso disponible como plan mensual.",
   "@screensSettingsManagedAiUpgradeNote": {"description": "More usage will be available as a monthly plan soon."},
   "componentsChatMessageBubbleErrorBudget": "Se agotó el uso gratuito de PlatePal AI de este mes. Añade tu propia clave de API en ajustes o vuelve a intentarlo el próximo mes.",
-  "@componentsChatMessageBubbleErrorBudget": {"description": "This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month."}
+  "@componentsChatMessageBubbleErrorBudget": {"description": "This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month."},
+  "screensMenuAccount": "Cuenta PlatePal",
+  "@screensMenuAccount": {"description": "Menu entry for account and cloud"},
+  "screensMenuAccountSubtitle": "Iniciar sesión, uso de IA y platos en línea",
+  "@screensMenuAccountSubtitle": {"description": "Subtitle for the account menu entry"},
+  "screensMenuCloudDishes": "Platos en línea",
+  "@screensMenuCloudDishes": {"description": "Menu entry for optional online dishes"},
+  "screensMenuCloudDishesSubtitle": "Guardar o compartir platos en línea",
+  "@screensMenuCloudDishesSubtitle": {"description": "Subtitle for the online dishes menu entry"},
+  "screensAccountTitle": "Cuenta PlatePal",
+  "@screensAccountTitle": {"description": "Account screen title"},
+  "screensAccountDescription": "Inicia sesión para usar PlatePal AI y platos opcionales en línea. También puedes usar tu propia clave de API sin cuenta: se guarda solo en este dispositivo y nunca se envía a nuestro servidor.",
+  "@screensAccountDescription": {"description": "Explanation of login and BYOK options"},
+  "screensAccountEmail": "Correo electrónico",
+  "@screensAccountEmail": {"description": "Account email field"},
+  "screensAccountPassword": "Contraseña",
+  "@screensAccountPassword": {"description": "Account password field"},
+  "screensAccountLogin": "Iniciar sesión",
+  "@screensAccountLogin": {"description": "Login button"},
+  "screensAccountRegister": "Crear cuenta",
+  "@screensAccountRegister": {"description": "Register button"},
+  "screensAccountSwitchToRegister": "¿Nuevo en PlatePal? Crear una cuenta",
+  "@screensAccountSwitchToRegister": {"description": "Switch to registration mode"},
+  "screensAccountSwitchToLogin": "¿Ya tienes cuenta? Iniciar sesión",
+  "@screensAccountSwitchToLogin": {"description": "Switch to login mode"},
+  "screensAccountEmailInvalid": "Introduce una dirección de correo válida.",
+  "@screensAccountEmailInvalid": {"description": "Invalid email error"},
+  "screensAccountPasswordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+  "@screensAccountPasswordTooShort": {"description": "Short password error"},
+  "screensAccountLoginFailed": "No se pudo iniciar sesión. Comprueba el correo y la contraseña.",
+  "@screensAccountLoginFailed": {"description": "Login failed error"},
+  "screensAccountRegisterFailed": "No se pudo crear la cuenta. Puede que el correo ya esté registrado.",
+  "@screensAccountRegisterFailed": {"description": "Registration failed error"},
+  "screensAccountLoggedInAs": "Sesión iniciada como {email}",
+  "@screensAccountLoggedInAs": {"description": "Signed in account email", "placeholders": {"email": {"type": "String", "example": "you@example.com"}}},
+  "screensAccountPlan": "Plan: {plan}",
+  "@screensAccountPlan": {"description": "Account plan label", "placeholders": {"plan": {"type": "String", "example": "free"}}},
+  "screensAccountLogout": "Cerrar sesión",
+  "@screensAccountLogout": {"description": "Sign out button"},
+  "screensAccountLogoutConfirm": "¿Cerrar sesión de PlatePal en este dispositivo? Los platos en línea siguen en el servidor; los datos locales se quedan en este dispositivo.",
+  "@screensAccountLogoutConfirm": {"description": "Sign out confirmation"},
+  "screensAccountRefresh": "Actualizar",
+  "@screensAccountRefresh": {"description": "Refresh account status"},
+  "screensAccountCloudDishes": "Platos en línea",
+  "@screensAccountCloudDishes": {"description": "Link to online dishes"},
+  "screensAccountCloudDishesSubtitle": "Guarda platos en línea o compártelos por correo con otra cuenta PlatePal de forma opcional.",
+  "@screensAccountCloudDishesSubtitle": {"description": "Online dishes explanation"},
+  "screensAccountTermsNote": "Las cuentas PlatePal usan tu correo en las apps de PlatePal. En PlatePal Tracker, esta cuenta se guarda por ahora en nuestro backend sencillo.",
+  "@screensAccountTermsNote": {"description": "Account identity note"},
+  "screensCloudDishesTitle": "Platos en línea",
+  "@screensCloudDishesTitle": {"description": "Online dishes screen title"},
+  "screensCloudDishesDescription": "Guardar platos en línea es opcional. Los platos compartidos se asocian a cuentas PlatePal por correo. No se sube nada salvo que lo elijas.",
+  "@screensCloudDishesDescription": {"description": "Online dishes privacy note"},
+  "screensCloudDishesYourDishes": "Tus platos",
+  "@screensCloudDishesYourDishes": {"description": "Local dishes section"},
+  "screensCloudDishesSharedWithYou": "Compartidos contigo",
+  "@screensCloudDishesSharedWithYou": {"description": "Shared dishes section"},
+  "screensCloudDishesNoLocal": "Aún no hay platos.",
+  "@screensCloudDishesNoLocal": {"description": "No local dishes"},
+  "screensCloudDishesNoShared": "Aún no hay nada compartido contigo.",
+  "@screensCloudDishesNoShared": {"description": "No shared dishes"},
+  "screensCloudDishesSavedOnline": "Guardado en línea",
+  "@screensCloudDishesSavedOnline": {"description": "Online save switch"},
+  "screensCloudDishesSaveFailed": "No se pudo guardar el plato en línea.",
+  "@screensCloudDishesSaveFailed": {"description": "Online save failed"},
+  "screensCloudDishesRemoveFailed": "No se pudo eliminar la copia en línea.",
+  "@screensCloudDishesRemoveFailed": {"description": "Online delete failed"},
+  "screensCloudDishesShare": "Compartir",
+  "@screensCloudDishesShare": {"description": "Share dish button"},
+  "screensCloudDishesShareTitle": "Compartir con una cuenta PlatePal",
+  "@screensCloudDishesShareTitle": {"description": "Share dialog title"},
+  "screensCloudDishesShareHint": "Correo electrónico",
+  "@screensCloudDishesShareHint": {"description": "Share email field hint"},
+  "screensCloudDishesShareAction": "Compartir",
+  "@screensCloudDishesShareAction": {"description": "Confirm share button"},
+  "screensCloudDishesSharedWith": "Compartido con: {emails}",
+  "@screensCloudDishesSharedWith": {"description": "List of shared emails", "placeholders": {"emails": {"type": "String", "example": "a@example.com"}}},
+  "screensCloudDishesRemove": "Quitar",
+  "@screensCloudDishesRemove": {"description": "Remove share or dish"},
+  "screensCloudDishesUnshareFailed": "No se pudo actualizar el uso compartido.",
+  "@screensCloudDishesUnshareFailed": {"description": "Share update failed"},
+  "screensCloudDishesSharedBy": "De {email}",
+  "@screensCloudDishesSharedBy": {"description": "Owner of a shared dish", "placeholders": {"email": {"type": "String", "example": "a@example.com"}}},
+  "screensCloudDishesSaveLocalCopy": "Guardar copia local",
+  "@screensCloudDishesSaveLocalCopy": {"description": "Import shared dish locally"},
+  "screensCloudDishesImported": "Guardado en tus platos.",
+  "@screensCloudDishesImported": {"description": "Shared dish imported"},
+  "screensCloudDishesImportFailed": "No se pudo guardar la copia local.",
+  "@screensCloudDishesImportFailed": {"description": "Shared dish import failed"},
+  "screensCloudDishesOpenAccount": "Abrir cuenta",
+  "@screensCloudDishesOpenAccount": {"description": "Open account screen"},
+  "screensCloudDishesLoginRequired": "Inicia sesión para guardar o compartir platos en línea.",
+  "@screensCloudDishesLoginRequired": {"description": "Login required for online dishes"},
+  "screensCloudDishesLoadFailed": "No se pudieron cargar los platos en línea.",
+  "@screensCloudDishesLoadFailed": {"description": "Online dishes load failed"},
+  "screensSettingsManagedAiLoginRequired": "Inicia sesión en tu cuenta PlatePal para usar los 2 $ gratis al mes.",
+  "@screensSettingsManagedAiLoginRequired": {"description": "Managed AI requires login"},
+  "screensSettingsManagedAiSignIn": "Iniciar sesión para PlatePal AI",
+  "@screensSettingsManagedAiSignIn": {"description": "Button to sign in for managed AI"},
+  "screensSettingsManagedAiSignedInAs": "Sesión iniciada como {email}",
+  "@screensSettingsManagedAiSignedInAs": {"description": "Signed in account label in AI settings", "placeholders": {"email": {"type": "String", "example": "you@example.com"}}}
 }

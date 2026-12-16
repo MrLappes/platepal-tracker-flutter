@@ -1,27 +1,43 @@
 # PlatePal Tracker AI backend
 
-Managed OpenRouter proxy for PlatePal Tracker. Standard library Python only.
+Managed OpenRouter proxy, account API and optional online dishes for PlatePal
+Tracker. Standard library Python only.
 
 ## What it does
 
-- **Anonymous device accounts:** `POST /v1/register` returns a random `pptr_…`
-  token (stored hashed in SQLite). The app keeps the token in platform secure
-  storage. Registration is rate-limited per client IP (default 5/day).
-- **Free monthly usage:** every device gets **$2.00 per UTC month** by default
-  (`PLATEPAL_TRACKER_FREE_USD`). Pending requests reserve an estimated maximum
-  before the upstream call, so concurrent requests cannot overspend the budget.
-  Actual cost is computed from OpenRouter's reported `usage.cost` or from the
-  cached model pricing (`/api/v1/models`).
+- **Email/password accounts:** `POST /v1/auth/register` and
+  `POST /v1/auth/login` return a random `pptr_…` session token (stored hashed
+  in SQLite); `POST /v1/auth/logout` and `GET /v1/auth/me` manage the session.
+  Emails are normalized to lowercase and unique. Passwords are stored as
+  PBKDF2-HMAC-SHA256 hashes with per-account salt, never plaintext. Registration
+  is rate-limited per client IP (default 5/day). The retired anonymous device
+  endpoint `/v1/register` returns `410 platepal_login_required`.
+- **Free monthly usage:** every PlatePal account gets **$2.00 per UTC month**
+  by default (`PLATEPAL_TRACKER_FREE_USD`). Pending requests reserve an
+  estimated maximum before the upstream call, so concurrent requests cannot
+  overspend the budget. Actual cost is computed from OpenRouter's reported
+  `usage.cost` or from the cached model pricing (`/api/v1/models`). The
+  account's `plan` field is returned for future paid versions.
 - **OpenAI-compatible chat:** `POST /v1/chat/completions` accepts the same
-  payload as the OpenAI API (messages, images, tools, streaming). The server
-  substitutes the server-side OpenRouter model; only allow-listed models are
-  accepted. When the budget is exhausted it returns `402` with code
-  `platepal_budget_exhausted`.
+  payload as the OpenAI API (messages, images, tools, streaming) and requires a
+  signed-in account token. The server substitutes the server-side OpenRouter
+  model; only allow-listed models are accepted. When the budget is exhausted it
+  returns `402` with code `platepal_budget_exhausted`. The user's own (BYOK)
+  API key is never accepted, logged or stored here.
+- **Optional online dishes:** `GET /v1/dishes` lists the account's own online
+  dishes and dishes shared with its email; `PUT /v1/dishes/<id>` saves a dish
+  online (with optional `shared_with` email list); `DELETE /v1/dishes/<id>`
+  removes it; `POST /v1/dishes/<id>/share` and `/unshare` add/remove an email
+  share. Dish payloads are stored as JSON only when the app opts in. Credential
+  fields in dish payloads are rejected (`400 platepal_sensitive_field`).
+  Sharing targets the PlatePal account with that email; PlatePal Tracker uses
+  this simple email-keyed backend for now, matching the email identity of
+  Firebase accounts in the PlatePal app.
 - **Usage API:** `GET /v1/usage` returns month, limit, used, remaining, reset
-  timestamp and the default model for the app UI.
+  timestamp, plan and the default model for the app UI.
 - **Models API:** `GET /v1/models` lists the allowed models.
 - **Health:** `GET /healthz` shows whether `OPENROUTER_API_KEY` is configured.
-- **No config → clear failure:** without an OpenRouter key, register/usage work
+- **No config → clear failure:** without an OpenRouter key, account/usage work
   but chat returns `503 platepal_not_configured`; the app keeps BYOK available.
 
 ## Files
@@ -61,8 +77,11 @@ from that report and set `PLATEPAL_TRACKER_DEFAULT_MODEL` or `models.json`.
 
 ## Notes / limitations
 
-Anonymous accounts are intentionally frictionless; a determined user can
-re-register for another free quota. The registration rate limit and per-IP
-ledger make casual abuse awkward, but real billing/anti-abuse should be added
-once the monthly paid tier exists (the app already shows the unlock button as
-disabled/coming soon).
+Accounts are email/password only for now; there is no email verification or
+password reset flow yet. The registration rate limit and per-IP ledger make
+casual abuse awkward, but real billing/anti-abuse and the paid plan should be
+added once the monthly paid tier exists (the app already shows the unlock
+button as disabled/coming soon). Online dish images are not uploaded yet: the
+backend stores the dish JSON payload; dish photos stay local. Sharing is keyed
+by email and matches the same email identity that PlatePal uses with Firebase;
+when PlatePal Tracker moves to Firebase, this table can map by email.

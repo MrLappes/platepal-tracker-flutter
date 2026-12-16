@@ -24,6 +24,8 @@ import 'screens/settings/chat_agent_settings_screen.dart';
 import 'screens/settings/health_settings_screen.dart';
 import 'screens/settings/privacy_policy_screen.dart';
 import 'screens/settings/backup_settings_screen.dart';
+import 'screens/settings/account_screen.dart';
+import 'screens/settings/cloud_dishes_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
 import 'services/data/platepal_dish_import.dart';
@@ -201,6 +203,14 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/settings/backup',
       builder: (context, state) => const BackupSettingsScreen(),
+    ),
+    GoRoute(
+      path: '/settings/account',
+      builder: (context, state) => const AccountScreen(),
+    ),
+    GoRoute(
+      path: '/settings/cloud-dishes',
+      builder: (context, state) => const CloudDishesScreen(),
     ),
   ],
 );

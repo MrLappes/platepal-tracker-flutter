@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import '../../services/account/platepal_account_service.dart';
 import '../../services/chat/openai_service.dart';
 import '../../services/secure_key_store.dart';
 
@@ -41,6 +43,8 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
   bool _isLoadingManaged = false;
   ManagedUsage? _managedUsage;
   String? _managedError;
+  bool _hasAccount = false;
+  String? _accountEmail;
 
   @override
   void initState() {
@@ -52,10 +56,28 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
   // Compatibility settings must be known before the saved key is used to
   // fetch models, or a custom-endpoint key would be sent to api.openai.com.
   Future<void> _loadSettings() async {
+    await _loadAccountStatus();
     await _loadManagedMode();
     await _loadCompatibilitySettings();
     if (!_isManagedMode) await _loadSelectedModel();
     await _loadApiKey();
+  }
+
+  Future<void> _loadAccountStatus() async {
+    final token = await SecureKeyStore.readAccountToken();
+    final email = await PlatePalAccountService().storedEmail();
+    if (!mounted) return;
+    setState(() {
+      _hasAccount = token != null && token.isNotEmpty;
+      _accountEmail = email;
+    });
+  }
+
+  Future<void> _openAccount() async {
+    await context.push('/settings/account');
+    if (!mounted) return;
+    await _loadAccountStatus();
+    if (_isManagedMode) await _refreshManagedUsage();
   }
 
   Future<void> _loadManagedMode() async {
@@ -87,6 +109,10 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
 
   Future<void> _enableManagedAi() async {
     if (_isLoadingManaged) return;
+    if (!_hasAccount) {
+      await _openAccount();
+      if (!mounted || !_hasAccount) return;
+    }
     final localizations = AppLocalizations.of(context);
     setState(() {
       _isLoadingManaged = true;
@@ -1083,6 +1109,33 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
               localizations.screensSettingsManagedAiDescription,
               style: theme.textTheme.bodyMedium,
             ),
+            const SizedBox(height: 10),
+            if (_hasAccount)
+              Row(
+                children: [
+                  Icon(
+                    Icons.account_circle_outlined,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      localizations.screensSettingsManagedAiSignedInAs(
+                        _accountEmail ?? '',
+                      ),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              )
+            else
+              Text(
+                localizations.screensSettingsManagedAiLoginRequired,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.outline,
+                ),
+              ),
             const SizedBox(height: 12),
             if (_isManagedMode) ...[
               if (_isLoadingManaged && usage == null)
@@ -1174,7 +1227,10 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: _isLoadingManaged ? null : _enableManagedAi,
+                  onPressed:
+                      _isLoadingManaged
+                          ? null
+                          : (_hasAccount ? _enableManagedAi : _openAccount),
                   icon:
                       _isLoadingManaged
                           ? const SizedBox(
@@ -1182,9 +1238,13 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                          : const Icon(Icons.auto_awesome),
+                          : Icon(
+                            _hasAccount ? Icons.auto_awesome : Icons.login,
+                          ),
                   label: Text(
-                    localizations.screensSettingsManagedAiActivate,
+                    _hasAccount
+                        ? localizations.screensSettingsManagedAiActivate
+                        : localizations.screensSettingsManagedAiSignIn,
                     textAlign: TextAlign.center,
                   ),
                 ),

@@ -25,6 +25,11 @@ PLATEPAL_TRACKER_FREE_USD=2.00
 PLATEPAL_TRACKER_ALLOWED_MODELS=...   # optional comma list, default models.json
 ```
 
-If `OPENROUTER_API_KEY` is empty, `/healthz` still works, `/v1/register` and
+If `OPENROUTER_API_KEY` is empty, `/healthz` still works, account endpoints and
 `/v1/usage` work, and `/v1/chat/completions` returns HTTP 503 with code
 `platepal_not_configured`. Fill the key and restart the service to enable it.
+
+The SQLite DB (`data/usage.sqlite3`) is migrated in place on startup: it adds
+account columns, `auth_sessions`, `cloud_dishes` and `dish_shares` tables without
+touching existing usage rows. No user API keys are stored on the VPS; only the
+server-side OpenRouter key in `.env` is used for managed AI.

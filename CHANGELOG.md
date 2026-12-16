@@ -2,6 +2,20 @@
 
 Notable changes to PlatePal Tracker are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Optional PlatePal accounts with email/password login, used for managed PlatePal AI and optional online dishes/future paid usage.
+- PlatePal AI now requires a signed-in account; free monthly usage is tracked per account. BYOK still works with or without an account and the key is never sent to our backend.
+- Optional online dishes: save selected local dishes to the account, share them with another PlatePal account by email, and save shared dishes locally. Nothing is uploaded unless the user chooses it.
+- Account and online-dishes screens with login/logout, plan and usage display, per-dish online toggles and email sharing.
+
+### Changed
+
+- Backend schema migrates in place: accounts, sessions, cloud dishes and email shares are added; anonymous device registration is retired.
+- README, in-app privacy policy and PRIVACY.md now describe accounts, managed AI and optional online dishes.
+
 ## [1.17.0] - 2026-12-16
 
 ### Added

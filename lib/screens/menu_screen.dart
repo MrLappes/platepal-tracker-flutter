@@ -111,6 +111,22 @@ class MenuScreen extends StatelessWidget {
             children: [
               _buildSettingsTile(
                 context,
+                title: AppLocalizations.of(context).screensMenuAccount,
+                subtitle:
+                    AppLocalizations.of(context).screensMenuAccountSubtitle,
+                icon: Icons.account_circle_outlined,
+                onTap: () => context.push('/settings/account'),
+              ),
+              _buildSettingsTile(
+                context,
+                title: AppLocalizations.of(context).screensMenuCloudDishes,
+                subtitle:
+                    AppLocalizations.of(context).screensMenuCloudDishesSubtitle,
+                icon: Icons.cloud_outlined,
+                onTap: () => context.push('/settings/cloud-dishes'),
+              ),
+              _buildSettingsTile(
+                context,
                 title: AppLocalizations.of(context).screensMenuExportData,
                 subtitle:
                     AppLocalizations.of(context).screensMenuExportMealData,

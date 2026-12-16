@@ -1,0 +1,197 @@
+import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:platepal_tracker/models/dish.dart';
+import 'package:platepal_tracker/services/account/platepal_account_service.dart';
+import 'package:platepal_tracker/services/secure_key_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Map<String, dynamic> _usage() => {
+  'month': '2026-12',
+  'limit_usd': 2.0,
+  'used_usd': 0.1,
+  'remaining_usd': 1.9,
+  'request_count': 1,
+  'resets_at': '2027-01-01T00:00:00Z',
+  'default_model': 'google/gemini-3.5-flash-lite',
+  'service_available': true,
+};
+
+Dish _dish(String id) => Dish(
+  id: id,
+  name: 'Apple bowl',
+  ingredients: const [],
+  nutrition: const NutritionInfo(calories: 200, protein: 4, carbs: 40, fat: 3),
+  createdAt: DateTime.utc(2026, 12, 16),
+  updatedAt: DateTime.utc(2026, 12, 16),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SecureKeyStore.resetForTesting();
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('register stores the session and fetchAccount uses its bearer token', () async {
+    const token = 'pptr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    final requests = <http.Request>[];
+    final service = PlatePalAccountService(
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        if (request.url.path.endsWith('/auth/register')) {
+          return http.Response(
+            jsonEncode({
+              'token': token,
+              'account': {'email': 'alice@example.com', 'plan': 'free'},
+              'usage': _usage(),
+            }),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/auth/me')) {
+          return http.Response(
+            jsonEncode({
+              'account': {'email': 'alice@example.com', 'plan': 'free'},
+              'usage': _usage(),
+            }),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/auth/logout')) {
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        return http.Response('{}', 404);
+      }),
+    );
+
+    final state = await service.register('Alice@Example.com', 'password123');
+    expect(state.session.email, 'alice@example.com');
+    expect(state.session.plan, 'free');
+    expect(await SecureKeyStore.readAccountToken(), token);
+    expect(await service.storedEmail(), 'alice@example.com');
+    final body = jsonDecode(requests.first.body) as Map<String, dynamic>;
+    expect(body['email'], 'Alice@Example.com');
+    expect(body['password'], 'password123');
+    expect(body.containsKey('api_key'), isFalse);
+
+    final fetched = await service.fetchAccount();
+    expect(fetched?.session.email, 'alice@example.com');
+    expect(requests[1].headers['Authorization'], 'Bearer $token');
+
+    await service.logout();
+    expect(await SecureKeyStore.readAccountToken(), isNull);
+    expect(await service.storedEmail(), isNull);
+    expect(requests.last.url.path, endsWith('/auth/logout'));
+  });
+
+  test('login rejects wrong credentials with the server code', () async {
+    final service = PlatePalAccountService(
+      httpClient: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'error': {
+              'message': 'Wrong email or password.',
+              'code': 'platepal_invalid_credentials',
+            },
+          }),
+          401,
+        ),
+      ),
+    );
+    await expectLater(
+      service.login('alice@example.com', 'wrongpassword'),
+      throwsA(
+        isA<PlatePalAccountException>()
+            .having((e) => e.code, 'code', 'platepal_invalid_credentials')
+            .having((e) => e.isUnauthorized, 'isUnauthorized', isTrue),
+      ),
+    );
+  });
+
+  test('cloud dish save, list, share and delete go through the account API', () async {
+    const token = 'pptr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    await SecureKeyStore.writeAccountToken(token);
+    final requests = <http.Request>[];
+    final dishJson = _dish('dish-1').toJson();
+    final service = PlatePalAccountService(
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        if (request.method == 'PUT' && request.url.path.endsWith('/dishes/dish-1')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['dish']['id'], 'dish-1');
+          expect(body.containsKey('api_key'), isFalse);
+          return http.Response(
+            jsonEncode({
+              'id': 'dish-1',
+              'dish': dishJson,
+              'updated_at': '2026-12-16T00:00:00Z',
+              'shared_with': body['shared_with'] ?? [],
+            }),
+            200,
+          );
+        }
+        if (request.method == 'GET' && request.url.path.endsWith('/dishes')) {
+          return http.Response(
+            jsonEncode({
+              'account': {'email': 'alice@example.com', 'plan': 'free'},
+              'dishes': [
+                {
+                  'id': 'dish-1',
+                  'dish': dishJson,
+                  'updated_at': '2026-12-16T00:00:00Z',
+                  'shared_with': ['bob@example.com'],
+                  'owner_email': null,
+                },
+              ],
+              'shared_with_me': [
+                {
+                  'id': 'dish-2',
+                  'dish': _dish('dish-2').copyWith(name: 'Shared soup').toJson(),
+                  'updated_at': '2026-12-16T00:00:00Z',
+                  'shared_with': [],
+                  'owner_email': 'bob@example.com',
+                  'shared_with_me': true,
+                },
+              ],
+            }),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/dishes/dish-1/share')) {
+          return http.Response(
+            jsonEncode({'id': 'dish-1', 'shared_with': ['bob@example.com']}),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/dishes/dish-1') &&
+            request.method == 'DELETE') {
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        return http.Response('{}', 404);
+      }),
+    );
+
+    final saved = await service.saveCloudDish(
+      _dish('dish-1'),
+      sharedWith: ['bob@example.com'],
+    );
+    expect(saved.id, 'dish-1');
+    expect(saved.sharedWith, ['bob@example.com']);
+
+    final collection = await service.listCloudDishes();
+    expect(collection.own.single.sharedWith, ['bob@example.com']);
+    expect(collection.sharedWithMe.single.ownerEmail, 'bob@example.com');
+    expect(collection.sharedWithMe.single.dish.name, 'Shared soup');
+
+    final shares = await service.shareCloudDish('dish-1', 'bob@example.com');
+    expect(shares, ['bob@example.com']);
+    await service.deleteCloudDish('dish-1');
+    expect(requests.every((r) => r.headers['Authorization'] == 'Bearer $token'), isTrue);
+  });
+}

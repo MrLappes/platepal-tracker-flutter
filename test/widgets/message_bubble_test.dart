@@ -81,7 +81,9 @@ void main() {
     );
 
     expect(
-      find.text('Your API key was rejected. Check it in the API key settings.'),
+      find.text(
+        'Your API key was rejected, or you need to sign in to PlatePal AI. Check your settings.',
+      ),
       findsOneWidget,
     );
     expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
