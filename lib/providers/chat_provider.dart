@@ -323,7 +323,6 @@ class ChatProvider extends ChangeNotifier {
       '🔍 DEBUG: ChatProvider received ${userIngredients?.length ?? 0} ingredients',
     );
 
-
     ChatMessage? userMessage;
     try {
       // Always reload agent settings from SharedPreferences before sending a message
@@ -335,10 +334,8 @@ class ChatProvider extends ChangeNotifier {
       }
 
       // On first URL-based recipe import attempt, ask for explicit consent.
-      final canProceed = await _ensureRecipeUrlConsentIfNeeded(
-        content,
-        context,
-      );
+      // ignore: use_build_context_synchronously
+      final canProceed = await _ensureRecipeUrlConsentIfNeeded(content, context);
       if (!canProceed) {
         return;
       }

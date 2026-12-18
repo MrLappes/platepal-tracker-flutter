@@ -78,6 +78,7 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
   }
 
   Future<void> _confirmAndResetRecipeUrlConsent() async {
+    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
     final shouldReset = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -102,7 +103,6 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
 
     if (shouldReset != true) return;
 
-    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
     await chatProvider.resetRecipeUrlConsent();
     if (!mounted) return;
 
