@@ -213,6 +213,26 @@ class ServerTests(unittest.TestCase):
             headers={"X-Forwarded-For": "1.2.3.5"})
         self.assertEqual(status, 200)
 
+    def test_login_failure_rate_limit_per_ip(self):
+        self.register_account("loginlimit@example.com")
+        self.app.login_failure_limit = 2
+        self.app.login_failure_window = 900
+        for _ in range(2):
+            status, body = self.req("POST", "/v1/auth/login", {
+                "email": "loginlimit@example.com", "password": "wrongpassword"},
+                headers={"X-Forwarded-For": "9.9.9.9"})
+            self.assertEqual(status, 401)
+            self.assertEqual(body["error"]["code"], "platepal_invalid_credentials")
+        status, body = self.req("POST", "/v1/auth/login", {
+            "email": "loginlimit@example.com", "password": "wrongpassword"},
+            headers={"X-Forwarded-For": "9.9.9.9"})
+        self.assertEqual(status, 429)
+        self.assertEqual(body["error"]["code"], "platepal_login_rate_limit")
+        status, body = self.req("POST", "/v1/auth/login", {
+            "email": "loginlimit@example.com", "password": "password123"},
+            headers={"X-Forwarded-For": "9.9.9.10"})
+        self.assertEqual(status, 200, body)
+
     def test_upstream_error_cancels_reservation(self):
         self.fake.fail = True
         token = self.register_account("upstream@example.com")

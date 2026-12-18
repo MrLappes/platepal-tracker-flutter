@@ -406,12 +406,16 @@ class TrackerAIApp:
         self.max_output_tokens = int(env.get("PLATEPAL_TRACKER_MAX_OUTPUT_TOKENS", "2048"))
         self.max_body_bytes = int(env.get("PLATEPAL_TRACKER_MAX_BODY_BYTES", str(16 * 1024 * 1024)))
         self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
+        self.login_failure_limit = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_LIMIT", "10"))
+        self.login_failure_window = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_WINDOW_SECONDS", "900"))
         self.base_url = env.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
         self.api_key = env.get("OPENROUTER_API_KEY", "").strip()
         self.data_dir = Path(env.get("PLATEPAL_TRACKER_DATA_DIR") or (self.root / "data"))
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.db_path = Path(env.get("PLATEPAL_TRACKER_DB") or (self.data_dir / "usage.sqlite3"))
         self.db_lock = threading.RLock()
+        self._login_lock = threading.Lock()
+        self._login_failures: dict[str, list[float]] = {}
         self.client = client or OpenRouterClient(self.base_url, self.api_key,
                                                  timeout=float(env.get("PLATEPAL_TRACKER_REQUEST_TIMEOUT", "120")))
         if price_book is None:
@@ -597,21 +601,43 @@ class TrackerAIApp:
             user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         return self._auth_payload(user, token)
 
-    def auth_login(self, body: Any) -> dict:
+    def _prune_login_failures(self, key: str, now_ts: float) -> list[float]:
+        cutoff = now_ts - max(1, self.login_failure_window)
+        failures = [ts for ts in self._login_failures.get(key, []) if ts >= cutoff]
+        if failures:
+            self._login_failures[key] = failures
+        else:
+            self._login_failures.pop(key, None)
+        return failures
+
+    def auth_login(self, body: Any, ip: str = "") -> dict:
         if not isinstance(body, dict):
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
         email = str(body.get("email") or "").strip().lower()
         password = str(body.get("password") or "")
+        throttle_key = self._ip_hash(ip) if ip else ""
+        if throttle_key and self.login_failure_limit > 0:
+            with self._login_lock:
+                failures = self._prune_login_failures(throttle_key, time.time())
+                if len(failures) >= self.login_failure_limit:
+                    raise APIError(429, "Too many sign-in attempts. Try again later.",
+                                   "platepal_login_rate_limit", "rate_limit_error")
         now = self.clock()
         with self.db_lock, self._connect() as conn:
             user = conn.execute(
                 "SELECT * FROM users WHERE email=? AND password_hash IS NOT NULL",
                 (email,)).fetchone()
             if not user or not verify_password(password, user["password_hash"]):
+                if throttle_key and self.login_failure_limit > 0:
+                    with self._login_lock:
+                        self._login_failures.setdefault(throttle_key, []).append(time.time())
                 raise APIError(401, "Wrong email or password.", "platepal_invalid_credentials",
                                "authentication_error")
             token = self._create_session(conn, int(user["id"]), now)
             conn.commit()
+        if throttle_key:
+            with self._login_lock:
+                self._login_failures.pop(throttle_key, None)
         return self._auth_payload(user, token)
 
     def auth_logout(self, token: str | None) -> dict:
@@ -1195,7 +1221,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, self.app.auth_register(self._read_json(), self._client_ip()))
                 return
             if path == "/v1/auth/login":
-                self._json(200, self.app.auth_login(self._read_json()))
+                self._json(200, self.app.auth_login(self._read_json(), self._client_ip()))
                 return
             if path == "/v1/auth/logout":
                 self._json(200, self.app.auth_logout(self._bearer()))
