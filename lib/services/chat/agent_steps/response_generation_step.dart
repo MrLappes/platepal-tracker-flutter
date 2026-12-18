@@ -157,10 +157,11 @@ class ResponseGenerationStep extends AgentStep {
         final result = await _dispatchToolCalls(
           choice.message.toolCalls ?? [],
           uploadedImageUri,
+          localizations: localizations,
           dishInfoFallback:
               (input.metadata?['localizedFallbacks']
                       as Map<String, dynamic>?)?['dishInfo']
-                as String? ??
+                  as String? ??
               localizations.servicesChatAgentFallbackDishInfo,
         );
         replyText = result['replyText'] as String? ?? '';
@@ -187,7 +188,7 @@ class ResponseGenerationStep extends AgentStep {
                 jsonDecode(openaiResponse) as Map<String, dynamic>;
             replyText =
                 jsonResponse['replyText'] as String? ??
-              localizations.servicesChatAgentFallbackNoResponse;
+                localizations.servicesChatAgentFallbackNoResponse;
             recommendation = jsonResponse['recommendation'] as String?;
 
             final dishesJson = jsonResponse['dishes'] as List<dynamic>?;
@@ -345,6 +346,7 @@ class ResponseGenerationStep extends AgentStep {
   Future<Map<String, dynamic>> _dispatchToolCalls(
     List<ToolCall> toolCalls,
     String? uploadedImageUri, {
+    required AppLocalizations localizations,
     required String dishInfoFallback,
   }) async {
     String replyText = '';
@@ -444,7 +446,7 @@ class ResponseGenerationStep extends AgentStep {
         case 'import_recipe_from_url':
           final recipeUrl = _sanitizeToolString(args['url'] as String?);
           if (recipeUrl == null || recipeUrl.isEmpty) {
-            replyText = 'Please provide a valid recipe URL to import.';
+            replyText = localizations.servicesChatRecipeImportNeedUrl;
             break;
           }
 
@@ -452,6 +454,7 @@ class ResponseGenerationStep extends AgentStep {
             recipeUrl: recipeUrl,
             requestedMealType: args['meal_type'] as String?,
             fallbackReplyText: args['reply_text'] as String?,
+            l10n: localizations,
           );
 
           replyText = importResult.replyText;

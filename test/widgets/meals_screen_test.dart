@@ -4,6 +4,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/screens/meals_screen.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _StubDishService extends DishService {
   _StubDishService(this.dishes);
@@ -31,7 +32,7 @@ void main() {
     final service = _StubDishService([]);
     Widget screen(Locale locale) => MaterialApp(
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: MealsScreen(dishService: service),
     );
@@ -51,7 +52,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('es'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MealsScreen(dishService: _FailingDishService()),
       ),
@@ -71,7 +72,7 @@ void main() {
     final service = _StubDishService([]);
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MealsScreen(dishService: service),
       ),
@@ -116,7 +117,7 @@ void main() {
         MaterialApp(
           key: UniqueKey(),
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: MealsScreen(dishService: _StubDishService([])),
         ),
@@ -154,7 +155,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('es'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MealsScreen(dishService: service),
       ),
@@ -192,7 +193,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en', 'US'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MealsScreen(dishService: service),
       ),
@@ -227,7 +228,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MealsScreen(dishService: service),
       ),
@@ -254,7 +255,7 @@ void main() {
     final now = DateTime.now();
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MealsScreen(
           dishService: _StubDishService([

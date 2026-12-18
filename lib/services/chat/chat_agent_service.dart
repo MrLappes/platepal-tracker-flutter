@@ -409,9 +409,7 @@ class ChatAgentService {
         debugPrint(
           '🔍 Step 3: Running autonomous verification (post-execution)...',
         );
-        thinkingSteps.add(
-          '🔍 ${l10n.servicesChatAgentVerify}',
-        );
+        thinkingSteps.add('🔍 ${l10n.servicesChatAgentVerify}');
         _onThinkingStep?.call(
           '🔍 ${l10n.servicesChatAgentVerify}',
           l10n.servicesChatAgentVerifyDetail,
@@ -1131,10 +1129,7 @@ class ChatAgentService {
           debugPrint('🍽️ Step 5: Processing dishes from AI response...');
           final dishStepText = '🍽️ ${l10n.servicesChatAgentDish}';
           thinkingSteps.add(dishStepText);
-          _onThinkingStep?.call(
-            dishStepText,
-            l10n.servicesChatAgentDishDetail,
-          );
+          _onThinkingStep?.call(dishStepText, l10n.servicesChatAgentDishDetail);
 
           final dishInput = currentInput.copyWith(
             metadata: <String, dynamic>{
@@ -1235,9 +1230,7 @@ class ChatAgentService {
     AppLocalizations l10n,
   ) {
     debugPrint('❌ Step "$stepName" failed: ${failedResult.error?.message}');
-    thinkingSteps.add(
-      '⚠️ ${l10n.servicesChatAgentFailedStep(stepName)}',
-    );
+    thinkingSteps.add('⚠️ ${l10n.servicesChatAgentFailedStep(stepName)}');
 
     return ChatResponse(
       replyText:
@@ -1307,6 +1300,7 @@ class ChatAgentService {
     updatedAt: dish.updatedAt,
     isFavorite: dish.isFavorite,
     category: dish.mealType?.name,
+    servings: dish.servings,
   );
 
   /// Determines if deep search verification should run based on contextual features
@@ -1930,6 +1924,7 @@ class ChatAgentService {
       updatedAt: dish.updatedAt,
       isFavorite: dish.isFavorite,
       category: dish.mealType?.toJsonValue(),
+      servings: dish.servings,
     );
   }
 
@@ -1946,9 +1941,10 @@ class ChatAgentService {
     final duration = DateTime.now().difference(startTime);
 
     return ChatResponse(
-      replyText: lookupAppLocalizations(
-        Locale(languageCode),
-      ).servicesChatAgentFallbackGeneric,
+      replyText:
+          lookupAppLocalizations(
+            Locale(languageCode),
+          ).servicesChatAgentFallbackGeneric,
       dishes: [],
       metadata: {
         'processingTime': duration.inMilliseconds,

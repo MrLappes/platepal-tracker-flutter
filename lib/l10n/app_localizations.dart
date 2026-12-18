@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2455,7 +2458,7 @@ abstract class AppLocalizations {
   /// Privacy policy section about optional accounts and online dishes
   ///
   /// In en, this message translates to:
-  /// **'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you choose Save online; sharing sends the dish to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.'**
+  /// **'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.'**
   String get screensPrivacyAccountBody;
 
   /// Open Food Facts section heading
@@ -6407,7 +6410,7 @@ abstract class AppLocalizations {
   /// Subtitle for the online dishes menu entry
   ///
   /// In en, this message translates to:
-  /// **'Save or share dishes online'**
+  /// **'Sync all dishes online or share them by email'**
   String get screensMenuCloudDishesSubtitle;
 
   /// Account screen title
@@ -6521,7 +6524,7 @@ abstract class AppLocalizations {
   /// Online dishes explanation
   ///
   /// In en, this message translates to:
-  /// **'Optionally back up dishes online or share them with another PlatePal account by email.'**
+  /// **'Mirror all your dishes to your PlatePal account or share individual dishes by email.'**
   String get screensAccountCloudDishesSubtitle;
 
   /// Account identity note
@@ -6539,7 +6542,7 @@ abstract class AppLocalizations {
   /// Online dishes privacy note
   ///
   /// In en, this message translates to:
-  /// **'Saving dishes online is optional. Shared dishes are matched to PlatePal accounts by email. Nothing is uploaded unless you choose it.'**
+  /// **'Online sync is all-or-nothing: when on, every local dish is mirrored to your PlatePal account; when off, nothing is uploaded and your online copies are removed. Shared dishes are matched to PlatePal accounts by email.'**
   String get screensCloudDishesDescription;
 
   /// Local dishes section
@@ -6655,6 +6658,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open account'**
   String get screensCloudDishesOpenAccount;
+
+  /// Global online dish sync switch
+  ///
+  /// In en, this message translates to:
+  /// **'Sync all dishes online'**
+  String get screensCloudDishesSyncTitle;
+
+  /// Explanation of all-or-nothing online sync
+  ///
+  /// In en, this message translates to:
+  /// **'On: every local dish is saved to your account. Off: nothing is uploaded and online copies are removed.'**
+  String get screensCloudDishesSyncSubtitle;
+
+  /// Confirmation dialog title when turning off sync
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off online sync?'**
+  String get screensCloudDishesSyncConfirmTitle;
+
+  /// Confirmation dialog body when turning off sync
+  ///
+  /// In en, this message translates to:
+  /// **'This removes all your online dishes and their shares from the server. Your local dishes stay on this device.'**
+  String get screensCloudDishesSyncConfirmBody;
+
+  /// Confirm button to turn off sync and remove online dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off & remove'**
+  String get screensCloudDishesSyncConfirmAction;
+
+  /// Progress label while syncing dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing your dishes…'**
+  String get screensCloudDishesSyncing;
+
+  /// Count of dishes synced online
+  ///
+  /// In en, this message translates to:
+  /// **'Synced online: {count}'**
+  String screensCloudDishesSynced(int count);
+
+  /// Sync all dishes failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync your dishes. Check your connection and try again.'**
+  String get screensCloudDishesSyncFailed;
+
+  /// Removing online dishes failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove your online dishes. Check your connection and try again.'**
+  String get screensCloudDishesClearFailed;
+
+  /// Dish is only on this device
+  ///
+  /// In en, this message translates to:
+  /// **'On this device only'**
+  String get screensCloudDishesLocalOnly;
+
+  /// Recipe URL consent dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Allow URL access?'**
+  String get providersChatProviderUrlConsentTitle;
+
+  /// Recipe URL consent dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant wants to open this URL to analyze an online recipe:'**
+  String get providersChatProviderUrlConsentBody;
+
+  /// Recipe URL consent risk note
+  ///
+  /// In en, this message translates to:
+  /// **'By tapping OK, you agree that opening this URL is your responsibility.'**
+  String get providersChatProviderUrlConsentRisk;
+
+  /// Recipe URL consent cancel button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get providersChatProviderUrlConsentCancel;
+
+  /// Recipe URL consent OK button
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get providersChatProviderUrlConsentOk;
+
+  /// Recipe URL not allowed
+  ///
+  /// In en, this message translates to:
+  /// **'That URL is not allowed for recipe import. Please provide a public http/https recipe URL.'**
+  String get servicesChatRecipeImportBlockedUrl;
+
+  /// Recipe page fetch failed
+  ///
+  /// In en, this message translates to:
+  /// **'I could not fetch a valid recipe page from that URL. Please try another source.'**
+  String get servicesChatRecipeImportFetchFailed;
+
+  /// No recipe content detected
+  ///
+  /// In en, this message translates to:
+  /// **'I could not detect recipe content on that page. Please share a page with ingredients and instructions.'**
+  String get servicesChatRecipeImportNoRecipe;
+
+  /// Recipe analysis failed
+  ///
+  /// In en, this message translates to:
+  /// **'I could not safely convert that recipe into a dish format right now. Please try a different recipe URL.'**
+  String get servicesChatRecipeImportAnalyzeFailed;
+
+  /// Extracted recipe incomplete
+  ///
+  /// In en, this message translates to:
+  /// **'I extracted the recipe, but it was incomplete for dish creation. Please try another recipe page.'**
+  String get servicesChatRecipeImportIncomplete;
+
+  /// Recipe imported reply
+  ///
+  /// In en, this message translates to:
+  /// **'Imported recipe \"{name}\" from URL and prepared it as a new dish draft.'**
+  String servicesChatRecipeImportSuccess(String name);
+
+  /// Missing recipe URL
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide a valid recipe URL to import.'**
+  String get servicesChatRecipeImportNeedUrl;
 
   /// Login required for online dishes
   ///

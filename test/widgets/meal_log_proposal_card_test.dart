@@ -5,6 +5,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/services/chat/meal_log_proposal.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _FakeDishService extends DishService {
   _FakeDishService(this.dish);
@@ -73,7 +74,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: MealLogProposalCard(

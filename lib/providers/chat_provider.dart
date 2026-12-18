@@ -334,8 +334,11 @@ class ChatProvider extends ChangeNotifier {
       }
 
       // On first URL-based recipe import attempt, ask for explicit consent.
-      // ignore: use_build_context_synchronously
-      final canProceed = await _ensureRecipeUrlConsentIfNeeded(content, context);
+      if (context != null && !context.mounted) return;
+      final canProceed = await _ensureRecipeUrlConsentIfNeeded(
+        content,
+        context,
+      );
       if (!canProceed) {
         return;
       }
@@ -440,7 +443,10 @@ class ChatProvider extends ChangeNotifier {
       if (userMessage != null) {
         final failedMessage = userMessage.copyWith(
           status: MessageStatus.failed,
-          metadata: {...?userMessage.metadata, 'errorKind': _errorKindOf(e).name},
+          metadata: {
+            ...?userMessage.metadata,
+            'errorKind': _errorKindOf(e).name,
+          },
         );
         final index = _messages.indexWhere((m) => m.id == failedMessage.id);
         if (index != -1) {
@@ -742,7 +748,8 @@ class ChatProvider extends ChangeNotifier {
 
     final failedContext = lastData('context_gathering')?['failedContextParts'];
     return [
-      if (failedContext is List && failedContext.isNotEmpty) 'contextIncomplete',
+      if (failedContext is List && failedContext.isNotEmpty)
+        'contextIncomplete',
       if (lastData('response_generation')?['imageAnalysisFailed'] == true)
         'imageNotAnalyzed',
     ];
@@ -822,12 +829,11 @@ class ChatProvider extends ChangeNotifier {
       return true;
     }
 
-    if (context == null) {
+    if (context == null || !context.mounted) {
       debugPrint('⚠️ URL consent required but no BuildContext provided.');
       return false;
     }
 
-    // ignore: use_build_context_synchronously
     final approved = await _showUrlConsentDialog(context, recipeUrl);
     if (approved) {
       await prefs.setBool(_recipeUrlConsentKey, true);
@@ -856,37 +862,34 @@ class ChatProvider extends ChangeNotifier {
   }
 
   Future<bool> _showUrlConsentDialog(BuildContext context, String url) async {
+    final l10n = AppLocalizations.of(context);
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Allow URL Access?'),
+          title: Text(l10n.providersChatProviderUrlConsentTitle),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'The assistant wants to open this URL to analyze an online recipe:',
-                ),
+                Text(l10n.providersChatProviderUrlConsentBody),
                 const SizedBox(height: 12),
                 SelectableText(url),
                 const SizedBox(height: 12),
-                const Text(
-                  'By tapping OK, you agree that opening this URL is your responsibility.',
-                ),
+                Text(l10n.providersChatProviderUrlConsentRisk),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.providersChatProviderUrlConsentCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('OK'),
+              child: Text(l10n.providersChatProviderUrlConsentOk),
             ),
           ],
         );

@@ -7,6 +7,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/screens/chat_screen.dart';
 import 'package:platepal_tracker/services/secure_key_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 void main() {
   testWidgets('unreadable chat history is reported with a snackbar', (
@@ -21,7 +22,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ChatScreen(),
       ),
@@ -42,7 +43,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ChatScreen(),
       ),
@@ -85,7 +86,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         routerConfig: router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     );
@@ -108,7 +109,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ChatScreen(),
       ),

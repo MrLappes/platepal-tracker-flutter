@@ -57,9 +57,10 @@ class ModelCheckService {
       throw const ModelCheckException(ModelCheckFailure.server);
     }
 
+    final client = _httpClient ?? http.Client();
     final http.Response response;
     try {
-      final request = (_httpClient ?? http.Client()).get(
+      final request = client.get(
         Uri.parse('$baseUrl/models'),
         headers: {'Authorization': 'Bearer $key'},
       );
@@ -68,6 +69,8 @@ class ModelCheckService {
       throw const ModelCheckException(ModelCheckFailure.network);
     } on http.ClientException {
       throw const ModelCheckException(ModelCheckFailure.network);
+    } finally {
+      if (_httpClient == null) client.close();
     }
 
     if (response.statusCode == 401 || response.statusCode == 403) {

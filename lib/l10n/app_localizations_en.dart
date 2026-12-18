@@ -1371,7 +1371,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you choose Save online; sharing sends the dish to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.';
+      'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -3900,7 +3900,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensMenuCloudDishes => 'Online dishes';
 
   @override
-  String get screensMenuCloudDishesSubtitle => 'Save or share dishes online';
+  String get screensMenuCloudDishesSubtitle =>
+      'Sync all dishes online or share them by email';
 
   @override
   String get screensAccountTitle => 'PlatePal account';
@@ -3968,7 +3969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensAccountCloudDishesSubtitle =>
-      'Optionally back up dishes online or share them with another PlatePal account by email.';
+      'Mirror all your dishes to your PlatePal account or share individual dishes by email.';
 
   @override
   String get screensAccountTermsNote =>
@@ -3979,7 +3980,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensCloudDishesDescription =>
-      'Saving dishes online is optional. Shared dishes are matched to PlatePal accounts by email. Nothing is uploaded unless you choose it.';
+      'Online sync is all-or-nothing: when on, every local dish is mirrored to your PlatePal account; when off, nothing is uploaded and your online copies are removed. Shared dishes are matched to PlatePal accounts by email.';
 
   @override
   String get screensCloudDishesYourDishes => 'Your dishes';
@@ -4042,6 +4043,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensCloudDishesOpenAccount => 'Open account';
+
+  @override
+  String get screensCloudDishesSyncTitle => 'Sync all dishes online';
+
+  @override
+  String get screensCloudDishesSyncSubtitle =>
+      'On: every local dish is saved to your account. Off: nothing is uploaded and online copies are removed.';
+
+  @override
+  String get screensCloudDishesSyncConfirmTitle => 'Turn off online sync?';
+
+  @override
+  String get screensCloudDishesSyncConfirmBody =>
+      'This removes all your online dishes and their shares from the server. Your local dishes stay on this device.';
+
+  @override
+  String get screensCloudDishesSyncConfirmAction => 'Turn off & remove';
+
+  @override
+  String get screensCloudDishesSyncing => 'Syncing your dishes…';
+
+  @override
+  String screensCloudDishesSynced(int count) {
+    return 'Synced online: $count';
+  }
+
+  @override
+  String get screensCloudDishesSyncFailed =>
+      'Couldn\'t sync your dishes. Check your connection and try again.';
+
+  @override
+  String get screensCloudDishesClearFailed =>
+      'Couldn\'t remove your online dishes. Check your connection and try again.';
+
+  @override
+  String get screensCloudDishesLocalOnly => 'On this device only';
+
+  @override
+  String get providersChatProviderUrlConsentTitle => 'Allow URL access?';
+
+  @override
+  String get providersChatProviderUrlConsentBody =>
+      'The assistant wants to open this URL to analyze an online recipe:';
+
+  @override
+  String get providersChatProviderUrlConsentRisk =>
+      'By tapping OK, you agree that opening this URL is your responsibility.';
+
+  @override
+  String get providersChatProviderUrlConsentCancel => 'Cancel';
+
+  @override
+  String get providersChatProviderUrlConsentOk => 'OK';
+
+  @override
+  String get servicesChatRecipeImportBlockedUrl =>
+      'That URL is not allowed for recipe import. Please provide a public http/https recipe URL.';
+
+  @override
+  String get servicesChatRecipeImportFetchFailed =>
+      'I could not fetch a valid recipe page from that URL. Please try another source.';
+
+  @override
+  String get servicesChatRecipeImportNoRecipe =>
+      'I could not detect recipe content on that page. Please share a page with ingredients and instructions.';
+
+  @override
+  String get servicesChatRecipeImportAnalyzeFailed =>
+      'I could not safely convert that recipe into a dish format right now. Please try a different recipe URL.';
+
+  @override
+  String get servicesChatRecipeImportIncomplete =>
+      'I extracted the recipe, but it was incomplete for dish creation. Please try another recipe page.';
+
+  @override
+  String servicesChatRecipeImportSuccess(String name) {
+    return 'Imported recipe \"$name\" from URL and prepared it as a new dish draft.';
+  }
+
+  @override
+  String get servicesChatRecipeImportNeedUrl =>
+      'Please provide a valid recipe URL to import.';
 
   @override
   String get screensCloudDishesLoginRequired =>

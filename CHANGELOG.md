@@ -8,13 +8,16 @@ Notable changes to PlatePal Tracker are documented here, following [Keep a Chang
 
 - Optional PlatePal accounts with email/password login, used for managed PlatePal AI and optional online dishes/future paid usage.
 - PlatePal AI now requires a signed-in account; free monthly usage is tracked per account. BYOK still works with or without an account and the key is never sent to our backend.
-- Optional online dishes: save selected local dishes to the account, share them with another PlatePal account by email, and save shared dishes locally. Nothing is uploaded unless the user chooses it.
-- Account and online-dishes screens with login/logout, plan and usage display, per-dish online toggles and email sharing.
+- Optional online-dishes sync is all-or-nothing: one account-wide toggle mirrors every local dish online or keeps everything local. Turning it off removes your online dishes and shares; dishes shared with you can still be saved as local copies. Individual dishes can be shared with another PlatePal account by email.
+- Account and online-dishes screens with login/logout, plan and usage display, the sync-all switch and email sharing.
+- AI settings model check: compares the configured model with the models offered by the API and suggests a newer or cheaper sibling, or warns when the model was retired.
+- Optional recipe import from a public URL in chat: detects schema.org recipe data, estimates nutrition with the configured AI, and saves the result as a dish; the first URL import asks for explicit consent.
+- Migrated UI imports to the standalone `material_ui` / `cupertino_ui` packages and upgraded Flutter plugins for Flutter 3.50.
 
 ### Changed
 
 - Backend schema migrates in place: accounts, sessions, cloud dishes and email shares are added; anonymous device registration is retired.
-- README, in-app privacy policy and PRIVACY.md now describe accounts, managed AI and optional online dishes.
+- README, in-app privacy policy and PRIVACY.md now describe accounts, managed AI and optional online-dish sync.
 
 ## [1.17.0] - 2026-12-16
 

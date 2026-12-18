@@ -10,6 +10,7 @@ import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _Profiles extends UserProfileService {
   @override
@@ -48,7 +49,7 @@ void main() {
         value: storage,
         child: MaterialApp(
           theme: AppThemes.dark.materialTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const MacroCustomizationScreen(),
         ),
@@ -105,7 +106,7 @@ void main() {
         child: MaterialApp(
           locale: const Locale('de'),
           theme: AppThemes.dark.materialTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const MacroCustomizationScreen(),
         ),

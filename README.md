@@ -9,7 +9,9 @@ PlatePal Tracker is an open-source, local-first nutrition diary. Log meals, comp
 - **Personal goals:** Calculate calorie and macro targets from your profile with the Mifflin-St Jeor formula, then customize the macro split.
 - **Statistics:** See weight trends and calorie intake over time.
 - **Optional AI chat:** Use PlatePal AI with **$2 free usage every month** after signing in with a PlatePal account, or bring your own OpenAI or OpenAI-compatible API key with or without an account. The screen also shows a disabled “unlock more usage” button for the upcoming monthly plan.
-- **Optional online dishes:** Save dishes to your PlatePal account online, or share them by email with another PlatePal account. Both are off by default; BYOK keys never leave the device.
+- **Optional online dishes:** One global toggle mirrors all local dishes to your PlatePal account or keeps everything local; turning it off removes your online copies. Individual online dishes can be shared by email with another PlatePal account. BYOK keys never leave the device.
+- **Optional recipe import:** Paste a public recipe URL in chat and the assistant extracts the recipe, estimates nutrition with AI, and saves it as a dish (first use asks for consent).
+- **Model check:** AI settings compare your configured model with the API's model list and warn about retired or newer/cheaper models.
 - **Optional health connection:** Read calories burned from Health Connect (Android) or Apple Health (iOS), and write logged meal nutrition with your permission.
 - **Your data:** Export and import JSON or CSV. Imports create a local backup for undo; if backup creation fails, you can choose whether to continue without one.
 - **Your preferences:** Choose English, Spanish, or German and a light, dark, or system theme.
@@ -64,8 +66,8 @@ PlatePal accounts are optional and only needed for PlatePal AI or online dishes.
 
 Open **Online dishes** (Menu → Data management) after signing in to:
 
-- optionally save a local dish to your account online (off unless you switch it on),
-- share an online dish with another PlatePal account by entering its email (for now, the other account sees it when it uses the same email),
+- turn the account-wide **Sync all dishes online** toggle on to mirror every local dish to your account, or off to upload nothing and remove your online dishes and shares,
+- share an individual online dish with another PlatePal account by entering its email (for now, the other account sees it when it uses the same email),
 - save a dish shared with you as a local copy.
 
 The in-app account description and [privacy policy](PRIVACY.md) cover what is stored on our backend.
@@ -76,7 +78,7 @@ With your permission, PlatePal reads calories burned and writes nutrition from l
 
 ## Privacy
 
-There is no advertising or tracking, and local tracking needs no account. Meals, profile information, and settings are stored locally. Optional PlatePal accounts store email, password hash, session tokens and monthly AI usage cost on our backend; optional online dishes are uploaded only when you choose to save them, and sharing is by email. BYOK keys stay in platform secure storage and are never sent to our backend. Optional AI chat sends relevant messages and context to the chosen provider (PlatePal AI's managed backend stores metadata and usage costs, not prompts), and product searches/barcodes go to Open Food Facts. Platform backups may also copy local data. Read the [privacy policy](PRIVACY.md) for details and deletion guidance.
+There is no advertising or tracking, and local tracking needs no account. Meals, profile information, and settings are stored locally. Optional PlatePal accounts store email, password hash, session tokens and monthly AI usage cost on our backend; online dishes are uploaded only while online sync is enabled, turning it off removes them, and sharing is by email. BYOK keys stay in platform secure storage and are never sent to our backend. Optional AI chat sends relevant messages and context to the chosen provider (PlatePal AI's managed backend stores metadata and usage costs, not prompts), and product searches/barcodes go to Open Food Facts. Platform backups may also copy local data. Read the [privacy policy](PRIVACY.md) for details and deletion guidance.
 
 ## Contributing
 

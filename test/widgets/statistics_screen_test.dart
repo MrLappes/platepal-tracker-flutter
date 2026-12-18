@@ -14,6 +14,7 @@ import 'package:platepal_tracker/themes/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _RecordingProfiles extends UserProfileService {
   final requestedStartDates = <DateTime>[];
@@ -96,7 +97,7 @@ void main() {
         child: MaterialApp(
           theme: AppThemes.dark.materialTheme,
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const StatisticsScreen(),
         ),
@@ -147,7 +148,7 @@ void main() {
       ChangeNotifierProvider<StorageServiceProvider>.value(
         value: storage,
         child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const StatisticsScreen(),
         ),
@@ -326,7 +327,7 @@ void main() {
           ChangeNotifierProvider<StorageServiceProvider>.value(
             value: storage,
             child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: const StatisticsScreen(),
             ),

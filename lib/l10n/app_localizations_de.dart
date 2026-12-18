@@ -1403,7 +1403,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Für PlatePal AI brauchst du ein PlatePal-Konto mit E-Mail und Passwort; optionale Online-Gerichte nutzen dieselbe E-Mail in den PlatePal-Apps. Auf unserem Backend speichern wir E-Mail, Passwort-Hash, Sitzungstoken und monatliche KI-Nutzungskosten. Passwörter werden gehasht und nie im Klartext gespeichert. Dein eigener API-Schlüssel wird nie an unseren Server gesendet oder dort gespeichert. Gerichte werden nur hochgeladen, wenn du Online speichern wählst; beim Teilen geht das Gericht an das Konto mit der eingegebenen E-Mail. Du kannst Online-Gerichte in der App entfernen und die Kontolöschung über die Kontaktadresse unten anfordern.';
+      'Für PlatePal AI brauchst du ein PlatePal-Konto mit E-Mail und Passwort; optionale Online-Gerichte nutzen dieselbe E-Mail in den PlatePal-Apps. Auf unserem Backend speichern wir E-Mail, Passwort-Hash, Sitzungstoken und monatliche KI-Nutzungskosten. Passwörter werden gehasht und nie im Klartext gespeichert. Dein eigener API-Schlüssel wird nie an unseren Server gesendet oder dort gespeichert. Gerichte werden nur hochgeladen, wenn du die Online-Synchronisierung für dein Konto einschaltest; beim Ausschalten werden deine Online-Gerichte und Freigaben vom Server entfernt. Beim Teilen geht das Gericht an das Konto mit der eingegebenen E-Mail. Du kannst Online-Gerichte in der App entfernen und die Kontolöschung über die Kontaktadresse unten anfordern.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -3978,7 +3978,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensMenuCloudDishesSubtitle =>
-      'Gerichte online speichern oder teilen';
+      'Alle Gerichte online synchronisieren oder per E-Mail teilen';
 
   @override
   String get screensAccountTitle => 'PlatePal-Konto';
@@ -4047,7 +4047,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensAccountCloudDishesSubtitle =>
-      'Gerichte optional online sichern oder per E-Mail mit einem anderen PlatePal-Konto teilen.';
+      'Alle Gerichte in deinem PlatePal-Konto spiegeln oder einzelne Gerichte per E-Mail teilen.';
 
   @override
   String get screensAccountTermsNote =>
@@ -4058,7 +4058,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensCloudDishesDescription =>
-      'Online-Speichern ist optional. Geteilte Gerichte werden per E-Mail PlatePal-Konten zugeordnet. Nichts wird hochgeladen, außer du wählst es aus.';
+      'Online-Synchronisierung ist alles oder nichts: Wenn an, wird jedes lokale Gericht in deinem PlatePal-Konto gespiegelt; wenn aus, wird nichts hochgeladen und deine Online-Kopien werden entfernt. Geteilte Gerichte werden per E-Mail PlatePal-Konten zugeordnet.';
 
   @override
   String get screensCloudDishesYourDishes => 'Deine Gerichte';
@@ -4124,6 +4124,90 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensCloudDishesOpenAccount => 'Konto öffnen';
+
+  @override
+  String get screensCloudDishesSyncTitle =>
+      'Alle Gerichte online synchronisieren';
+
+  @override
+  String get screensCloudDishesSyncSubtitle =>
+      'An: Jedes lokale Gericht wird in deinem Konto gespeichert. Aus: Nichts wird hochgeladen und Online-Kopien werden entfernt.';
+
+  @override
+  String get screensCloudDishesSyncConfirmTitle =>
+      'Online-Synchronisierung ausschalten?';
+
+  @override
+  String get screensCloudDishesSyncConfirmBody =>
+      'Dadurch werden alle deine Online-Gerichte und ihre Freigaben vom Server entfernt. Deine lokalen Gerichte bleiben auf diesem Gerät.';
+
+  @override
+  String get screensCloudDishesSyncConfirmAction => 'Ausschalten & entfernen';
+
+  @override
+  String get screensCloudDishesSyncing => 'Gerichte werden synchronisiert…';
+
+  @override
+  String screensCloudDishesSynced(int count) {
+    return 'Online synchronisiert: $count';
+  }
+
+  @override
+  String get screensCloudDishesSyncFailed =>
+      'Gerichte konnten nicht synchronisiert werden. Prüfe deine Verbindung und versuch es erneut.';
+
+  @override
+  String get screensCloudDishesClearFailed =>
+      'Online-Gerichte konnten nicht entfernt werden. Prüfe deine Verbindung und versuch es erneut.';
+
+  @override
+  String get screensCloudDishesLocalOnly => 'Nur auf diesem Gerät';
+
+  @override
+  String get providersChatProviderUrlConsentTitle => 'URL-Zugriff erlauben?';
+
+  @override
+  String get providersChatProviderUrlConsentBody =>
+      'Der Assistent möchte diese URL öffnen, um ein Online-Rezept zu analysieren:';
+
+  @override
+  String get providersChatProviderUrlConsentRisk =>
+      'Mit OK bestätigst du, dass das Öffnen dieser URL in deiner Verantwortung liegt.';
+
+  @override
+  String get providersChatProviderUrlConsentCancel => 'Abbrechen';
+
+  @override
+  String get providersChatProviderUrlConsentOk => 'OK';
+
+  @override
+  String get servicesChatRecipeImportBlockedUrl =>
+      'Diese URL ist für den Rezeptimport nicht erlaubt. Bitte gib eine öffentliche http/https-Rezept-URL an.';
+
+  @override
+  String get servicesChatRecipeImportFetchFailed =>
+      'Ich konnte von dieser URL keine gültige Rezeptseite laden. Bitte versuch eine andere Quelle.';
+
+  @override
+  String get servicesChatRecipeImportNoRecipe =>
+      'Ich konnte auf dieser Seite keinen Rezeptinhalt erkennen. Bitte teile eine Seite mit Zutaten und Anleitung.';
+
+  @override
+  String get servicesChatRecipeImportAnalyzeFailed =>
+      'Ich konnte dieses Rezept gerade nicht sicher in ein Gericht umwandeln. Bitte versuch eine andere Rezept-URL.';
+
+  @override
+  String get servicesChatRecipeImportIncomplete =>
+      'Ich habe das Rezept extrahiert, aber es war für ein Gericht unvollständig. Bitte versuch eine andere Rezeptseite.';
+
+  @override
+  String servicesChatRecipeImportSuccess(String name) {
+    return 'Rezept \"$name\" von der URL importiert und als neuen Gerichtsentwurf vorbereitet.';
+  }
+
+  @override
+  String get servicesChatRecipeImportNeedUrl =>
+      'Bitte gib eine gültige Rezept-URL zum Importieren an.';
 
   @override
   String get screensCloudDishesLoginRequired =>

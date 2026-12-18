@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../models/dish.dart';
 import 'openai_service.dart';
 
@@ -79,13 +80,15 @@ class RecipeImportService {
     required String recipeUrl,
     String? requestedMealType,
     String? fallbackReplyText,
+    AppLocalizations? l10n,
   }) async {
     final normalizedUrl = _normalizeRecipeUrl(recipeUrl);
     final uri = Uri.tryParse(normalizedUrl);
     if (!_isAllowedRecipeUri(uri)) {
-      return const RecipeImportResult(
+      return RecipeImportResult(
         success: false,
         replyText:
+            l10n?.servicesChatRecipeImportBlockedUrl ??
             'That URL is not allowed for recipe import. Please provide a public http/https recipe URL.',
       );
     }
@@ -95,18 +98,20 @@ class RecipeImportService {
             ? await _htmlFetcher(uri!)
             : await _fetchHtml(uri!);
     if (htmlResult == null) {
-      return const RecipeImportResult(
+      return RecipeImportResult(
         success: false,
         replyText:
+            l10n?.servicesChatRecipeImportFetchFailed ??
             'I could not fetch a valid recipe page from that URL. Please try another source.',
       );
     }
 
     final pageHtml = htmlResult;
     if (!_hasRecipeSignals(pageHtml)) {
-      return const RecipeImportResult(
+      return RecipeImportResult(
         success: false,
         replyText:
+            l10n?.servicesChatRecipeImportNoRecipe ??
             'I could not detect recipe content on that page. Please share a page with ingredients and instructions.',
       );
     }
@@ -115,9 +120,10 @@ class RecipeImportService {
     if (extracted == null ||
         extracted.ingredients.isEmpty ||
         extracted.instructions.isEmpty) {
-      return const RecipeImportResult(
+      return RecipeImportResult(
         success: false,
         replyText:
+            l10n?.servicesChatRecipeImportNoRecipe ??
             'I found a recipe-like page, but could not extract enough structured recipe details to import safely.',
       );
     }
@@ -133,18 +139,24 @@ class RecipeImportService {
               requestedMealType: requestedMealType,
             );
     if (analyzed == null) {
-      return const RecipeImportResult(
+      return RecipeImportResult(
         success: false,
         replyText:
+            l10n?.servicesChatRecipeImportAnalyzeFailed ??
             'I could not safely convert that recipe into a dish format right now. Please try a different recipe URL.',
       );
     }
 
-    final dish = _dishFromNormalizedRecipe(analyzed, extracted.sourceUrl);
+    final dish = _dishFromNormalizedRecipe(
+      analyzed,
+      extracted.sourceUrl,
+      fallbackServings: extracted.servings,
+    );
     if (dish == null) {
-      return const RecipeImportResult(
+      return RecipeImportResult(
         success: false,
         replyText:
+            l10n?.servicesChatRecipeImportIncomplete ??
             'I extracted the recipe, but it was incomplete for dish creation. Please try another recipe page.',
       );
     }
@@ -152,7 +164,8 @@ class RecipeImportService {
     final replyText =
         fallbackReplyText?.trim().isNotEmpty == true
             ? fallbackReplyText!.trim()
-            : 'Imported recipe "${dish.name}" from URL and prepared it as a new dish draft.';
+            : l10n?.servicesChatRecipeImportSuccess(dish.name) ??
+                'Imported recipe "${dish.name}" from URL and prepared it as a new dish draft.';
 
     return RecipeImportResult(
       success: true,
@@ -625,8 +638,9 @@ ${jsonEncode(extracted.toJson())}
 
   Dish? _dishFromNormalizedRecipe(
     Map<String, dynamic> normalized,
-    String sourceUrl,
-  ) {
+    String sourceUrl, {
+    String? fallbackServings,
+  }) {
     final name = (normalized['name'] as String?)?.trim();
     if (name == null || name.isEmpty) return null;
 
@@ -694,6 +708,7 @@ ${jsonEncode(extracted.toJson())}
         (normalized['description'] as String?)?.trim().isNotEmpty == true
             ? '${(normalized['description'] as String).trim()}\n\n$sourceSuffix'
             : sourceSuffix;
+    final servings = _parseServings(normalized['servings'] ?? fallbackServings);
 
     return Dish(
       id: _uuid.v4(),
@@ -712,7 +727,22 @@ ${jsonEncode(extracted.toJson())}
       updatedAt: now,
       isFavorite: false,
       category: normalized['meal_type'] as String?,
+      servings: servings,
     );
+  }
+
+  double _parseServings(dynamic value) {
+    double? number;
+    if (value is num) {
+      number = value.toDouble();
+    } else if (value is String) {
+      final match = RegExp(r'\d+(?:[.,]\d+)?').firstMatch(value);
+      if (match != null) {
+        number = double.tryParse(match.group(0)!.replaceAll(',', '.'));
+      }
+    }
+    if (number == null || !number.isFinite || number <= 0) return 1;
+    return number.clamp(Dish.minServings, Dish.maxServings).toDouble();
   }
 
   double? _toDouble(dynamic value) {

@@ -16,7 +16,7 @@ AI chat has two optional modes. With your own API key, your key stays in platfor
 
 ## PlatePal accounts and online dishes
 
-Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across the PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you choose Save online; sharing sends the dish to the PlatePal account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below. For PlatePal Tracker this simple backend is used for now; PlatePal itself uses Firebase accounts with the same email identity.
+Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across the PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only while you have turned on the account-wide online sync toggle; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the PlatePal account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below. For PlatePal Tracker this simple backend is used for now; PlatePal itself uses Firebase accounts with the same email identity.
 
 ## Open Food Facts
 

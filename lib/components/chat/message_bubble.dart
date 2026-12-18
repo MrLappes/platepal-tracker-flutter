@@ -450,7 +450,8 @@ class MessageBubble extends StatelessWidget {
   /// Why the message failed, Retry, and for key problems a settings shortcut.
   Widget _buildFailureActions(BuildContext context, ThemeData theme) {
     final localizations = AppLocalizations.of(context);
-    final kind = ChatErrorKind.values.asNameMap()[message.metadata?['errorKind']];
+    final kind =
+        ChatErrorKind.values.asNameMap()[message.metadata?['errorKind']];
     final guidance = switch (kind) {
       ChatErrorKind.auth => localizations.componentsChatMessageBubbleErrorAuth,
       ChatErrorKind.rateLimit =>
@@ -634,8 +635,9 @@ class MessageBubble extends StatelessWidget {
                 TextButton(
                   onPressed: onRetry,
                   child: Text(
-                    AppLocalizations.of(context)
-                        .componentsChatMessageBubbleRetryMessage,
+                    AppLocalizations.of(
+                      context,
+                    ).componentsChatMessageBubbleRetryMessage,
                   ),
                 ),
             ],
@@ -705,6 +707,7 @@ class MessageBubble extends StatelessWidget {
       updatedAt: processedDish.updatedAt,
       isFavorite: processedDish.isFavorite,
       category: processedDish.mealType?.toString().split('.').last,
+      servings: processedDish.servings,
     );
   }
 

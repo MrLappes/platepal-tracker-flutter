@@ -1400,7 +1400,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando eliges Guardar en línea; al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes eliminar platos en línea en la aplicación y solicitar la eliminación de la cuenta mediante la dirección de contacto de abajo.';
+      'Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando activas la sincronización en línea de tu cuenta; al desactivarla se eliminan del servidor tus platos en línea y comparticiones. Al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes eliminar platos en línea en la aplicación y solicitar la eliminación de la cuenta mediante la dirección de contacto de abajo.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -3981,7 +3981,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensMenuCloudDishesSubtitle =>
-      'Guardar o compartir platos en línea';
+      'Sincronizar todos los platos en línea o compartirlos por correo';
 
   @override
   String get screensAccountTitle => 'Cuenta PlatePal';
@@ -4050,7 +4050,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensAccountCloudDishesSubtitle =>
-      'Guarda platos en línea o compártelos por correo con otra cuenta PlatePal de forma opcional.';
+      'Refleja todos tus platos en tu cuenta PlatePal o comparte platos individuales por correo.';
 
   @override
   String get screensAccountTermsNote =>
@@ -4061,7 +4061,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensCloudDishesDescription =>
-      'Guardar platos en línea es opcional. Los platos compartidos se asocian a cuentas PlatePal por correo. No se sube nada salvo que lo elijas.';
+      'La sincronización en línea es todo o nada: si está activada, todos los platos locales se reflejan en tu cuenta PlatePal; si está desactivada, no se sube nada y se eliminan tus copias en línea. Los platos compartidos se asocian a cuentas PlatePal por correo.';
 
   @override
   String get screensCloudDishesYourDishes => 'Tus platos';
@@ -4129,6 +4129,91 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensCloudDishesOpenAccount => 'Abrir cuenta';
+
+  @override
+  String get screensCloudDishesSyncTitle =>
+      'Sincronizar todos los platos en línea';
+
+  @override
+  String get screensCloudDishesSyncSubtitle =>
+      'Activado: todos los platos locales se guardan en tu cuenta. Desactivado: no se sube nada y se eliminan las copias en línea.';
+
+  @override
+  String get screensCloudDishesSyncConfirmTitle =>
+      '¿Desactivar la sincronización en línea?';
+
+  @override
+  String get screensCloudDishesSyncConfirmBody =>
+      'Esto elimina del servidor todos tus platos en línea y sus comparticiones. Tus platos locales permanecen en este dispositivo.';
+
+  @override
+  String get screensCloudDishesSyncConfirmAction => 'Desactivar y eliminar';
+
+  @override
+  String get screensCloudDishesSyncing => 'Sincronizando tus platos…';
+
+  @override
+  String screensCloudDishesSynced(int count) {
+    return 'Sincronizados en línea: $count';
+  }
+
+  @override
+  String get screensCloudDishesSyncFailed =>
+      'No se pudieron sincronizar tus platos. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get screensCloudDishesClearFailed =>
+      'No se pudieron eliminar tus platos en línea. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get screensCloudDishesLocalOnly => 'Solo en este dispositivo';
+
+  @override
+  String get providersChatProviderUrlConsentTitle =>
+      '¿Permitir acceso a la URL?';
+
+  @override
+  String get providersChatProviderUrlConsentBody =>
+      'El asistente quiere abrir esta URL para analizar una receta en línea:';
+
+  @override
+  String get providersChatProviderUrlConsentRisk =>
+      'Al pulsar OK, aceptas que abrir esta URL es responsabilidad tuya.';
+
+  @override
+  String get providersChatProviderUrlConsentCancel => 'Cancelar';
+
+  @override
+  String get providersChatProviderUrlConsentOk => 'OK';
+
+  @override
+  String get servicesChatRecipeImportBlockedUrl =>
+      'Esa URL no está permitida para importar recetas. Proporciona una URL pública http/https de una receta.';
+
+  @override
+  String get servicesChatRecipeImportFetchFailed =>
+      'No pude obtener una página de receta válida de esa URL. Prueba con otra fuente.';
+
+  @override
+  String get servicesChatRecipeImportNoRecipe =>
+      'No pude detectar contenido de receta en esa página. Comparte una página con ingredientes e instrucciones.';
+
+  @override
+  String get servicesChatRecipeImportAnalyzeFailed =>
+      'No pude convertir esa receta en un plato de forma segura ahora mismo. Prueba con otra URL de receta.';
+
+  @override
+  String get servicesChatRecipeImportIncomplete =>
+      'Extraje la receta, pero estaba incompleta para crear un plato. Prueba con otra página de receta.';
+
+  @override
+  String servicesChatRecipeImportSuccess(String name) {
+    return 'Receta \"$name\" importada desde la URL y preparada como borrador de plato nuevo.';
+  }
+
+  @override
+  String get servicesChatRecipeImportNeedUrl =>
+      'Proporciona una URL de receta válida para importar.';
 
   @override
   String get screensCloudDishesLoginRequired =>

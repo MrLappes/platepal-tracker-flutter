@@ -7,6 +7,7 @@ import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 Dish _soup({List<Ingredient> ingredients = const []}) {
   final now = DateTime(2026, 1, 1);
@@ -31,7 +32,7 @@ Finder _richText(String text) => find.byWidgetPredicate(
 
 Widget _app(Widget body, {Locale locale = const Locale('en')}) => MaterialApp(
   locale: locale,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: body),
 );
@@ -340,7 +341,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: DishLogModal(dish: dish)),
       ),
@@ -377,7 +378,7 @@ void main() {
         theme: AppThemes.light.materialTheme.copyWith(
           extensions: [MacroColors.light.copyWith(protein: proteinColor)],
         ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: DishLogModal(dish: dish)),
       ),
@@ -416,7 +417,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: DishLogModal(dish: dish)),
       ),
@@ -454,7 +455,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: DishLogModal(dish: dish)),
         ),
@@ -535,7 +536,7 @@ void main() {
               ).copyWith(textScaler: const TextScaler.linear(1.3)),
               child: child!,
             ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: DishLogModal(dish: dish)),
       ),

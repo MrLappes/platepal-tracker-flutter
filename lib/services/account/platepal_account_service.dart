@@ -9,11 +9,7 @@ import '../chat/openai_service.dart' show ManagedUsage, OpenAIService;
 import '../secure_key_store.dart';
 
 class PlatePalAccountException implements Exception {
-  const PlatePalAccountException(
-    this.message, {
-    this.code,
-    this.statusCode,
-  });
+  const PlatePalAccountException(this.message, {this.code, this.statusCode});
 
   final String message;
   final String? code;
@@ -46,11 +42,7 @@ class AccountSession {
 }
 
 class AccountState {
-  const AccountState({
-    required this.session,
-    required this.usage,
-    this.token,
-  });
+  const AccountState({required this.session, required this.usage, this.token});
 
   final AccountSession session;
   final ManagedUsage usage;
@@ -76,10 +68,7 @@ class CloudDish {
 }
 
 class CloudDishCollection {
-  const CloudDishCollection({
-    required this.own,
-    required this.sharedWithMe,
-  });
+  const CloudDishCollection({required this.own, required this.sharedWithMe});
 
   final List<CloudDish> own;
   final List<CloudDish> sharedWithMe;
@@ -94,6 +83,7 @@ class PlatePalAccountService {
 
   static const String baseUrl = OpenAIService.managedBaseUrl;
   static const String _emailKey = 'platepal_account_email';
+  static const String _cloudSyncKeyPrefix = 'platepal_cloud_sync_all:';
   static const Duration _timeout = Duration(seconds: 30);
 
   final http.Client? _httpClient;
@@ -139,10 +129,12 @@ class PlatePalAccountService {
     }
     return future.timeout(
       _timeout,
-      onTimeout: () => throw const PlatePalAccountException(
-        'The PlatePal service took too long to answer. Check your connection.',
-        code: 'platepal_timeout',
-      ),
+      onTimeout:
+          () =>
+              throw const PlatePalAccountException(
+                'The PlatePal service took too long to answer. Check your connection.',
+                code: 'platepal_timeout',
+              ),
     );
   }
 
@@ -361,10 +353,7 @@ class PlatePalAccountService {
     );
   }
 
-  Future<CloudDish> saveCloudDish(
-    Dish dish, {
-    List<String>? sharedWith,
-  }) async {
+  Future<CloudDish> saveCloudDish(Dish dish, {List<String>? sharedWith}) async {
     final token = await _token();
     final response = await _send(
       'PUT',
@@ -416,5 +405,47 @@ class PlatePalAccountService {
     return shares is List
         ? shares.map((item) => '$item').toList(growable: false)
         : const [];
+  }
+
+  String _cloudSyncKey(String email) =>
+      '$_cloudSyncKeyPrefix${email.trim().toLowerCase()}';
+
+  /// Whether all local dishes for this account should be mirrored online.
+  Future<bool> isCloudSyncEnabled(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_cloudSyncKey(email)) ?? false;
+  }
+
+  Future<void> setCloudSyncEnabled(String email, bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_cloudSyncKey(email), enabled);
+  }
+
+  /// Mirrors all [localDishes] to the account: uploads/updates every local
+  /// dish (keeping existing email shares) and removes own online dishes whose
+  /// local copy no longer exists. Shared-with-me dishes are untouched.
+  Future<CloudDishCollection> syncAllDishes(List<Dish> localDishes) async {
+    final current = await listCloudDishes();
+    final existingById = {for (final item in current.own) item.id: item};
+    final localIds = localDishes.map((dish) => dish.id).toSet();
+
+    for (final dish in localDishes) {
+      await saveCloudDish(dish, sharedWith: existingById[dish.id]?.sharedWith);
+    }
+    for (final item in current.own) {
+      if (!localIds.contains(item.id)) {
+        await deleteCloudDish(item.id);
+      }
+    }
+    return listCloudDishes();
+  }
+
+  /// Removes every dish this account has saved online (and therefore every
+  /// share of those dishes). Local dishes and dishes shared with me stay.
+  Future<void> clearCloudDishes() async {
+    final current = await listCloudDishes();
+    for (final item in current.own) {
+      await deleteCloudDish(item.id);
+    }
   }
 }

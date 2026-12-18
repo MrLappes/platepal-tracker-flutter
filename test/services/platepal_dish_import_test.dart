@@ -7,6 +7,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/screens/dish_create_screen.dart';
 import 'package:platepal_tracker/screens/platepal_import_screen.dart';
 import 'package:platepal_tracker/services/data/platepal_dish_import.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 String _encode(Object? json) =>
     base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
@@ -201,7 +202,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp.router(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),

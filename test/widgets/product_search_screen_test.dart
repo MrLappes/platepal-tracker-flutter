@@ -15,6 +15,7 @@ import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -30,7 +31,7 @@ void main() {
         create: (_) => LocaleProvider(prefs: prefs),
         child: MaterialApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ProductSearchScreen(),
         ),
@@ -72,7 +73,7 @@ void main() {
         create: (_) => LocaleProvider(prefs: prefs),
         child: MaterialApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ProductSearchScreen(),
         ),
@@ -155,7 +156,7 @@ void main() {
           create: (_) => LocaleProvider(prefs: prefs),
           child: MaterialApp(
             locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: ProductSearchScreen(
               service: OpenFoodFactsService(client: client),
@@ -195,7 +196,7 @@ void main() {
         create: (_) => LocaleProvider(prefs: prefs),
         child: MaterialApp(
           locale: const Locale('de'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ProductSearchScreen(
             service: OpenFoodFactsService(client: client),

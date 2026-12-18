@@ -169,6 +169,54 @@ void main() {
       );
     });
 
+    test('keeps the recipe yield as servings', () async {
+      const html = '''
+<html>
+  <head>
+    <script type="application/ld+json">
+      {
+        "@type": "Recipe",
+        "name": "Family Pancakes",
+        "recipeYield": "4 servings",
+        "recipeIngredient": ["200 g flour", "2 eggs"],
+        "recipeInstructions": ["Mix and fry"]
+      }
+    </script>
+  </head>
+</html>
+''';
+      final service = RecipeImportService(
+        openAIService: OpenAIService(),
+        htmlFetcher: (_) async => html,
+        recipeAnalyzer: ({required extractedRecipe, requestedMealType}) async {
+          return {
+            'name': 'Family Pancakes',
+            'description': 'Fluffy pancakes',
+            'meal_type': 'breakfast',
+            'servings': '4 servings',
+            'ingredients': [
+              {
+                'name': 'Flour',
+                'quantity': 200,
+                'unit': 'g',
+                'calories_per_100': 364,
+                'protein_per_100': 10,
+                'carbs_per_100': 76,
+                'fat_per_100': 1,
+              },
+            ],
+          };
+        },
+      );
+
+      final result = await service.importRecipeFromUrl(
+        recipeUrl: 'https://example.com/pancakes',
+      );
+
+      expect(result.success, isTrue);
+      expect(result.dish!.servings, 4);
+    });
+
     test('blocks non-recipe page before analyzer call', () async {
       var analyzerCalled = false;
 
