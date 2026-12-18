@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/components/dishes/dish_form/smart_nutrition_card.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';

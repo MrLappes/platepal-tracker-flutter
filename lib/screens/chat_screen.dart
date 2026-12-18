@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -286,6 +286,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             if (!mounted) return;
                             setState(() => _isActivatingManagedAi = false);
                             if (error != null) {
+                              if (!context.mounted) return;
                               await context.push('/settings/account');
                               if (!mounted) return;
                               await _chatProvider.refreshApiKeyConfiguration();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -279,10 +279,12 @@ class MenuScreen extends StatelessWidget {
         return;
       }
       final version = await _diagnostics.appVersion();
-      await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'text/plain')],
-        subject: l10n.screensMenuReportProblemSubject(version),
-        text: l10n.screensMenuReportProblemShareText(developerContactEmail),
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'text/plain')],
+          subject: l10n.screensMenuReportProblemSubject(version),
+          text: l10n.screensMenuReportProblemShareText(developerContactEmail),
+        ),
       );
     } catch (e) {
       debugPrint('Diagnostic log share failed (${e.runtimeType})');

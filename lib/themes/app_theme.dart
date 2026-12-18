@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Identity colors for nutrients, separate from status and progress colors.
 class MacroColors extends ThemeExtension<MacroColors> {

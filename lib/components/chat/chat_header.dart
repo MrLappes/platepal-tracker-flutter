@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dart:io';
 import '../../models/chat_profile.dart';
 import 'bot_profile_customization_dialog.dart';

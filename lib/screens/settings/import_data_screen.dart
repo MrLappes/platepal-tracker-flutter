@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../services/data/import_export_service.dart';
@@ -649,23 +649,19 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
 
   Future<void> _selectFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json', 'csv', 'zip'],
-        allowMultiple: false,
       );
 
       if (!mounted) return;
-      if (result != null && result.files.isNotEmpty) {
-        final file = result.files.first;
-        if (file.path != null) {
-          setState(() {
-            _selectedFilePath = file.path;
-            _lastError = null;
-            _importErrors.clear();
-            _lastResult = null;
-          });
-        }
+      if (file != null && file.path != null) {
+        setState(() {
+          _selectedFilePath = file.path;
+          _lastError = null;
+          _importErrors.clear();
+          _lastResult = null;
+        });
       }
     } catch (e) {
       if (!mounted) return;
