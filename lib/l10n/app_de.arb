@@ -3213,5 +3213,16 @@
   "screensSettingsManagedAiSignIn": "Anmelden für PlatePal AI",
   "@screensSettingsManagedAiSignIn": {"description": "Button to sign in for managed AI"},
   "screensSettingsManagedAiSignedInAs": "Angemeldet als {email}",
-  "@screensSettingsManagedAiSignedInAs": {"description": "Signed in account label in AI settings", "placeholders": {"email": {"type": "String", "example": "you@example.com"}}}
+  "@screensSettingsManagedAiSignedInAs": {"description": "Signed in account label in AI settings", "placeholders": {"email": {"type": "String", "example": "you@example.com"}}},
+  "screensSettingsModelCheckTitle": "Modellprüfung",
+  "screensSettingsModelCheckChecking": "Diese API wird auf neuere Modelle geprüft…",
+  "screensSettingsModelCheckFailed": "Diese API konnte nicht auf neuere Modelle geprüft werden.",
+  "screensSettingsModelCheckRetry": "Erneut prüfen",
+  "screensSettingsModelCheckCurrent": "{model} ist aktuell.",
+  "screensSettingsModelCheckRetired": "{model} wird von dieser API nicht mehr angeboten.",
+  "screensSettingsModelCheckUnknown": "Diese API liefert zu wenig Details für einen Modellvergleich.",
+  "screensSettingsModelCheckNewer": "Neueres Modell verfügbar: {model}",
+  "screensSettingsModelCheckCheaper": "Günstigere Modellklasse verfügbar: {model}",
+  "screensSettingsModelCheckNewerCheaper": "Neueres Modell in günstigerer Klasse verfügbar: {model}",
+  "screensSettingsModelCheckUse": "Verwenden"
 }
