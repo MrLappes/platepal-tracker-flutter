@@ -21,6 +21,7 @@ class MacroSummary extends StatefulWidget {
   final bool isCollapsible;
   final bool initiallyExpanded;
   final VoidCallback? onAiTipPressed;
+  final bool isAiTipLoading;
   final DateTime? selectedDate; // Add selected date parameter
 
   const MacroSummary({
@@ -41,6 +42,7 @@ class MacroSummary extends StatefulWidget {
     this.isCollapsible = false,
     this.initiallyExpanded = true,
     this.onAiTipPressed,
+    this.isAiTipLoading = false,
     this.selectedDate,
   });
 
@@ -555,26 +557,53 @@ class _MacroSummaryState extends State<MacroSummary> {
                           const SizedBox(width: 8),
                           if (useIconOnly)
                             IconButton(
-                              onPressed: widget.onAiTipPressed,
+                              onPressed:
+                                  widget.isAiTipLoading
+                                      ? null
+                                      : widget.onAiTipPressed,
                               tooltip: tipLabel,
                               constraints: const BoxConstraints(
                                 minWidth: 48,
                                 minHeight: 48,
                               ),
-                              icon: const Icon(Icons.auto_awesome),
+                              icon:
+                                  widget.isAiTipLoading
+                                      ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                      : const Icon(Icons.auto_awesome),
                             )
                           else
                             ConstrainedBox(
                               constraints: BoxConstraints(maxWidth: tipWidth),
                               child: TextButton.icon(
-                                onPressed: widget.onAiTipPressed,
+                                onPressed:
+                                    widget.isAiTipLoading
+                                        ? null
+                                        : widget.onAiTipPressed,
                                 style: TextButton.styleFrom(
                                   minimumSize: const Size(48, 48),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                   ),
                                 ),
-                                icon: const Icon(Icons.auto_awesome, size: 16),
+                                icon:
+                                    widget.isAiTipLoading
+                                        ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                        : const Icon(
+                                          Icons.auto_awesome,
+                                          size: 16,
+                                        ),
                                 label: Text(
                                   tipLabel,
                                   maxLines: 1,
