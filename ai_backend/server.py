@@ -258,7 +258,7 @@ class UpstreamResult:
 class OpenRouterClient:
     """Minimal HTTPS client for OpenRouter chat completions and model prices."""
 
-    def __init__(self, base_url: str, api_key: str, timeout: float = 120.0):
+    def __init__(self, base_url: str, api_key: str, timeout: float = 90.0):
         parsed = urlsplit(base_url.rstrip("/"))
         if parsed.scheme != "https" or not parsed.hostname:
             raise ConfigError("OPENROUTER_BASE_URL must be an https:// URL")
@@ -499,7 +499,8 @@ class TrackerAIApp:
         self.session_idle_ttl = timedelta(days=int(env.get("PLATEPAL_TRACKER_SESSION_IDLE_DAYS", "30")))
         self.max_sessions_per_user = max(1, int(env.get("PLATEPAL_TRACKER_MAX_SESSIONS", "10")))
         self.max_output_tokens = int(env.get("PLATEPAL_TRACKER_MAX_OUTPUT_TOKENS", "2048"))
-        self.max_body_bytes = int(env.get("PLATEPAL_TRACKER_MAX_BODY_BYTES", str(16 * 1024 * 1024)))
+        self.max_body_bytes = int(env.get("PLATEPAL_TRACKER_MAX_BODY_BYTES", str(8 * 1024 * 1024)))
+        self.max_concurrent_requests = max(1, int(env.get("PLATEPAL_TRACKER_MAX_CONCURRENT_REQUESTS", "32")))
         self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
         self.login_failure_limit = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_LIMIT", "10"))
         self.login_failure_window = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_WINDOW_SECONDS", "900"))
@@ -523,7 +524,7 @@ class TrackerAIApp:
             env.get("PLATEPAL_TRACKER_PASSWORD_RESET_TTL_MINUTES", "30"))
         self.mailer = mailer or Mailer.from_env(env)
         self.client = client or OpenRouterClient(self.base_url, self.api_key,
-                                                 timeout=float(env.get("PLATEPAL_TRACKER_REQUEST_TIMEOUT", "120")))
+                                                 timeout=float(env.get("PLATEPAL_TRACKER_REQUEST_TIMEOUT", "90")))
         if price_book is None:
             price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
         self.prices = price_book
@@ -1585,6 +1586,9 @@ def _as_int(value: Any) -> int:
 class Handler(BaseHTTPRequestHandler):
     server_version = "PlatePalTrackerAI/1.0"
     protocol_version = "HTTP/1.1"
+    # socket timeout for reads and writes: drops slowloris clients and idle keep-alives
+    timeout = 20
+    BODY_READ_SECONDS = 30.0
 
     @property
     def app(self) -> TrackerAIApp:
@@ -1630,6 +1634,27 @@ class Handler(BaseHTTPRequestHandler):
             return forwarded.split(",")[0].strip()
         return self.client_address[0]
 
+    def _read_exact(self, length: int) -> bytes:
+        """Read the body in chunks under an overall deadline (slow-body protection)."""
+        deadline = time.monotonic() + self.BODY_READ_SECONDS
+        parts: list[bytes] = []
+        remaining = length
+        while remaining > 0:
+            if time.monotonic() > deadline:
+                self.close_connection = True
+                raise APIError(408, "Request body took too long.", "platepal_request_timeout")
+            try:
+                chunk = self.rfile.read(min(65536, remaining))
+            except OSError as exc:
+                self.close_connection = True
+                raise APIError(408, "Request body took too long.", "platepal_request_timeout") from exc
+            if not chunk:
+                self.close_connection = True
+                raise APIError(400, "Request body ended early.", "platepal_bad_request")
+            parts.append(chunk)
+            remaining -= len(chunk)
+        return b"".join(parts)
+
     def _read_json(self) -> Any:
         length_raw = self.headers.get("Content-Length")
         if length_raw is None:
@@ -1640,7 +1665,7 @@ class Handler(BaseHTTPRequestHandler):
             raise APIError(400, "Invalid Content-Length.", "platepal_bad_request")
         if length < 0 or length > self.app.max_body_bytes:
             raise APIError(413, "Request body is too large.", "platepal_body_too_large")
-        raw = self.rfile.read(length)
+        raw = self._read_exact(length)
         try:
             return json.loads(raw.decode("utf-8"))
         except Exception as exc:
@@ -1793,10 +1818,42 @@ class Handler(BaseHTTPRequestHandler):
             self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
 
 
+class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """Thread-per-request server with a hard cap on concurrently handled connections."""
+
+    daemon_threads = True
+    request_queue_size = 64
+
+    def __init__(self, server_address, handler_class, max_concurrent: int = 32):
+        self._slots = threading.BoundedSemaphore(max_concurrent)
+        super().__init__(server_address, handler_class)
+
+    def process_request(self, request, client_address):
+        if not self._slots.acquire(blocking=False):
+            try:
+                request.settimeout(2)
+                request.sendall(b"HTTP/1.1 503 Service Unavailable\r\nRetry-After: 5\r\n"
+                                b"Content-Length: 0\r\nConnection: close\r\n\r\n")
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._slots.release()
+
+
 def create_server(host: str, port: int, app: TrackerAIApp) -> ThreadingHTTPServer:
-    server = ThreadingHTTPServer((host, port), Handler)
+    server = BoundedThreadingHTTPServer((host, port), Handler, app.max_concurrent_requests)
     server.app = app  # type: ignore[attr-defined]
-    server.daemon_threads = True
     return server
 
 
