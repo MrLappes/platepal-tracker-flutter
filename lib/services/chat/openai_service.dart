@@ -369,11 +369,11 @@ class OpenAIService {
   static const Duration _modelListTimeout = Duration(seconds: 20);
 
   static const String _defaultBaseUrl = 'https://api.openai.com/v1';
+  /// Hosts that may use plain http; mirrors res/xml/network_security_config.xml.
   static const Set<String> _localHosts = {
     'localhost',
     '127.0.0.1',
     '10.0.2.2', // Android emulator's alias for the host machine
-    '::1',
   };
 
   /// Resolves the API base URL (appending `/v1` like all request paths expect)
