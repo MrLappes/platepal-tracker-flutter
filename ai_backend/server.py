@@ -35,6 +35,7 @@ import sqlite3
 import ssl
 import threading
 import time
+import traceback
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
@@ -1279,7 +1280,7 @@ class TrackerAIApp:
                 self.mailer.send_password_reset(
                     email, code, self.password_reset_ttl_minutes)
             except Exception as exc:
-                LOG.warning("password reset mail failed: %s", exc)
+                LOG.warning("password reset mail failed: %s", type(exc).__name__)
                 with self.db_lock, self._connect() as conn:
                     conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
                     conn.commit()
@@ -2415,8 +2416,24 @@ class Handler(BaseHTTPRequestHandler):
     def app(self) -> TrackerAIApp:
         return self.server.app  # type: ignore[attr-defined]
 
+    def _log_ip(self) -> str:
+        """Pseudonymous client id for logs: a keyed hash prefix, never the address."""
+        try:
+            return self.app._ip_hash(self._client_ip())[:10]
+        except Exception:
+            return "unknown"
+
+    def _log_path(self) -> str:
+        return urlsplit(self.path).path[:120] if getattr(self, "path", "") else "-"
+
+    def log_request(self, code: Any = "-", size: Any = "-") -> None:
+        # method, path (no query string: it can hold tokens) and status only
+        LOG.info("ip=%s %s %s -> %s", self._log_ip(), getattr(self, "command", "-"),
+                 self._log_path(), code)
+
     def log_message(self, fmt: str, *args: Any) -> None:
-        LOG.info("%s - %s", self.address_string(), fmt % args)
+        text = re.sub(r"\?\S*", "?", fmt % args)  # drop query strings from request lines
+        LOG.info("ip=%s %s", self._log_ip(), text[:200])
 
     def version_string(self) -> str:
         return "PlatePal"
@@ -2443,6 +2460,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def _log_failure(self, method: str, exc: Exception) -> None:
+        # class name only: exception text can carry emails, SQL values or prompts
+        LOG.error("ip=%s %s %s failed: %s", self._log_ip(), method, self._log_path(), type(exc).__name__)
+        # frames only: the exception text itself may contain personal data
+        LOG.debug("frames: %s", " <- ".join(
+            f"{Path(f.filename).name}:{f.lineno}" for f in reversed(traceback.extract_tb(exc.__traceback__))))
 
     def _html(self, status: int, body: bytes) -> None:
         self._send(status, {"Content-Type": "text/html; charset=utf-8",
@@ -2584,12 +2608,11 @@ class Handler(BaseHTTPRequestHandler):
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:
             self._error(error)
-        except Exception:
-            LOG.exception("GET %s failed", self.path)
+        except Exception as exc:
+            self._log_failure("GET", exc)
             self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
         finally:
-            LOG.info("GET %s %s %.0fms", urlsplit(self.path).path, getattr(self, "_last_status", ""),
-                     (time.monotonic() - started) * 1000)
+            LOG.debug("GET %s %.0fms", self._log_path(), (time.monotonic() - started) * 1000)
 
     def do_POST(self) -> None:
         try:
@@ -2685,8 +2708,8 @@ class Handler(BaseHTTPRequestHandler):
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:
             self._error(error)
-        except Exception:
-            LOG.exception("POST %s failed", self.path)
+        except Exception as exc:
+            self._log_failure("POST", exc)
             self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
 
     def do_PUT(self) -> None:
@@ -2701,8 +2724,8 @@ class Handler(BaseHTTPRequestHandler):
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:
             self._error(error)
-        except Exception:
-            LOG.exception("PUT %s failed", self.path)
+        except Exception as exc:
+            self._log_failure("PUT", exc)
             self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
 
     def do_DELETE(self) -> None:
@@ -2716,8 +2739,8 @@ class Handler(BaseHTTPRequestHandler):
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:
             self._error(error)
-        except Exception:
-            LOG.exception("DELETE %s failed", self.path)
+        except Exception as exc:
+            self._log_failure("DELETE", exc)
             self._error(APIError(500, "Internal server error.", "platepal_internal", "server_error"))
 
 
