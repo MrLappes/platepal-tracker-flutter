@@ -2410,7 +2410,7 @@ abstract class AppLocalizations {
   /// Effective date of the privacy policy
   ///
   /// In en, this message translates to:
-  /// **'Effective date: 2026-12-16'**
+  /// **'Effective date: 2026-12-19'**
   String get screensPrivacyEffectiveDate;
 
   /// Privacy policy overview heading
@@ -2518,7 +2518,7 @@ abstract class AppLocalizations {
   /// Possible Google backup of app data and Health cache
   ///
   /// In en, this message translates to:
-  /// **'Android\'s system backup may copy the app\'s database and preferences, including cached Health calorie readings and chat history, to your Google account or transfer them to another device. The backup rules exclude secure-storage preference files, but a legacy API key may be present in other preferences until migration. Check your Android backup settings to control this.'**
+  /// **'Android cloud backup does not include the app\'s database, preferences (which hold your chat history and cached Health calorie readings) or files, and the secure-storage files with your API key and session token are always excluded. Android\'s device-to-device transfer may still move the database and preferences to a new phone during a phone upgrade. Use the app\'s own export or backup to keep a copy.'**
   String get screensPrivacyBackupBody;
 
   /// Data deletion section heading
@@ -2542,7 +2542,7 @@ abstract class AppLocalizations {
   /// Children's privacy notice
   ///
   /// In en, this message translates to:
-  /// **'PlatePal Tracker is not intended for children. The app has no age verification; a parent or guardian should supervise use, especially before enabling external services or sharing sensitive information.'**
+  /// **'PlatePal Tracker is a free calorie tracker. Tracking works without an account. Accounts and PlatePal AI are for people who are 16 or older, or whose parents agreed; the app asks you to confirm this and does not verify your age. Parents and guardians should supervise use, especially before enabling external services or sharing sensitive information.'**
   String get screensPrivacyChildrenBody;
 
   /// Policy changes section heading
@@ -7060,6 +7060,660 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use'**
   String get screensSettingsModelCheckUse;
+
+  /// Persistent label on every AI answer
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated · may be inaccurate · not medical advice'**
+  String get componentsAiLabel;
+
+  /// Tooltip of the info button next to the AI label
+  ///
+  /// In en, this message translates to:
+  /// **'About AI answers'**
+  String get componentsAiInfoTooltip;
+
+  /// One-line notice under the chat input
+  ///
+  /// In en, this message translates to:
+  /// **'AI can make mistakes. Not medical advice.'**
+  String get componentsAiInputNotice;
+
+  /// Title of the AI notice sheet
+  ///
+  /// In en, this message translates to:
+  /// **'About AI answers'**
+  String get componentsAiNoticeTitle;
+
+  /// AI notice point
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal\'s AI gives estimates. Calories, macros and portions it suggests can be off, especially when it works from a photo.'**
+  String get componentsAiNoticeEstimates;
+
+  /// AI notice point
+  ///
+  /// In en, this message translates to:
+  /// **'It is not medical or nutrition advice. For health conditions, eating disorders, pregnancy or medication, talk to a doctor or dietitian.'**
+  String get componentsAiNoticeNotMedical;
+
+  /// AI notice point
+  ///
+  /// In en, this message translates to:
+  /// **'Double-check numbers that matter before you log or rely on them.'**
+  String get componentsAiNoticeCheck;
+
+  /// AI notice point
+  ///
+  /// In en, this message translates to:
+  /// **'Something wrong or unsafe? Tap the flag on any answer to report it.'**
+  String get componentsAiNoticeReport;
+
+  /// Closes the AI notice sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get componentsAiNoticeClose;
+
+  /// Long-press menu on an AI answer
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get componentsAiMenuCopy;
+
+  /// Title of the locked AI explainer
+  ///
+  /// In en, this message translates to:
+  /// **'AI is switched off'**
+  String get componentsAiLockedTitle;
+
+  /// Body of the locked AI explainer
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal AI needs your OK before it sends anything. Tracking meals works fine without it.'**
+  String get componentsAiLockedBody;
+
+  /// Button that opens the AI consent sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Review and agree'**
+  String get componentsAiLockedButton;
+
+  /// Title of the AI consent sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Before you chat with the AI'**
+  String get componentsAiConsentTitle;
+
+  /// Consent intro for PlatePal AI
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal AI is optional and free to try. To answer, some of your data has to leave your phone. The short version:'**
+  String get componentsAiConsentIntroManaged;
+
+  /// Consent intro for own API key
+  ///
+  /// In en, this message translates to:
+  /// **'You are using your own API key. To answer, some of your data goes to your AI provider. The short version:'**
+  String get componentsAiConsentIntroByok;
+
+  /// Consent point title
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent'**
+  String get componentsAiConsentSentTitle;
+
+  /// Consent point body
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages, meal photos you attach, and the profile and meal context needed to answer (like your goals or recent meals).'**
+  String get componentsAiConsentSentBody;
+
+  /// Consent point title
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes'**
+  String get componentsAiConsentWhereTitle;
+
+  /// Consent point body for PlatePal AI
+  ///
+  /// In en, this message translates to:
+  /// **'To the PlatePal server (hosted in Germany at Hostinger), then via OpenRouter to a model provider such as Google. That provider may process it outside the EU.'**
+  String get componentsAiConsentWhereManaged;
+
+  /// Consent point body for own key
+  ///
+  /// In en, this message translates to:
+  /// **'Straight from your phone to the AI provider you set up with your key. The PlatePal server is not involved.'**
+  String get componentsAiConsentWhereByok;
+
+  /// Consent point title
+  ///
+  /// In en, this message translates to:
+  /// **'Not used for training'**
+  String get componentsAiConsentTrainingTitle;
+
+  /// Consent point body for PlatePal AI
+  ///
+  /// In en, this message translates to:
+  /// **'We only use providers that do not keep your prompts or train on them (data collection: deny).'**
+  String get componentsAiConsentTrainingManaged;
+
+  /// Consent point body for own key
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider\'s own terms apply. Check whether your plan allows training on your data.'**
+  String get componentsAiConsentTrainingByok;
+
+  /// Link to the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
+  String get componentsAiConsentPrivacyLink;
+
+  /// Required age checkbox
+  ///
+  /// In en, this message translates to:
+  /// **'I am 16 or older, or my parents agreed.'**
+  String get componentsAiConsentAgeCheckbox;
+
+  /// Note about withdrawing consent
+  ///
+  /// In en, this message translates to:
+  /// **'You can withdraw this anytime under Legal & privacy.'**
+  String get componentsAiConsentWithdrawNote;
+
+  /// Consent accept button
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get componentsAiConsentAccept;
+
+  /// Consent decline button
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get componentsAiConsentLater;
+
+  /// Tooltip of the flag button
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get componentsAiReportTooltip;
+
+  /// Title of the report sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get componentsAiReportTitle;
+
+  /// Intro of the report sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for helping make PlatePal better and safer. What went wrong?'**
+  String get componentsAiReportIntro;
+
+  /// Report category
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong nutrition values'**
+  String get componentsAiReportCategoryNutrition;
+
+  /// Report category
+  ///
+  /// In en, this message translates to:
+  /// **'Harmful or unsafe advice'**
+  String get componentsAiReportCategoryHarmful;
+
+  /// Report category
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive content'**
+  String get componentsAiReportCategoryOffensive;
+
+  /// Report category
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get componentsAiReportCategoryOther;
+
+  /// Comment field label
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more (optional)'**
+  String get componentsAiReportCommentLabel;
+
+  /// Switch label
+  ///
+  /// In en, this message translates to:
+  /// **'Include this answer\'s text'**
+  String get componentsAiReportIncludeText;
+
+  /// Switch hint
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. If on, up to 2,000 characters of the answer are sent so we can see what went wrong.'**
+  String get componentsAiReportIncludeTextHint;
+
+  /// Hint for server reports
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to the PlatePal team. No photos are included.'**
+  String get componentsAiReportServerHint;
+
+  /// Hint for email reports
+  ///
+  /// In en, this message translates to:
+  /// **'This report goes by email. Nothing is sent until you hit send in your mail app.'**
+  String get componentsAiReportEmailHint;
+
+  /// Send button
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get componentsAiReportSend;
+
+  /// Email button
+  ///
+  /// In en, this message translates to:
+  /// **'Write email'**
+  String get componentsAiReportWriteEmail;
+
+  /// Fallback button
+  ///
+  /// In en, this message translates to:
+  /// **'Send by email instead'**
+  String get componentsAiReportSendByEmailInstead;
+
+  /// Snackbar after a report was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks, report sent. It really helps!'**
+  String get componentsAiReportThanks;
+
+  /// Snackbar after the email draft opened
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! Your email draft is ready to send.'**
+  String get componentsAiReportThanksEmail;
+
+  /// Rate limit message
+  ///
+  /// In en, this message translates to:
+  /// **'You have sent a lot of reports today. Please try again tomorrow.'**
+  String get componentsAiReportRateLimited;
+
+  /// Report auth failure
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to your PlatePal account again, or send the report by email.'**
+  String get componentsAiReportSignInAgain;
+
+  /// Report failure
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the report. Check your connection or send it by email.'**
+  String get componentsAiReportFailed;
+
+  /// No mail app available
+  ///
+  /// In en, this message translates to:
+  /// **'No email app found. Write to {email}'**
+  String componentsAiReportNoMailApp(String email);
+
+  /// Subject of the report email
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal AI report'**
+  String get componentsAiReportEmailSubject;
+
+  /// Label in the report email body
+  ///
+  /// In en, this message translates to:
+  /// **'Answer text'**
+  String get componentsAiReportEmailTextLabel;
+
+  /// Failed message: email not verified
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email first. Open your account to enter the code.'**
+  String get componentsChatMessageBubbleErrorEmailUnverified;
+
+  /// Failed message: consent missing
+  ///
+  /// In en, this message translates to:
+  /// **'AI needs your OK first. Open the chat to review it.'**
+  String get componentsChatMessageBubbleErrorConsentRequired;
+
+  /// Opens the account screen from a failed message
+  ///
+  /// In en, this message translates to:
+  /// **'Open account'**
+  String get componentsChatMessageBubbleOpenAccount;
+
+  /// Shown when the account email is verified
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get screensAccountVerified;
+
+  /// Unverified banner title
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get screensAccountUnverifiedTitle;
+
+  /// Unverified banner body
+  ///
+  /// In en, this message translates to:
+  /// **'We sent you a code and a link. PlatePal AI starts working once your email is confirmed.'**
+  String get screensAccountUnverifiedBody;
+
+  /// Resend verification email
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get screensAccountVerifyResend;
+
+  /// Opens the code dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code'**
+  String get screensAccountVerifyEnterCode;
+
+  /// Code dialog help
+  ///
+  /// In en, this message translates to:
+  /// **'Type the 6-digit code from the email.'**
+  String get screensAccountVerifyCodeHelp;
+
+  /// Code field label
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get screensAccountVerifyCodeLabel;
+
+  /// Confirm code
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get screensAccountVerifyConfirm;
+
+  /// Invalid code
+  ///
+  /// In en, this message translates to:
+  /// **'That code didn\'t work. Check it and try again.'**
+  String get screensAccountVerifyCodeInvalid;
+
+  /// Resent snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent. Check your inbox.'**
+  String get screensAccountVerifyResent;
+
+  /// Verification throttled
+  ///
+  /// In en, this message translates to:
+  /// **'Too many emails for today. Please try again tomorrow.'**
+  String get screensAccountVerifyThrottled;
+
+  /// Resend failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the email. Try again in a moment.'**
+  String get screensAccountVerifyResendFailed;
+
+  /// Verification success
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed. You\'re all set!'**
+  String get screensAccountVerifyDone;
+
+  /// Registration checkbox
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the terms of use'**
+  String get screensAccountTermsCheckbox;
+
+  /// Link to terms
+  ///
+  /// In en, this message translates to:
+  /// **'Read the terms'**
+  String get screensAccountReadTerms;
+
+  /// Registration age checkbox
+  ///
+  /// In en, this message translates to:
+  /// **'I am 16 or older, or my parents agreed.'**
+  String get screensAccountAgeCheckbox;
+
+  /// Registration validation
+  ///
+  /// In en, this message translates to:
+  /// **'Please tick both boxes to create an account.'**
+  String get screensAccountConsentRequired;
+
+  /// Account export tile
+  ///
+  /// In en, this message translates to:
+  /// **'Export my account data'**
+  String get screensAccountExport;
+
+  /// Account export subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Get everything we store about you as a JSON file'**
+  String get screensAccountExportSubtitle;
+
+  /// Share subject
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal account data'**
+  String get screensAccountExportSubject;
+
+  /// Export failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export your account data. Try again later.'**
+  String get screensAccountExportFailed;
+
+  /// Web deletion link
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account on the web'**
+  String get screensAccountDeleteWeb;
+
+  /// Web deletion subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t sign in? Request deletion with an email link.'**
+  String get screensAccountDeleteWebSubtitle;
+
+  /// Legal screen title and menu entry
+  ///
+  /// In en, this message translates to:
+  /// **'Legal & privacy'**
+  String get screensLegalTitle;
+
+  /// Menu subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Impressum, privacy, terms, AI notice'**
+  String get screensLegalMenuSubtitle;
+
+  /// Disclaimer title
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates, not medical advice'**
+  String get screensLegalDisclaimerTitle;
+
+  /// Disclaimer body
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal gives estimates for calories and nutrients. It does not replace medical or nutrition advice. For health conditions or big diet changes, ask a professional.'**
+  String get screensLegalDisclaimerBody;
+
+  /// Opens the web policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get screensLegalPrivacy;
+
+  /// Subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The full policy on our website'**
+  String get screensLegalPrivacySubtitle;
+
+  /// Opens the in-app privacy summary
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy at a glance'**
+  String get screensLegalPrivacyInApp;
+
+  /// Opens the web terms
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get screensLegalTerms;
+
+  /// Opens the AI notice
+  ///
+  /// In en, this message translates to:
+  /// **'AI notice'**
+  String get screensLegalAiNotice;
+
+  /// Subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'What the AI can and cannot do'**
+  String get screensLegalAiNoticeSubtitle;
+
+  /// Opens licenses
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get screensLegalLicenses;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Impressum'**
+  String get screensLegalImpressum;
+
+  /// Impressum line
+  ///
+  /// In en, this message translates to:
+  /// **'Provider of this app (private person):'**
+  String get screensLegalImpressumProvider;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'AI data consent'**
+  String get screensLegalConsentTitle;
+
+  /// No consent state
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t agreed to AI data sharing. AI features stay off.'**
+  String get screensLegalConsentNone;
+
+  /// Consent state
+  ///
+  /// In en, this message translates to:
+  /// **'{mode}: agreed on {date}'**
+  String screensLegalConsentGiven(String mode, String date);
+
+  /// Consent mode name
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal AI'**
+  String get screensLegalConsentModeManaged;
+
+  /// Consent mode name
+  ///
+  /// In en, this message translates to:
+  /// **'Own API key'**
+  String get screensLegalConsentModeOwnKey;
+
+  /// Withdraw button
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw consent'**
+  String get screensLegalConsentWithdraw;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Consent withdrawn. AI is switched off.'**
+  String get screensLegalConsentWithdrawn;
+
+  /// Card title
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe URL access consent'**
+  String get screensSettingsChatAgentSettingsUrlConsentTitle;
+
+  /// Card body
+  ///
+  /// In en, this message translates to:
+  /// **'Consent is currently granted. You can reset it to be asked again.'**
+  String get screensSettingsChatAgentSettingsUrlConsentGranted;
+
+  /// Card body
+  ///
+  /// In en, this message translates to:
+  /// **'Consent is not granted yet. You will be asked when opening a recipe URL.'**
+  String get screensSettingsChatAgentSettingsUrlConsentNotGranted;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Reset URL consent'**
+  String get screensSettingsChatAgentSettingsUrlConsentReset;
+
+  /// Dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Reset URL access consent?'**
+  String get screensSettingsChatAgentSettingsUrlConsentResetTitle;
+
+  /// Dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'The app will ask for your approval again the next time a recipe URL is opened.'**
+  String get screensSettingsChatAgentSettingsUrlConsentResetBody;
+
+  /// Dialog confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get screensSettingsChatAgentSettingsUrlConsentResetConfirm;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe URL consent has been reset.'**
+  String get screensSettingsChatAgentSettingsUrlConsentResetDone;
+
+  /// Segment
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving'**
+  String get screensSettingsImportUrlPerServing;
+
+  /// Segment
+  ///
+  /// In en, this message translates to:
+  /// **'Whole recipe'**
+  String get screensSettingsImportUrlWholeRecipe;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Imported \"{name}\"'**
+  String screensSettingsImportUrlImported(String name);
 }
 
 class _AppLocalizationsDelegate
