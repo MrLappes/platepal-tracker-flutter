@@ -21,6 +21,7 @@ import 'screens/settings/export_data_screen.dart';
 import 'screens/settings/import_data_screen.dart';
 import 'screens/settings/chat_agent_settings_screen.dart';
 import 'screens/settings/health_settings_screen.dart';
+import 'screens/settings/legal_screen.dart';
 import 'screens/settings/privacy_policy_screen.dart';
 import 'screens/settings/backup_settings_screen.dart';
 import 'screens/settings/account_screen.dart';
@@ -200,6 +201,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/settings/backup',
       builder: (context, state) => const BackupSettingsScreen(),
+    ),
+    GoRoute(
+      path: '/settings/legal',
+      builder: (context, state) => const LegalScreen(),
     ),
     GoRoute(
       path: '/settings/account',

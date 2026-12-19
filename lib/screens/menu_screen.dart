@@ -228,6 +228,13 @@ class MenuScreen extends StatelessWidget {
               ),
               _buildSettingsTile(
                 context,
+                title: AppLocalizations.of(context).screensLegalTitle,
+                subtitle: AppLocalizations.of(context).screensLegalMenuSubtitle,
+                icon: Icons.gavel_outlined,
+                onTap: () => context.push('/settings/legal'),
+              ),
+              _buildSettingsTile(
+                context,
                 title: AppLocalizations.of(context).screensMenuContributors,
                 subtitle:
                     AppLocalizations.of(context).screensMenuViewContributors,
