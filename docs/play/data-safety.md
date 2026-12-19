@@ -1,0 +1,88 @@
+# Google Play Console – Data safety, Health apps, content rating and audience
+
+Version 2026-12-19. Answers for the Play Console form. Based on the privacy policy (docs/legal/privacy.en.md, version 2026-12-19). Fields marked TODO must be checked against the deployed build before submission.
+
+Play's definitions: "collected" means data transmitted off the device to the developer or a third party. Data that is processed only on the device is **not collected** and does not need a declaration. "Shared" means transferred to a third party. Optional data should be declared as such.
+
+## 1. Top-level answers
+
+| Question | Answer |
+|---|---|
+| Does your app collect or share any of the required user data types? | Yes (only when optional online features are used) |
+| Is all user data encrypted in transit? | Yes. All server calls use HTTPS/TLS. |
+| Can users request that their data is deleted? | Yes. In-app (account settings) and a web link (https://plate-pal.de/tracker/delete-account) |
+| Do you provide a way to delete data without an account? | Local data: Reset App on the device or uninstall. Account data: web link. |
+| Is data collected for advertising, analytics or fraud prevention? | Fraud/abuse prevention only (usage limits and rate limits). No advertising, no analytics. |
+| Does the app have an account? | Yes, optional. The local app works without one. |
+
+## 2. Data types
+
+Columns: Collected (C) / Shared (S), Required or Optional, Purpose, Notes.
+
+| Play data type | C / S | Required or optional | Purposes | Notes |
+|---|---|---|---|---|
+| Personal info → Email address | C | Optional (only for an account, and for dish sharing the recipient's address) | Account management, Account security, Communications (verification and password reset), Sharing with recipients | Recipient e-mail for sharing is entered by the user. Declare under Personal info → Email address. |
+| Personal info → User IDs | C | Required for managed AI | Account management, Fraud prevention, security, and abuse prevention | Anonymous device token for managed AI, or account ID. Not declared as shared. |
+| Health and fitness → Health info | C (only when managed AI receives health-related context) | Optional (user chooses to use AI and to include profile or meal context) | App functionality (AI answers) | Body weight, height and goals sent to managed AI when included. Health Connect data is **not** sent (stays on device, so not collected). [[TODO: confirm the exact profile fields sent to the AI endpoint and choose the matching Play type]] |
+| Health and fitness → Fitness info | Not collected | — | — | Calorie burn read from Health Connect stays on device. |
+| Photos and videos → Photos | C and S (to OpenRouter and model provider) | Optional (user attaches a meal photo to AI chat) | App functionality (meal estimation) | Shared with the AI providers listed in the privacy policy. |
+| Messages → Other in-app messages | C and S (AI providers) | Optional (AI chat) | App functionality | Chat messages sent to managed AI. Local chat history is not collected. |
+| App activity → Other user-generated content | C (dish sharing, AI reports comment) | Optional | App functionality, Other (malfunction reports) | Shared dishes and AI reports with optional comment. |
+| App info and performance → Crash logs / Diagnostics | Not collected automatically | — | — | The diagnostic log stays on device and is sent only when the user chooses to share it with an app. Declare only if it is sent off-device by the user; not required otherwise. |
+| Search and product lookup (Open Food Facts) | S (to Open Food Facts) | Optional (user searches or scans) | App functionality | Search text and barcode are sent to Open Food Facts. Declare as App activity → Other user-generated content, shared. [[TODO: confirm with Play's guidance whether a direct third-party API call counts as sharing]] |
+| Device or other IDs | Not collected | — | — | No advertising ID. |
+| Location, contacts, financial info, calendar, files and docs | Not collected | — | — | No such access. |
+
+Not declared: IP addresses in server logs are processed for security (Art. 6(1)(f) GDPR) and are not separate Play categories when not used for profiling. [[TODO: confirm with Play whether server logs require a declaration under Device or other IDs]]
+
+## 3. Purposes
+
+Use only the purposes Play lists: App functionality, Account management, Security/fraud prevention, Communications, Personalization (not used), Advertising or marketing (not used), Analytics (not used).
+
+## 4. Data deletion section
+
+- Deletion method: in-app and web.
+- Web link: https://plate-pal.de/tracker/delete-account
+- Data that may be retained after deletion: anonymised usage records up to 13 months; AI reports up to 6 months; backups [[TODO: confirm]].
+
+## 5. Health apps declaration
+
+The app uses Health Connect (Android) and Apple Health (iOS). Answer "Yes" to the health app declaration, selecting the category **Nutrition and diet / fitness and wellness**. Explain:
+
+- Reads: total and active calories burned (Android); active and basal energy (iOS).
+- Writes: nutrition values for meals the user logs, only if the user turns this on.
+- No sale, no advertising, no use for credit, insurance or employment decisions.
+- Health data is not sent to developer servers or AI providers.
+- Limited-use statement: the Health Connect policy page we fetched (2026-12-19) does not contain a separate limited-use statement, but the Google Health API policy requires one for Health API data. Including the statement in the privacy policy (section 7) is the conservative choice.
+
+Google Play's Health Connect permissions policy (support.google.com/googleplay/android-developer/answer/12991134) lists the approved use cases (fitness and wellness, among others). Our use is fitness and wellness (calorie targets). Request only the permissions the app actually uses.
+
+## 6. Generative AI
+
+- The chatbot in the app generates text and can analyse images. Google's AI-Generated Content policy covers text chatbots where the AI interaction is central, and image generation. The meal photo analysis is text output, not image generation. [[TODO: decide whether the AI chat falls under the AI-Generated Content policy; the conservative answer is yes]]
+- Required: an in-app way to report offensive AI content without leaving the app. The app has the "report" action (see docs/legal/ai-notice.en.md); verify the label and the route in the deployed build.
+- Keep records of how the models are tested (the eval set in `ai_backend/` and `test/` helps here) and be ready to provide them on request.
+
+## 7. Content rating and target audience
+
+- Content rating questionnaire (IARC): Users can interact with each other only via shared dishes (not a chat between users). There is a generative AI chat. Answer "Yes" to the AI and "Users interact" questions only if the form asks about AI chat or shared content. Expected rating: low maturity (for example PEGI 3 / Everyone). [[TODO: confirm exact rating after answering the form]]
+- Target audience: **13 and older**. Do not select "Designed for families". Reason: account creation and managed AI require age 16 or parental consent (see privacy policy section 11), and the health features are not designed for children. The local diary can still be installed by anyone.
+- Ads: No ads. Declare "Contains no ads".
+
+## 8. Other declarations
+
+- News app: No.
+- COVID: No.
+- Government app: No.
+- Financial features: No (no payments; a donations link opens an external page).
+- Data safety section is also consistent with privacy policy (docs/legal/privacy.en.md) and terms (docs/legal/terms.en.md).
+- Store listing privacy policy URL: https://plate-pal.de/tracker/privacy
+
+## 9. Before submission checklist
+
+- [ ] Confirm the profile fields sent to managed AI (health info mapping).
+- [ ] Confirm backend retention and backup settings.
+- [ ] Confirm the web deletion page works end-to-end (test with Play review in mind).
+- [ ] Confirm the in-app report action exists and works offline-tolerant (error shown).
+- [ ] Confirm the app builds do not include Firebase/Crashlytics/analytics (currently none in pubspec.yaml).
+- [ ] Confirm that the internal test track matches this declaration before moving to production.
