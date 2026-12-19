@@ -26,17 +26,29 @@ class AccountSession {
     required this.email,
     required this.plan,
     this.createdAt,
+    this.emailVerified,
   });
 
   final String email;
   final String plan;
   final String? createdAt;
 
-  factory AccountSession.fromJson(Map<String, dynamic> json) {
+  /// Whether the account email is confirmed; null when the backend does not
+  /// report it (older servers), which is treated as verified.
+  final bool? emailVerified;
+
+  bool get needsEmailVerification => emailVerified == false;
+
+  factory AccountSession.fromJson(
+    Map<String, dynamic> json, {
+    bool? fallbackEmailVerified,
+  }) {
+    final verified = json['email_verified'];
     return AccountSession(
       email: '${json['email'] ?? ''}',
       plan: '${json['plan'] ?? 'free'}',
       createdAt: json['created_at']?.toString(),
+      emailVerified: verified is bool ? verified : fallbackEmailVerified,
     );
   }
 }
@@ -204,7 +216,11 @@ class PlatePalAccountService {
         code: 'platepal_bad_response',
       );
     }
-    final session = AccountSession.fromJson(account);
+    final topLevelVerified = data['email_verified'];
+    final session = AccountSession.fromJson(
+      account,
+      fallbackEmailVerified: topLevelVerified is bool ? topLevelVerified : null,
+    );
     final parsedUsage =
         usage is Map<String, dynamic>
             ? ManagedUsage.fromJson(usage)
@@ -221,12 +237,25 @@ class PlatePalAccountService {
     return AccountState(session: session, usage: parsedUsage, token: token);
   }
 
-  Future<AccountState> register(String email, String password) async {
+  /// Creates an account. [acceptedTermsVersion] and [ageConfirmed] record the
+  /// terms and "16 or older / parental consent" confirmation the user gave.
+  Future<AccountState> register(
+    String email,
+    String password, {
+    String? acceptedTermsVersion,
+    bool? ageConfirmed,
+  }) async {
     final data = _decodeObject(
       await _send(
         'POST',
         '/auth/register',
-        body: {'email': email.trim(), 'password': password},
+        body: {
+          'email': email.trim(),
+          'password': password,
+          if (acceptedTermsVersion != null)
+            'accepted_terms_version': acceptedTermsVersion,
+          if (ageConfirmed != null) 'age_confirmed': ageConfirmed,
+        },
       ),
       '/auth/register',
     );
@@ -341,7 +370,11 @@ class PlatePalAccountService {
         code: 'platepal_bad_response',
       );
     }
-    final session = AccountSession.fromJson(account);
+    final topLevelVerified = data['email_verified'];
+    final session = AccountSession.fromJson(
+      account,
+      fallbackEmailVerified: topLevelVerified is bool ? topLevelVerified : null,
+    );
     final parsedUsage =
         usage is Map<String, dynamic>
             ? ManagedUsage.fromJson(usage)
@@ -358,6 +391,42 @@ class PlatePalAccountService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_emailKey, session.email);
     return AccountState(session: session, usage: parsedUsage);
+  }
+
+  /// Asks the backend to send a new verification email (code and link).
+  Future<void> requestEmailVerification() async {
+    _decodeObject(
+      await _send(
+        'POST',
+        '/auth/verify-email/request',
+        token: await _token(),
+        body: const {},
+      ),
+      '/auth/verify-email/request',
+    );
+  }
+
+  /// Confirms the email with the 6-digit code from the verification mail.
+  Future<void> verifyEmail(String code) async {
+    _decodeObject(
+      await _send(
+        'POST',
+        '/auth/verify-email',
+        token: await _token(),
+        body: {'code': code.trim()},
+      ),
+      '/auth/verify-email',
+    );
+  }
+
+  /// Everything the server stores about this account (GDPR access/portability)
+  /// as pretty-printed JSON text.
+  Future<String> exportAccountData() async {
+    final data = _decodeObject(
+      await _send('GET', '/account/export', token: await _token()),
+      '/account/export',
+    );
+    return const JsonEncoder.withIndent('  ').convert(data);
   }
 
   Future<void> logout() async {
