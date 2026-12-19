@@ -793,6 +793,20 @@ class TrackerAIApp:
                 );
                 CREATE INDEX IF NOT EXISTS idx_email_tokens_hash ON email_tokens(token_hash);
                 CREATE INDEX IF NOT EXISTS idx_email_tokens_user ON email_tokens(user_id, kind);
+                CREATE TABLE IF NOT EXISTS ai_reports (
+                    id TEXT PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    request_id TEXT,
+                    model TEXT,
+                    category TEXT NOT NULL,
+                    comment TEXT,
+                    message_excerpt TEXT,
+                    app_version TEXT,
+                    locale TEXT,
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_ai_reports_created ON ai_reports(created_at);
+                CREATE INDEX IF NOT EXISTS idx_ai_reports_user ON ai_reports(user_id);
                 CREATE TABLE IF NOT EXISTS spend_daily (
                     day TEXT PRIMARY KEY,
                     usd REAL NOT NULL DEFAULT 0
@@ -819,6 +833,10 @@ class TrackerAIApp:
                 ("inactivity_notice_at", "TEXT"),
             ))
             self._add_columns(conn, "requests", (("public_id", "TEXT"),))
+            conn.execute(
+                "UPDATE users SET last_active_at = COALESCE("
+                "(SELECT MAX(last_seen_at) FROM auth_sessions WHERE user_id=users.id), created_at) "
+                "WHERE last_active_at IS NULL")
             conn.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email "
                 "ON users(email) WHERE email IS NOT NULL"
@@ -1365,6 +1383,198 @@ class TrackerAIApp:
         conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
+
+    # -- AI malfunction reports ---------------------------------------------
+    REPORT_CATEGORIES = ("incorrect_nutrition", "harmful_advice", "offensive", "other")
+
+    @staticmethod
+    def _optional_text(body: dict, key: str, limit: int) -> str | None:
+        value = body.get(key)
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise APIError(400, f"{key} must be a string.", "platepal_bad_request")
+        value = value.strip()
+        if len(value) > limit:
+            raise APIError(400, f"{key} is too long (max {limit} characters).", "platepal_bad_request")
+        return value or None
+
+    def ai_report(self, token: str | None, body: Any) -> dict:
+        user = self._account_for_token(token, touch=True)
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        category = body.get("category")
+        if category not in self.REPORT_CATEGORIES:
+            raise APIError(400, "Unknown report category.", "platepal_bad_request")
+        values = {
+            "request_id": self._optional_text(body, "request_id", 64),
+            "model": self._optional_text(body, "model", 100),
+            "comment": self._optional_text(body, "comment", 1000),
+            "message_excerpt": self._optional_text(body, "message_excerpt", 2000),
+            "app_version": self._optional_text(body, "app_version", 32),
+            "locale": self._optional_text(body, "locale", 16),
+        }
+        self._throttle_check("report:account", f"u{user['id']}", 20, 86400,
+                             "platepal_report_rate_limit", "Too many reports today. Try again tomorrow.")
+        self._throttle_hit("report:account", f"u{user['id']}")
+        report_id = "rep_" + secrets.token_hex(8)
+        with self.db_lock, self._connect() as conn:
+            conn.execute(
+                "INSERT INTO ai_reports(id, user_id, request_id, model, category, comment, "
+                "message_excerpt, app_version, locale, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (report_id, user["id"], values["request_id"], values["model"], category,
+                 values["comment"], values["message_excerpt"], values["app_version"],
+                 values["locale"], iso(self.clock())))
+            conn.commit()
+        return {"id": report_id}
+
+    # -- account export (GDPR Art. 15 / 20) -----------------------------------
+    def account_export(self, token: str | None) -> dict:
+        user = self._account_for_token(token, touch=True)
+        self._throttle_check("export:account", f"u{user['id']}", 10, 86400,
+                             "platepal_export_rate_limit", "Too many exports today. Try again tomorrow.")
+        self._throttle_hit("export:account", f"u{user['id']}")
+        conn = self._connect()
+        try:
+            usage = conn.execute(
+                "SELECT month, SUM(model != 'ledger') AS requests, "
+                "SUM(CASE WHEN model != 'ledger' THEN cost_usd ELSE 0 END) AS spent_usd, "
+                "SUM(CASE WHEN model = 'ledger' THEN cost_usd ELSE 0 END) AS carried_over_usd "
+                "FROM requests WHERE user_id=? AND status IN ('pending','settled') "
+                "GROUP BY month ORDER BY month", (user["id"],)).fetchall()
+            own_rows = conn.execute(
+                "SELECT d.*, u.email AS owner_email FROM cloud_dishes d JOIN users u ON u.id=d.owner_id "
+                "WHERE d.owner_id=? ORDER BY d.dish_id", (user["id"],)).fetchall()
+            dishes = [self._dish_record(row, self._shares_for(conn, int(user["id"]), row["dish_id"]))
+                      for row in own_rows]
+            given = conn.execute(
+                "SELECT dish_id, recipient_email, created_at FROM dish_shares WHERE owner_id=? "
+                "ORDER BY created_at", (user["id"],)).fetchall()
+            received = conn.execute(
+                "SELECT s.dish_id, u.email AS owner_email, s.created_at FROM dish_shares s "
+                "JOIN users u ON u.id=s.owner_id WHERE s.recipient_email=? AND s.owner_id<>? "
+                "ORDER BY s.created_at", (user["email"], user["id"])).fetchall()
+            reports = conn.execute(
+                "SELECT id, request_id, model, category, comment, message_excerpt, app_version, "
+                "locale, created_at FROM ai_reports WHERE user_id=? ORDER BY created_at",
+                (user["id"],)).fetchall()
+        finally:
+            conn.close()
+        return {
+            "exported_at": iso(self.clock()),
+            "account": {
+                "email": user["email"],
+                "created_at": user["created_at"],
+                "plan": user["plan"] or "free",
+                "email_verified": bool(user["email_verified_at"]),
+                "email_verified_at": user["email_verified_at"],
+                "terms_version": user["terms_version"],
+                "terms_accepted_at": user["terms_accepted_at"],
+                "age_confirmed": None if user["age_confirmed"] is None else bool(user["age_confirmed"]),
+                "last_active_at": user["last_active_at"],
+            },
+            "usage_by_month": [{
+                "month": row["month"], "requests": int(row["requests"] or 0),
+                "spent_usd": round(float(row["spent_usd"] or 0), 6),
+                "carried_over_usd": round(float(row["carried_over_usd"] or 0), 6),
+            } for row in usage],
+            "dishes": dishes,
+            "shares": {
+                "given": [dict(row) for row in given],
+                "received": [dict(row) for row in received],
+            },
+            "reports": [dict(row) for row in reports],
+        }
+
+    # -- web account deletion (enumeration safe) ---------------------------------
+    def _background(self, fn: Callable[[], None]) -> None:
+        """Run mail delivery off the request thread so timing does not reveal accounts."""
+        threading.Thread(target=fn, daemon=True).start()
+
+    def auth_delete_request(self, body: Any, ip: str = "") -> dict:
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        email = normalize_email(body.get("email"))
+        if ip:
+            self._throttle_check("delete_req:ip", self._ip_hash(ip), 5, 3600,
+                                 "platepal_rate_limit", "Too many requests. Try again later.")
+            self._throttle_hit("delete_req:ip", self._ip_hash(ip))
+        email_key = self._email_key(email)
+        try:
+            self._throttle_check("delete_req:email", email_key, 3, 86400, "platepal_rate_limit", "")
+        except APIError:
+            return {"accepted": True}  # silent: identical answer for every address
+        self._throttle_hit("delete_req:email", email_key)
+        now = self.clock()
+        with self.db_lock, self._connect() as conn:
+            user = conn.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()
+            link_token = None
+            if user:
+                link_token = secrets.token_urlsafe(24)
+                conn.execute("DELETE FROM email_tokens WHERE user_id=? AND kind='delete'", (user["id"],))
+                conn.execute(
+                    "INSERT INTO email_tokens(user_id, kind, token_hash, created_at, expires_at) "
+                    "VALUES (?,?,?,?,?)",
+                    (user["id"], "delete", self._token_mac("delete", link_token), iso(now),
+                     iso(now + self.email_token_ttl)))
+                conn.commit()
+        if link_token:
+            if not self.mailer.configured:
+                LOG.warning("deletion requested but SMTP is not configured")
+            else:
+                subject, text = pages.deletion_mail(
+                    f"{self.public_base_url}/v1/auth/delete-confirm?token={link_token}")
+
+                def send() -> None:
+                    try:
+                        self.mailer.send_mail(email, subject, text)
+                    except Exception as exc:
+                        LOG.warning("deletion mail failed: %s", type(exc).__name__)
+
+                self._background(send)
+        return {"accepted": True}
+
+    def _delete_token_row(self, conn: sqlite3.Connection, link_token: str) -> sqlite3.Row | None:
+        if not LINK_TOKEN_RE.match(link_token or ""):
+            return None
+        row = conn.execute(
+            "SELECT t.id, t.user_id, t.expires_at FROM email_tokens t "
+            "WHERE t.token_hash=? AND t.kind='delete' AND t.used_at IS NULL",
+            (self._token_mac("delete", link_token),)).fetchone()
+        expires = parse_iso(row["expires_at"]) if row else None
+        if row and expires and expires >= self.clock():
+            return row
+        return None
+
+    def delete_confirm_valid(self, link_token: str, ip: str = "") -> bool:
+        """GET step: only checks the token, never deletes (mail scanners open links)."""
+        ip_key = self._ip_hash(ip) if ip else ""
+        try:
+            self._throttle_check("delete_fail:ip", ip_key, 30, 3600, "platepal_rate_limit", "")
+        except APIError:
+            return False
+        with self.db_lock, self._connect() as conn:
+            valid = self._delete_token_row(conn, link_token) is not None
+        if not valid:
+            self._throttle_hit("delete_fail:ip", ip_key)
+        return valid
+
+    def delete_confirm(self, link_token: str, ip: str = "") -> bool:
+        ip_key = self._ip_hash(ip) if ip else ""
+        try:
+            self._throttle_check("delete_fail:ip", ip_key, 30, 3600, "platepal_rate_limit", "")
+        except APIError:
+            return False
+        with self.db_lock, self._connect() as conn:
+            row = self._delete_token_row(conn, link_token)
+            if row:
+                user = conn.execute("SELECT * FROM users WHERE id=?", (row["user_id"],)).fetchone()
+                if user:
+                    self._purge_user(conn, user)
+                    conn.commit()
+                    return True
+        self._throttle_hit("delete_fail:ip", ip_key)
+        return False
 
     # -- cloud dishes -----------------------------------------------------
     @staticmethod
@@ -2204,6 +2414,15 @@ class Handler(BaseHTTPRequestHandler):
             remaining -= len(chunk)
         return b"".join(parts)
 
+    def _read_raw(self, limit: int) -> bytes:
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            raise APIError(411, "Content-Length required.", "platepal_length_required")
+        if length < 0 or length > limit:
+            raise APIError(413, "Request body is too large.", "platepal_body_too_large")
+        return self._read_exact(length)
+
     def _read_json(self) -> Any:
         length_raw = self.headers.get("Content-Length")
         if length_raw is None:
@@ -2254,6 +2473,22 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/dishes":
                 self._json(200, self.app.cloud_list_dishes(self._bearer()))
                 return
+            if path == "/v1/account/export":
+                data = self.app.account_export(self._bearer())
+                self._send(200, {"Content-Type": "application/json; charset=utf-8",
+                                 "Content-Disposition": 'attachment; filename="platepal-export.json"'},
+                           json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
+                return
+            if path == "/v1/auth/delete-confirm":
+                token = self._query().get("token", "")
+                if self.app.delete_confirm_valid(token, self._client_ip()):
+                    self._html(200, pages.render_page(
+                        self._lang(), "delete_title", "delete_text",
+                        form_action="/v1/auth/delete-confirm", token=token, button_key="delete_button"))
+                else:
+                    self._html(400, pages.render_page(self._lang(), "delete_failed_title",
+                                                      "delete_failed_text"))
+                return
             if path == "/v1/auth/verify-email":
                 ok = self.app.verify_email_link(self._query().get("token", ""), self._client_ip())
                 if ok:
@@ -2291,6 +2526,21 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/auth/verify-email":
                 self._json(200, self.app.auth_verify_email(
                     self._bearer(), self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/ai/report":
+                self._json(201, self.app.ai_report(self._bearer(), self._read_json()))
+                return
+            if path == "/v1/auth/delete-request":
+                self._json(202, self.app.auth_delete_request(self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/auth/delete-confirm":
+                form = parse_qs(self._read_raw(4096).decode("utf-8", errors="ignore"))
+                token = (form.get("token") or [""])[0]
+                if self.app.delete_confirm(token, self._client_ip()):
+                    self._html(200, pages.render_page(self._lang(), "deleted_title", "deleted_text"))
+                else:
+                    self._html(400, pages.render_page(self._lang(), "delete_failed_title",
+                                                      "delete_failed_text"))
                 return
             if path == "/v1/auth/logout":
                 self._json(200, self.app.auth_logout(self._bearer()))

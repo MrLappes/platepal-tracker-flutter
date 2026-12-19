@@ -81,6 +81,7 @@ class ServerTestCase(unittest.TestCase):
             client=self.fake,
             price_book=PriceBook({}),
         )
+        self.app._background = lambda fn: fn()  # deliver mail synchronously in tests
         # copy model info from app so the price book knows the configured model
         self.app.prices.models = self.app.models
         self.server = create_server("127.0.0.1", 0, self.app)
