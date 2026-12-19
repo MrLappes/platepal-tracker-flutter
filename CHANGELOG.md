@@ -4,6 +4,10 @@ Notable changes to PlatePal Tracker are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Security
+
+- Backend: aborted or broken AI streams are settled instead of cancelled; usage ledger survives account deletion; email verification (code and link) required for AI chat; server-side guard prompt, field allowlist, tool/image/size limits and OpenRouter `data_collection=deny`; trusted-proxy aware client IPs; global spend caps, token buckets and in-flight limits; session lifetimes; scrypt password hashing; persisted login/reset/verification throttles; no wildcard CORS and stricter response headers; storage key via env or systemd credential with row-bound `enc:v2`; log hygiene; request ids; AI report endpoint; account export and web deletion request; retention job; hardened systemd unit, Caddyfile, `deploy.sh` and `backup.sh`.
+
 ### Added
 
 - Optional PlatePal accounts with email/password login, used for managed PlatePal AI and optional online dishes/future paid usage.

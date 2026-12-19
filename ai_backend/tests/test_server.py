@@ -8,101 +8,15 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from base import FakeClient, FakeMailer, ServerTestCase
 from server import PriceBook, TrackerAIApp, UpstreamResult, create_server, month_key, next_reset
 
 
-class FakeClient:
-    def __init__(self, response=None, stream_chunks=None, fail=False):
-        self.response = response or {
-            "id": "gen-1",
-            "object": "chat.completion",
-            "created": 0,
-            "model": "google/gemini-3.5-flash-lite",
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi"}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 1000, "completion_tokens": 1000, "total_tokens": 2000},
-        }
-        self.stream_chunks = stream_chunks or []
-        self.fail = fail
-        self.calls = []
-
-    def fetch_models(self):
-        return []
-
-    def chat_completion(self, payload, stream=False):
-        self.calls.append((payload, stream))
-        if self.fail:
-            raise RuntimeError("offline")
-        if stream:
-            def chunks():
-                for chunk in self.stream_chunks:
-                    yield chunk
-            return UpstreamResult(200, {"Content-Type": "text/event-stream"}, stream=chunks())
-        return UpstreamResult(200, {"Content-Type": "application/json"},
-                              body=json.dumps(self.response).encode())
-
-
-class FakeMailer:
-    def __init__(self):
-        self.configured = True
-        self.sent = []
-
-    def send_password_reset(self, to_email, code, expires_minutes):
-        self.sent.append((to_email, code, expires_minutes))
-
-
-class ServerTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(__file__).resolve().parent.parent
-        self.fake = FakeClient()
-        self.app = TrackerAIApp(
-            self.root,
-            env={"OPENROUTER_API_KEY": "sk-test", "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name,
-                 "PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT": "10", "PLATEPAL_TRACKER_FREE_USD": "2.00"},
-            client=self.fake,
-            price_book=PriceBook({}),
-        )
-        # copy model info from app so the price book knows the configured model
-        self.app.prices.models = self.app.models
-        self.server = create_server("127.0.0.1", 0, self.app)
-        self.server_port = self.server.server_address[1]
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
-        self.thread.start()
-
-    def tearDown(self):
-        self.server.shutdown()
-        self.server.server_close()
-        self.tmp.cleanup()
-
-    def req(self, method, path, body=None, token=None, headers=None):
-        url = f"http://127.0.0.1:{self.server_port}{path}"
-        data = None if body is None else json.dumps(body).encode()
-        request = urllib.request.Request(url, data=data, method=method)
-        if body is not None:
-            request.add_header("Content-Type", "application/json")
-        if token:
-            request.add_header("Authorization", "Bearer " + token)
-        for key, value in (headers or {}).items():
-            request.add_header(key, value)
-        try:
-            with urllib.request.urlopen(request, timeout=5) as response:
-                return response.status, json.loads(response.read().decode() or "{}")
-        except urllib.error.HTTPError as error:
-            return error.code, json.loads(error.read().decode() or "{}")
-
-    def register_account(self, email="user@example.com", password="password123", ip=None):
-        headers = {"X-Forwarded-For": ip} if ip else None
-        status, body = self.req("POST", "/v1/auth/register",
-                               {"email": email, "password": password}, headers=headers)
-        self.assertEqual(status, 200, body)
-        return body["token"]
-
+class ServerTests(ServerTestCase):
     def test_healthz(self):
         status, body = self.req("GET", "/healthz")
         self.assertEqual(status, 200)
-        self.assertTrue(body["ok"])
-        self.assertTrue(body["openrouter_configured"])
-        self.assertEqual(body["free_monthly_usd"], 2.0)
+        self.assertEqual(body, {"status": "ok"})
 
     def test_register_login_me_logout(self):
         status, reg = self.req("POST", "/v1/auth/register", {
@@ -168,7 +82,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(usage["request_count"], 1)
 
     def test_budget_exhaustion_returns_402(self):
-        self.app.free_usd = 0.0004
+        self.app.free_usd = 0.003
         token = self.register_account("budget2@example.com")
         status, _ = self.req("POST", "/v1/chat/completions", {
             "messages": [{"role": "user", "content": "one"}],
@@ -254,7 +168,7 @@ class ServerTests(unittest.TestCase):
         with sqlite3.connect(self.app.db_path) as conn:
             raw = conn.execute(
                 "SELECT payload FROM cloud_dishes WHERE dish_id='secret-dish'").fetchone()[0]
-        self.assertTrue(raw.startswith("enc:v1:"))
+        self.assertTrue(raw.startswith("enc:v2:"))
         self.assertNotIn("Secret Stew", raw)
         self.assertNotIn("Secret Spice", raw)
 
@@ -277,7 +191,7 @@ class ServerTests(unittest.TestCase):
         with sqlite3.connect(self.app.db_path) as conn:
             raw = conn.execute(
                 "SELECT payload FROM cloud_dishes WHERE dish_id='legacy-dish'").fetchone()[0]
-        self.assertTrue(raw.startswith("enc:v1:"))
+        self.assertTrue(raw.startswith("enc:v2:"))
         status, body = self.req("GET", "/v1/dishes", token=token)
         self.assertEqual(status, 200)
         self.assertEqual(body["dishes"][0]["dish"]["name"], "Old Plain Dish")
