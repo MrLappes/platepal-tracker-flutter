@@ -67,7 +67,10 @@ TOKEN_PREFIX = "pptr_"
 TOKEN_RE = re.compile(r"^pptr_[A-Za-z0-9_-]{20,128}$")
 EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$")
 DISH_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
-PASSWORD_ITERATIONS = 120_000
+SCRYPT_N = 2 ** 15
+SCRYPT_R = 8
+SCRYPT_P = 1
+SCRYPT_MAXMEM = 96 * 1024 * 1024
 SENSITIVE_DISH_KEYS = {
     "api_key", "apikey", "openai_api_key", "openaiapikey",
     "password", "token", "authorization", "secret",
@@ -88,22 +91,49 @@ def validate_password(value: Any) -> str:
     return password
 
 
+_HASH_SLOTS = threading.BoundedSemaphore(4)  # scrypt needs ~32 MiB per hash
+_DUMMY_HASH: list[str] = []
+
+
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PASSWORD_ITERATIONS)
-    return f"pbkdf2_sha256${PASSWORD_ITERATIONS}${salt.hex()}${digest.hex()}"
+    with _HASH_SLOTS:
+        digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=SCRYPT_N, r=SCRYPT_R,
+                                p=SCRYPT_P, maxmem=SCRYPT_MAXMEM, dklen=32)
+    return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${salt.hex()}${digest.hex()}"
 
 
 def verify_password(password: str, stored: str | None) -> bool:
     try:
-        scheme, iterations, salt_hex, digest_hex = str(stored or "").split("$", 3)
-        if scheme != "pbkdf2_sha256":
-            return False
-        digest = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iterations))
-        return hmac.compare_digest(digest.hex(), digest_hex)
-    except (TypeError, ValueError):
+        parts = str(stored or "").split("$")
+        if parts[0] == "scrypt" and len(parts) == 6:
+            n, r, p = int(parts[1]), int(parts[2]), int(parts[3])
+            if n > 2 ** 20 or r > 32 or p > 8:
+                return False
+            with _HASH_SLOTS:
+                digest = hashlib.scrypt(password.encode("utf-8"), salt=bytes.fromhex(parts[4]),
+                                        n=n, r=r, p=p, maxmem=SCRYPT_MAXMEM, dklen=len(parts[5]) // 2)
+            return hmac.compare_digest(digest.hex(), parts[5])
+        if parts[0] == "pbkdf2_sha256" and len(parts) == 4:
+            digest = hashlib.pbkdf2_hmac(
+                "sha256", password.encode("utf-8"), bytes.fromhex(parts[2]), int(parts[1]))
+            return hmac.compare_digest(digest.hex(), parts[3])
+    except (TypeError, ValueError, MemoryError):
         return False
+    return False
+
+
+def password_needs_rehash(stored: str | None) -> bool:
+    parts = str(stored or "").split("$")
+    return not (len(parts) == 6 and parts[0] == "scrypt" and
+                (int(parts[1]) if parts[1].isdigit() else 0) >= SCRYPT_N)
+
+
+def burn_password_check(password: str) -> None:
+    """Spend the same time as a real verification (unknown email, unknown hash)."""
+    if not _DUMMY_HASH:
+        _DUMMY_HASH.append(hash_password("platepal-dummy-password"))
+    verify_password(password, _DUMMY_HASH[0])
 
 
 def _has_sensitive_key(value: Any) -> bool:
@@ -500,6 +530,10 @@ class TrackerAIApp:
         self.max_sessions_per_user = max(1, int(env.get("PLATEPAL_TRACKER_MAX_SESSIONS", "10")))
         self.max_output_tokens = int(env.get("PLATEPAL_TRACKER_MAX_OUTPUT_TOKENS", "2048"))
         self.max_body_bytes = int(env.get("PLATEPAL_TRACKER_MAX_BODY_BYTES", str(8 * 1024 * 1024)))
+        self.cors_origins = {item.strip().rstrip("/") for item in
+                             env.get("PLATEPAL_TRACKER_CORS_ORIGINS", "").split(",") if item.strip()}
+        admin = env.get("PLATEPAL_TRACKER_ADMIN_TOKEN", "").strip()
+        self._admin_token = admin if len(admin) >= 24 else ""
         self.max_concurrent_requests = max(1, int(env.get("PLATEPAL_TRACKER_MAX_CONCURRENT_REQUESTS", "32")))
         self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
         self.login_failure_limit = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_LIMIT", "10"))
@@ -510,10 +544,9 @@ class TrackerAIApp:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.db_path = Path(env.get("PLATEPAL_TRACKER_DB") or (self.data_dir / "usage.sqlite3"))
         self.db_lock = threading.RLock()
-        self._login_lock = threading.Lock()
-        self._login_failures: dict[str, list[float]] = {}
-        self._reset_lock = threading.Lock()
-        self._reset_requests: dict[str, list[float]] = {}
+        self.login_email_failure_limit = int(env.get("PLATEPAL_TRACKER_LOGIN_EMAIL_FAILURE_LIMIT", "10"))
+        self.password_reset_email_hourly_limit = int(
+            env.get("PLATEPAL_TRACKER_PASSWORD_RESET_EMAIL_HOURLY_LIMIT", "3"))
         self.password_reset_hourly_limit = int(
             env.get("PLATEPAL_TRACKER_PASSWORD_RESET_HOURLY_LIMIT", "5"))
         self._enc_prefix = "enc:v2:"
@@ -529,6 +562,21 @@ class TrackerAIApp:
             price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
         self.prices = price_book
         self._init_db()
+
+    # -- web access policy -------------------------------------------------
+    PUBLIC_FORM_ORIGINS = frozenset({"https://plate-pal.de", "https://www.plate-pal.de"})
+    PUBLIC_FORM_PATHS = frozenset({"/v1/auth/delete-request"})
+
+    def cors_allows(self, origin: str, path: str) -> bool:
+        """No wildcard CORS: only configured origins, plus the website's deletion form."""
+        origin = origin.rstrip("/")
+        if origin in self.cors_origins:
+            return True
+        return path in self.PUBLIC_FORM_PATHS and origin in self.PUBLIC_FORM_ORIGINS
+
+    def is_admin(self, token: str | None) -> bool:
+        return bool(self._admin_token and token and
+                    hmac.compare_digest(token.encode("utf-8"), self._admin_token.encode("utf-8")))
 
     # -- encrypted storage -------------------------------------------------
     def _load_storage_cipher(self, env: dict[str, str]) -> Any:
@@ -696,6 +744,14 @@ class TrackerAIApp:
                 );
                 CREATE INDEX IF NOT EXISTS idx_password_resets_user
                     ON password_resets(user_id);
+                CREATE TABLE IF NOT EXISTS throttle_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    scope TEXT NOT NULL,
+                    key TEXT NOT NULL,
+                    ts REAL NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_throttle_lookup
+                    ON throttle_events(scope, key, ts);
                 """
             )
             for name, ddl in (
@@ -720,7 +776,40 @@ class TrackerAIApp:
         return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
     def _ip_hash(self, ip: str) -> str:
-        return hashlib.sha256(("platepal-tracker-ai:" + ip).encode("utf-8")).hexdigest()[:32]
+        """Keyed hash: the stored value cannot be reversed by enumerating IPv4 space."""
+        return hmac.new(self._derive_key("ip"), ip.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+
+    def _email_key(self, email: str) -> str:
+        return hmac.new(self._derive_key("email"), email.strip().lower().encode("utf-8"),
+                        hashlib.sha256).hexdigest()[:32]
+
+    # -- persisted throttles ---------------------------------------------
+    def _throttle_check(self, scope: str, key: str, limit: int, window: int,
+                        code: str, message: str) -> bool:
+        """Raise 429 once ``limit`` events happened in ``window`` seconds."""
+        if limit <= 0 or not key:
+            return False
+        cutoff = self.clock().timestamp() - max(1, window)
+        with self.db_lock, self._connect() as conn:
+            count = conn.execute(
+                "SELECT COUNT(*) FROM throttle_events WHERE scope=? AND key=? AND ts>=?",
+                (scope, key, cutoff)).fetchone()[0]
+        if count >= limit:
+            raise APIError(429, message, code, "rate_limit_error")
+        return False
+
+    def _throttle_hit(self, scope: str, key: str) -> None:
+        if not key:
+            return
+        with self.db_lock, self._connect() as conn:
+            conn.execute("INSERT INTO throttle_events(scope, key, ts) VALUES (?,?,?)",
+                         (scope, key, self.clock().timestamp()))
+            conn.commit()
+
+    def _throttle_clear(self, scope: str, key: str) -> None:
+        with self.db_lock, self._connect() as conn:
+            conn.execute("DELETE FROM throttle_events WHERE scope=? AND key=?", (scope, key))
+            conn.commit()
 
     def register(self, ip: str) -> dict:
         raise APIError(
@@ -848,43 +937,39 @@ class TrackerAIApp:
             user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         return self._auth_payload(user, token)
 
-    def _prune_login_failures(self, key: str, now_ts: float) -> list[float]:
-        cutoff = now_ts - max(1, self.login_failure_window)
-        failures = [ts for ts in self._login_failures.get(key, []) if ts >= cutoff]
-        if failures:
-            self._login_failures[key] = failures
-        else:
-            self._login_failures.pop(key, None)
-        return failures
-
     def auth_login(self, body: Any, ip: str = "") -> dict:
         if not isinstance(body, dict):
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
         email = str(body.get("email") or "").strip().lower()
         password = str(body.get("password") or "")
-        throttle_key = self._ip_hash(ip) if ip else ""
-        if throttle_key and self.login_failure_limit > 0:
-            with self._login_lock:
-                failures = self._prune_login_failures(throttle_key, time.time())
-                if len(failures) >= self.login_failure_limit:
-                    raise APIError(429, "Too many sign-in attempts. Try again later.",
-                                   "platepal_login_rate_limit", "rate_limit_error")
+        ip_key = self._ip_hash(ip) if ip else ""
+        email_key = self._email_key(email) if email else ""
+        message = "Too many sign-in attempts. Try again later."
+        self._throttle_check("login_fail:ip", ip_key, self.login_failure_limit,
+                             self.login_failure_window, "platepal_login_rate_limit", message)
+        self._throttle_check("login_fail:email", email_key, self.login_email_failure_limit,
+                             self.login_failure_window, "platepal_login_rate_limit", message)
         now = self.clock()
         with self.db_lock, self._connect() as conn:
             user = conn.execute(
                 "SELECT * FROM users WHERE email=? AND password_hash IS NOT NULL",
                 (email,)).fetchone()
-            if not user or not verify_password(password, user["password_hash"]):
-                if throttle_key and self.login_failure_limit > 0:
-                    with self._login_lock:
-                        self._login_failures.setdefault(throttle_key, []).append(time.time())
+            if user:
+                valid = verify_password(password, user["password_hash"])
+            else:
+                burn_password_check(password)
+                valid = False
+            if not valid:
+                self._throttle_hit("login_fail:ip", ip_key)
+                self._throttle_hit("login_fail:email", email_key)
                 raise APIError(401, "Wrong email or password.", "platepal_invalid_credentials",
                                "authentication_error")
+            if password_needs_rehash(user["password_hash"]):
+                conn.execute("UPDATE users SET password_hash=? WHERE id=?",
+                             (hash_password(password), user["id"]))
             token = self._create_session(conn, int(user["id"]), now)
             conn.commit()
-        if throttle_key:
-            with self._login_lock:
-                self._login_failures.pop(throttle_key, None)
+        self._throttle_clear("login_fail:email", email_key)
         return self._auth_payload(user, token)
 
     def auth_logout(self, token: str | None) -> dict:
@@ -923,19 +1008,6 @@ class TrackerAIApp:
     def _reset_code_hash(code: str) -> str:
         return hashlib.sha256(("platepal-reset:" + code.strip().lower()).encode("utf-8")).hexdigest()
 
-    def _check_reset_limit(self, ip: str) -> None:
-        if self.password_reset_hourly_limit <= 0 or not ip:
-            return
-        key = self._ip_hash(ip)
-        now_ts = time.time()
-        with self._reset_lock:
-            recent = [ts for ts in self._reset_requests.get(key, []) if ts >= now_ts - 3600]
-            if len(recent) >= self.password_reset_hourly_limit:
-                raise APIError(429, "Too many password reset requests. Try again later.",
-                               "platepal_reset_rate_limit", "rate_limit_error")
-            recent.append(now_ts)
-            self._reset_requests[key] = recent
-
     def auth_request_password_reset(self, body: Any, ip: str = "") -> dict:
         if not isinstance(body, dict):
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
@@ -943,7 +1015,18 @@ class TrackerAIApp:
         if not self.mailer.configured:
             raise APIError(503, "Password reset email is not configured yet.",
                            "platepal_mail_unavailable", "server_error")
-        self._check_reset_limit(ip)
+        if ip:
+            self._throttle_check("forgot:ip", self._ip_hash(ip), self.password_reset_hourly_limit,
+                                 3600, "platepal_reset_rate_limit",
+                                 "Too many password reset requests. Try again later.")
+            self._throttle_hit("forgot:ip", self._ip_hash(ip))
+        email_key = self._email_key(email)
+        try:
+            self._throttle_check("forgot:email", email_key, self.password_reset_email_hourly_limit,
+                                 3600, "platepal_reset_rate_limit", "")
+        except APIError:
+            return {"ok": True}  # silent: do not reveal that this address exists
+        self._throttle_hit("forgot:email", email_key)
         now = self.clock()
         code = secrets.token_hex(16)
         expires = now + timedelta(minutes=self.password_reset_ttl_minutes)
@@ -971,7 +1054,7 @@ class TrackerAIApp:
                                "platepal_mail_failed", "server_error") from exc
         return {"ok": True}
 
-    def auth_reset_password(self, body: Any) -> dict:
+    def auth_reset_password(self, body: Any, ip: str = "") -> dict:
         if not isinstance(body, dict):
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
         email = normalize_email(body.get("email"))
@@ -980,6 +1063,12 @@ class TrackerAIApp:
         if not code:
             raise APIError(400, "Invalid or expired reset code.",
                            "platepal_invalid_reset_code")
+        ip_key = self._ip_hash(ip) if ip else ""
+        email_key = self._email_key(email)
+        too_many = "Too many reset attempts. Try again later."
+        self._throttle_check("reset_fail:ip", ip_key, 30, 3600, "platepal_reset_rate_limit", too_many)
+        self._throttle_check("reset_fail:email", email_key, 10, 3600,
+                             "platepal_reset_rate_limit", too_many)
         now = self.clock()
         if now.tzinfo is None:
             now = now.replace(tzinfo=timezone.utc)
@@ -996,6 +1085,8 @@ class TrackerAIApp:
                     "ORDER BY id DESC LIMIT 1",
                     (user["id"], self._reset_code_hash(code))).fetchone()
             if not user or not reset:
+                self._throttle_hit("reset_fail:ip", ip_key)
+                self._throttle_hit("reset_fail:email", email_key)
                 raise APIError(400, "Invalid or expired reset code.",
                                "platepal_invalid_reset_code")
             try:
@@ -1584,7 +1675,8 @@ def _as_int(value: Any) -> int:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PlatePalTrackerAI/1.0"
+    server_version = "PlatePal"
+    sys_version = ""
     protocol_version = "HTTP/1.1"
     # socket timeout for reads and writes: drops slowloris clients and idle keep-alives
     timeout = 20
@@ -1597,14 +1689,26 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:
         LOG.info("%s - %s", self.address_string(), fmt % args)
 
+    def version_string(self) -> str:
+        return "PlatePal"
+
+    def _security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        self.send_header("Cache-Control", "no-store")
+        origin = self.headers.get("Origin", "")
+        path = urlsplit(self.path).path
+        if origin and self.app.cors_allows(origin, path):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+
     def _send(self, status: int, headers: dict[str, str], body: bytes) -> None:
         self.send_response(status)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self._security_headers()
         for key, value in headers.items():
             self.send_header(key, value)
         self.end_headers()
@@ -1682,13 +1786,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             if path == "/healthz":
-                self._json(200, {
-                    "ok": True,
-                    "service": "platepal-tracker-ai",
-                    "openrouter_configured": bool(self.app.api_key),
-                    "default_model": self.app.default_model,
-                    "free_monthly_usd": round(self.app.free_usd, 2),
-                })
+                payload: dict[str, Any] = {"status": "ok"}
+                if self.app.is_admin(self._bearer()):
+                    payload.update({
+                        "service": "platepal-tracker-ai",
+                        "openrouter_configured": bool(self.app.api_key),
+                        "default_model": self.app.default_model,
+                        "free_monthly_usd": round(self.app.free_usd, 2),
+                    })
+                self._json(200, payload)
                 return
             if path == "/v1/models":
                 self.app.prices.refresh()
@@ -1738,7 +1844,7 @@ class Handler(BaseHTTPRequestHandler):
                     self._read_json(), self._client_ip()))
                 return
             if path == "/v1/auth/password/reset":
-                self._json(200, self.app.auth_reset_password(self._read_json()))
+                self._json(200, self.app.auth_reset_password(self._read_json(), self._client_ip()))
                 return
             if path == "/v1/auth/delete":
                 self._json(200, self.app.auth_delete_account(
@@ -1761,9 +1867,9 @@ class Handler(BaseHTTPRequestHandler):
                         return
                     self.send_response(status)
                     self.send_header("Content-Type", headers.get("Content-Type", "text/event-stream; charset=utf-8"))
+                    self._security_headers()
                     self.send_header("Cache-Control", "no-cache")
                     self.send_header("X-Accel-Buffering", "no")
-                    self.send_header("Access-Control-Allow-Origin", "*")
                     self.send_header("Connection", "close")
                     self.end_headers()
                     try:

@@ -16,9 +16,7 @@ class ServerTests(ServerTestCase):
     def test_healthz(self):
         status, body = self.req("GET", "/healthz")
         self.assertEqual(status, 200)
-        self.assertTrue(body["ok"])
-        self.assertTrue(body["openrouter_configured"])
-        self.assertEqual(body["free_monthly_usd"], 2.0)
+        self.assertEqual(body, {"status": "ok"})
 
     def test_register_login_me_logout(self):
         status, reg = self.req("POST", "/v1/auth/register", {
