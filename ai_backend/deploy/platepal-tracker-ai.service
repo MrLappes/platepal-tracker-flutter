@@ -9,16 +9,43 @@ User=lappy
 Group=lappy
 WorkingDirectory=/home/lappy/all_projects/platepal-tracker-ai
 EnvironmentFile=/home/lappy/all_projects/platepal-tracker-ai/.env
+# Preferred way to provide the storage key (not readable by other processes, not
+# stored next to the database). Create /etc/platepal-tracker/storage_key (root:root 0600)
+# and uncomment; the backend reads $CREDENTIALS_DIRECTORY/storage_key.
+#LoadCredential=storage_key:/etc/platepal-tracker/storage_key
 ExecStart=/usr/bin/python3 -u /home/lappy/all_projects/platepal-tracker-ai/server.py --host 127.0.0.1 --port 8092
 Environment=PYTHONDONTWRITEBYTECODE=1
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=15
 UMask=0077
+
+# Sandboxing
 NoNewPrivileges=true
 PrivateTmp=true
+PrivateDevices=true
 ProtectSystem=strict
+# The code lives under /home: read-only there, writable only where listed below.
+ProtectHome=read-only
 ReadWritePaths=/home/lappy/all_projects/platepal-tracker-ai/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+MemoryMax=512M
+TasksMax=128
 
 [Install]
 WantedBy=multi-user.target

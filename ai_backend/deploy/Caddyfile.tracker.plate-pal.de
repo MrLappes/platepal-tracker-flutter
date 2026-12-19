@@ -1,0 +1,53 @@
+# Caddy site block for the PlatePal Tracker AI backend.
+# Append to /etc/caddy/Caddyfile (or import it) and run `caddy validate` before reload.
+#
+# The existing VPS setup uses certificates issued by certbot under
+# /etc/caddy/certs/tracker.plate-pal.de/. If you switch to Caddy-managed
+# certificates, remove the `tls` line and allow ports 80/443 in the firewall.
+
+tracker.plate-pal.de {
+	tls /etc/caddy/certs/tracker.plate-pal.de/fullchain.pem /etc/caddy/certs/tracker.plate-pal.de/privkey.pem
+
+	encode zstd gzip
+
+	# Largest legitimate request is a chat with up to four resized photos.
+	# Must match PLATEPAL_TRACKER_MAX_BODY_BYTES (8 MiB).
+	request_body {
+		max_size 8MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# The backend trusts X-Forwarded-For / X-Real-IP only from 127.0.0.1 (the default
+	# PLATEPAL_TRACKER_TRUSTED_PROXIES). Caddy's reverse_proxy replaces any
+	# client-supplied X-Forwarded-For by default (trusted_proxies is empty unless you
+	# configure it), so a client cannot spoof its address. Do NOT add
+	# `trusted_proxies` to the global options while Caddy is the first hop.
+	reverse_proxy 127.0.0.1:8092 {
+		header_up X-Real-IP {remote_host}
+		# AI answers stream as server-sent events: flush immediately
+		flush_interval -1
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 100s
+		}
+	}
+
+	log {
+		output file /var/log/caddy/tracker.plate-pal.de.log
+		# keep the access log free of query strings (verification and deletion tokens)
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token REDACTED
+				}
+			}
+		}
+	}
+}
