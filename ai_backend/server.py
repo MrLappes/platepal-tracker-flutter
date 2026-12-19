@@ -344,6 +344,16 @@ def iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def parse_iso(value: Any) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def month_key(dt: datetime | None = None) -> str:
     dt = dt or utcnow()
     return dt.astimezone(timezone.utc).strftime("%Y-%m")
@@ -485,6 +495,9 @@ class TrackerAIApp:
         self.free_usd = float(env.get("PLATEPAL_TRACKER_FREE_USD", "2.00"))
         if not math.isfinite(self.free_usd) or self.free_usd <= 0:
             raise ConfigError("PLATEPAL_TRACKER_FREE_USD must be a positive number")
+        self.session_ttl = timedelta(days=int(env.get("PLATEPAL_TRACKER_SESSION_TTL_DAYS", "90")))
+        self.session_idle_ttl = timedelta(days=int(env.get("PLATEPAL_TRACKER_SESSION_IDLE_DAYS", "30")))
+        self.max_sessions_per_user = max(1, int(env.get("PLATEPAL_TRACKER_MAX_SESSIONS", "10")))
         self.max_output_tokens = int(env.get("PLATEPAL_TRACKER_MAX_OUTPUT_TOKENS", "2048"))
         self.max_body_bytes = int(env.get("PLATEPAL_TRACKER_MAX_BODY_BYTES", str(16 * 1024 * 1024)))
         self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
@@ -722,7 +735,31 @@ class TrackerAIApp:
             "INSERT INTO auth_sessions(token_hash, user_id, created_at, last_seen_at) "
             "VALUES (?,?,?,?)",
             (self.token_hash(token), user_id, iso(now), iso(now)))
+        # keep the newest sessions only; the oldest ones are revoked
+        conn.execute(
+            "DELETE FROM auth_sessions WHERE user_id=? AND token_hash NOT IN ("
+            "SELECT token_hash FROM auth_sessions WHERE user_id=? "
+            "ORDER BY created_at DESC, rowid DESC LIMIT ?)",
+            (user_id, user_id, self.max_sessions_per_user))
         return token
+
+    def _session_expired(self, created_at: str, last_seen_at: str, now: datetime) -> bool:
+        created = parse_iso(created_at)
+        last_seen = parse_iso(last_seen_at)
+        if created is None or last_seen is None:
+            return True
+        return now - created > self.session_ttl or now - last_seen > self.session_idle_ttl
+
+    def prune_sessions(self) -> int:
+        """Delete sessions past their absolute or idle lifetime."""
+        now = self.clock()
+        absolute = iso(now - self.session_ttl)
+        idle = iso(now - self.session_idle_ttl)
+        with self.db_lock, self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM auth_sessions WHERE created_at<? OR last_seen_at<?", (absolute, idle))
+            conn.commit()
+            return cur.rowcount
 
     def _account_for_token(self, token: str | None, touch: bool = False) -> sqlite3.Row:
         if not token or not TOKEN_RE.match(token):
@@ -732,16 +769,25 @@ class TrackerAIApp:
         now = iso(self.clock())
         with self.db_lock, self._connect() as conn:
             row = conn.execute(
-                "SELECT u.* FROM auth_sessions s JOIN users u ON u.id = s.user_id "
+                "SELECT u.*, s.created_at AS session_created_at, s.last_seen_at AS session_seen_at "
+                "FROM auth_sessions s JOIN users u ON u.id = s.user_id "
                 "WHERE s.token_hash=?",
                 (token_hash,)).fetchone()
+            if row and self._session_expired(row["session_created_at"], row["session_seen_at"],
+                                             self.clock()):
+                conn.execute("DELETE FROM auth_sessions WHERE token_hash=?", (token_hash,))
+                conn.commit()
+                row = None
+                expired = True
+            else:
+                expired = False
             if row:
                 if touch:
                     conn.execute("UPDATE auth_sessions SET last_seen_at=? WHERE token_hash=?",
                                  (now, token_hash))
                     conn.commit()
                 return row
-            legacy = conn.execute(
+            legacy = None if expired else conn.execute(
                 "SELECT 1 FROM users WHERE token_hash=?", (token_hash,)).fetchone()
         if legacy:
             raise APIError(401, "Sign in to use PlatePal AI.", "platepal_login_required",
