@@ -8,6 +8,7 @@ import 'package:platepal_tracker/screens/chat_screen.dart';
 import 'package:platepal_tracker/services/secure_key_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import '../helpers/ai_consent_prefs.dart';
 
 void main() {
   testWidgets('unreadable chat history is reported with a snackbar', (
@@ -16,6 +17,7 @@ void main() {
     SecureKeyStore.resetForTesting();
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({
+      ...aiConsentPrefs(),
       'openai_api_key': 'sk-test',
       'chat_messages': ['not json'],
     });
@@ -39,7 +41,7 @@ void main() {
   testWidgets('chat without a key only offers configuration', (tester) async {
     SecureKeyStore.resetForTesting();
     FlutterSecureStorage.setMockInitialValues({});
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(aiConsentPrefs());
 
     await tester.pumpWidget(
       MaterialApp(
@@ -62,7 +64,7 @@ void main() {
   ) async {
     SecureKeyStore.resetForTesting();
     FlutterSecureStorage.setMockInitialValues({});
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(aiConsentPrefs());
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (context, state) => const ChatScreen()),
@@ -105,7 +107,7 @@ void main() {
   testWidgets('chat refreshes API key when the app resumes', (tester) async {
     SecureKeyStore.resetForTesting();
     FlutterSecureStorage.setMockInitialValues({});
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(aiConsentPrefs());
 
     await tester.pumpWidget(
       MaterialApp(

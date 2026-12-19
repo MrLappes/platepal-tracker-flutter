@@ -13,6 +13,8 @@ import '../../models/user_ingredient.dart';
 import '../../services/storage/dish_service.dart';
 import '../../services/chat/openai_service.dart' show ChatErrorKind;
 import '../../utils/number_parsing.dart';
+import '../ai/ai_notice.dart';
+import '../ai/report_ai_sheet.dart';
 import '../modals/dish_log_modal.dart';
 import 'agent_steps_modal.dart';
 import 'dish_suggestion_card.dart';
@@ -113,7 +115,11 @@ class MessageBubble extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             GestureDetector(
-              onLongPress: () => _copyToClipboard(context, message.content),
+              onLongPress:
+                  () =>
+                      isUser
+                          ? _copyToClipboard(context, message.content)
+                          : _showAssistantActions(context),
               child: SelectableText(
                 message.content,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -318,6 +324,24 @@ class MessageBubble extends StatelessWidget {
                 ),
               ),
             ],
+            if (!isUser) ...[
+              const SizedBox(height: 8),
+              AiGeneratedLabel(
+                trailing: IconButton(
+                  tooltip: localizations.componentsAiReportTooltip,
+                  iconSize: 18,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  icon: Icon(
+                    Icons.flag_outlined,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  onPressed: () => _reportMessage(context),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -418,6 +442,48 @@ class MessageBubble extends StatelessWidget {
     }
   }
 
+  void _reportMessage(BuildContext context) {
+    showReportAiSheet(
+      context,
+      messageText: message.content,
+      requestId: message.requestId,
+      model: message.model,
+    );
+  }
+
+  /// Long-press menu on an AI answer: copy or report it.
+  void _showAssistantActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder:
+          (sheetContext) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.copy),
+                  title: Text(l10n.componentsAiMenuCopy),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _copyToClipboard(context, message.content);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined),
+                  title: Text(l10n.componentsAiReportTitle),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _reportMessage(context);
+                  },
+                ),
+              ],
+            ),
+          ),
+    );
+  }
+
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
@@ -464,6 +530,10 @@ class MessageBubble extends StatelessWidget {
         localizations.componentsChatMessageBubbleErrorServer,
       ChatErrorKind.keyUnreadable =>
         localizations.componentsChatMessageBubbleErrorKeyUnreadable,
+      ChatErrorKind.emailUnverified =>
+        localizations.componentsChatMessageBubbleErrorEmailUnverified,
+      ChatErrorKind.consentRequired =>
+        localizations.componentsChatMessageBubbleErrorConsentRequired,
       ChatErrorKind.unknown =>
         localizations.componentsChatMessageBubbleErrorUnknown,
       null => null, // History saved before error kinds existed.
@@ -509,6 +579,18 @@ class MessageBubble extends StatelessWidget {
                 ),
               ),
             ),
+            if (kind == ChatErrorKind.emailUnverified)
+              TextButton.icon(
+                onPressed: () => context.push('/settings/account'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                icon: const Icon(Icons.mark_email_unread_outlined, size: 14),
+                label: Text(
+                  localizations.componentsChatMessageBubbleOpenAccount,
+                ),
+              ),
             if (opensKeySettings)
               TextButton.icon(
                 onPressed: () => context.push('/settings/api-key'),

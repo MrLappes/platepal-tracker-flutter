@@ -15,6 +15,7 @@ import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import '../helpers/ai_consent_prefs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +36,7 @@ void main() {
     SecureKeyStore.resetForTesting();
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({
+      ...aiConsentPrefs(),
       'chat_messages': [jsonEncode(stored.toJson())],
     });
     final provider = ChatProvider();
@@ -57,7 +59,7 @@ void main() {
   });
 
   testWidgets('concurrent sends add only one user message', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(aiConsentPrefs());
     final provider = ChatProvider();
     addTearDown(provider.dispose);
     await tester.pumpAndSettle();
@@ -80,7 +82,7 @@ void main() {
   testWidgets(
     'ingredient-only send keeps ingredients and uses localized prompt',
     (tester) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues(aiConsentPrefs());
       final provider = ChatProvider();
       addTearDown(provider.dispose);
       late BuildContext chatContext;
@@ -161,7 +163,7 @@ void main() {
         provider.messages.singleWhere((m) => m.isFromUser);
 
     test('a rejected key fails the message with a persisted kind; retry recovers', () async {
-      SharedPreferences.setMockInitialValues({'openai_api_key': 'sk-test'});
+      SharedPreferences.setMockInitialValues({...aiConsentPrefs(), 'openai_api_key': 'sk-test'});
       var status = 401;
       await withHttp(
         (_) async => http.Response(
@@ -208,6 +210,7 @@ void main() {
     ]) {
       test('agent pipeline HTTP $status -> $kind, fallback: $fallsBack', () async {
         SharedPreferences.setMockInitialValues({
+          ...aiConsentPrefs(),
           'openai_api_key': 'sk-test',
           'agent_mode_enabled': true,
           'app_locale': 'en',
@@ -242,6 +245,7 @@ void main() {
         timestamp: DateTime(2026, 9, 1),
       );
       SharedPreferences.setMockInitialValues({
+        ...aiConsentPrefs(),
         'chat_messages': [
           jsonEncode(valid.toJson()),
           'not json',

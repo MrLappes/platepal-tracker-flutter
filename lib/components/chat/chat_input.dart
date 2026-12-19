@@ -5,6 +5,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../models/dish.dart' show Ingredient;
 import '../../models/user_ingredient.dart';
 import '../../models/product.dart';
+import '../ai/ai_notice.dart';
 import '../scanner/barcode_scanner_screen.dart';
 import '../scanner/product_search_screen.dart';
 import '../dishes/dish_form/ingredient_form_modal.dart';
@@ -318,6 +319,7 @@ class _ChatInputState extends State<ChatInput>
                       ),
                     ],
                   ),
+                  const AiInputNotice(),
                 ],
               ),
             ),

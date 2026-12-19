@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:platepal_tracker/services/chat/openai_service.dart';
 import 'package:platepal_tracker/services/secure_key_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../helpers/ai_consent_prefs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +18,7 @@ void main() {
   });
 
   test('managed mode requires a signed-in PlatePal account', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(aiConsentPrefs());
     var requested = false;
     final service = OpenAIService(
       httpClient: MockClient((_) async {
@@ -41,7 +42,7 @@ void main() {
   });
 
   test('managed mode uses the account token, loads usage and enforces budget', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(aiConsentPrefs());
     const token = 'pptr_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     await SecureKeyStore.writeAccountToken(token);
     final requests = <http.Request>[];
@@ -109,7 +110,7 @@ void main() {
   });
 
   test('BYOK mode remains the default when no managed mode was selected', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(aiConsentPrefs());
     final service = OpenAIService(
       httpClient: MockClient((_) async => http.Response('{}', 500)),
     );
