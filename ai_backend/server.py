@@ -557,6 +557,8 @@ class TrackerAIApp:
             "PLATEPAL_TRACKER_PROVIDER_DATA_COLLECTION", "deny").strip().lower()
         if self.provider_data_collection not in ("deny", "allow"):
             raise ConfigError("PLATEPAL_TRACKER_PROVIDER_DATA_COLLECTION must be deny or allow")
+        self.inactive_days = int(env.get("PLATEPAL_TRACKER_INACTIVE_DAYS", "730"))
+        self.inactive_notice_days = int(env.get("PLATEPAL_TRACKER_INACTIVE_NOTICE_DAYS", "30"))
         self.max_concurrent_requests = max(1, int(env.get("PLATEPAL_TRACKER_MAX_CONCURRENT_REQUESTS", "32")))
         self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
         self.login_failure_limit = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_LIMIT", "10"))
@@ -1575,6 +1577,88 @@ class TrackerAIApp:
                     return True
         self._throttle_hit("delete_fail:ip", ip_key)
         return False
+
+    # -- retention ------------------------------------------------------------
+    LEDGER_RETENTION_MONTHS = 13
+    REPORT_RETENTION_DAYS = 183  # six months
+
+    @staticmethod
+    def _month_offset(dt: datetime, months: int) -> str:
+        index = dt.year * 12 + (dt.month - 1) - months
+        return f"{index // 12:04d}-{index % 12 + 1:02d}"
+
+    def run_retention(self) -> dict[str, int]:
+        """Delete expired data. Safe to run at any time and as often as needed."""
+        now = self.clock()
+        ledger_cutoff = self._month_offset(now, self.LEDGER_RETENTION_MONTHS)
+        counts: dict[str, int] = {}
+        with self.db_lock, self._connect() as conn:
+            def purge(name: str, sql: str, *params: Any) -> None:
+                counts[name] = conn.execute(sql, params).rowcount
+
+            purge("ledger", "DELETE FROM usage_ledger WHERE month<?", ledger_cutoff)
+            purge("requests", "DELETE FROM requests WHERE month<?", ledger_cutoff)
+            purge("spend_daily", "DELETE FROM spend_daily WHERE day<?", ledger_cutoff + "-01")
+            purge("reports", "DELETE FROM ai_reports WHERE created_at<?",
+                  iso(now - timedelta(days=self.REPORT_RETENTION_DAYS)))
+            purge("email_tokens", "DELETE FROM email_tokens WHERE expires_at<?", iso(now))
+            purge("password_resets", "DELETE FROM password_resets WHERE expires_at<?", iso(now))
+            purge("throttle_events", "DELETE FROM throttle_events WHERE ts<?",
+                  now.timestamp() - 2 * 86400)
+            purge("registration_log", "DELETE FROM registration_log WHERE ts<?",
+                  iso(now - timedelta(days=7)))
+            conn.commit()
+        counts["sessions"] = self.prune_sessions()
+        counts.update(self._expire_inactive_accounts(now))
+        return counts
+
+    def _expire_inactive_accounts(self, now: datetime) -> dict[str, int]:
+        """Notify, then delete accounts unused for ``inactive_days`` (default 24 months)."""
+        cutoff = iso(now - timedelta(days=self.inactive_days))
+        notice_from = iso(now - timedelta(days=self.inactive_days - self.inactive_notice_days))
+        notices, deleted = [], 0
+        with self.db_lock, self._connect() as conn:
+            if self.mailer.configured:
+                notices = conn.execute(
+                    "SELECT id, email FROM users WHERE email IS NOT NULL AND inactivity_notice_at IS NULL "
+                    "AND COALESCE(last_active_at, created_at)<?", (notice_from,)).fetchall()
+        notified = 0
+        for row in notices:
+            try:
+                subject, body = pages.inactivity_mail(self.inactive_notice_days)
+                self.mailer.send_mail(row["email"], subject, body)
+            except Exception as exc:
+                LOG.warning("inactivity notice failed: %s", type(exc).__name__)
+                continue
+            with self.db_lock, self._connect() as conn:
+                conn.execute("UPDATE users SET inactivity_notice_at=? WHERE id=?", (iso(now), row["id"]))
+                conn.commit()
+            notified += 1
+        with self.db_lock, self._connect() as conn:
+            due = conn.execute(
+                "SELECT * FROM users WHERE COALESCE(last_active_at, created_at)<? AND ("
+                "email IS NULL OR ? = 0 OR (inactivity_notice_at IS NOT NULL AND inactivity_notice_at<=?))",
+                (cutoff, 1 if self.mailer.configured else 0,
+                 iso(now - timedelta(days=self.inactive_notice_days)))).fetchall()
+            for user in due:
+                self._purge_user(conn, user)
+                deleted += 1
+            conn.commit()
+        return {"inactive_notified": notified, "inactive_deleted": deleted}
+
+    def start_retention_thread(self, interval_seconds: float = 86400.0) -> threading.Thread:
+        def loop() -> None:
+            while True:
+                try:
+                    counts = self.run_retention()
+                    LOG.info("retention run: %s", {k: v for k, v in counts.items() if v})
+                except Exception as exc:
+                    LOG.error("retention run failed: %s", type(exc).__name__)
+                time.sleep(interval_seconds)
+
+        thread = threading.Thread(target=loop, name="retention", daemon=True)
+        thread.start()
+        return thread
 
     # -- cloud dishes -----------------------------------------------------
     @staticmethod
@@ -2687,6 +2771,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     app = TrackerAIApp(Path(__file__).resolve().parent)
     server = create_server(args.host, args.port, app)
+    app.start_retention_thread()
     LOG.info("PlatePal Tracker AI listening on http://%s:%d (model=%s, free=$%.2f/month, configured=%s)",
              args.host, args.port, app.default_model, app.free_usd, bool(app.api_key))
     try:
