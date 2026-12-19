@@ -1,0 +1,3 @@
+# KI-Hinweis
+
+PlatePal AI ist ein KI-System. Ihre Nachrichten und, falls Sie sie senden, Fotos sowie ausgewählte Profil- und Mahlzeitenangaben werden zur Beantwortung an einen KI-Dienst übermittelt (OpenRouter und ein Modellanbieter; Details in der Datenschutzerklärung). Die Antworten und Schätzungen werden maschinell erzeugt, sind KI-generiert und können falsch sein; sie ersetzen keine medizinische oder ernährungsfachliche Beratung. Bitte prüfen Sie wichtige Angaben, insbesondere bei Allergien oder besonderen Ernährungsbedürfnissen. Fehlerhafte oder schädliche Antworten können Sie über „Antwort melden“ mitteilen. Für die Nutzung mit eigenem API-Schlüssel gehen Anfragen direkt an den von Ihnen gewählten Anbieter.
