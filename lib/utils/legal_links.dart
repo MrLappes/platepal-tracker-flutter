@@ -8,6 +8,7 @@ class LegalLinks {
   static const String termsUrl = 'https://plate-pal.de/tracker/terms';
   static const String deleteAccountUrl =
       'https://plate-pal.de/tracker/delete-account';
+  static const String aiNoticeUrl = 'https://plate-pal.de/tracker/ai';
   static const String impressumUrl = 'https://plate-pal.de/impressum';
 
   /// Version of the AI data consent text the user accepted.

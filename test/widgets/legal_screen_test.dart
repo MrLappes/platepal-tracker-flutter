@@ -84,6 +84,25 @@ void main() {
     );
   });
 
+  testWidgets('links to the web impressum and the web AI notice', (
+    tester,
+  ) async {
+    await bigScreen(tester);
+    await tester.pumpWidget(_app(const LegalScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Impressum on the web'));
+    await tester.pump();
+    await tester.tap(find.text('AI notice on the web'));
+    await tester.pump();
+    expect(
+      launcher.launched,
+      containsAll([
+        'https://plate-pal.de/impressum',
+        'https://plate-pal.de/tracker/ai',
+      ]),
+    );
+  });
+
   testWidgets('impressum e-mail opens a mailto link', (tester) async {
     await bigScreen(tester);
     await tester.pumpWidget(_app(const LegalScreen()));

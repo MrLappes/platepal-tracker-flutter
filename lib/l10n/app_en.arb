@@ -1528,7 +1528,7 @@
   "@screensPrivacyAiTitle": {
     "description": "Optional AI chat section heading"
   },
-  "screensPrivacyAiBody": "AI chat has two optional modes. With your own API key, your key stays in platform secure storage and is sent only to the provider you configured; we do not receive those requests. With PlatePal AI, you sign in with a PlatePal account and requests go through our managed backend to its AI provider; we store your account email, monthly usage cost and request metadata, not your chat prompts. The AI provider handles message content under its own privacy policy.",
+  "screensPrivacyAiBody": "AI is optional and asks for your consent before first use, separately for each mode. With PlatePal AI, your messages, meal photos you attach and the profile and meal context needed to answer go to the PlatePal server (hosted by Hostinger in Frankfurt, Germany), then to OpenRouter and a model provider such as Google, which may process them outside the EU. We ask OpenRouter to use only providers that do not store prompts or train on them (data_collection=deny); we store your account email, monthly usage cost and request metadata, not your chat content. With your own API key, your key stays in platform secure storage and your data goes directly from your phone to the provider you chose, under that provider's terms; we do not receive those requests. AI answers are generated automatically and may be wrong; they are not medical advice. You can report an answer in the app, and you can withdraw your consent under Legal & privacy at any time.",
   "@screensPrivacyAiBody": {
     "description": "Privacy policy section about optional AI chat modes"
   },
@@ -1592,7 +1592,7 @@
   "@screensPrivacyChildrenTitle": {
     "description": "Children's privacy section heading"
   },
-  "screensPrivacyChildrenBody": "PlatePal Tracker is a free calorie tracker. Tracking works without an account. Accounts and PlatePal AI are for people who are 16 or older, or whose parents agreed; the app asks you to confirm this and does not verify your age. Parents and guardians should supervise use, especially before enabling external services or sharing sensitive information.",
+  "screensPrivacyChildrenBody": "The local food diary works for everyone without an account. Creating an account and using PlatePal AI need you to be 16 or older, or to have your parents' agreement; the app asks you to confirm this and does not verify your age. Parents and guardians are welcome to supervise use, especially before enabling external services or sharing sensitive information.",
   "@screensPrivacyChildrenBody": {
     "description": "Children's privacy notice"
   },
@@ -3624,13 +3624,11 @@
   "@componentsAiInputNotice": {"description": "One-line notice under the chat input"},
   "componentsAiNoticeTitle": "About AI answers",
   "@componentsAiNoticeTitle": {"description": "Title of the AI notice sheet"},
-  "componentsAiNoticeEstimates": "PlatePal's AI gives estimates. Calories, macros and portions it suggests can be off, especially when it works from a photo.",
+  "componentsAiNoticeEstimates": "PlatePal uses AI for chat, photo estimates and tips. Answers are generated automatically and can be wrong or incomplete. Double-check important values, especially with allergies.",
   "@componentsAiNoticeEstimates": {"description": "AI notice point"},
-  "componentsAiNoticeNotMedical": "It is not medical or nutrition advice. For health conditions, eating disorders, pregnancy or medication, talk to a doctor or dietitian.",
+  "componentsAiNoticeNotMedical": "PlatePal does not replace medical or nutrition advice.",
   "@componentsAiNoticeNotMedical": {"description": "AI notice point"},
-  "componentsAiNoticeCheck": "Double-check numbers that matter before you log or rely on them.",
-  "@componentsAiNoticeCheck": {"description": "AI notice point"},
-  "componentsAiNoticeReport": "Something wrong or unsafe? Tap the flag on any answer to report it.",
+  "componentsAiNoticeReport": "You can report wrong or inappropriate answers right in the app.",
   "@componentsAiNoticeReport": {"description": "AI notice point"},
   "componentsAiNoticeClose": "Got it",
   "@componentsAiNoticeClose": {"description": "Closes the AI notice sheet"},
@@ -3833,5 +3831,15 @@
   "screensSettingsImportUrlWholeRecipe": "Whole recipe",
   "@screensSettingsImportUrlWholeRecipe": {"description": "Segment"},
   "screensSettingsImportUrlImported": "Imported \"{name}\"",
-  "@screensSettingsImportUrlImported": {"description": "Snackbar", "placeholders": {"name": {"type": "String"}}}
+  "@screensSettingsImportUrlImported": {"description": "Snackbar", "placeholders": {"name": {"type": "String"}}},
+  "componentsAiNoticeData": "With PlatePal AI, your messages, photos and selected profile details go through our server to OpenRouter and a model provider. They are not used for training.",
+  "@componentsAiNoticeData": {"description": "AI notice point about data flow"},
+  "screensLegalImpressumWeb": "Impressum on the web",
+  "@screensLegalImpressumWeb": {"description": "Link to the web Impressum"},
+  "screensLegalAiNoticeWeb": "AI notice on the web",
+  "@screensLegalAiNoticeWeb": {"description": "Link to the web AI notice"},
+  "componentsAiConsentEstimates": "Estimates, not medical advice: PlatePal gives estimates and does not replace a doctor or dietitian.",
+  "@componentsAiConsentEstimates": {"description": "Disclaimer in the consent sheet"},
+  "componentsCalendarMacroSummaryEstimatesNote": "Values are estimates, not medical advice.",
+  "@componentsCalendarMacroSummaryEstimatesNote": {"description": "Note in the calorie info dialog"}
 }

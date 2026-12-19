@@ -102,6 +102,20 @@ class _AiConsentSheetState extends State<AiConsentSheet> {
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              l10n.componentsAiConsentEstimates,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           point(
             Icons.upload_outlined,
             l10n.componentsAiConsentSentTitle,

@@ -189,6 +189,14 @@ class _LegalScreenState extends State<LegalScreen> {
                   onTap: () => showAiNoticeSheet(context),
                 ),
                 tile(
+                  icon: Icons.open_in_new,
+                  title: l10n.screensLegalAiNoticeWeb,
+                  external: true,
+                  onTap:
+                      () =>
+                          LinkHandler.openUrl(context, LegalLinks.aiNoticeUrl),
+                ),
+                tile(
                   icon: Icons.code,
                   title: l10n.screensLegalLicenses,
                   onTap: _showLicenses,
@@ -230,6 +238,19 @@ class _LegalScreenState extends State<LegalScreen> {
                     onPressed: _mailImpressum,
                     icon: const Icon(Icons.mail_outline),
                     label: Text(developerContactEmail),
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      alignment: Alignment.centerLeft,
+                    ),
+                    onPressed:
+                        () => LinkHandler.openUrl(
+                          context,
+                          LegalLinks.impressumUrl,
+                        ),
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(l10n.screensLegalImpressumWeb),
                   ),
                 ],
               ),

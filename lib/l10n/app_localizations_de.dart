@@ -1395,7 +1395,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyAiBody =>
-      'Der KI-Chat hat zwei optionale Modi. Mit eigenem API-Schlüssel bleibt dieser im sicheren Plattformspeicher und wird nur an den von dir eingerichteten Anbieter gesendet; wir erhalten diese Anfragen nicht. Bei PlatePal AI meldest du dich mit einem PlatePal-Konto an und Anfragen laufen über unser verwaltetes Backend zu dessen KI-Anbieter; wir speichern deine Konto-E-Mail, monatliche Nutzungskosten und Anfrage-Metadaten, aber keine Chat-Inhalte. Der KI-Anbieter verarbeitet Nachrichteninhalte nach seiner eigenen Datenschutzerklärung.';
+      'KI ist optional und fragt vor der ersten Nutzung getrennt für jeden Modus nach deiner Einwilligung. Bei PlatePal AI gehen deine Nachrichten, angehängte Mahlzeitenfotos sowie Profil- und Mahlzeitenkontext, den die Antwort braucht, an den PlatePal-Server (bei Hostinger in Frankfurt, Deutschland gehostet) und von dort an OpenRouter und einen Modellanbieter wie Google, der sie auch außerhalb der EU verarbeiten kann. Wir bitten OpenRouter, nur Anbieter zu nutzen, die Eingaben nicht speichern und nicht zum Training verwenden (data_collection=deny); wir speichern deine Konto-E-Mail, monatliche Nutzungskosten und Anfrage-Metadaten, aber keine Chat-Inhalte. Mit eigenem API-Schlüssel bleibt der Schlüssel im sicheren Plattformspeicher und deine Daten gehen direkt von deinem Handy an den gewählten Anbieter, es gelten dessen Bedingungen; wir erhalten diese Anfragen nicht. KI-Antworten werden automatisch erzeugt und können falsch sein; sie sind keine medizinische Beratung. Du kannst eine Antwort in der App melden und deine Einwilligung jederzeit unter Rechtliches & Datenschutz widerrufen.';
 
   @override
   String get screensPrivacyAccountTitle =>
@@ -1452,7 +1452,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyChildrenBody =>
-      'PlatePal Tracker ist ein kostenloser Kalorientracker. Das Tracking funktioniert ohne Konto. Konten und PlatePal AI sind für Personen ab 16 Jahren oder mit Zustimmung der Eltern; die App fragt diese Bestätigung ab und prüft dein Alter nicht. Eltern und Erziehungsberechtigte sollten die Nutzung begleiten, besonders bevor externe Dienste aktiviert oder sensible Angaben geteilt werden.';
+      'Das lokale Ernährungstagebuch funktioniert für alle ohne Konto. Für ein Konto und PlatePal AI musst du 16 oder älter sein oder die Zustimmung deiner Eltern haben; die App fragt diese Bestätigung ab und prüft dein Alter nicht. Eltern und Erziehungsberechtigte können die Nutzung gern begleiten, besonders bevor externe Dienste aktiviert oder sensible Angaben geteilt werden.';
 
   @override
   String get screensPrivacyChangesTitle => 'Änderungen dieser Richtlinie';
@@ -4394,19 +4394,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsAiNoticeEstimates =>
-      'Die KI von PlatePal liefert Schätzungen. Kalorien, Makros und Portionen können danebenliegen, vor allem bei Fotos.';
+      'PlatePal nutzt KI für Chat, Foto-Schätzungen und Tipps. Antworten werden automatisch erzeugt und können falsch oder unvollständig sein – prüfe wichtige Werte, besonders bei Allergien.';
 
   @override
   String get componentsAiNoticeNotMedical =>
-      'Das ist keine medizinische oder Ernährungsberatung. Bei Krankheiten, Essstörungen, Schwangerschaft oder Medikamenten sprich mit einer Ärztin, einem Arzt oder einer Ernährungsberatung.';
-
-  @override
-  String get componentsAiNoticeCheck =>
-      'Prüfe wichtige Zahlen noch einmal, bevor du sie einträgst oder dich darauf verlässt.';
+      'PlatePal ersetzt keine ärztliche oder ernährungsfachliche Beratung.';
 
   @override
   String get componentsAiNoticeReport =>
-      'Etwas falsch oder unsicher? Tippe bei einer Antwort auf die Flagge, um sie zu melden.';
+      'Falsche oder unangemessene Antworten kannst du direkt in der App melden.';
 
   @override
   String get componentsAiNoticeClose => 'Verstanden';
@@ -4766,4 +4762,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String screensSettingsImportUrlImported(String name) {
     return '„$name“ importiert';
   }
+
+  @override
+  String get componentsAiNoticeData =>
+      'Bei PlatePal AI gehen deine Nachrichten, Fotos und ausgewählten Profilangaben über unseren Server an OpenRouter und einen Modellanbieter. Sie werden nicht zum Training verwendet.';
+
+  @override
+  String get screensLegalImpressumWeb => 'Impressum im Web';
+
+  @override
+  String get screensLegalAiNoticeWeb => 'KI-Hinweis im Web';
+
+  @override
+  String get componentsAiConsentEstimates =>
+      'Schätzungen, keine medizinische Beratung: PlatePal liefert Schätzwerte und ersetzt keine Ärztin, keinen Arzt und keine Ernährungsberatung.';
+
+  @override
+  String get componentsCalendarMacroSummaryEstimatesNote =>
+      'Die Werte sind Schätzungen, keine medizinische Beratung.';
 }

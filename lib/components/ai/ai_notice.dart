@@ -118,12 +118,21 @@ Future<void> showAiNoticeSheet(BuildContext context) {
               Icons.medical_services_outlined,
               l10n.componentsAiNoticeNotMedical,
             ),
-            point(Icons.fact_check_outlined, l10n.componentsAiNoticeCheck),
+            point(Icons.shield_outlined, l10n.componentsAiNoticeData),
             point(Icons.flag_outlined, l10n.componentsAiNoticeReport),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
+                TextButton.icon(
+                  onPressed:
+                      () => LinkHandler.openUrl(
+                        sheetContext,
+                        LegalLinks.aiNoticeUrl,
+                      ),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: Text(l10n.screensLegalAiNoticeWeb),
+                ),
                 TextButton.icon(
                   onPressed:
                       () => LinkHandler.openUrl(

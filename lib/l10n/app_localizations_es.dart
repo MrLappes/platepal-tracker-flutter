@@ -1393,7 +1393,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyAiBody =>
-      'El chat con IA tiene dos modos opcionales. Con tu propia clave API, la clave permanece en el almacenamiento seguro del sistema y solo se envía al proveedor que configures; nosotros no recibimos esas solicitudes. Con PlatePal AI, inicias sesión con una cuenta PlatePal y las solicitudes pasan por nuestro backend gestionado hasta su proveedor de IA; guardamos el correo de tu cuenta, el coste mensual de uso y metadatos de la solicitud, no los mensajes del chat. El proveedor de IA trata el contenido según su propia política de privacidad.';
+      'La IA es opcional y pide tu consentimiento antes del primer uso, por separado para cada modo. Con PlatePal AI, tus mensajes, las fotos de comidas que adjuntes y el contexto de perfil y comidas necesario para responder van al servidor de PlatePal (alojado por Hostinger en Fráncfort, Alemania) y de ahí a OpenRouter y a un proveedor de modelos como Google, que puede procesarlos fuera de la UE. Pedimos a OpenRouter usar solo proveedores que no guarden los mensajes ni entrenen con ellos (data_collection=deny); guardamos el correo de tu cuenta, el coste mensual de uso y metadatos de las solicitudes, pero no el contenido del chat. Con tu propia clave API, la clave permanece en el almacenamiento seguro del sistema y tus datos van directamente de tu teléfono al proveedor que elegiste, según sus condiciones; nosotros no recibimos esas solicitudes. Las respuestas de la IA se generan automáticamente y pueden ser incorrectas; no son consejo médico. Puedes denunciar una respuesta en la app y retirar tu consentimiento en cualquier momento en Legal y privacidad.';
 
   @override
   String get screensPrivacyAccountTitle => 'Cuentas PlatePal y platos en línea';
@@ -1449,7 +1449,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyChildrenBody =>
-      'PlatePal Tracker es un contador de calorías gratuito. El seguimiento funciona sin cuenta. Las cuentas y PlatePal AI son para personas de 16 años o más, o cuyos padres lo hayan aceptado; la app te pide confirmarlo y no verifica tu edad. Madres, padres o tutores deben supervisar el uso, especialmente antes de activar servicios externos o compartir información sensible.';
+      'El diario de comidas local funciona para todo el mundo sin cuenta. Para crear una cuenta y usar PlatePal AI debes tener 16 años o más, o contar con el permiso de tus padres; la app te pide confirmarlo y no verifica tu edad. Madres, padres y tutores pueden acompañar el uso, especialmente antes de activar servicios externos o compartir información sensible.';
 
   @override
   String get screensPrivacyChangesTitle => 'Cambios en esta política';
@@ -4400,19 +4400,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get componentsAiNoticeEstimates =>
-      'La IA de PlatePal da estimaciones. Las calorías, macros y porciones pueden no ser exactas, sobre todo a partir de una foto.';
+      'PlatePal usa IA para el chat, las estimaciones por foto y los consejos. Las respuestas se generan automáticamente y pueden ser incorrectas o incompletas: revisa los valores importantes, sobre todo si tienes alergias.';
 
   @override
   String get componentsAiNoticeNotMedical =>
-      'No es consejo médico ni nutricional. Si tienes una enfermedad, un trastorno alimentario, estás embarazada o tomas medicación, habla con un profesional sanitario o un dietista.';
-
-  @override
-  String get componentsAiNoticeCheck =>
-      'Revisa dos veces las cifras importantes antes de registrarlas o fiarte de ellas.';
+      'PlatePal no sustituye el consejo médico ni nutricional.';
 
   @override
   String get componentsAiNoticeReport =>
-      '¿Algo incorrecto o inseguro? Toca la bandera de cualquier respuesta para denunciarla.';
+      'Puedes denunciar respuestas incorrectas o inapropiadas directamente en la app.';
 
   @override
   String get componentsAiNoticeClose => 'Entendido';
@@ -4772,4 +4768,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String screensSettingsImportUrlImported(String name) {
     return '«$name» importado';
   }
+
+  @override
+  String get componentsAiNoticeData =>
+      'Con PlatePal AI, tus mensajes, fotos y datos de perfil seleccionados pasan por nuestro servidor a OpenRouter y a un proveedor de modelos. No se usan para entrenar.';
+
+  @override
+  String get screensLegalImpressumWeb => 'Aviso legal en la web';
+
+  @override
+  String get screensLegalAiNoticeWeb => 'Aviso de IA en la web';
+
+  @override
+  String get componentsAiConsentEstimates =>
+      'Estimaciones, no consejo médico: PlatePal ofrece valores estimados y no sustituye a un médico ni a un dietista.';
+
+  @override
+  String get componentsCalendarMacroSummaryEstimatesNote =>
+      'Los valores son estimaciones, no consejo médico.';
 }

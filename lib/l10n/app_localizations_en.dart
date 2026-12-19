@@ -1363,7 +1363,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyAiBody =>
-      'AI chat has two optional modes. With your own API key, your key stays in platform secure storage and is sent only to the provider you configured; we do not receive those requests. With PlatePal AI, you sign in with a PlatePal account and requests go through our managed backend to its AI provider; we store your account email, monthly usage cost and request metadata, not your chat prompts. The AI provider handles message content under its own privacy policy.';
+      'AI is optional and asks for your consent before first use, separately for each mode. With PlatePal AI, your messages, meal photos you attach and the profile and meal context needed to answer go to the PlatePal server (hosted by Hostinger in Frankfurt, Germany), then to OpenRouter and a model provider such as Google, which may process them outside the EU. We ask OpenRouter to use only providers that do not store prompts or train on them (data_collection=deny); we store your account email, monthly usage cost and request metadata, not your chat content. With your own API key, your key stays in platform secure storage and your data goes directly from your phone to the provider you chose, under that provider\'s terms; we do not receive those requests. AI answers are generated automatically and may be wrong; they are not medical advice. You can report an answer in the app, and you can withdraw your consent under Legal & privacy at any time.';
 
   @override
   String get screensPrivacyAccountTitle =>
@@ -1420,7 +1420,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyChildrenBody =>
-      'PlatePal Tracker is a free calorie tracker. Tracking works without an account. Accounts and PlatePal AI are for people who are 16 or older, or whose parents agreed; the app asks you to confirm this and does not verify your age. Parents and guardians should supervise use, especially before enabling external services or sharing sensitive information.';
+      'The local food diary works for everyone without an account. Creating an account and using PlatePal AI need you to be 16 or older, or to have your parents\' agreement; the app asks you to confirm this and does not verify your age. Parents and guardians are welcome to supervise use, especially before enabling external services or sharing sensitive information.';
 
   @override
   String get screensPrivacyChangesTitle => 'Changes to this policy';
@@ -4306,19 +4306,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get componentsAiNoticeEstimates =>
-      'PlatePal\'s AI gives estimates. Calories, macros and portions it suggests can be off, especially when it works from a photo.';
+      'PlatePal uses AI for chat, photo estimates and tips. Answers are generated automatically and can be wrong or incomplete. Double-check important values, especially with allergies.';
 
   @override
   String get componentsAiNoticeNotMedical =>
-      'It is not medical or nutrition advice. For health conditions, eating disorders, pregnancy or medication, talk to a doctor or dietitian.';
-
-  @override
-  String get componentsAiNoticeCheck =>
-      'Double-check numbers that matter before you log or rely on them.';
+      'PlatePal does not replace medical or nutrition advice.';
 
   @override
   String get componentsAiNoticeReport =>
-      'Something wrong or unsafe? Tap the flag on any answer to report it.';
+      'You can report wrong or inappropriate answers right in the app.';
 
   @override
   String get componentsAiNoticeClose => 'Got it';
@@ -4670,4 +4666,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String screensSettingsImportUrlImported(String name) {
     return 'Imported \"$name\"';
   }
+
+  @override
+  String get componentsAiNoticeData =>
+      'With PlatePal AI, your messages, photos and selected profile details go through our server to OpenRouter and a model provider. They are not used for training.';
+
+  @override
+  String get screensLegalImpressumWeb => 'Impressum on the web';
+
+  @override
+  String get screensLegalAiNoticeWeb => 'AI notice on the web';
+
+  @override
+  String get componentsAiConsentEstimates =>
+      'Estimates, not medical advice: PlatePal gives estimates and does not replace a doctor or dietitian.';
+
+  @override
+  String get componentsCalendarMacroSummaryEstimatesNote =>
+      'Values are estimates, not medical advice.';
 }
