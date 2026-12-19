@@ -120,7 +120,7 @@ Under Art. 15–22 GDPR you have the right to:
 
 - The **local diary** can be used by anyone, including children, without an account. It does not send data to us.
 - **An account and managed AI** may be used only by persons aged **16 or older**, or with the consent of a parent or guardian (Art. 8 GDPR, in Germany 16 years). When you create an account you confirm this age requirement (or a parent's consent). Without it, we do not create the account.
-- The app is rated and targeted at users aged 13 and older. Under 13 is not an intended audience.
+- There is no minimum age for the local diary. The app is not specifically designed for children and is not offered as a children or family app on Google Play.
 - If you believe a child under the applicable age has created an account, write to us and we will delete it.
 
 ## 12. How to exercise your rights and delete data

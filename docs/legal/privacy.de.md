@@ -120,7 +120,7 @@ Nach Art. 15 bis 22 DSGVO haben Sie das Recht auf:
 
 - Das **lokale Tagebuch** kann jede Person ohne Konto nutzen, auch Kinder. Es überträgt keine Daten an uns.
 - **Ein Konto und die verwaltete KI** dürfen nur von Personen genutzt werden, die **mindestens 16 Jahre alt** sind, oder mit Einwilligung eines Elternteils oder Sorgeberechtigten (Art. 8 DSGVO; in Deutschland ab 16 Jahren). Bei der Registrierung bestätigen Sie diese Altersangabe (bzw. die Einwilligung der Eltern). Ohne sie legen wir kein Konto an.
-- Die App richtet sich an Nutzer ab 13 Jahren. Unter 13 Jahren ist sie nicht vorgesehen.
+- Für das lokale Tagebuch gibt es keine Altersgrenze. Die App ist nicht speziell für Kinder gestaltet und wird im Play Store nicht als Kinder- oder Familien-App angeboten.
 - Wenn Sie glauben, dass ein Kind unter dem erforderlichen Alter ein Konto angelegt hat, schreiben Sie uns; wir löschen das Konto.
 
 ## 12. Ausübung Ihrer Rechte und Löschung
