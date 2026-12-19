@@ -55,9 +55,13 @@ class FakeMailer:
     def __init__(self):
         self.configured = True
         self.sent = []
+        self.mails = []
 
     def send_password_reset(self, to_email, code, expires_minutes):
         self.sent.append((to_email, code, expires_minutes))
+
+    def send_mail(self, to_email, subject, body):
+        self.mails.append((to_email, subject, body))
 
 
 class ServerTestCase(unittest.TestCase):

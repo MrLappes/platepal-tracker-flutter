@@ -41,7 +41,9 @@ from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Iterable
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
+
+import pages
 
 try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -67,6 +69,9 @@ DEFAULT_MODELS = {
 TOKEN_PREFIX = "pptr_"
 TOKEN_RE = re.compile(r"^pptr_[A-Za-z0-9_-]{20,128}$")
 EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$")
+TERMS_VERSION_RE = re.compile(r"^[0-9A-Za-z._-]{1,32}$")
+CODE_RE = re.compile(r"^[0-9]{6}$")
+LINK_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{20,128}$")
 DISH_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 SCRYPT_N = 2 ** 15
 SCRYPT_R = 8
@@ -449,18 +454,21 @@ class Mailer:
         return bool(self.host and self.sender)
 
     def send_password_reset(self, to_email: str, code: str, expires_minutes: int) -> None:
-        if not self.configured:
-            raise ConfigError("SMTP is not configured")
-        message = EmailMessage()
-        message["Subject"] = "PlatePal Tracker password reset"
-        message["From"] = self.sender
-        message["To"] = to_email
-        message.set_content(
+        self.send_mail(
+            to_email, "PlatePal Tracker password reset",
             "Someone requested a password reset for your PlatePal Tracker account.\n\n"
             f"Reset code: {code}\n\n"
             f"The code is valid for {expires_minutes} minutes. If you did not request "
-            "this, you can ignore this email.\n"
-        )
+            "this, you can ignore this email.\n")
+
+    def send_mail(self, to_email: str, subject: str, body: str) -> None:
+        if not self.configured:
+            raise ConfigError("SMTP is not configured")
+        message = EmailMessage()
+        message["Subject"] = subject
+        message["From"] = self.sender
+        message["To"] = to_email
+        message.set_content(body)
         if self.use_ssl:
             smtp: smtplib.SMTP = smtplib.SMTP_SSL(self.host, self.port, timeout=15)
         else:
@@ -557,6 +565,9 @@ class TrackerAIApp:
             self.integrity = integrity_verifier
         else:
             self.integrity = DisabledIntegrityVerifier()
+        self.public_base_url = env.get("PLATEPAL_TRACKER_PUBLIC_BASE_URL",
+                                       "https://tracker.plate-pal.de").rstrip("/")
+        self.email_token_ttl = timedelta(hours=24)
         self.max_concurrent_requests = max(1, int(env.get("PLATEPAL_TRACKER_MAX_CONCURRENT_REQUESTS", "32")))
         self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
         self.login_failure_limit = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_LIMIT", "10"))
@@ -781,6 +792,18 @@ class TrackerAIApp:
                 );
                 CREATE INDEX IF NOT EXISTS idx_registration_log_ip
                     ON registration_log(ip_hash, ts);
+                CREATE TABLE IF NOT EXISTS email_tokens (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    kind TEXT NOT NULL,
+                    token_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    used_at TEXT,
+                    attempts INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX IF NOT EXISTS idx_email_tokens_hash ON email_tokens(token_hash);
+                CREATE INDEX IF NOT EXISTS idx_email_tokens_user ON email_tokens(user_id, kind);
                 CREATE TABLE IF NOT EXISTS spend_daily (
                     day TEXT PRIMARY KEY,
                     usd REAL NOT NULL DEFAULT 0
@@ -932,6 +955,10 @@ class TrackerAIApp:
                 if touch:
                     conn.execute("UPDATE auth_sessions SET last_seen_at=? WHERE token_hash=?",
                                  (now, token_hash))
+                    active = parse_iso(row["last_active_at"])
+                    if active is None or self.clock() - active > timedelta(hours=1):
+                        conn.execute("UPDATE users SET last_active_at=?, inactivity_notice_at=NULL "
+                                     "WHERE id=?", (now, row["id"]))
                     conn.commit()
                 return row
             legacy = None if expired else conn.execute(
@@ -950,6 +977,7 @@ class TrackerAIApp:
             "email": user["email"],
             "plan": user["plan"] or "free",
             "created_at": user["created_at"],
+            "email_verified": bool(user["email_verified_at"]),
         }
 
     def _auth_payload(self, user: sqlite3.Row, token: str) -> dict:
@@ -975,6 +1003,13 @@ class TrackerAIApp:
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
         email = normalize_email(body.get("email"))
         password_hash = hash_password(validate_password(body.get("password")))
+        terms_version = body.get("accepted_terms_version")
+        if terms_version is not None and (
+                not isinstance(terms_version, str) or not TERMS_VERSION_RE.match(terms_version)):
+            raise APIError(400, "Invalid terms version.", "platepal_bad_request")
+        age_confirmed = body.get("age_confirmed")
+        if age_confirmed is not None and not isinstance(age_confirmed, bool):
+            raise APIError(400, "age_confirmed must be a boolean.", "platepal_bad_request")
         now = self.clock()
         ip_hash = self._ip_hash(ip)
         with self.db_lock, self._connect() as conn:
@@ -984,10 +1019,13 @@ class TrackerAIApp:
                                "platepal_account_exists", "invalid_request_error")
             self._check_registration_limit(conn, ip_hash, now)
             cursor = conn.execute(
-                "INSERT INTO users(token_hash, created_at, ip_hash, email, password_hash, plan) "
-                "VALUES (?,?,?,?,?,?)",
+                "INSERT INTO users(token_hash, created_at, ip_hash, email, password_hash, plan, "
+                "terms_version, terms_accepted_at, age_confirmed, last_active_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?)",
                 ("account:" + secrets.token_hex(16), iso(now), ip_hash, email,
-                 password_hash, "free"))
+                 password_hash, "free", terms_version,
+                 iso(now) if terms_version else None,
+                 None if age_confirmed is None else int(age_confirmed), iso(now)))
             user_id = cursor.lastrowid
             conn.execute("INSERT INTO registration_log(ip_hash, ts) VALUES (?,?)",
                          (ip_hash, iso(now)))
@@ -995,6 +1033,10 @@ class TrackerAIApp:
             token = self._create_session(conn, int(user_id), now)
             conn.commit()
             user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        try:
+            self.send_verification_email(user)
+        except Exception as exc:  # registration must not fail because mail is down
+            LOG.warning("verification mail not sent: %s", type(exc).__name__)
         return self._auth_payload(user, token)
 
     def auth_login(self, body: Any, ip: str = "") -> dict:
@@ -1032,6 +1074,127 @@ class TrackerAIApp:
         self._throttle_clear("login_fail:email", email_key)
         return self._auth_payload(user, token)
 
+    # -- email verification -------------------------------------------------
+    def _token_mac(self, kind: str, value: str) -> str:
+        return hmac.new(self._derive_key("email-token"), f"{kind}:{value}".encode("utf-8"),
+                        hashlib.sha256).hexdigest()
+
+    def _issue_email_tokens(self, conn: sqlite3.Connection, user_id: int, now: datetime) -> tuple[str, str]:
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        link_token = secrets.token_urlsafe(24)
+        conn.execute("DELETE FROM email_tokens WHERE user_id=? AND kind IN ('verify_code','verify_link')",
+                     (user_id,))
+        expires = iso(now + self.email_token_ttl)
+        conn.execute(
+            "INSERT INTO email_tokens(user_id, kind, token_hash, created_at, expires_at) VALUES (?,?,?,?,?)",
+            (user_id, "verify_code", self._token_mac("verify_code", f"{user_id}:{code}"), iso(now), expires))
+        conn.execute(
+            "INSERT INTO email_tokens(user_id, kind, token_hash, created_at, expires_at) VALUES (?,?,?,?,?)",
+            (user_id, "verify_link", self._token_mac("verify_link", link_token), iso(now), expires))
+        return code, link_token
+
+    def send_verification_email(self, user: sqlite3.Row) -> bool:
+        """Create a fresh code and link and mail them. Returns False if mail is not configured."""
+        if user["email_verified_at"] or not self.mailer.configured:
+            return False
+        now = self.clock()
+        with self.db_lock, self._connect() as conn:
+            code, link_token = self._issue_email_tokens(conn, int(user["id"]), now)
+            conn.commit()
+        link = f"{self.public_base_url}/v1/auth/verify-email?token={link_token}"
+        subject, body = pages.verification_mail(code, link)
+        self.mailer.send_mail(user["email"], subject, body)
+        return True
+
+    def auth_request_verification(self, token: str | None, ip: str = "") -> dict:
+        user = self._account_for_token(token, touch=True)
+        if user["email_verified_at"]:
+            return {"sent": False, "email_verified": True}
+        if not self.mailer.configured:
+            raise APIError(503, "Email is not configured yet.", "platepal_mail_unavailable", "server_error")
+        too_many = "Too many confirmation emails requested. Try again tomorrow."
+        account_key = f"u{user['id']}"
+        self._throttle_check("verify_req:account", account_key, 5, 86400,
+                             "platepal_verification_rate_limit", too_many)
+        if ip:
+            self._throttle_check("verify_req:ip", self._ip_hash(ip), 20, 86400,
+                                 "platepal_verification_rate_limit", too_many)
+            self._throttle_hit("verify_req:ip", self._ip_hash(ip))
+        self._throttle_hit("verify_req:account", account_key)
+        try:
+            self.send_verification_email(user)
+        except Exception as exc:
+            LOG.warning("verification mail failed: %s", type(exc).__name__)
+            raise APIError(503, "Could not send the confirmation email. Try again later.",
+                           "platepal_mail_failed", "server_error") from exc
+        return {"sent": True}
+
+    def _mark_verified(self, conn: sqlite3.Connection, user_id: int, now: datetime) -> None:
+        conn.execute("UPDATE users SET email_verified_at=? WHERE id=? AND email_verified_at IS NULL",
+                     (iso(now), user_id))
+        conn.execute("UPDATE email_tokens SET used_at=? WHERE user_id=? "
+                     "AND kind IN ('verify_code','verify_link') AND used_at IS NULL", (iso(now), user_id))
+
+    def auth_verify_email(self, token: str | None, body: Any, ip: str = "") -> dict:
+        user = self._account_for_token(token, touch=True)
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        if user["email_verified_at"]:
+            return {"email_verified": True}
+        code = str(body.get("code") or "").strip()
+        ip_key = self._ip_hash(ip) if ip else ""
+        account_key = f"u{user['id']}"
+        too_many = "Too many wrong codes. Request a new code later."
+        self._throttle_check("verify_fail:account", account_key, 10, 3600,
+                             "platepal_verification_rate_limit", too_many)
+        self._throttle_check("verify_fail:ip", ip_key, 30, 3600,
+                             "platepal_verification_rate_limit", too_many)
+        now = self.clock()
+        with self.db_lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT id, token_hash, expires_at, attempts FROM email_tokens "
+                "WHERE user_id=? AND kind='verify_code' AND used_at IS NULL ORDER BY id DESC LIMIT 1",
+                (user["id"],)).fetchone()
+            valid = False
+            if row and CODE_RE.match(code) and int(row["attempts"]) < 5:
+                expires = parse_iso(row["expires_at"])
+                expected = self._token_mac("verify_code", f"{user['id']}:{code}")
+                valid = bool(expires and expires >= now and hmac.compare_digest(expected, row["token_hash"]))
+            if not valid:
+                if row:
+                    conn.execute("UPDATE email_tokens SET attempts=attempts+1 WHERE id=?", (row["id"],))
+                    conn.commit()
+                self._throttle_hit("verify_fail:account", account_key)
+                self._throttle_hit("verify_fail:ip", ip_key)
+                raise APIError(400, "Invalid or expired confirmation code.",
+                               "platepal_invalid_verification_code")
+            self._mark_verified(conn, int(user["id"]), now)
+            conn.commit()
+        return {"email_verified": True}
+
+    def verify_email_link(self, link_token: str, ip: str = "") -> bool:
+        """Link flavour of the confirmation (works for old app versions and mail clients)."""
+        ip_key = self._ip_hash(ip) if ip else ""
+        try:
+            self._throttle_check("verify_fail:ip", ip_key, 30, 3600, "platepal_verification_rate_limit", "")
+        except APIError:
+            return False
+        now = self.clock()
+        row = None
+        if LINK_TOKEN_RE.match(link_token or ""):
+            with self.db_lock, self._connect() as conn:
+                row = conn.execute(
+                    "SELECT id, user_id, expires_at FROM email_tokens WHERE token_hash=? "
+                    "AND kind='verify_link'", (self._token_mac("verify_link", link_token),)
+                ).fetchone()
+                expires = parse_iso(row["expires_at"]) if row else None
+                if row and expires and expires >= now:
+                    self._mark_verified(conn, int(row["user_id"]), now)
+                    conn.commit()
+                    return True
+        self._throttle_hit("verify_fail:ip", ip_key)
+        return False
+
     def auth_logout(self, token: str | None) -> dict:
         if token and TOKEN_RE.match(token):
             with self.db_lock, self._connect() as conn:
@@ -1042,7 +1205,8 @@ class TrackerAIApp:
 
     def auth_me(self, token: str | None) -> dict:
         user = self._account_for_token(token, touch=True)
-        return {"account": self._account_data(user), "usage": self._usage_payload(user)}
+        return {"account": self._account_data(user), "usage": self._usage_payload(user),
+                "email_verified": bool(user["email_verified_at"])}
 
     def auth_change_password(self, token: str | None, body: Any) -> dict:
         user = self._account_for_token(token, touch=True)
@@ -1394,6 +1558,7 @@ class TrackerAIApp:
             "free_tier": (user["plan"] or "free") == "free",
             "plan": user["plan"] or "free",
             "upgrade_available": False,
+            "email_verified": bool(user["email_verified_at"]),
         }
 
     def usage(self, token: str | None) -> dict:
@@ -2005,6 +2170,17 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def _html(self, status: int, body: bytes) -> None:
+        self._send(status, {"Content-Type": "text/html; charset=utf-8",
+                            "Content-Security-Policy": pages.CSP}, body)
+
+    def _query(self) -> dict[str, str]:
+        parsed = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+        return {key: values[0] for key, values in parsed.items() if values}
+
+    def _lang(self) -> str:
+        return pages.pick_language(self.headers.get("Accept-Language"), self._query().get("lang"))
+
     def _json(self, status: int, payload: Any) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self._send(status, {"Content-Type": "application/json; charset=utf-8"}, body)
@@ -2098,6 +2274,14 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/dishes":
                 self._json(200, self.app.cloud_list_dishes(self._bearer()))
                 return
+            if path == "/v1/auth/verify-email":
+                ok = self.app.verify_email_link(self._query().get("token", ""), self._client_ip())
+                if ok:
+                    self._html(200, pages.render_page(self._lang(), "verified_title", "verified_text"))
+                else:
+                    self._html(400, pages.render_page(self._lang(), "verify_failed_title",
+                                                      "verify_failed_text"))
+                return
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:
             self._error(error)
@@ -2120,6 +2304,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/v1/auth/login":
                 self._json(200, self.app.auth_login(self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/auth/verify-email/request":
+                self._json(200, self.app.auth_request_verification(self._bearer(), self._client_ip()))
+                return
+            if path == "/v1/auth/verify-email":
+                self._json(200, self.app.auth_verify_email(
+                    self._bearer(), self._read_json(), self._client_ip()))
                 return
             if path == "/v1/auth/logout":
                 self._json(200, self.app.auth_logout(self._bearer()))
