@@ -16,7 +16,7 @@ AI chat has two optional modes. With your own API key, your key stays in platfor
 
 ## PlatePal accounts and online dishes
 
-Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across the PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only while you have turned on the account-wide online sync toggle; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the PlatePal account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below. For PlatePal Tracker this simple backend is used for now; PlatePal itself uses Firebase accounts with the same email identity.
+Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across the PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM using a server-side key. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only while you have turned on the account-wide online sync toggle; uploads wait for Wi-Fi/ethernet by default and only use mobile data when you enable that option; turning sync off removes your online dishes and shares from the server. Sharing a dish sends it to the PlatePal account with the email you enter. You can change your password, request an emailed reset code when email delivery is configured, or delete your account in the app; deletion removes the account, online dishes, shares and AI usage history. For PlatePal Tracker this simple backend is used for now; PlatePal itself uses Firebase accounts with the same email identity.
 
 ## Open Food Facts
 
@@ -44,7 +44,7 @@ Android's system backup may copy the app's database and preferences, including c
 
 ## Delete your data
 
-In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; remove online dishes in Online dishes and contact us to delete the account.
+In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; use Delete account in the app (password required) to remove them, or contact us if you cannot sign in.
 
 ## Children
 

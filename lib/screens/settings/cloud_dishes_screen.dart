@@ -1,17 +1,28 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../models/dish.dart';
+import '../../services/account/cloud_sync_policy.dart';
 import '../../services/account/platepal_account_service.dart';
+import '../../services/secure_key_store.dart';
 import '../../services/storage/dish_service.dart';
 
 class CloudDishesScreen extends StatefulWidget {
-  const CloudDishesScreen({super.key, this.accountService, this.dishService});
+  const CloudDishesScreen({
+    super.key,
+    this.accountService,
+    this.dishService,
+    this.syncPolicy,
+  });
 
   final PlatePalAccountService? accountService;
   final DishService? dishService;
+  final CloudSyncPolicy? syncPolicy;
 
   @override
   State<CloudDishesScreen> createState() => _CloudDishesScreenState();
@@ -20,11 +31,15 @@ class CloudDishesScreen extends StatefulWidget {
 class _CloudDishesScreenState extends State<CloudDishesScreen> {
   late final PlatePalAccountService _service;
   late final DishService _dishService;
+  late final CloudSyncPolicy _syncPolicy;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   bool _loading = true;
   bool _signedIn = false;
   bool _syncEnabled = false;
   bool _busySync = false;
+  bool _allowMobileData = false;
+  CloudUploadDecision _uploadDecision = CloudUploadDecision.allowed;
   String? _error;
   String? _accountEmail;
   List<Dish> _local = const [];
@@ -39,7 +54,26 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
     super.initState();
     _service = widget.accountService ?? PlatePalAccountService();
     _dishService = widget.dishService ?? DishService();
+    _syncPolicy = widget.syncPolicy ?? CloudSyncPolicy();
+    _subscribeConnectivity();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _connectivitySub?.cancel();
+    super.dispose();
+  }
+
+  void _subscribeConnectivity() {
+    try {
+      _connectivitySub = _syncPolicy.changes.listen(
+        (_) => _runSync(),
+        onError: (_) {},
+      );
+    } catch (_) {
+      // Connectivity updates are optional; pull-to-refresh still retries.
+    }
   }
 
   Future<void> _load() async {
@@ -48,9 +82,13 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
       _error = null;
     });
     try {
-      final account = await _service.fetchAccount();
+      final token = await SecureKeyStore.readAccountToken();
+      final storedEmail = await _service.storedEmail();
       if (!mounted) return;
-      if (account == null) {
+      if (token == null ||
+          token.isEmpty ||
+          storedEmail == null ||
+          storedEmail.isEmpty) {
         setState(() {
           _signedIn = false;
           _accountEmail = null;
@@ -60,42 +98,59 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
         });
         return;
       }
+      final allowMobile = await _syncPolicy.allowMobileData();
+      final decision = await _syncPolicy.checkUploadAllowed();
       final local = await _dishService.getAllDishes();
-      final syncEnabled = await _service.isCloudSyncEnabled(
-        account.session.email,
-      );
-      CloudDishCollection cloud;
-      var syncFailed = false;
-      if (syncEnabled) {
+      if (!mounted) return;
+      final syncEnabled = await _service.isCloudSyncEnabled(storedEmail);
+      var cloud = _cloud;
+      var effectiveDecision = decision;
+      if (decision == CloudUploadDecision.allowed) {
         try {
-          cloud = await _service.syncAllDishes(local);
+          final account = await _service.fetchAccount();
+          if (account == null) {
+            if (!mounted) return;
+            setState(() {
+              _signedIn = false;
+              _accountEmail = null;
+              _syncEnabled = false;
+              _allowMobileData = allowMobile;
+              _uploadDecision = decision;
+              _local = const [];
+              _cloud = const CloudDishCollection(own: [], sharedWithMe: []);
+            });
+            return;
+          }
+          if (syncEnabled) {
+            cloud = await _service.syncAllDishes(local);
+          } else {
+            cloud = await _service.listCloudDishes();
+            if (cloud.own.isNotEmpty) {
+              await _service.clearCloudDishes();
+              cloud = await _service.listCloudDishes();
+            }
+          }
         } catch (_) {
-          cloud = await _service.listCloudDishes();
-          syncFailed = true;
+          // The device may be offline even though connectivity reports Wi-Fi.
+          // Keep the local app usable and retry on refresh/connectivity changes.
+          effectiveDecision = CloudUploadDecision.offline;
         }
-      } else {
-        cloud = await _service.listCloudDishes();
       }
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
       setState(() {
         _signedIn = true;
-        _accountEmail = account.session.email;
+        _accountEmail = storedEmail;
         _syncEnabled = syncEnabled;
+        _allowMobileData = allowMobile;
+        _uploadDecision = effectiveDecision;
         _local = local;
         _cloud = cloud;
-        _error = syncFailed ? l10n.screensCloudDishesSyncFailed : null;
       });
     } catch (error) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      final signedIn = await _service
-          .fetchAccount()
-          .then((value) => value != null)
-          .catchError((_) => false);
-      if (!mounted) return;
       setState(() {
-        _signedIn = signedIn;
+        _signedIn = false;
         _error =
             error is PlatePalAccountException
                 ? error.message
@@ -154,38 +209,85 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
       if (confirmed != true || !mounted) return;
     }
     setState(() {
-      _busySync = true;
+      _syncEnabled = enable;
       _error = null;
     });
     try {
-      if (enable) {
+      await _service.setCloudSyncEnabled(email, enable);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _syncEnabled = !enable);
+      _showMessage(l10n.screensCloudDishesSyncFailed);
+      return;
+    }
+    if (!mounted) return;
+    await _runSync(userInitiated: true);
+  }
+
+  /// Reconciles online state with the all-or-nothing preference, but only
+  /// uploads/removes when the current connection policy allows it. Offline and
+  /// mobile-data-blocked states stay local and retry later.
+  Future<void> _runSync({bool userInitiated = false}) async {
+    if (_busySync || !_signedIn || _accountEmail == null) return;
+    setState(() {
+      _busySync = true;
+      if (userInitiated) _error = null;
+    });
+    try {
+      final email = _accountEmail!;
+      final decision = await _syncPolicy.checkUploadAllowed();
+      if (!mounted) return;
+      setState(() => _uploadDecision = decision);
+      if (decision != CloudUploadDecision.allowed) return;
+
+      if (_syncEnabled) {
         final local = await _dishService.getAllDishes();
         final cloud = await _service.syncAllDishes(local);
         await _service.setCloudSyncEnabled(email, true);
         if (!mounted) return;
         setState(() {
-          _syncEnabled = true;
           _local = local;
           _cloud = cloud;
+          _error = null;
         });
       } else {
-        await _service.clearCloudDishes();
+        var cloud = await _service.listCloudDishes();
+        if (cloud.own.isNotEmpty) {
+          await _service.clearCloudDishes();
+          cloud = await _service.listCloudDishes();
+        }
         await _service.setCloudSyncEnabled(email, false);
-        final cloud = await _service.listCloudDishes();
         if (!mounted) return;
         setState(() {
-          _syncEnabled = false;
           _cloud = cloud;
+          _error = null;
         });
       }
-    } catch (error) {
-      _showMessage(
-        enable
-            ? l10n.screensCloudDishesSyncFailed
-            : l10n.screensCloudDishesClearFailed,
-      );
+    } catch (_) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      setState(() {
+        _uploadDecision = CloudUploadDecision.offline;
+        _error =
+            _syncEnabled
+                ? l10n.screensCloudDishesSyncFailed
+                : l10n.screensCloudDishesClearFailed;
+      });
     } finally {
       if (mounted) setState(() => _busySync = false);
+    }
+  }
+
+  Future<void> _toggleMobileData(bool allow) async {
+    if (_busySync) return;
+    setState(() => _allowMobileData = allow);
+    await _syncPolicy.setAllowMobileData(allow);
+    if (!mounted) return;
+    if (allow) {
+      await _runSync(userInitiated: true);
+    } else {
+      final decision = await _syncPolicy.checkUploadAllowed();
+      if (mounted) setState(() => _uploadDecision = decision);
     }
   }
 
@@ -260,7 +362,9 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
       await _dishService.saveDish(copy);
       final local = await _dishService.getAllDishes();
       var cloud = _cloud;
-      if (_syncEnabled && _accountEmail != null) {
+      if (_syncEnabled &&
+          _accountEmail != null &&
+          _uploadDecision == CloudUploadDecision.allowed) {
         try {
           cloud = await _service.syncAllDishes(local);
         } catch (_) {
@@ -338,6 +442,21 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
                   value: _syncEnabled,
                   onChanged: _busySync ? null : _toggleSyncAll,
                 ),
+                if (_uploadDecision != CloudUploadDecision.allowed)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _uploadDecision == CloudUploadDecision.offline
+                            ? l10n.screensCloudDishesOffline
+                            : l10n.screensCloudDishesWaitingForWifi,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.tertiary,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (_busySync)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -355,7 +474,9 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
                       ],
                     ),
                   ),
-                if (_syncEnabled && !_busySync)
+                if (_syncEnabled &&
+                    !_busySync &&
+                    _uploadDecision == CloudUploadDecision.allowed)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                     child: Align(
@@ -368,6 +489,13 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
                       ),
                     ),
                   ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  title: Text(l10n.screensCloudDishesMobileData),
+                  subtitle: Text(l10n.screensCloudDishesMobileDataSubtitle),
+                  value: _allowMobileData,
+                  onChanged: _busySync ? null : _toggleMobileData,
+                ),
               ],
             ),
           ),
@@ -430,12 +558,16 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
           ListTile(
             title: Text(dish.name),
             subtitle: Text(
-              _syncEnabled && saved != null
+              _syncEnabled &&
+                      saved != null &&
+                      _uploadDecision == CloudUploadDecision.allowed
                   ? l10n.screensCloudDishesSavedOnline
                   : l10n.screensCloudDishesLocalOnly,
             ),
           ),
-          if (_syncEnabled && saved != null)
+          if (_syncEnabled &&
+              saved != null &&
+              _uploadDecision == CloudUploadDecision.allowed)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
               child: Column(

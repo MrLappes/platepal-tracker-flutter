@@ -10,13 +10,16 @@ Notable changes to PlatePal Tracker are documented here, following [Keep a Chang
 - PlatePal AI now requires a signed-in account; free monthly usage is tracked per account. BYOK still works with or without an account and the key is never sent to our backend.
 - Optional online-dishes sync is all-or-nothing: one account-wide toggle mirrors every local dish online or keeps everything local. Turning it off removes your online dishes and shares; dishes shared with you can still be saved as local copies. Individual dishes can be shared with another PlatePal account by email.
 - Account and online-dishes screens with login/logout, plan and usage display, the sync-all switch and email sharing.
+- Offline-first cloud uploads: the app keeps working locally offline, uploads on Wi-Fi/ethernet by default, and only uses mobile data after the user enables "Sync over mobile data". Pending sync/removal runs when a permitted connection returns.
+- Account management: change password (rotates other sessions), forgot-password flow with an emailed reset code when SMTP is configured, and in-app account deletion (requires password; removes the account, online dishes, shares and AI usage history while keeping local data).
+- Server-side encrypted storage: cloud dish payloads are encrypted at rest with AES-256-GCM using a key from `PLATEPAL_TRACKER_STORAGE_KEY` or a generated `data/storage.key` (0600); existing plaintext dish rows are migrated on startup.
 - AI settings model check: compares the configured model with the models offered by the API and suggests a newer or cheaper sibling, or warns when the model was retired.
 - Optional recipe import from a public URL in chat: detects schema.org recipe data, estimates nutrition with the configured AI, and saves the result as a dish; the first URL import asks for explicit consent.
 - Migrated UI imports to the standalone `material_ui` / `cupertino_ui` packages and upgraded Flutter plugins for Flutter 3.50.
 
 ### Changed
 
-- Backend schema migrates in place: accounts, sessions, cloud dishes and email shares are added; anonymous device registration is retired.
+- Backend schema migrates in place: accounts, sessions, cloud dishes, email shares and password resets are added; anonymous device registration is retired; failed sign-ins are rate-limited per IP.
 - README, in-app privacy policy and PRIVACY.md now describe accounts, managed AI and optional online-dish sync.
 
 ## [1.17.0] - 2026-12-16

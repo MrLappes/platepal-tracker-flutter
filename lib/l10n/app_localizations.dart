@@ -2458,7 +2458,7 @@ abstract class AppLocalizations {
   /// Privacy policy section about optional accounts and online dishes
   ///
   /// In en, this message translates to:
-  /// **'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.'**
+  /// **'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can change your password, request an email reset when email delivery is configured, or delete your account in the app. Account deletion removes the account, online dishes, shares and AI usage history.'**
   String get screensPrivacyAccountBody;
 
   /// Open Food Facts section heading
@@ -2530,7 +2530,7 @@ abstract class AppLocalizations {
   /// Reset, uninstall, and remaining copies
   ///
   /// In en, this message translates to:
-  /// **'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; remove online dishes in Online dishes and contact us to delete the account.'**
+  /// **'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; use Delete account in the app to remove them, or contact us if you cannot sign in.'**
   String get screensPrivacyDeletionBody;
 
   /// Children's privacy section heading
@@ -6527,6 +6527,156 @@ abstract class AppLocalizations {
   /// **'Mirror all your dishes to your PlatePal account or share individual dishes by email.'**
   String get screensAccountCloudDishesSubtitle;
 
+  /// screensAccountForgotPassword
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get screensAccountForgotPassword;
+
+  /// screensAccountResetPasswordTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get screensAccountResetPasswordTitle;
+
+  /// screensAccountResetCode
+  ///
+  /// In en, this message translates to:
+  /// **'Reset code'**
+  String get screensAccountResetCode;
+
+  /// screensAccountSendResetCode
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get screensAccountSendResetCode;
+
+  /// screensAccountResetCodeSent
+  ///
+  /// In en, this message translates to:
+  /// **'If this email exists, a reset code was sent.'**
+  String get screensAccountResetCodeSent;
+
+  /// screensAccountResetMailUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset email isn\'t available right now.'**
+  String get screensAccountResetMailUnavailable;
+
+  /// screensAccountResetRequestFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t request a password reset. Check your connection and try again.'**
+  String get screensAccountResetRequestFailed;
+
+  /// screensAccountResetPasswordAction
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get screensAccountResetPasswordAction;
+
+  /// screensAccountNewPassword
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get screensAccountNewPassword;
+
+  /// screensAccountConfirmPassword
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get screensAccountConfirmPassword;
+
+  /// screensAccountPasswordsDontMatch
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match.'**
+  String get screensAccountPasswordsDontMatch;
+
+  /// screensAccountCurrentPassword
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get screensAccountCurrentPassword;
+
+  /// screensAccountCurrentPasswordWrong
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is wrong.'**
+  String get screensAccountCurrentPasswordWrong;
+
+  /// screensAccountResetCodeInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired reset code.'**
+  String get screensAccountResetCodeInvalid;
+
+  /// screensAccountResetSuccess
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset. Sign in with your new password.'**
+  String get screensAccountResetSuccess;
+
+  /// screensAccountChangePassword
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get screensAccountChangePassword;
+
+  /// screensAccountChangePasswordSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Updates your password and signs out other sessions.'**
+  String get screensAccountChangePasswordSubtitle;
+
+  /// screensAccountPasswordChanged
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Other sessions were signed out.'**
+  String get screensAccountPasswordChanged;
+
+  /// screensAccountDelete
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get screensAccountDelete;
+
+  /// screensAccountDeleteSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the account, online dishes and shares. Local data stays.'**
+  String get screensAccountDeleteSubtitle;
+
+  /// screensAccountDeleteConfirmTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get screensAccountDeleteConfirmTitle;
+
+  /// screensAccountDeleteConfirmBody
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes your account, online dishes and shares from our server. Local dishes and logs on this device stay. This cannot be undone.'**
+  String get screensAccountDeleteConfirmBody;
+
+  /// screensAccountDeleteAction
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get screensAccountDeleteAction;
+
+  /// screensAccountDeleted
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted.'**
+  String get screensAccountDeleted;
+
+  /// screensAccountDeleteFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the account. Check your password and connection.'**
+  String get screensAccountDeleteFailed;
+
   /// Account identity note
   ///
   /// In en, this message translates to:
@@ -6790,6 +6940,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please provide a valid recipe URL to import.'**
   String get servicesChatRecipeImportNeedUrl;
+
+  /// screensCloudDishesOffline
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — your dishes stay on this device and sync resumes when you\'re online.'**
+  String get screensCloudDishesOffline;
+
+  /// screensCloudDishesWaitingForWifi
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi — sync over mobile data is off.'**
+  String get screensCloudDishesWaitingForWifi;
+
+  /// screensCloudDishesMobileData
+  ///
+  /// In en, this message translates to:
+  /// **'Sync over mobile data'**
+  String get screensCloudDishesMobileData;
+
+  /// screensCloudDishesMobileDataSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Off: upload only on Wi-Fi. On: also upload over mobile data.'**
+  String get screensCloudDishesMobileDataSubtitle;
 
   /// Login required for online dishes
   ///

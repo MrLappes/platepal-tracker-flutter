@@ -1403,7 +1403,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Für PlatePal AI brauchst du ein PlatePal-Konto mit E-Mail und Passwort; optionale Online-Gerichte nutzen dieselbe E-Mail in den PlatePal-Apps. Auf unserem Backend speichern wir E-Mail, Passwort-Hash, Sitzungstoken und monatliche KI-Nutzungskosten. Passwörter werden gehasht und nie im Klartext gespeichert. Dein eigener API-Schlüssel wird nie an unseren Server gesendet oder dort gespeichert. Gerichte werden nur hochgeladen, wenn du die Online-Synchronisierung für dein Konto einschaltest; beim Ausschalten werden deine Online-Gerichte und Freigaben vom Server entfernt. Beim Teilen geht das Gericht an das Konto mit der eingegebenen E-Mail. Du kannst Online-Gerichte in der App entfernen und die Kontolöschung über die Kontaktadresse unten anfordern.';
+      'Für PlatePal AI brauchst du ein PlatePal-Konto mit E-Mail und Passwort; optionale Online-Gerichte nutzen dieselbe E-Mail in den PlatePal-Apps. Auf unserem Backend speichern wir E-Mail, Passwort-Hash, Sitzungstoken und monatliche KI-Nutzungskosten; Online-Gerichte werden im Ruhezustand mit AES-256-GCM verschlüsselt. Passwörter werden gehasht und nie im Klartext gespeichert. Dein eigener API-Schlüssel wird nie an unseren Server gesendet oder dort gespeichert. Gerichte werden nur hochgeladen, wenn du die Online-Synchronisierung für dein Konto einschaltest; beim Ausschalten werden deine Online-Gerichte und Freigaben vom Server entfernt. Beim Teilen geht das Gericht an das Konto mit der eingegebenen E-Mail. Du kannst dein Passwort ändern, per E-Mail zurücksetzen (wenn E-Mail-Versand konfiguriert ist) oder dein Konto in der App löschen. Das Löschen entfernt Konto, Online-Gerichte, Freigaben und KI-Nutzungshistorie.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1445,7 +1445,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyDeletionBody =>
-      'Unter Profil löscht App zurücksetzen die SQLite-Datenbank, SharedPreferences und den gespeicherten API-Schlüssel auf diesem Gerät. Beim Deinstallieren werden private App-Daten entfernt. Das Zurücksetzen entfernt keine gespeicherten Bilder, Exportdateien oder Sicherungen vor Importen, anderweitig geteilte Kopien, bereits in Health Connect oder Apple Health geschriebene Einträge oder Systemsicherungen; lösche sie bei Bedarf separat. Es löscht auch nicht dein PlatePal-Konto, Online-Gerichte auf unserem Server oder die KI-Nutzungshistorie; entferne Online-Gerichte unter Online-Gerichte und kontaktiere uns für die Kontolöschung.';
+      'Unter Profil löscht App zurücksetzen die SQLite-Datenbank, SharedPreferences und den gespeicherten API-Schlüssel auf diesem Gerät. Beim Deinstallieren werden private App-Daten entfernt. Das Zurücksetzen entfernt keine gespeicherten Bilder, Exportdateien oder Sicherungen vor Importen, anderweitig geteilte Kopien, bereits in Health Connect oder Apple Health geschriebene Einträge oder Systemsicherungen; lösche sie bei Bedarf separat. Es löscht auch nicht dein PlatePal-Konto, Online-Gerichte auf unserem Server oder die KI-Nutzungshistorie; nutze Konto löschen in der App, um sie zu entfernen, oder kontaktiere uns, wenn du dich nicht anmelden kannst.';
 
   @override
   String get screensPrivacyChildrenTitle => 'Kinder';
@@ -4050,6 +4050,93 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle Gerichte in deinem PlatePal-Konto spiegeln oder einzelne Gerichte per E-Mail teilen.';
 
   @override
+  String get screensAccountForgotPassword => 'Passwort vergessen?';
+
+  @override
+  String get screensAccountResetPasswordTitle => 'Passwort zurücksetzen';
+
+  @override
+  String get screensAccountResetCode => 'Zurücksetzungs-Code';
+
+  @override
+  String get screensAccountSendResetCode => 'Code senden';
+
+  @override
+  String get screensAccountResetCodeSent =>
+      'Falls es diese E-Mail gibt, wurde ein Zurücksetzungs-Code gesendet.';
+
+  @override
+  String get screensAccountResetMailUnavailable =>
+      'Die Passwort-Zurücksetzungs-E-Mail ist gerade nicht verfügbar.';
+
+  @override
+  String get screensAccountResetRequestFailed =>
+      'Passwort-Zurücksetzung konnte nicht angefordert werden. Prüfe deine Verbindung und versuch es erneut.';
+
+  @override
+  String get screensAccountResetPasswordAction => 'Passwort zurücksetzen';
+
+  @override
+  String get screensAccountNewPassword => 'Neues Passwort';
+
+  @override
+  String get screensAccountConfirmPassword => 'Passwort bestätigen';
+
+  @override
+  String get screensAccountPasswordsDontMatch =>
+      'Passwörter stimmen nicht überein.';
+
+  @override
+  String get screensAccountCurrentPassword => 'Aktuelles Passwort';
+
+  @override
+  String get screensAccountCurrentPasswordWrong =>
+      'Das aktuelle Passwort ist falsch.';
+
+  @override
+  String get screensAccountResetCodeInvalid =>
+      'Ungültiger oder abgelaufener Zurücksetzungs-Code.';
+
+  @override
+  String get screensAccountResetSuccess =>
+      'Passwort zurückgesetzt. Melde dich mit deinem neuen Passwort an.';
+
+  @override
+  String get screensAccountChangePassword => 'Passwort ändern';
+
+  @override
+  String get screensAccountChangePasswordSubtitle =>
+      'Aktualisiert dein Passwort und meldet andere Sitzungen ab.';
+
+  @override
+  String get screensAccountPasswordChanged =>
+      'Passwort geändert. Andere Sitzungen wurden abgemeldet.';
+
+  @override
+  String get screensAccountDelete => 'Konto löschen';
+
+  @override
+  String get screensAccountDeleteSubtitle =>
+      'Entfernt Konto, Online-Gerichte und Freigaben. Lokale Daten bleiben.';
+
+  @override
+  String get screensAccountDeleteConfirmTitle => 'Konto wirklich löschen?';
+
+  @override
+  String get screensAccountDeleteConfirmBody =>
+      'Dadurch werden dein Konto, deine Online-Gerichte und Freigaben dauerhaft von unserem Server entfernt. Lokale Gerichte und Logs auf diesem Gerät bleiben. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get screensAccountDeleteAction => 'Konto löschen';
+
+  @override
+  String get screensAccountDeleted => 'Konto gelöscht.';
+
+  @override
+  String get screensAccountDeleteFailed =>
+      'Konto konnte nicht gelöscht werden. Prüfe Passwort und Verbindung.';
+
+  @override
   String get screensAccountTermsNote =>
       'PlatePal-Konten verwenden deine E-Mail in den PlatePal-Apps. Für PlatePal Tracker liegt dieses Konto vorerst auf unserem einfachen Backend.';
 
@@ -4208,6 +4295,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get servicesChatRecipeImportNeedUrl =>
       'Bitte gib eine gültige Rezept-URL zum Importieren an.';
+
+  @override
+  String get screensCloudDishesOffline =>
+      'Offline — deine Gerichte bleiben auf diesem Gerät und die Synchronisierung läuft weiter, sobald du online bist.';
+
+  @override
+  String get screensCloudDishesWaitingForWifi =>
+      'Warte auf WLAN — Synchronisierung über mobile Daten ist aus.';
+
+  @override
+  String get screensCloudDishesMobileData =>
+      'Über mobile Daten synchronisieren';
+
+  @override
+  String get screensCloudDishesMobileDataSubtitle =>
+      'Aus: nur im WLAN hochladen. An: auch über mobile Daten hochladen.';
 
   @override
   String get screensCloudDishesLoginRequired =>

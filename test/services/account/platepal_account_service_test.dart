@@ -304,4 +304,70 @@ void main() {
       expect(await service.isCloudSyncEnabled('other@example.com'), isFalse);
     },
   );
+
+  test('change password, reset password and account deletion', () async {
+    const oldToken = 'pptr_ffffffffffffffffffffffffffffffff';
+    const newToken = 'pptr_11111111111111111111111111111111';
+    await SecureKeyStore.writeAccountToken(oldToken);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('platepal_account_email', 'alice@example.com');
+    await prefs.setBool('platepal_cloud_sync_all:alice@example.com', true);
+    final requests = <http.Request>[];
+    final service = PlatePalAccountService(
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        if (request.url.path.endsWith('/auth/password')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['current_password'], 'password123');
+          expect(body['new_password'], 'newpassword456');
+          expect(request.headers['Authorization'], 'Bearer $oldToken');
+          return http.Response(
+            jsonEncode({
+              'token': newToken,
+              'account': {'email': 'alice@example.com', 'plan': 'free'},
+              'usage': _usage(),
+            }),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/auth/password/forgot')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['email'], 'alice@example.com');
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        if (request.url.path.endsWith('/auth/password/reset')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['code'], 'resetcode');
+          expect(body['new_password'], 'newpassword456');
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        if (request.url.path.endsWith('/auth/delete')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['password'], 'newpassword456');
+          expect(request.headers['Authorization'], 'Bearer $newToken');
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        return http.Response('{}', 404);
+      }),
+    );
+
+    final changed = await service.changePassword(
+      'password123',
+      'newpassword456',
+    );
+    expect(changed.token, newToken);
+    expect(await SecureKeyStore.readAccountToken(), newToken);
+
+    await service.requestPasswordReset('alice@example.com');
+    await service.resetPassword(
+      'alice@example.com',
+      'resetcode',
+      'newpassword456',
+    );
+    await service.deleteAccount('newpassword456');
+    expect(await SecureKeyStore.readAccountToken(), isNull);
+    expect(await service.storedEmail(), isNull);
+    expect(await service.isCloudSyncEnabled('alice@example.com'), isFalse);
+    expect(requests.length, 4);
+  });
 }

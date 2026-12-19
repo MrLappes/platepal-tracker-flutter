@@ -249,6 +249,79 @@ class PlatePalAccountService {
     return state;
   }
 
+  Future<AccountState> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final token = await _token();
+    final data = _decodeObject(
+      await _send(
+        'POST',
+        '/auth/password',
+        token: token,
+        body: {
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        },
+      ),
+      '/auth/password',
+    );
+    final state = _parseAuth(data);
+    await _storeSession(state.token!, state.session.email);
+    return state;
+  }
+
+  Future<void> requestPasswordReset(String email) async {
+    _decodeObject(
+      await _send(
+        'POST',
+        '/auth/password/forgot',
+        body: {'email': email.trim()},
+      ),
+      '/auth/password/forgot',
+    );
+  }
+
+  Future<void> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  ) async {
+    _decodeObject(
+      await _send(
+        'POST',
+        '/auth/password/reset',
+        body: {
+          'email': email.trim(),
+          'code': code.trim(),
+          'new_password': newPassword,
+        },
+      ),
+      '/auth/password/reset',
+    );
+  }
+
+  Future<void> deleteAccount(String password) async {
+    final token = await _token();
+    final email = await storedEmail();
+    _decodeObject(
+      await _send(
+        'POST',
+        '/auth/delete',
+        token: token,
+        body: {'password': password},
+      ),
+      '/auth/delete',
+    );
+    await SecureKeyStore.deleteAccountToken();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_emailKey);
+    if (email != null) {
+      await prefs.remove(_cloudSyncKey(email));
+    }
+    await OpenAIService().setIsManagedMode(false);
+  }
+
   Future<AccountState?> fetchAccount() async {
     final token = await SecureKeyStore.readAccountToken();
     if (token == null || token.isEmpty) return null;

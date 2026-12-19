@@ -89,9 +89,7 @@ void main() {
     expect(await SecureKeyStore.readAccountToken(), isNotNull);
   });
 
-  testWidgets('online dishes asks for sign-in when logged out', (
-    tester,
-  ) async {
+  testWidgets('online dishes asks for sign-in when logged out', (tester) async {
     final service = PlatePalAccountService(
       httpClient: MockClient((_) async => http.Response('{}', 404)),
     );
@@ -110,5 +108,158 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Open account'), findsOneWidget);
+  });
+
+  testWidgets('forgot password sends a code and resets the password', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final requests = <http.Request>[];
+    final service = PlatePalAccountService(
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        if (request.url.path.endsWith('/auth/password/forgot')) {
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        if (request.url.path.endsWith('/auth/password/reset')) {
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        return http.Response('{}', 404);
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AccountScreen(accountService: service),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Forgot password?'));
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    final dialogFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(dialogFields.at(0), 'alice@example.com');
+    await tester.tap(find.widgetWithText(TextButton, 'Send code'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('If this email exists, a reset code was sent.'),
+      findsOneWidget,
+    );
+    await tester.enterText(dialogFields.at(1), 'resetcode');
+    await tester.enterText(dialogFields.at(2), 'newpassword456');
+    await tester.enterText(dialogFields.at(3), 'newpassword456');
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset password'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(requests.length, 2);
+  });
+
+  testWidgets('signed-in account can change password and delete account', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const token = 'pptr_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    const newToken = 'pptr_cccccccccccccccccccccccccccccccc';
+    await SecureKeyStore.writeAccountToken(token);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('platepal_account_email', 'alice@example.com');
+    final requests = <http.Request>[];
+    final service = PlatePalAccountService(
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        if (request.url.path.endsWith('/auth/me')) {
+          return http.Response(
+            jsonEncode({
+              'account': {'email': 'alice@example.com', 'plan': 'free'},
+              'usage': {
+                'month': '2026-12',
+                'limit_usd': 2.0,
+                'used_usd': 0.0,
+                'remaining_usd': 2.0,
+                'request_count': 0,
+                'resets_at': '2027-01-01T00:00:00Z',
+                'default_model': 'google/gemini-3.5-flash-lite',
+                'service_available': true,
+              },
+            }),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/auth/password')) {
+          return http.Response(
+            jsonEncode({
+              'token': newToken,
+              'account': {'email': 'alice@example.com', 'plan': 'free'},
+              'usage': {
+                'month': '2026-12',
+                'limit_usd': 2.0,
+                'used_usd': 0.0,
+                'remaining_usd': 2.0,
+                'request_count': 0,
+                'resets_at': '2027-01-01T00:00:00Z',
+                'default_model': 'google/gemini-3.5-flash-lite',
+                'service_available': true,
+              },
+            }),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/auth/delete')) {
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }
+        return http.Response('{}', 404);
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AccountScreen(accountService: service),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Change password'));
+    await tester.tap(find.text('Change password'));
+    await tester.pumpAndSettle();
+    final changeFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(changeFields.at(0), 'password123');
+    await tester.enterText(changeFields.at(1), 'newpassword456');
+    await tester.enterText(changeFields.at(2), 'newpassword456');
+    await tester.tap(find.widgetWithText(FilledButton, 'Change password'));
+    await tester.pumpAndSettle();
+    expect(await SecureKeyStore.readAccountToken(), newToken);
+
+    await tester.ensureVisible(find.text('Delete account').first);
+    await tester.tap(find.text('Delete account').first);
+    await tester.pumpAndSettle();
+    final deleteFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(deleteFields.first, 'newpassword456');
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(await SecureKeyStore.readAccountToken(), isNull);
+    expect(requests.any((r) => r.url.path.endsWith('/auth/delete')), isTrue);
   });
 }

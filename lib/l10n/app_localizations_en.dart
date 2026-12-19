@@ -1371,7 +1371,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can remove online dishes in the app and request account deletion through the contact address below.';
+      'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can change your password, request an email reset when email delivery is configured, or delete your account in the app. Account deletion removes the account, online dishes, shares and AI usage history.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1413,7 +1413,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyDeletionBody =>
-      'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; remove online dishes in Online dishes and contact us to delete the account.';
+      'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; use Delete account in the app to remove them, or contact us if you cannot sign in.';
 
   @override
   String get screensPrivacyChildrenTitle => 'Children';
@@ -3972,6 +3972,90 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mirror all your dishes to your PlatePal account or share individual dishes by email.';
 
   @override
+  String get screensAccountForgotPassword => 'Forgot password?';
+
+  @override
+  String get screensAccountResetPasswordTitle => 'Reset password';
+
+  @override
+  String get screensAccountResetCode => 'Reset code';
+
+  @override
+  String get screensAccountSendResetCode => 'Send code';
+
+  @override
+  String get screensAccountResetCodeSent =>
+      'If this email exists, a reset code was sent.';
+
+  @override
+  String get screensAccountResetMailUnavailable =>
+      'Password reset email isn\'t available right now.';
+
+  @override
+  String get screensAccountResetRequestFailed =>
+      'Couldn\'t request a password reset. Check your connection and try again.';
+
+  @override
+  String get screensAccountResetPasswordAction => 'Reset password';
+
+  @override
+  String get screensAccountNewPassword => 'New password';
+
+  @override
+  String get screensAccountConfirmPassword => 'Confirm password';
+
+  @override
+  String get screensAccountPasswordsDontMatch => 'Passwords don\'t match.';
+
+  @override
+  String get screensAccountCurrentPassword => 'Current password';
+
+  @override
+  String get screensAccountCurrentPasswordWrong => 'Current password is wrong.';
+
+  @override
+  String get screensAccountResetCodeInvalid => 'Invalid or expired reset code.';
+
+  @override
+  String get screensAccountResetSuccess =>
+      'Password reset. Sign in with your new password.';
+
+  @override
+  String get screensAccountChangePassword => 'Change password';
+
+  @override
+  String get screensAccountChangePasswordSubtitle =>
+      'Updates your password and signs out other sessions.';
+
+  @override
+  String get screensAccountPasswordChanged =>
+      'Password changed. Other sessions were signed out.';
+
+  @override
+  String get screensAccountDelete => 'Delete account';
+
+  @override
+  String get screensAccountDeleteSubtitle =>
+      'Removes the account, online dishes and shares. Local data stays.';
+
+  @override
+  String get screensAccountDeleteConfirmTitle => 'Delete your account?';
+
+  @override
+  String get screensAccountDeleteConfirmBody =>
+      'This permanently removes your account, online dishes and shares from our server. Local dishes and logs on this device stay. This cannot be undone.';
+
+  @override
+  String get screensAccountDeleteAction => 'Delete account';
+
+  @override
+  String get screensAccountDeleted => 'Account deleted.';
+
+  @override
+  String get screensAccountDeleteFailed =>
+      'Couldn\'t delete the account. Check your password and connection.';
+
+  @override
   String get screensAccountTermsNote =>
       'PlatePal accounts use your email across the PlatePal apps. For PlatePal Tracker, this account is stored on our simple backend for now.';
 
@@ -4125,6 +4209,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get servicesChatRecipeImportNeedUrl =>
       'Please provide a valid recipe URL to import.';
+
+  @override
+  String get screensCloudDishesOffline =>
+      'Offline — your dishes stay on this device and sync resumes when you\'re online.';
+
+  @override
+  String get screensCloudDishesWaitingForWifi =>
+      'Waiting for Wi-Fi — sync over mobile data is off.';
+
+  @override
+  String get screensCloudDishesMobileData => 'Sync over mobile data';
+
+  @override
+  String get screensCloudDishesMobileDataSubtitle =>
+      'Off: upload only on Wi-Fi. On: also upload over mobile data.';
 
   @override
   String get screensCloudDishesLoginRequired =>

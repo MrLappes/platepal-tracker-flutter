@@ -64,12 +64,15 @@ class _AccountScreenState extends State<AccountScreen> {
 
   String? _validateEmail(String? value) {
     final email = (value ?? '').trim();
-    final valid = RegExp(
-      r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$",
-    ).hasMatch(email);
-    return valid
+    return _isValidEmail(email)
         ? null
         : AppLocalizations.of(context).screensAccountEmailInvalid;
+  }
+
+  bool _isValidEmail(String email) {
+    return RegExp(
+      r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$",
+    ).hasMatch(email);
   }
 
   String? _validatePassword(String? value) {
@@ -106,15 +109,13 @@ class _AccountScreenState extends State<AccountScreen> {
       });
     } on PlatePalAccountException catch (error) {
       if (!mounted) return;
-      final message =
-          switch (error.code) {
-            'platepal_invalid_credentials' =>
-              l10n.screensAccountLoginFailed,
-            'platepal_account_exists' => l10n.screensAccountRegisterFailed,
-            'platepal_invalid_email' => l10n.screensAccountEmailInvalid,
-            'platepal_invalid_password' => l10n.screensAccountPasswordTooShort,
-            _ => error.message,
-          };
+      final message = switch (error.code) {
+        'platepal_invalid_credentials' => l10n.screensAccountLoginFailed,
+        'platepal_account_exists' => l10n.screensAccountRegisterFailed,
+        'platepal_invalid_email' => l10n.screensAccountEmailInvalid,
+        'platepal_invalid_password' => l10n.screensAccountPasswordTooShort,
+        _ => error.message,
+      };
       setState(() => _error = message);
     } catch (error) {
       if (!mounted) return;
@@ -141,7 +142,9 @@ class _AccountScreenState extends State<AccountScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.componentsChatBotProfileCustomizationDialogCancel),
+                child: Text(
+                  l10n.componentsChatBotProfileCustomizationDialogCancel,
+                ),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
@@ -164,6 +167,492 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
+  String _accountErrorMessage(
+    Object error,
+    AppLocalizations l10n,
+    String fallback,
+  ) {
+    if (error is PlatePalAccountException) {
+      return switch (error.code) {
+        'platepal_invalid_current_password' =>
+          l10n.screensAccountCurrentPasswordWrong,
+        'platepal_invalid_password' => l10n.screensAccountPasswordTooShort,
+        'platepal_invalid_reset_code' => l10n.screensAccountResetCodeInvalid,
+        'platepal_mail_unavailable' ||
+        'platepal_mail_failed' => l10n.screensAccountResetMailUnavailable,
+        _ => error.message,
+      };
+    }
+    return fallback;
+  }
+
+  void _showAccountMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _changePassword() async {
+    final l10n = AppLocalizations.of(context);
+    final currentController = TextEditingController();
+    final newController = TextEditingController();
+    final confirmController = TextEditingController();
+    var submitting = false;
+    String? dialogError;
+    final result = await showDialog<AccountState>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> submit() async {
+              final current = currentController.text;
+              final next = newController.text;
+              if (next.length < 8) {
+                setDialogState(
+                  () => dialogError = l10n.screensAccountPasswordTooShort,
+                );
+                return;
+              }
+              if (next != confirmController.text) {
+                setDialogState(
+                  () => dialogError = l10n.screensAccountPasswordsDontMatch,
+                );
+                return;
+              }
+              setDialogState(() {
+                submitting = true;
+                dialogError = null;
+              });
+              try {
+                final state = await _service.changePassword(current, next);
+                if (!dialogContext.mounted) return;
+                Navigator.of(dialogContext).pop(state);
+              } catch (error) {
+                if (!dialogContext.mounted) return;
+                setDialogState(() {
+                  submitting = false;
+                  dialogError = _accountErrorMessage(
+                    error,
+                    l10n,
+                    l10n.screensAccountCurrentPasswordWrong,
+                  );
+                });
+              }
+            }
+
+            return AlertDialog(
+              title: Text(l10n.screensAccountChangePassword),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: currentController,
+                      obscureText: true,
+                      autofocus: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountCurrentPassword,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: newController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountNewPassword,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: confirmController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountConfirmPassword,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    if (dialogError != null) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          dialogError!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed:
+                      submitting
+                          ? null
+                          : () => Navigator.of(dialogContext).pop(),
+                  child: Text(
+                    l10n.componentsChatBotProfileCustomizationDialogCancel,
+                  ),
+                ),
+                FilledButton(
+                  onPressed: submitting ? null : submit,
+                  child:
+                      submitting
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : Text(l10n.screensAccountChangePassword),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (result == null || !mounted) return;
+    setState(() => _state = result);
+    _showAccountMessage(l10n.screensAccountPasswordChanged);
+  }
+
+  Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context);
+    final passwordController = TextEditingController();
+    var submitting = false;
+    String? dialogError;
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> submit() async {
+              if (passwordController.text.isEmpty) {
+                setDialogState(
+                  () => dialogError = l10n.screensAccountCurrentPasswordWrong,
+                );
+                return;
+              }
+              setDialogState(() {
+                submitting = true;
+                dialogError = null;
+              });
+              try {
+                await _service.deleteAccount(passwordController.text);
+                if (!dialogContext.mounted) return;
+                Navigator.of(dialogContext).pop(true);
+              } catch (error) {
+                if (!dialogContext.mounted) return;
+                setDialogState(() {
+                  submitting = false;
+                  dialogError = _accountErrorMessage(
+                    error,
+                    l10n,
+                    l10n.screensAccountDeleteFailed,
+                  );
+                });
+              }
+            }
+
+            final errorColor = Theme.of(context).colorScheme.error;
+            return AlertDialog(
+              title: Text(l10n.screensAccountDeleteConfirmTitle),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.screensAccountDeleteConfirmBody),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: passwordController,
+                      obscureText: true,
+                      autofocus: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountCurrentPassword,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    if (dialogError != null) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          dialogError!,
+                          style: TextStyle(color: errorColor),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed:
+                      submitting
+                          ? null
+                          : () => Navigator.of(dialogContext).pop(false),
+                  child: Text(
+                    l10n.componentsChatBotProfileCustomizationDialogCancel,
+                  ),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: errorColor),
+                  onPressed: submitting ? null : submit,
+                  child:
+                      submitting
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : Text(l10n.screensAccountDeleteAction),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (deleted != true || !mounted) return;
+    setState(() {
+      _state = null;
+      _error = null;
+      _passwordController.clear();
+      _registerMode = false;
+    });
+    _showAccountMessage(l10n.screensAccountDeleted);
+  }
+
+  Future<void> _forgotPassword() async {
+    final l10n = AppLocalizations.of(context);
+    final emailController = TextEditingController(text: _emailController.text);
+    final codeController = TextEditingController();
+    final passwordController = TextEditingController();
+    final confirmController = TextEditingController();
+    var sending = false;
+    var resetting = false;
+    String? dialogError;
+    String? dialogMessage;
+    final reset = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> sendCode() async {
+              final email = emailController.text.trim();
+              if (!_isValidEmail(email)) {
+                setDialogState(() {
+                  dialogError = l10n.screensAccountEmailInvalid;
+                  dialogMessage = null;
+                });
+                return;
+              }
+              setDialogState(() {
+                sending = true;
+                dialogError = null;
+                dialogMessage = null;
+              });
+              try {
+                await _service.requestPasswordReset(email);
+                if (!dialogContext.mounted) return;
+                setDialogState(() {
+                  sending = false;
+                  dialogMessage = l10n.screensAccountResetCodeSent;
+                });
+              } catch (error) {
+                if (!dialogContext.mounted) return;
+                setDialogState(() {
+                  sending = false;
+                  dialogError = _accountErrorMessage(
+                    error,
+                    l10n,
+                    l10n.screensAccountResetRequestFailed,
+                  );
+                });
+              }
+            }
+
+            Future<void> submitReset() async {
+              final email = emailController.text.trim();
+              final code = codeController.text.trim();
+              final password = passwordController.text;
+              if (!_isValidEmail(email)) {
+                setDialogState(() {
+                  dialogError = l10n.screensAccountEmailInvalid;
+                  dialogMessage = null;
+                });
+                return;
+              }
+              if (code.isEmpty) {
+                setDialogState(() {
+                  dialogError = l10n.screensAccountResetCodeInvalid;
+                  dialogMessage = null;
+                });
+                return;
+              }
+              if (password.length < 8) {
+                setDialogState(() {
+                  dialogError = l10n.screensAccountPasswordTooShort;
+                  dialogMessage = null;
+                });
+                return;
+              }
+              if (password != confirmController.text) {
+                setDialogState(() {
+                  dialogError = l10n.screensAccountPasswordsDontMatch;
+                  dialogMessage = null;
+                });
+                return;
+              }
+              setDialogState(() {
+                resetting = true;
+                dialogError = null;
+                dialogMessage = null;
+              });
+              try {
+                await _service.resetPassword(email, code, password);
+                if (!dialogContext.mounted) return;
+                Navigator.of(dialogContext).pop(true);
+              } catch (error) {
+                if (!dialogContext.mounted) return;
+                setDialogState(() {
+                  resetting = false;
+                  dialogError = _accountErrorMessage(
+                    error,
+                    l10n,
+                    l10n.screensAccountResetRequestFailed,
+                  );
+                });
+              }
+            }
+
+            return AlertDialog(
+              title: Text(l10n.screensAccountResetPasswordTitle),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountEmail,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: (sending || resetting) ? null : sendCode,
+                        child:
+                            sending
+                                ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : Text(l10n.screensAccountSendResetCode),
+                      ),
+                    ),
+                    TextField(
+                      controller: codeController,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountResetCode,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: passwordController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountNewPassword,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: confirmController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.screensAccountConfirmPassword,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    if (dialogMessage != null) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          dialogMessage!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (dialogError != null) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          dialogError!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed:
+                      (sending || resetting)
+                          ? null
+                          : () => Navigator.of(dialogContext).pop(false),
+                  child: Text(
+                    l10n.componentsChatBotProfileCustomizationDialogCancel,
+                  ),
+                ),
+                FilledButton(
+                  onPressed: (sending || resetting) ? null : submitReset,
+                  child:
+                      resetting
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : Text(l10n.screensAccountResetPasswordAction),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (reset != true || !mounted) return;
+    setState(() {
+      _registerMode = false;
+      _error = null;
+      _passwordController.clear();
+    });
+    _showAccountMessage(l10n.screensAccountResetSuccess);
+  }
+
   String _formatDate(String? raw) {
     if (raw == null || raw.isEmpty) return '';
     return raw.length >= 10 ? raw.substring(0, 10) : raw;
@@ -173,9 +662,7 @@ class _AccountScreenState extends State<AccountScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.screensAccountTitle.toUpperCase()),
-      ),
+      appBar: AppBar(title: Text(l10n.screensAccountTitle.toUpperCase())),
       body:
           _loading
               ? const Center(child: CircularProgressIndicator())
@@ -307,6 +794,10 @@ class _AccountScreenState extends State<AccountScreen> {
                       : l10n.screensAccountSwitchToRegister,
                 ),
               ),
+              TextButton(
+                onPressed: _submitting ? null : _forgotPassword,
+                child: Text(l10n.screensAccountForgotPassword),
+              ),
             ],
           ),
         ),
@@ -329,7 +820,10 @@ class _AccountScreenState extends State<AccountScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.account_circle, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.account_circle,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -420,6 +914,34 @@ class _AccountScreenState extends State<AccountScreen> {
               await context.push('/settings/cloud-dishes');
               if (mounted) await _load();
             },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.password),
+                title: Text(l10n.screensAccountChangePassword),
+                subtitle: Text(l10n.screensAccountChangePasswordSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _changePassword,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: Icon(
+                  Icons.delete_forever_outlined,
+                  color: theme.colorScheme.error,
+                ),
+                title: Text(
+                  l10n.screensAccountDelete,
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+                subtitle: Text(l10n.screensAccountDeleteSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _deleteAccount,
+              ),
+            ],
           ),
         ),
       ],

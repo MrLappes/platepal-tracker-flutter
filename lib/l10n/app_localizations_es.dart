@@ -1400,7 +1400,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando activas la sincronización en línea de tu cuenta; al desactivarla se eliminan del servidor tus platos en línea y comparticiones. Al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes eliminar platos en línea en la aplicación y solicitar la eliminación de la cuenta mediante la dirección de contacto de abajo.';
+      'Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA; el contenido de los platos en línea se cifra en reposo con AES-256-GCM. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando activas la sincronización en línea de tu cuenta; al desactivarla se eliminan del servidor tus platos en línea y comparticiones. Al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes cambiar tu contraseña, restablecerla por correo cuando el envío esté configurado o eliminar tu cuenta en la aplicación. Eliminar la cuenta borra la cuenta, los platos en línea, las comparticiones y el historial de uso de IA.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1442,7 +1442,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyDeletionBody =>
-      'En Perfil, Restablecer la aplicación elimina la base de datos SQLite, SharedPreferences y la clave API guardada en este dispositivo. Desinstalarla elimina los datos privados de la aplicación. Restablecerla no elimina las imágenes guardadas, archivos exportados o copias previas a una importación, copias compartidas en otros lugares, registros ya escritos en Health Connect o Apple Health ni copias del sistema; bórralos por separado cuando corresponda. Tampoco elimina tu cuenta PlatePal, los platos en línea guardados en nuestro servidor ni el historial de uso de IA; elimina los platos en línea en Platos en línea y contáctanos para eliminar la cuenta.';
+      'En Perfil, Restablecer la aplicación elimina la base de datos SQLite, SharedPreferences y la clave API guardada en este dispositivo. Desinstalarla elimina los datos privados de la aplicación. Restablecerla no elimina las imágenes guardadas, archivos exportados o copias previas a una importación, copias compartidas en otros lugares, registros ya escritos en Health Connect o Apple Health ni copias del sistema; bórralos por separado cuando corresponda. Tampoco elimina tu cuenta PlatePal, los platos en línea guardados en nuestro servidor ni el historial de uso de IA; usa Eliminar cuenta en la aplicación para borrarlos o contáctanos si no puedes iniciar sesión.';
 
   @override
   String get screensPrivacyChildrenTitle => 'Menores';
@@ -4053,6 +4053,93 @@ class AppLocalizationsEs extends AppLocalizations {
       'Refleja todos tus platos en tu cuenta PlatePal o comparte platos individuales por correo.';
 
   @override
+  String get screensAccountForgotPassword => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get screensAccountResetPasswordTitle => 'Restablecer contraseña';
+
+  @override
+  String get screensAccountResetCode => 'Código de restablecimiento';
+
+  @override
+  String get screensAccountSendResetCode => 'Enviar código';
+
+  @override
+  String get screensAccountResetCodeSent =>
+      'Si este correo existe, se envió un código de restablecimiento.';
+
+  @override
+  String get screensAccountResetMailUnavailable =>
+      'El correo de restablecimiento de contraseña no está disponible ahora mismo.';
+
+  @override
+  String get screensAccountResetRequestFailed =>
+      'No se pudo solicitar el restablecimiento de contraseña. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get screensAccountResetPasswordAction => 'Restablecer contraseña';
+
+  @override
+  String get screensAccountNewPassword => 'Nueva contraseña';
+
+  @override
+  String get screensAccountConfirmPassword => 'Confirmar contraseña';
+
+  @override
+  String get screensAccountPasswordsDontMatch =>
+      'Las contraseñas no coinciden.';
+
+  @override
+  String get screensAccountCurrentPassword => 'Contraseña actual';
+
+  @override
+  String get screensAccountCurrentPasswordWrong =>
+      'La contraseña actual es incorrecta.';
+
+  @override
+  String get screensAccountResetCodeInvalid =>
+      'Código de restablecimiento no válido o caducado.';
+
+  @override
+  String get screensAccountResetSuccess =>
+      'Contraseña restablecida. Inicia sesión con tu nueva contraseña.';
+
+  @override
+  String get screensAccountChangePassword => 'Cambiar contraseña';
+
+  @override
+  String get screensAccountChangePasswordSubtitle =>
+      'Actualiza tu contraseña y cierra las demás sesiones.';
+
+  @override
+  String get screensAccountPasswordChanged =>
+      'Contraseña cambiada. Las demás sesiones se cerraron.';
+
+  @override
+  String get screensAccountDelete => 'Eliminar cuenta';
+
+  @override
+  String get screensAccountDeleteSubtitle =>
+      'Elimina la cuenta, los platos en línea y las comparticiones. Los datos locales permanecen.';
+
+  @override
+  String get screensAccountDeleteConfirmTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get screensAccountDeleteConfirmBody =>
+      'Esto elimina permanentemente tu cuenta, tus platos en línea y comparticiones de nuestro servidor. Los platos y registros locales de este dispositivo permanecen. No se puede deshacer.';
+
+  @override
+  String get screensAccountDeleteAction => 'Eliminar cuenta';
+
+  @override
+  String get screensAccountDeleted => 'Cuenta eliminada.';
+
+  @override
+  String get screensAccountDeleteFailed =>
+      'No se pudo eliminar la cuenta. Comprueba la contraseña y la conexión.';
+
+  @override
   String get screensAccountTermsNote =>
       'Las cuentas PlatePal usan tu correo en las apps de PlatePal. En PlatePal Tracker, esta cuenta se guarda por ahora en nuestro backend sencillo.';
 
@@ -4214,6 +4301,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get servicesChatRecipeImportNeedUrl =>
       'Proporciona una URL de receta válida para importar.';
+
+  @override
+  String get screensCloudDishesOffline =>
+      'Sin conexión: tus platos permanecen en este dispositivo y la sincronización se reanuda cuando vuelvas a estar en línea.';
+
+  @override
+  String get screensCloudDishesWaitingForWifi =>
+      'Esperando Wi-Fi: la sincronización por datos móviles está desactivada.';
+
+  @override
+  String get screensCloudDishesMobileData => 'Sincronizar con datos móviles';
+
+  @override
+  String get screensCloudDishesMobileDataSubtitle =>
+      'Desactivado: subir solo por Wi-Fi. Activado: subir también con datos móviles.';
 
   @override
   String get screensCloudDishesLoginRequired =>
