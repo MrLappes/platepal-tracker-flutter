@@ -72,6 +72,7 @@ class ServerTestCase(unittest.TestCase):
             self.root,
             env={"OPENROUTER_API_KEY": "sk-test", "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name,
                  "PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT": "10", "PLATEPAL_TRACKER_FREE_USD": "2.00",
+                 "PLATEPAL_TRACKER_REQUIRE_EMAIL_VERIFICATION": "0",
                  **self.ENV_EXTRA},
             client=self.fake,
             price_book=PriceBook({}),
