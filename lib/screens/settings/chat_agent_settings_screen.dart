@@ -79,22 +79,29 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
 
   Future<void> _confirmAndResetRecipeUrlConsent() async {
     final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+    final l10n = AppLocalizations.of(context);
     final shouldReset = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Reset URL Access Consent?'),
-          content: const Text(
-            'This will make the app ask for your approval again the next time a recipe URL is opened.',
+          title: Text(
+            l10n.screensSettingsChatAgentSettingsUrlConsentResetTitle,
+          ),
+          content: Text(
+            l10n.screensSettingsChatAgentSettingsUrlConsentResetBody,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(
+                l10n.componentsChatBotProfileCustomizationDialogCancel,
+              ),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Reset'),
+              child: Text(
+                l10n.screensSettingsChatAgentSettingsUrlConsentResetConfirm,
+              ),
             ),
           ],
         );
@@ -108,7 +115,9 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
 
     setState(() => recipeUrlConsentGranted = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Recipe URL consent has been reset.')),
+      SnackBar(
+        content: Text(l10n.screensSettingsChatAgentSettingsUrlConsentResetDone),
+      ),
     );
   }
 
@@ -185,7 +194,8 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Recipe URL Access Consent',
+                    localizations
+                        .screensSettingsChatAgentSettingsUrlConsentTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -193,8 +203,10 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     recipeUrlConsentGranted
-                        ? 'Consent is currently granted. You can reset it to be asked again.'
-                        : 'Consent is not granted yet. You will be asked when opening a recipe URL.',
+                        ? localizations
+                            .screensSettingsChatAgentSettingsUrlConsentGranted
+                        : localizations
+                            .screensSettingsChatAgentSettingsUrlConsentNotGranted,
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 12),
@@ -204,7 +216,10 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
                             ? _confirmAndResetRecipeUrlConsent
                             : null,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Reset URL Consent'),
+                    label: Text(
+                      localizations
+                          .screensSettingsChatAgentSettingsUrlConsentReset,
+                    ),
                   ),
                 ],
               ),
