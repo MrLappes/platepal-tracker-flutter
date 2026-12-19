@@ -502,8 +502,9 @@ class TrackerAIApp:
         self._reset_requests: dict[str, list[float]] = {}
         self.password_reset_hourly_limit = int(
             env.get("PLATEPAL_TRACKER_PASSWORD_RESET_HOURLY_LIMIT", "5"))
-        self._enc_prefix = "enc:v1:"
-        self._enc_aad = b"platepal-dish-v1"
+        self._enc_prefix = "enc:v2:"
+        self._enc_prefix_v1 = "enc:v1:"
+        self._enc_aad_v1 = b"platepal-dish-v1"
         self._aes = self._load_storage_cipher(env)
         self.password_reset_ttl_minutes = int(
             env.get("PLATEPAL_TRACKER_PASSWORD_RESET_TTL_MINUTES", "30"))
@@ -517,22 +518,40 @@ class TrackerAIApp:
 
     # -- encrypted storage -------------------------------------------------
     def _load_storage_cipher(self, env: dict[str, str]) -> Any:
+        """Load the AES-256-GCM key.
+
+        Order: PLATEPAL_TRACKER_STORAGE_KEY, ``$CREDENTIALS_DIRECTORY/storage_key``
+        (systemd credentials), then the legacy ``data/storage.key`` file (created on
+        first start, with a warning because it sits next to the database).
+        """
         if AESGCM is None:
             raise ConfigError("python3-cryptography is required for encrypted storage")
-        raw = str(env.get("PLATEPAL_TRACKER_STORAGE_KEY", "")).strip()
-        if raw:
+
+        def decode(raw: str, origin: str) -> bytes:
             try:
-                key = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
+                return base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
             except Exception as exc:
-                raise ConfigError("PLATEPAL_TRACKER_STORAGE_KEY must be url-safe base64") from exc
+                raise ConfigError(f"{origin} must be url-safe base64") from exc
+
+        raw = str(env.get("PLATEPAL_TRACKER_STORAGE_KEY", "")).strip()
+        credentials_dir = str(env.get("CREDENTIALS_DIRECTORY", "")).strip()
+        credential_path = Path(credentials_dir) / "storage_key" if credentials_dir else None
+        if raw:
+            key = decode(raw, "PLATEPAL_TRACKER_STORAGE_KEY")
+        elif credential_path and credential_path.is_file():
+            try:
+                key = decode(credential_path.read_text(encoding="utf-8").strip(), "storage_key credential")
+            except OSError as exc:
+                raise ConfigError("Unreadable storage_key credential") from exc
         else:
             key_path = self.data_dir / "storage.key"
             if key_path.exists():
                 try:
-                    encoded = key_path.read_text(encoding="utf-8").strip()
-                    key = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
-                except Exception as exc:
+                    key = decode(key_path.read_text(encoding="utf-8").strip(), "storage.key")
+                except OSError as exc:
                     raise ConfigError(f"Unreadable storage key at {key_path}") from exc
+                LOG.warning("Using the storage key file next to the database. Move it to "
+                            "PLATEPAL_TRACKER_STORAGE_KEY or a systemd credential.")
             else:
                 key = secrets.token_bytes(32)
                 fd = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -540,35 +559,57 @@ class TrackerAIApp:
                     os.write(fd, base64.urlsafe_b64encode(key))
                 finally:
                     os.close(fd)
-                LOG.warning("Generated local storage encryption key at %s", key_path)
+                LOG.warning("Generated local storage encryption key at %s. Move it to "
+                            "PLATEPAL_TRACKER_STORAGE_KEY or a systemd credential.", key_path)
         if len(key) != 32:
             raise ConfigError("Storage encryption key must decode to 32 bytes")
+        self._storage_key = key
         return AESGCM(key)
 
-    def _encrypt_text(self, text: str) -> str:
+    def _derive_key(self, label: str) -> bytes:
+        """Independent sub-keys (ledger, token hashing, IP hashing) from the storage key."""
+        return hmac.new(self._storage_key, b"platepal-tracker:" + label.encode("ascii"),
+                        hashlib.sha256).digest()
+
+    def _dish_aad(self, owner_id: int, dish_id: str) -> bytes:
+        return f"platepal-dish-v2:{int(owner_id)}:{dish_id}".encode("utf-8")
+
+    def _encrypt_text(self, text: str, owner_id: int, dish_id: str) -> str:
         nonce = secrets.token_bytes(12)
-        ciphertext = self._aes.encrypt(nonce, text.encode("utf-8"), self._enc_aad)
+        ciphertext = self._aes.encrypt(nonce, text.encode("utf-8"), self._dish_aad(owner_id, dish_id))
         return self._enc_prefix + base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
 
-    def _decrypt_text(self, value: Any) -> str:
+    def _decrypt_text(self, value: Any, owner_id: int, dish_id: str) -> str:
+        """Decrypt a stored payload. ``enc:v2`` binds ciphertext to its row; ``enc:v1`` is read-only legacy."""
         text = str(value or "")
-        if not text.startswith(self._enc_prefix):
+        if text.startswith(self._enc_prefix):
+            prefix, aad = self._enc_prefix, self._dish_aad(owner_id, dish_id)
+        elif text.startswith(self._enc_prefix_v1):
+            prefix, aad = self._enc_prefix_v1, self._enc_aad_v1
+        else:
             return text
-        raw = base64.urlsafe_b64decode(text[len(self._enc_prefix):] + "=" * (-len(text[len(self._enc_prefix):]) % 4))
+        body = text[len(prefix):]
+        raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
         if len(raw) < 13:
             raise ValueError("encrypted value is truncated")
-        plaintext = self._aes.decrypt(raw[:12], raw[12:], self._enc_aad)
-        return plaintext.decode("utf-8")
+        return self._aes.decrypt(raw[:12], raw[12:], aad).decode("utf-8")
 
     def _migrate_dish_payloads(self, conn: sqlite3.Connection) -> None:
+        """Rewrite plaintext and enc:v1 payloads as row-bound enc:v2."""
         rows = conn.execute("SELECT owner_id, dish_id, payload FROM cloud_dishes").fetchall()
         for row in rows:
             payload = row["payload"]
-            if not isinstance(payload, str) or payload.startswith(self._enc_prefix):
+            if isinstance(payload, str) and payload.startswith(self._enc_prefix):
+                continue
+            try:
+                plain = self._decrypt_text(payload, row["owner_id"], row["dish_id"])
+            except Exception:
+                LOG.warning("Could not migrate an undecryptable dish payload")
                 continue
             conn.execute(
                 "UPDATE cloud_dishes SET payload=? WHERE owner_id=? AND dish_id=?",
-                (self._encrypt_text(payload), row["owner_id"], row["dish_id"]),
+                (self._encrypt_text(plain, row["owner_id"], row["dish_id"]),
+                 row["owner_id"], row["dish_id"]),
             )
 
     # -- database ---------------------------------------------------------
@@ -968,9 +1009,9 @@ class TrackerAIApp:
 
     def _dish_record(self, row: sqlite3.Row, shares: list[str], shared: bool = False) -> dict:
         try:
-            payload = json.loads(self._decrypt_text(row["payload"]))
+            payload = json.loads(self._decrypt_text(row["payload"], row["owner_id"], row["dish_id"]))
         except Exception:
-            LOG.warning("Could not decrypt stored dish payload for dish %s", row["dish_id"])
+            LOG.warning("Could not decrypt a stored dish payload")
             payload = {}
         record = {
             "id": row["dish_id"],
@@ -1038,7 +1079,7 @@ class TrackerAIApp:
         payload = json.dumps(dish, ensure_ascii=False, separators=(",", ":"))
         if len(payload.encode("utf-8")) > 500_000:
             raise APIError(413, "Dish is too large to save online.", "platepal_dish_too_large")
-        encrypted_payload = self._encrypt_text(payload)
+        encrypted_payload = self._encrypt_text(payload, int(user["id"]), dish_id)
         shared_with = None
         if "shared_with" in body:
             shared_with = self._validate_shared_emails(body.get("shared_with"))

@@ -8,7 +8,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import logging
+
 from server import PriceBook, TrackerAIApp, UpstreamResult, create_server
+
+logging.getLogger("platepal-tracker-ai").addHandler(logging.NullHandler())
 
 
 class FakeClient:

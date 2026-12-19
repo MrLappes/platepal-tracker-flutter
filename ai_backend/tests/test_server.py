@@ -170,7 +170,7 @@ class ServerTests(ServerTestCase):
         with sqlite3.connect(self.app.db_path) as conn:
             raw = conn.execute(
                 "SELECT payload FROM cloud_dishes WHERE dish_id='secret-dish'").fetchone()[0]
-        self.assertTrue(raw.startswith("enc:v1:"))
+        self.assertTrue(raw.startswith("enc:v2:"))
         self.assertNotIn("Secret Stew", raw)
         self.assertNotIn("Secret Spice", raw)
 
@@ -193,7 +193,7 @@ class ServerTests(ServerTestCase):
         with sqlite3.connect(self.app.db_path) as conn:
             raw = conn.execute(
                 "SELECT payload FROM cloud_dishes WHERE dish_id='legacy-dish'").fetchone()[0]
-        self.assertTrue(raw.startswith("enc:v1:"))
+        self.assertTrue(raw.startswith("enc:v2:"))
         status, body = self.req("GET", "/v1/dishes", token=token)
         self.assertEqual(status, 200)
         self.assertEqual(body["dishes"][0]["dish"]["name"], "Old Plain Dish")
