@@ -40,7 +40,7 @@ If the app hits an unexpected error, it saves a short technical record on your d
 
 ## Android backup
 
-Android's system backup may copy the app's database and preferences, including cached Health calorie readings and chat history, to your Google account or transfer them to another device. The backup rules exclude secure-storage preference files, but a legacy API key may be present in other preferences until migration. Check your Android backup settings to control this.
+Android cloud backup does not include the app's database, preferences (which hold your chat history and cached Health calorie readings) or files, and the secure-storage files with your API key and session token are always excluded. Android's device-to-device transfer may still move the database and preferences to a new phone during a phone upgrade. Use the app's own export or backup to keep a copy.
 
 ## Delete your data
 

@@ -23,6 +23,9 @@ void main() {
   });
 
   testWidgets('account screen validates fields and signs in', (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final service = PlatePalAccountService(
       httpClient: MockClient((request) async {
         if (request.url.path.endsWith('/auth/login')) {
@@ -74,6 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Already have an account? Sign in'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Already have an account? Sign in'));
     await tester.tap(find.text('Already have an account? Sign in'));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -81,6 +85,7 @@ void main() {
       'alice@example.com',
     );
     await tester.enterText(find.byType(TextFormField).last, 'password123');
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 

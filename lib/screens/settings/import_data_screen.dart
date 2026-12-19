@@ -276,15 +276,15 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
             ),
             const SizedBox(height: 12),
             SegmentedButton<String>(
-              segments: const [
+              segments: [
                 ButtonSegment<String>(
                   value: 'serving',
-                  label: Text('Per serving'),
+                  label: Text(AppLocalizations.of(context).screensSettingsImportUrlPerServing),
                   icon: Icon(Icons.restaurant),
                 ),
                 ButtonSegment<String>(
                   value: 'whole',
-                  label: Text('Whole recipe'),
+                  label: Text(AppLocalizations.of(context).screensSettingsImportUrlWholeRecipe),
                   icon: Icon(Icons.dinner_dining),
                 ),
               ],
@@ -400,7 +400,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Imported "${dish.name}"'),
+          content: Text(AppLocalizations.of(context).screensSettingsImportUrlImported(dish.name)),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
         ),

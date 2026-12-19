@@ -16,6 +16,7 @@ import 'package:platepal_tracker/services/storage/dish_service.dart';
 import 'package:platepal_tracker/services/user_session_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import '../../helpers/ai_consent_prefs.dart';
 
 /// Text that ContextGatheringStep puts into the enhanced system prompt when
 /// the thinking step asks for nutrition advice.
@@ -125,6 +126,7 @@ void main() {
 
   Future<ChatAgentService> buildService({required bool deepSearch}) async {
     SharedPreferences.setMockInitialValues({
+      ...aiConsentPrefs(),
       'openai_api_key': 'sk-test',
       'deep_search_enabled': deepSearch,
       'app_locale': 'en',

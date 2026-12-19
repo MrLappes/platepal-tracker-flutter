@@ -97,7 +97,7 @@ void main() {
         'Changes to this policy',
         'Contact',
       ],
-      'Google account',
+      'device-to-device transfer',
     ),
     (
       const Locale('de'),
@@ -117,7 +117,7 @@ void main() {
         'Änderungen dieser Richtlinie',
         'Kontakt',
       ],
-      'Google-Konto',
+      'Geräteübertragung',
     ),
   ]) {
     testWidgets(
@@ -164,7 +164,7 @@ void main() {
 
     expect(
       launcher.attemptedUrl,
-      'https://github.com/MrLappes/platepal-tracker-flutter/blob/main/PRIVACY.md',
+      'https://plate-pal.de/tracker/privacy',
     );
     expect(
       find.text('Datenschutzerklärung konnte nicht geöffnet werden.'),

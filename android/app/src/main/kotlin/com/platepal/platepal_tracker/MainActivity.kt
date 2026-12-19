@@ -1,5 +1,6 @@
 package com.platepal.platepaltracker
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -19,4 +20,16 @@ class MainActivity : FlutterFragmentActivity() {
             "android.intent.action.VIEW_PERMISSION_USAGE" -> "/privacy"
             else -> super.getInitialRoute()
         }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Warm start: the Health Connect rationale must still show the policy.
+        if (isHealthRationale(intent.action)) {
+            flutterEngine?.navigationChannel?.pushRoute("/privacy")
+        }
+    }
+
+    private fun isHealthRationale(action: String?) =
+        action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" ||
+            action == "android.intent.action.VIEW_PERMISSION_USAGE"
 }

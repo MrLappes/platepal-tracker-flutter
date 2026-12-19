@@ -1,8 +1,15 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../services/account/platepal_account_service.dart';
+import '../../utils/legal_links.dart';
+import '../../utils/link_handler.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key, this.accountService});
@@ -24,6 +31,10 @@ class _AccountScreenState extends State<AccountScreen> {
   bool _submitting = false;
   bool _registerMode = false;
   bool _obscurePassword = true;
+  bool _termsAccepted = false;
+  bool _ageConfirmed = false;
+  bool _resendingEmail = false;
+  bool _exporting = false;
   String? _error;
 
   @override
@@ -86,6 +97,10 @@ class _AccountScreenState extends State<AccountScreen> {
   Future<void> _submit() async {
     if (_submitting || !_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
+    if (_registerMode && !(_termsAccepted && _ageConfirmed)) {
+      setState(() => _error = l10n.screensAccountConsentRequired);
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -96,6 +111,8 @@ class _AccountScreenState extends State<AccountScreen> {
               ? await _service.register(
                 _emailController.text.trim(),
                 _passwordController.text,
+                acceptedTermsVersion: LegalLinks.termsVersion,
+                ageConfirmed: _ageConfirmed,
               )
               : await _service.login(
                 _emailController.text.trim(),
@@ -129,6 +146,193 @@ class _AccountScreenState extends State<AccountScreen> {
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  Future<void> _resendVerificationEmail() async {
+    if (_resendingEmail) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _resendingEmail = true);
+    try {
+      await _service.requestEmailVerification();
+      _showAccountMessage(l10n.screensAccountVerifyResent);
+    } on PlatePalAccountException catch (error) {
+      _showAccountMessage(
+        error.statusCode == 429
+            ? l10n.screensAccountVerifyThrottled
+            : l10n.screensAccountVerifyResendFailed,
+      );
+    } catch (_) {
+      _showAccountMessage(l10n.screensAccountVerifyResendFailed);
+    } finally {
+      if (mounted) setState(() => _resendingEmail = false);
+    }
+  }
+
+  Future<void> _enterVerificationCode() async {
+    final l10n = AppLocalizations.of(context);
+    final codeController = TextEditingController();
+    var submitting = false;
+    String? dialogError;
+    final verified = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> submit() async {
+              final code = codeController.text.trim();
+              if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+                setDialogState(
+                  () => dialogError = l10n.screensAccountVerifyCodeInvalid,
+                );
+                return;
+              }
+              setDialogState(() {
+                submitting = true;
+                dialogError = null;
+              });
+              try {
+                await _service.verifyEmail(code);
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop(true);
+                }
+              } catch (error) {
+                if (!dialogContext.mounted) return;
+                setDialogState(() {
+                  submitting = false;
+                  dialogError =
+                      error is PlatePalAccountException &&
+                              error.statusCode == 429
+                          ? l10n.screensAccountVerifyThrottled
+                          : l10n.screensAccountVerifyCodeInvalid;
+                });
+              }
+            }
+
+            return AlertDialog(
+              title: Text(l10n.screensAccountVerifyEnterCode),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.screensAccountVerifyCodeHelp),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: codeController,
+                    autofocus: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onSubmitted: (_) => submit(),
+                    decoration: InputDecoration(
+                      labelText: l10n.screensAccountVerifyCodeLabel,
+                      border: const OutlineInputBorder(),
+                      errorText: dialogError,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed:
+                      submitting
+                          ? null
+                          : () => Navigator.of(dialogContext).pop(false),
+                  child: Text(
+                    l10n.componentsChatBotProfileCustomizationDialogCancel,
+                  ),
+                ),
+                FilledButton(
+                  onPressed: submitting ? null : submit,
+                  child: Text(l10n.screensAccountVerifyConfirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (verified != true || !mounted) return;
+    _showAccountMessage(l10n.screensAccountVerifyDone);
+    await _load();
+  }
+
+  Future<void> _exportAccountData() async {
+    if (_exporting) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _exporting = true);
+    try {
+      final json = await _service.exportAccountData();
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/platepal-account-data.json');
+      await file.writeAsString(json);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/json')],
+          subject: l10n.screensAccountExportSubject,
+        ),
+      );
+    } catch (_) {
+      _showAccountMessage(l10n.screensAccountExportFailed);
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Widget _buildVerificationBanner(AppLocalizations l10n, ThemeData theme) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.mark_email_unread_outlined,
+                color: theme.colorScheme.onTertiaryContainer,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.screensAccountUnverifiedTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onTertiaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.screensAccountUnverifiedBody,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onTertiaryContainer,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                onPressed: _resendingEmail ? null : _resendVerificationEmail,
+                icon: const Icon(Icons.send_outlined, size: 18),
+                label: Text(l10n.screensAccountVerifyResend),
+              ),
+              FilledButton.icon(
+                onPressed: _enterVerificationCode,
+                icon: const Icon(Icons.pin_outlined, size: 18),
+                label: Text(l10n.screensAccountVerifyEnterCode),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _logout() async {
@@ -756,6 +960,45 @@ class _AccountScreenState extends State<AccountScreen> {
                   ),
                 ),
               ),
+              if (_registerMode) ...[
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _termsAccepted,
+                  onChanged:
+                      _submitting
+                          ? null
+                          : (value) =>
+                              setState(() => _termsAccepted = value ?? false),
+                  title: Text(l10n.screensAccountTermsCheckbox),
+                  subtitle: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(48, 48),
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                      ),
+                      onPressed:
+                          () =>
+                              LinkHandler.openUrl(context, LegalLinks.termsUrl),
+                      child: Text(l10n.screensAccountReadTerms),
+                    ),
+                  ),
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _ageConfirmed,
+                  onChanged:
+                      _submitting
+                          ? null
+                          : (value) =>
+                              setState(() => _ageConfirmed = value ?? false),
+                  title: Text(l10n.screensAccountAgeCheckbox),
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -842,6 +1085,23 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(l10n.screensAccountPlan(state.session.plan)),
+                if (state.session.emailVerified == true)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.verified_outlined,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(l10n.screensAccountVerified),
+                      ],
+                    ),
+                  ),
+                if (state.session.needsEmailVerification)
+                  _buildVerificationBanner(l10n, theme),
                 const Divider(height: 24),
                 Text(
                   l10n.screensSettingsManagedAiTitle,
@@ -929,6 +1189,21 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const Divider(height: 1),
               ListTile(
+                leading: const Icon(Icons.download_outlined),
+                title: Text(l10n.screensAccountExport),
+                subtitle: Text(l10n.screensAccountExportSubtitle),
+                trailing:
+                    _exporting
+                        ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                        : const Icon(Icons.chevron_right),
+                onTap: _exportAccountData,
+              ),
+              const Divider(height: 1),
+              ListTile(
                 leading: Icon(
                   Icons.delete_forever_outlined,
                   color: theme.colorScheme.error,
@@ -940,6 +1215,17 @@ class _AccountScreenState extends State<AccountScreen> {
                 subtitle: Text(l10n.screensAccountDeleteSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _deleteAccount,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.open_in_new),
+                title: Text(l10n.screensAccountDeleteWeb),
+                subtitle: Text(l10n.screensAccountDeleteWebSubtitle),
+                onTap:
+                    () => LinkHandler.openUrl(
+                      context,
+                      LegalLinks.deleteAccountUrl,
+                    ),
               ),
             ],
           ),

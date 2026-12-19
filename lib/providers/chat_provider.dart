@@ -7,6 +7,7 @@ import '../models/chat_types.dart' as agent_types;
 import '../models/chat_types.dart' show ChatMessageRole;
 import '../models/user_ingredient.dart';
 import '../models/chat_profile.dart';
+import '../services/ai/ai_consent_service.dart';
 import '../services/chat/openai_service.dart';
 import '../services/chat/chat_agent_service.dart';
 import '../services/storage/chat_profile_service.dart';
@@ -41,6 +42,8 @@ class ChatProvider extends ChangeNotifier {
   String? _currentTypingMessage;
   bool _isApiKeyConfigured = false;
   bool _apiKeyReadFailed = false;
+  AiMode _aiMode = AiMode.byok;
+  bool _aiConsentGranted = true;
   bool _disposed = false;
   final List<ChatNotice> _pendingNotices = [];
   final Set<ChatNotice> _shownNotices = {};
@@ -60,6 +63,13 @@ class ChatProvider extends ChangeNotifier {
   String? get currentTypingMessage => _currentTypingMessage;
   bool get hasMessages => _messages.isNotEmpty;
   bool get isApiKeyConfigured => _isApiKeyConfigured;
+
+  /// AI path (PlatePal AI or own key) the next request would use.
+  AiMode get aiMode => _aiMode;
+
+  /// An AI provider is set up but the user has not (or no longer) agreed to
+  /// send data to it; the chat stays locked until they do.
+  bool get isAiLocked => _isApiKeyConfigured && !_aiConsentGranted;
 
   /// The stored key could not be read (distinct from "no key saved").
   bool get apiKeyReadFailed => _apiKeyReadFailed;
@@ -224,6 +234,11 @@ class ChatProvider extends ChangeNotifier {
     try {
       _isApiKeyConfigured = await _openAIService.isConfigured();
       _apiKeyReadFailed = false;
+      _aiMode =
+          await _openAIService.getIsManagedMode()
+              ? AiMode.managed
+              : AiMode.byok;
+      _aiConsentGranted = await AiConsentService.hasConsent(_aiMode);
     } catch (e) {
       debugPrint('Error checking API key configuration: ${e.runtimeType}');
       // Keep the last known state instead of silently switching to test mode.
@@ -318,6 +333,14 @@ class ChatProvider extends ChangeNotifier {
             : content;
     _isLoading = true;
     notifyListeners();
+
+    // Re-read consent so withdrawing it elsewhere takes effect immediately.
+    await _checkApiKeyConfiguration();
+    if (isAiLocked) {
+      _isLoading = false;
+      notifyListeners(); // The UI shows the consent explainer.
+      return;
+    }
 
     debugPrint(
       '🔍 DEBUG: ChatProvider received ${userIngredients?.length ?? 0} ingredients',
@@ -434,6 +457,8 @@ class ChatProvider extends ChangeNotifier {
         timestamp: DateTime.now(),
         status: MessageStatus.sent,
         metadata: responseMetadata,
+        requestId: _isApiKeyConfigured ? _openAIService.lastRequestId : null,
+        model: _isApiKeyConfigured ? _openAIService.lastModel : null,
       );
 
       _messages.add(assistantMessage);
@@ -467,14 +492,15 @@ class ChatProvider extends ChangeNotifier {
 
     final message = _messages[messageIndex];
     if (message.sender != MessageSender.user) return;
+    final localizations = context != null ? AppLocalizations.of(context) : null;
+    await _checkApiKeyConfiguration();
+    if (isAiLocked) return;
 
     // Update message status to sending
     _messages[messageIndex] = message.copyWith(status: MessageStatus.sending);
     notifyListeners();
     try {
       _isLoading = true;
-      final localizations =
-          context != null ? AppLocalizations.of(context) : null;
       _currentTypingMessage =
           localizations?.providersChatProviderAiThinking ?? 'AI is thinking...';
       notifyListeners();
@@ -510,6 +536,8 @@ class ChatProvider extends ChangeNotifier {
         sender: MessageSender.assistant,
         timestamp: DateTime.now(),
         status: MessageStatus.sent,
+        requestId: _isApiKeyConfigured ? _openAIService.lastRequestId : null,
+        model: _isApiKeyConfigured ? _openAIService.lastModel : null,
       );
 
       _messages.add(assistantMessage);

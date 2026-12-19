@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:platepal_tracker/services/chat/openai_service.dart';
 import 'package:platepal_tracker/services/secure_key_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../helpers/ai_consent_prefs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -69,7 +70,7 @@ void main() {
   testWidgets(
     'sendChatRequest throws a TimeoutException when the server hangs',
     (tester) async {
-      SharedPreferences.setMockInitialValues({'openai_api_key': 'sk-test'});
+      SharedPreferences.setMockInitialValues({...aiConsentPrefs(), 'openai_api_key': 'sk-test'});
       final service = OpenAIService(
         httpClient: MockClient((_) => Completer<http.Response>().future),
       );
@@ -228,6 +229,7 @@ void main() {
       );
 
       SharedPreferences.setMockInitialValues({
+        ...aiConsentPrefs(),
         'openai_api_key': 'sk-test',
         'openai_compatibility_mode': true,
         'openai_custom_base_url': 'http://evil.example.com',
@@ -327,7 +329,7 @@ void main() {
     });
 
     test('sendChatRequest', () async {
-      SharedPreferences.setMockInitialValues({'openai_api_key': key});
+      SharedPreferences.setMockInitialValues({...aiConsentPrefs(), 'openai_api_key': key});
       final service = OpenAIService(
         httpClient: MockClient((_) async => http.Response(errorBody, 500)),
       );
@@ -351,7 +353,7 @@ void main() {
 
   group('chat request errors are typed', () {
     Future<Object?> failSend(MockClient client, {bool plain = false}) async {
-      SharedPreferences.setMockInitialValues({'openai_api_key': 'sk-test'});
+      SharedPreferences.setMockInitialValues({...aiConsentPrefs(), 'openai_api_key': 'sk-test'});
       final service = OpenAIService(httpClient: client);
       try {
         if (plain) {
@@ -429,7 +431,7 @@ void main() {
   });
 
   test('reads a migrated legacy key from secure storage', () async {
-    SharedPreferences.setMockInitialValues({'openai_api_key': 'sk-legacy'});
+    SharedPreferences.setMockInitialValues({...aiConsentPrefs(), 'openai_api_key': 'sk-legacy'});
     String? authHeader;
     final service = OpenAIService(
       httpClient: MockClient((request) async {

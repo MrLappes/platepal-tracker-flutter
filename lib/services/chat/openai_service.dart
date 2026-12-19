@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../utils/image_utils.dart'; // Adjust the import based on your project structure
+import '../ai/ai_consent_service.dart';
 import '../secure_key_store.dart';
 
 class OpenAIModel {
@@ -74,6 +75,10 @@ enum OpenAIFailure {
 
   /// 402: the managed PlatePal AI monthly free usage is used up.
   budget,
+
+  /// 403 `platepal_email_unverified`: the PlatePal account email is not
+  /// confirmed yet.
+  emailUnverified,
 }
 
 /// What the user should do about a failed chat request; persisted by [name].
@@ -84,6 +89,12 @@ enum ChatErrorKind {
   network,
   server,
   keyUnreadable,
+
+  /// The account email is not verified yet (managed PlatePal AI).
+  emailUnverified,
+
+  /// The user has not (or no longer) agreed to send data to the AI provider.
+  consentRequired,
   unknown,
 }
 
@@ -96,7 +107,14 @@ class OpenAIServiceException implements Exception {
 
   const OpenAIServiceException(this.failure, {this.statusCode, this.detail});
 
-  static OpenAIFailure failureForStatus(int statusCode) => switch (statusCode) {
+  /// Backend error code for an account whose email is not verified.
+  static const String emailUnverifiedCode = 'platepal_email_unverified';
+
+  static OpenAIFailure failureForStatus(
+    int statusCode, {
+    String? errorCode,
+  }) => switch (statusCode) {
+    403 when errorCode == emailUnverifiedCode => OpenAIFailure.emailUnverified,
     401 || 403 => OpenAIFailure.auth,
     402 => OpenAIFailure.budget,
     429 => OpenAIFailure.rateLimit,
@@ -351,11 +369,11 @@ class OpenAIService {
   static const Duration _modelListTimeout = Duration(seconds: 20);
 
   static const String _defaultBaseUrl = 'https://api.openai.com/v1';
+  /// Hosts that may use plain http; mirrors res/xml/network_security_config.xml.
   static const Set<String> _localHosts = {
     'localhost',
     '127.0.0.1',
     '10.0.2.2', // Android emulator's alias for the host machine
-    '::1',
   };
 
   /// Resolves the API base URL (appending `/v1` like all request paths expect)
@@ -394,6 +412,7 @@ class OpenAIService {
 
   /// Maps an error thrown by [sendMessage] or [sendChatRequest] to a [ChatErrorKind].
   static ChatErrorKind errorKindOf(Object error) {
+    if (error is AiConsentRequiredException) return ChatErrorKind.consentRequired;
     if (error is TimeoutException || error is http.ClientException) {
       return ChatErrorKind.network;
     }
@@ -402,6 +421,7 @@ class OpenAIService {
       OpenAIFailure.auth => ChatErrorKind.auth,
       OpenAIFailure.rateLimit => ChatErrorKind.rateLimit,
       OpenAIFailure.budget => ChatErrorKind.budget,
+      OpenAIFailure.emailUnverified => ChatErrorKind.emailUnverified,
       OpenAIFailure.network => ChatErrorKind.network,
       OpenAIFailure.server =>
         (error.statusCode ?? 500) >= 500
@@ -413,6 +433,25 @@ class OpenAIService {
 
   /// Kind of the latest failed chat request, even if a caller swallowed it.
   ChatErrorKind? lastErrorKind;
+
+  /// Header the managed backend sets on every chat completion response.
+  static const String requestIdHeader = 'x-platepal-request-id';
+
+  /// `X-PlatePal-Request-Id` of the latest managed chat response, or null for
+  /// own-key requests. Used to attach AI reports to the exact request.
+  String? lastRequestId;
+
+  /// Model of the latest completed chat response, if the provider named one.
+  String? lastModel;
+
+  void _captureResponseMeta(http.Response response, {String? model}) {
+    String? id;
+    for (final entry in response.headers.entries) {
+      if (entry.key.toLowerCase() == requestIdHeader) id = entry.value.trim();
+    }
+    lastRequestId = (id == null || id.isEmpty) ? null : id;
+    if (model != null && model.isNotEmpty) lastModel = model;
+  }
 
   final http.Client? _httpClient;
 
@@ -605,7 +644,20 @@ class OpenAIService {
 
   /// Returns the Bearer token and model for the active AI provider.
   Future<({String bearer, String model})> _authForChat() async {
-    if (await getIsManagedMode()) {
+    final managed = await getIsManagedMode();
+    // Defense in depth: no AI request leaves the device without consent for
+    // the mode in use, whatever UI path triggered it.
+    try {
+      await AiConsentService.requireConsent(
+        managed ? AiMode.managed : AiMode.byok,
+      );
+    } on AiConsentRequiredException {
+      lastErrorKind = ChatErrorKind.consentRequired;
+      rethrow;
+    }
+    lastRequestId = null;
+    lastModel = null;
+    if (managed) {
       return (
         bearer: await ensureManagedToken(),
         model: 'auto',
@@ -840,8 +892,10 @@ class OpenAIService {
           'OpenAI returned an empty response. Try increasing your token limits or check your request.',
         );
       }
+      _captureResponseMeta(response);
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
+        _captureResponseMeta(response, model: data['model']?.toString());
         final choices = data['choices'] as List<dynamic>?;
         if (choices != null && choices.isNotEmpty) {
           final texts = choices
@@ -874,11 +928,17 @@ class OpenAIService {
     String apiKey,
   ) {
     String? message;
+    String? errorCode;
     try {
-      message = jsonDecode(response.body)['error']?['message'] as String?;
+      final error = jsonDecode(response.body)['error'];
+      message = error?['message'] as String?;
+      errorCode = error?['code']?.toString();
     } catch (_) {}
     return OpenAIServiceException(
-      OpenAIServiceException.failureForStatus(response.statusCode),
+      OpenAIServiceException.failureForStatus(
+        response.statusCode,
+        errorCode: errorCode,
+      ),
       statusCode: response.statusCode,
       detail: message == null ? null : redactSecrets(message, apiKey),
     );
@@ -1062,9 +1122,12 @@ class OpenAIService {
           'OpenAI returned an empty response. Try increasing your token limits or check your request.',
         );
       }
+      _captureResponseMeta(response);
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        return ChatCompletionResponse.fromJson(data);
+        final completion = ChatCompletionResponse.fromJson(data);
+        _captureResponseMeta(response, model: completion.model);
+        return completion;
       } else {
         throw _httpFailure(response, cleanedApiKey);
       }

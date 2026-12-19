@@ -474,7 +474,18 @@ class _MacroSummaryState extends State<MacroSummary> {
                 Expanded(child: Text(title)),
               ],
             ),
-            content: Text(content),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(content),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.componentsCalendarMacroSummaryEstimatesNote,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),

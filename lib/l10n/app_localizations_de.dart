@@ -1374,7 +1374,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensPrivacyTitle => 'Datenschutzerklärung';
 
   @override
-  String get screensPrivacyEffectiveDate => 'Gültig ab: 2026-12-16';
+  String get screensPrivacyEffectiveDate => 'Gültig seit: 2026-12-19';
 
   @override
   String get screensPrivacyOverviewTitle => 'Auf einen Blick';
@@ -1395,7 +1395,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyAiBody =>
-      'Der KI-Chat hat zwei optionale Modi. Mit eigenem API-Schlüssel bleibt dieser im sicheren Plattformspeicher und wird nur an den von dir eingerichteten Anbieter gesendet; wir erhalten diese Anfragen nicht. Bei PlatePal AI meldest du dich mit einem PlatePal-Konto an und Anfragen laufen über unser verwaltetes Backend zu dessen KI-Anbieter; wir speichern deine Konto-E-Mail, monatliche Nutzungskosten und Anfrage-Metadaten, aber keine Chat-Inhalte. Der KI-Anbieter verarbeitet Nachrichteninhalte nach seiner eigenen Datenschutzerklärung.';
+      'KI ist optional und fragt vor der ersten Nutzung getrennt für jeden Modus nach deiner Einwilligung. Bei PlatePal AI gehen deine Nachrichten, angehängte Mahlzeitenfotos sowie Profil- und Mahlzeitenkontext, den die Antwort braucht, an den PlatePal-Server (bei Hostinger in Frankfurt, Deutschland gehostet) und von dort an OpenRouter und einen Modellanbieter wie Google, der sie auch außerhalb der EU verarbeiten kann. Wir bitten OpenRouter, nur Anbieter zu nutzen, die Eingaben nicht speichern und nicht zum Training verwenden (data_collection=deny); wir speichern deine Konto-E-Mail, monatliche Nutzungskosten und Anfrage-Metadaten, aber keine Chat-Inhalte. Mit eigenem API-Schlüssel bleibt der Schlüssel im sicheren Plattformspeicher und deine Daten gehen direkt von deinem Handy an den gewählten Anbieter, es gelten dessen Bedingungen; wir erhalten diese Anfragen nicht. KI-Antworten werden automatisch erzeugt und können falsch sein; sie sind keine medizinische Beratung. Du kannst eine Antwort in der App melden und deine Einwilligung jederzeit unter Rechtliches & Datenschutz widerrufen.';
 
   @override
   String get screensPrivacyAccountTitle =>
@@ -1438,7 +1438,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyBackupBody =>
-      'Die Android-Systemsicherung kann die Datenbank und Einstellungen der App, einschließlich zwischengespeicherter Gesundheits-Kalorienwerte und des Chatverlaufs, in dein Google-Konto kopieren oder auf ein anderes Gerät übertragen. Die Sicherungsregeln schließen Einstellungsdateien des sicheren Speichers aus; ein älterer API-Schlüssel kann bis zur Übertragung jedoch noch in anderen Einstellungen stehen. Über die Android-Sicherungseinstellungen kannst du das steuern.';
+      'Das Android-Cloud-Backup enthält weder die Datenbank der App noch die Einstellungen (dort liegen dein Chatverlauf und zwischengespeicherte Health-Kalorienwerte) oder Dateien; die Secure-Storage-Dateien mit API-Schlüssel und Sitzungstoken sind immer ausgeschlossen. Bei einem Handywechsel kann die Android-Geräteübertragung Datenbank und Einstellungen trotzdem auf das neue Gerät übertragen. Nutze den Export oder das Backup der App, um eine Kopie zu behalten.';
 
   @override
   String get screensPrivacyDeletionTitle => 'Daten löschen';
@@ -1452,7 +1452,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyChildrenBody =>
-      'PlatePal Tracker ist nicht für Kinder bestimmt. Die App prüft das Alter nicht; Eltern oder Erziehungsberechtigte sollten die Nutzung beaufsichtigen, besonders bevor externe Dienste aktiviert oder sensible Angaben geteilt werden.';
+      'Das lokale Ernährungstagebuch funktioniert für alle ohne Konto. Für ein Konto und PlatePal AI musst du 16 oder älter sein oder die Zustimmung deiner Eltern haben; die App fragt diese Bestätigung ab und prüft dein Alter nicht. Eltern und Erziehungsberechtigte können die Nutzung gern begleiten, besonders bevor externe Dienste aktiviert oder sensible Angaben geteilt werden.';
 
   @override
   String get screensPrivacyChangesTitle => 'Änderungen dieser Richtlinie';
@@ -4377,4 +4377,407 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsModelCheckUse => 'Verwenden';
+
+  @override
+  String get componentsAiLabel =>
+      'KI-generiert · kann ungenau sein · keine medizinische Beratung';
+
+  @override
+  String get componentsAiInfoTooltip => 'Infos zu KI-Antworten';
+
+  @override
+  String get componentsAiInputNotice =>
+      'KI kann sich irren. Keine medizinische Beratung.';
+
+  @override
+  String get componentsAiNoticeTitle => 'Über KI-Antworten';
+
+  @override
+  String get componentsAiNoticeEstimates =>
+      'PlatePal nutzt KI für Chat, Foto-Schätzungen und Tipps. Antworten werden automatisch erzeugt und können falsch oder unvollständig sein – prüfe wichtige Werte, besonders bei Allergien.';
+
+  @override
+  String get componentsAiNoticeNotMedical =>
+      'PlatePal ersetzt keine ärztliche oder ernährungsfachliche Beratung.';
+
+  @override
+  String get componentsAiNoticeReport =>
+      'Falsche oder unangemessene Antworten kannst du direkt in der App melden.';
+
+  @override
+  String get componentsAiNoticeClose => 'Verstanden';
+
+  @override
+  String get componentsAiMenuCopy => 'Text kopieren';
+
+  @override
+  String get componentsAiLockedTitle => 'KI ist ausgeschaltet';
+
+  @override
+  String get componentsAiLockedBody =>
+      'PlatePal AI braucht dein Okay, bevor etwas gesendet wird. Das Tracking deiner Mahlzeiten funktioniert auch ohne.';
+
+  @override
+  String get componentsAiLockedButton => 'Ansehen und zustimmen';
+
+  @override
+  String get componentsAiConsentTitle => 'Bevor du mit der KI chattest';
+
+  @override
+  String get componentsAiConsentIntroManaged =>
+      'PlatePal AI ist optional und gratis zum Ausprobieren. Damit sie antworten kann, müssen einige deiner Daten dein Handy verlassen. Kurz gesagt:';
+
+  @override
+  String get componentsAiConsentIntroByok =>
+      'Du nutzt deinen eigenen API-Schlüssel. Damit die KI antworten kann, gehen einige deiner Daten an deinen KI-Anbieter. Kurz gesagt:';
+
+  @override
+  String get componentsAiConsentSentTitle => 'Was gesendet wird';
+
+  @override
+  String get componentsAiConsentSentBody =>
+      'Deine Nachrichten, Mahlzeitenfotos, die du anhängst, sowie Profil- und Mahlzeitenkontext, den die Antwort braucht (z. B. deine Ziele oder letzte Mahlzeiten).';
+
+  @override
+  String get componentsAiConsentWhereTitle => 'Wohin es geht';
+
+  @override
+  String get componentsAiConsentWhereManaged =>
+      'Zum PlatePal-Server (gehostet in Deutschland bei Hostinger), dann über OpenRouter zu einem Modellanbieter wie Google. Dieser kann die Daten auch außerhalb der EU verarbeiten.';
+
+  @override
+  String get componentsAiConsentWhereByok =>
+      'Direkt von deinem Handy an den KI-Anbieter, den du mit deinem Schlüssel eingerichtet hast. Der PlatePal-Server ist nicht beteiligt.';
+
+  @override
+  String get componentsAiConsentTrainingTitle => 'Nicht fürs Training';
+
+  @override
+  String get componentsAiConsentTrainingManaged =>
+      'Wir nutzen nur Anbieter, die deine Eingaben nicht speichern und nicht zum Training verwenden (Datenerfassung: abgelehnt).';
+
+  @override
+  String get componentsAiConsentTrainingByok =>
+      'Es gelten die Bedingungen deines Anbieters. Prüfe, ob dein Tarif Training mit deinen Daten erlaubt.';
+
+  @override
+  String get componentsAiConsentPrivacyLink => 'Datenschutzerklärung lesen';
+
+  @override
+  String get componentsAiConsentAgeCheckbox =>
+      'Ich bin 16 oder älter, oder meine Eltern haben zugestimmt.';
+
+  @override
+  String get componentsAiConsentWithdrawNote =>
+      'Du kannst das jederzeit unter Rechtliches & Datenschutz widerrufen.';
+
+  @override
+  String get componentsAiConsentAccept => 'Zustimmen und weiter';
+
+  @override
+  String get componentsAiConsentLater => 'Jetzt nicht';
+
+  @override
+  String get componentsAiReportTooltip => 'Antwort melden';
+
+  @override
+  String get componentsAiReportTitle => 'Antwort melden';
+
+  @override
+  String get componentsAiReportIntro =>
+      'Danke, dass du PlatePal besser und sicherer machst. Was ist schiefgelaufen?';
+
+  @override
+  String get componentsAiReportCategoryNutrition => 'Falsche Nährwerte';
+
+  @override
+  String get componentsAiReportCategoryHarmful =>
+      'Schädlicher oder unsicherer Rat';
+
+  @override
+  String get componentsAiReportCategoryOffensive => 'Anstößiger Inhalt';
+
+  @override
+  String get componentsAiReportCategoryOther => 'Sonstiges';
+
+  @override
+  String get componentsAiReportCommentLabel => 'Erzähl uns mehr (optional)';
+
+  @override
+  String get componentsAiReportIncludeText => 'Text dieser Antwort mitsenden';
+
+  @override
+  String get componentsAiReportIncludeTextHint =>
+      'Standardmäßig aus. Wenn an, werden bis zu 2.000 Zeichen der Antwort gesendet, damit wir sehen, was schiefgelaufen ist.';
+
+  @override
+  String get componentsAiReportServerHint =>
+      'Geht an das PlatePal-Team. Fotos werden nicht mitgesendet.';
+
+  @override
+  String get componentsAiReportEmailHint =>
+      'Diese Meldung geht per E-Mail. Es wird nichts gesendet, bis du in deiner Mail-App auf Senden tippst.';
+
+  @override
+  String get componentsAiReportSend => 'Meldung senden';
+
+  @override
+  String get componentsAiReportWriteEmail => 'E-Mail schreiben';
+
+  @override
+  String get componentsAiReportSendByEmailInstead =>
+      'Stattdessen per E-Mail senden';
+
+  @override
+  String get componentsAiReportThanks =>
+      'Danke, Meldung gesendet. Das hilft wirklich!';
+
+  @override
+  String get componentsAiReportThanksEmail =>
+      'Danke! Dein E-Mail-Entwurf ist bereit zum Senden.';
+
+  @override
+  String get componentsAiReportRateLimited =>
+      'Du hast heute schon viele Meldungen gesendet. Versuch es morgen wieder.';
+
+  @override
+  String get componentsAiReportSignInAgain =>
+      'Melde dich bitte erneut in deinem PlatePal-Konto an oder sende die Meldung per E-Mail.';
+
+  @override
+  String get componentsAiReportFailed =>
+      'Die Meldung konnte nicht gesendet werden. Prüfe deine Verbindung oder sende sie per E-Mail.';
+
+  @override
+  String componentsAiReportNoMailApp(String email) {
+    return 'Keine E-Mail-App gefunden. Schreib an $email';
+  }
+
+  @override
+  String get componentsAiReportEmailSubject => 'PlatePal-KI-Meldung';
+
+  @override
+  String get componentsAiReportEmailTextLabel => 'Text der Antwort';
+
+  @override
+  String get componentsChatMessageBubbleErrorEmailUnverified =>
+      'Bestätige zuerst deine E-Mail-Adresse. Öffne dein Konto, um den Code einzugeben.';
+
+  @override
+  String get componentsChatMessageBubbleErrorConsentRequired =>
+      'Die KI braucht zuerst dein Okay. Öffne den Chat, um es zu prüfen.';
+
+  @override
+  String get componentsChatMessageBubbleOpenAccount => 'Konto öffnen';
+
+  @override
+  String get screensAccountVerified => 'E-Mail bestätigt';
+
+  @override
+  String get screensAccountUnverifiedTitle => 'Bestätige deine E-Mail';
+
+  @override
+  String get screensAccountUnverifiedBody =>
+      'Wir haben dir einen Code und einen Link geschickt. PlatePal AI funktioniert, sobald deine E-Mail bestätigt ist.';
+
+  @override
+  String get screensAccountVerifyResend => 'E-Mail erneut senden';
+
+  @override
+  String get screensAccountVerifyEnterCode => 'Code eingeben';
+
+  @override
+  String get screensAccountVerifyCodeHelp =>
+      'Gib den 6-stelligen Code aus der E-Mail ein.';
+
+  @override
+  String get screensAccountVerifyCodeLabel => '6-stelliger Code';
+
+  @override
+  String get screensAccountVerifyConfirm => 'Bestätigen';
+
+  @override
+  String get screensAccountVerifyCodeInvalid =>
+      'Der Code hat nicht funktioniert. Prüfe ihn und versuch es nochmal.';
+
+  @override
+  String get screensAccountVerifyResent =>
+      'E-Mail gesendet. Schau in dein Postfach.';
+
+  @override
+  String get screensAccountVerifyThrottled =>
+      'Für heute zu viele E-Mails. Versuch es morgen nochmal.';
+
+  @override
+  String get screensAccountVerifyResendFailed =>
+      'E-Mail konnte nicht gesendet werden. Versuch es gleich nochmal.';
+
+  @override
+  String get screensAccountVerifyDone => 'E-Mail bestätigt. Alles bereit!';
+
+  @override
+  String get screensAccountTermsCheckbox =>
+      'Ich akzeptiere die Nutzungsbedingungen';
+
+  @override
+  String get screensAccountReadTerms => 'Bedingungen lesen';
+
+  @override
+  String get screensAccountAgeCheckbox =>
+      'Ich bin 16 oder älter, oder meine Eltern haben zugestimmt.';
+
+  @override
+  String get screensAccountConsentRequired =>
+      'Bitte setze beide Haken, um ein Konto zu erstellen.';
+
+  @override
+  String get screensAccountExport => 'Meine Kontodaten exportieren';
+
+  @override
+  String get screensAccountExportSubtitle =>
+      'Alles, was wir über dich speichern, als JSON-Datei';
+
+  @override
+  String get screensAccountExportSubject => 'PlatePal-Kontodaten';
+
+  @override
+  String get screensAccountExportFailed =>
+      'Kontodaten konnten nicht exportiert werden. Versuch es später nochmal.';
+
+  @override
+  String get screensAccountDeleteWeb => 'Konto im Web löschen';
+
+  @override
+  String get screensAccountDeleteWebSubtitle =>
+      'Kein Login möglich? Löschung per E-Mail-Link anfordern.';
+
+  @override
+  String get screensLegalTitle => 'Rechtliches & Datenschutz';
+
+  @override
+  String get screensLegalMenuSubtitle =>
+      'Impressum, Datenschutz, Bedingungen, KI-Hinweis';
+
+  @override
+  String get screensLegalDisclaimerTitle =>
+      'Schätzungen, keine medizinische Beratung';
+
+  @override
+  String get screensLegalDisclaimerBody =>
+      'PlatePal liefert Schätzungen für Kalorien und Nährstoffe. Das ersetzt keine medizinische oder Ernährungsberatung. Bei Krankheiten oder großen Ernährungsumstellungen frag Fachleute.';
+
+  @override
+  String get screensLegalPrivacy => 'Datenschutzerklärung';
+
+  @override
+  String get screensLegalPrivacySubtitle =>
+      'Die vollständige Erklärung auf unserer Website';
+
+  @override
+  String get screensLegalPrivacyInApp => 'Datenschutz im Überblick';
+
+  @override
+  String get screensLegalTerms => 'Nutzungsbedingungen';
+
+  @override
+  String get screensLegalAiNotice => 'KI-Hinweis';
+
+  @override
+  String get screensLegalAiNoticeSubtitle => 'Was die KI kann und was nicht';
+
+  @override
+  String get screensLegalLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get screensLegalImpressum => 'Impressum';
+
+  @override
+  String get screensLegalImpressumProvider =>
+      'Anbieter dieser App (Privatperson):';
+
+  @override
+  String get screensLegalConsentTitle => 'Einwilligung für KI-Daten';
+
+  @override
+  String get screensLegalConsentNone =>
+      'Du hast der Datenweitergabe an die KI nicht zugestimmt. KI-Funktionen bleiben aus.';
+
+  @override
+  String screensLegalConsentGiven(String mode, String date) {
+    return '$mode: zugestimmt am $date';
+  }
+
+  @override
+  String get screensLegalConsentModeManaged => 'PlatePal AI';
+
+  @override
+  String get screensLegalConsentModeOwnKey => 'Eigener API-Schlüssel';
+
+  @override
+  String get screensLegalConsentWithdraw => 'Einwilligung widerrufen';
+
+  @override
+  String get screensLegalConsentWithdrawn =>
+      'Einwilligung widerrufen. KI ist ausgeschaltet.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentTitle =>
+      'Zustimmung zum Öffnen von Rezept-Links';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentGranted =>
+      'Die Zustimmung ist erteilt. Du kannst sie zurücksetzen, um erneut gefragt zu werden.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentNotGranted =>
+      'Die Zustimmung fehlt noch. Du wirst gefragt, sobald ein Rezept-Link geöffnet wird.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentReset =>
+      'Zustimmung zurücksetzen';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetTitle =>
+      'Zustimmung zurücksetzen?';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetBody =>
+      'Die App fragt beim nächsten Öffnen eines Rezept-Links erneut nach deiner Zustimmung.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetConfirm =>
+      'Zurücksetzen';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetDone =>
+      'Die Zustimmung wurde zurückgesetzt.';
+
+  @override
+  String get screensSettingsImportUrlPerServing => 'Pro Portion';
+
+  @override
+  String get screensSettingsImportUrlWholeRecipe => 'Ganzes Rezept';
+
+  @override
+  String screensSettingsImportUrlImported(String name) {
+    return '„$name“ importiert';
+  }
+
+  @override
+  String get componentsAiNoticeData =>
+      'Bei PlatePal AI gehen deine Nachrichten, Fotos und ausgewählten Profilangaben über unseren Server an OpenRouter und einen Modellanbieter. Sie werden nicht zum Training verwendet.';
+
+  @override
+  String get screensLegalImpressumWeb => 'Impressum im Web';
+
+  @override
+  String get screensLegalAiNoticeWeb => 'KI-Hinweis im Web';
+
+  @override
+  String get componentsAiConsentEstimates =>
+      'Schätzungen, keine medizinische Beratung: PlatePal liefert Schätzwerte und ersetzt keine Ärztin, keinen Arzt und keine Ernährungsberatung.';
+
+  @override
+  String get componentsCalendarMacroSummaryEstimatesNote =>
+      'Die Werte sind Schätzungen, keine medizinische Beratung.';
 }
