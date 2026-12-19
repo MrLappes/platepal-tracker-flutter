@@ -11,6 +11,13 @@ class ChatMessage {
   final String? imageUrl;
   final Map<String, dynamic>? metadata;
 
+  /// `X-PlatePal-Request-Id` of the managed AI response that produced this
+  /// message; null for user messages, own-key replies and older history.
+  final String? requestId;
+
+  /// Model that produced this reply, when the provider reported one.
+  final String? model;
+
   const ChatMessage({
     required this.id,
     required this.content,
@@ -19,6 +26,8 @@ class ChatMessage {
     this.status = MessageStatus.sent,
     this.imageUrl,
     this.metadata,
+    this.requestId,
+    this.model,
   });
 
   ChatMessage copyWith({
@@ -29,6 +38,8 @@ class ChatMessage {
     MessageStatus? status,
     String? imageUrl,
     Map<String, dynamic>? metadata,
+    String? requestId,
+    String? model,
   }) {
     return ChatMessage(
       id: id ?? this.id,
@@ -38,6 +49,8 @@ class ChatMessage {
       status: status ?? this.status,
       imageUrl: imageUrl ?? this.imageUrl,
       metadata: metadata ?? this.metadata,
+      requestId: requestId ?? this.requestId,
+      model: model ?? this.model,
     );
   }
 
@@ -50,6 +63,8 @@ class ChatMessage {
       'status': status.name,
       'imageUrl': imageUrl,
       'metadata': metadata,
+      if (requestId != null) 'requestId': requestId,
+      if (model != null) 'model': model,
     };
   }
 
@@ -68,6 +83,8 @@ class ChatMessage {
       ),
       imageUrl: json['imageUrl'] as String?,
       metadata: json['metadata'] as Map<String, dynamic>?,
+      requestId: json['requestId'] as String?,
+      model: json['model'] as String?,
     );
   }
 

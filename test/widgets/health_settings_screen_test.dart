@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/screens/settings/health_settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 void main() {
   testWidgets('health settings waits for availability before showing status', (
@@ -12,7 +13,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const HealthSettingsScreen(),
       ),
@@ -35,7 +36,7 @@ void main() {
       });
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const HealthSettingsScreen(),
         ),

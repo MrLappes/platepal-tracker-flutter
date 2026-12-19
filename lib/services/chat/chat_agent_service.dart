@@ -409,9 +409,7 @@ class ChatAgentService {
         debugPrint(
           '🔍 Step 3: Running autonomous verification (post-execution)...',
         );
-        thinkingSteps.add(
-          '🔍 ${l10n.servicesChatAgentVerify}',
-        );
+        thinkingSteps.add('🔍 ${l10n.servicesChatAgentVerify}');
         _onThinkingStep?.call(
           '🔍 ${l10n.servicesChatAgentVerify}',
           l10n.servicesChatAgentVerifyDetail,
@@ -641,7 +639,7 @@ class ChatAgentService {
       }
 
       // Step 6: Return final response
-      return _buildFinalResponse(
+      return await _buildFinalResponse(
         stepResults,
         thinkingSteps,
         startTime,
@@ -1131,10 +1129,7 @@ class ChatAgentService {
           debugPrint('🍽️ Step 5: Processing dishes from AI response...');
           final dishStepText = '🍽️ ${l10n.servicesChatAgentDish}';
           thinkingSteps.add(dishStepText);
-          _onThinkingStep?.call(
-            dishStepText,
-            l10n.servicesChatAgentDishDetail,
-          );
+          _onThinkingStep?.call(dishStepText, l10n.servicesChatAgentDishDetail);
 
           final dishInput = currentInput.copyWith(
             metadata: <String, dynamic>{
@@ -1235,9 +1230,7 @@ class ChatAgentService {
     AppLocalizations l10n,
   ) {
     debugPrint('❌ Step "$stepName" failed: ${failedResult.error?.message}');
-    thinkingSteps.add(
-      '⚠️ ${l10n.servicesChatAgentFailedStep(stepName)}',
-    );
+    thinkingSteps.add('⚠️ ${l10n.servicesChatAgentFailedStep(stepName)}');
 
     return ChatResponse(
       replyText:
@@ -1307,6 +1300,7 @@ class ChatAgentService {
     updatedAt: dish.updatedAt,
     isFavorite: dish.isFavorite,
     category: dish.mealType?.name,
+    servings: dish.servings,
   );
 
   /// Determines if deep search verification should run based on contextual features
@@ -1730,12 +1724,12 @@ class ChatAgentService {
   // Future<PhaseResult> _executePhaseWithCheckpoint({
 
   /// Build final response from step results
-  ChatResponse _buildFinalResponse(
+  Future<ChatResponse> _buildFinalResponse(
     List<ChatStepResult> stepResults,
     List<String> thinkingSteps,
     DateTime startTime,
     BotConfiguration botConfig,
-  ) {
+  ) async {
     // Find the response generation result
     final responseResult =
         stepResults
@@ -1778,6 +1772,11 @@ class ChatAgentService {
     }
 
     final duration = DateTime.now().difference(startTime);
+
+    final importedRecipeDetected = _didUseRecipeImportTool(stepResults);
+    if (importedRecipeDetected && extractedDishes.isNotEmpty) {
+      await _persistImportedDishes(extractedDishes);
+    }
 
     // Collect emergency override information for transparency
     final emergencyOverrides = <String>[];
@@ -1847,6 +1846,88 @@ class ChatAgentService {
     );
   }
 
+  bool _didUseRecipeImportTool(List<ChatStepResult> stepResults) {
+    final responseResult =
+        stepResults
+            .where((r) => r.stepName == 'response_generation')
+            .lastOrNull;
+    final toolCallDetails = responseResult?.data?['toolCallDetails'] as List?;
+    if (toolCallDetails == null) return false;
+
+    return toolCallDetails.any((toolCall) {
+      if (toolCall is! Map<String, dynamic>) return false;
+      return toolCall['tool'] == 'import_recipe_from_url';
+    });
+  }
+
+  Future<void> _persistImportedDishes(List<dynamic> dishes) async {
+    for (final dish in dishes) {
+      try {
+        if (dish is ProcessedDish) {
+          final storageDish = _toStorageDish(dish);
+          await _dishService.saveDish(storageDish);
+          debugPrint(
+            '🍽️ ChatAgentService: Saved imported dish to database: ${storageDish.name}',
+          );
+        } else if (dish is Dish) {
+          await _dishService.saveDish(dish);
+          debugPrint(
+            '🍽️ ChatAgentService: Saved imported dish to database: ${dish.name}',
+          );
+        }
+      } catch (e) {
+        debugPrint('⚠️ ChatAgentService: Failed to save imported dish: $e');
+      }
+    }
+  }
+
+  Dish _toStorageDish(ProcessedDish dish) {
+    return Dish(
+      id: dish.id,
+      name: dish.name,
+      description: dish.description,
+      imageUrl: dish.imageUrl,
+      ingredients:
+          dish.ingredients
+              .map(
+                (ingredient) => Ingredient(
+                  id: ingredient.id,
+                  name: ingredient.name,
+                  amount: ingredient.amount,
+                  unit: ingredient.unit,
+                  nutrition:
+                      ingredient.nutrition == null
+                          ? null
+                          : NutritionInfo(
+                            calories: ingredient.nutrition!.calories,
+                            protein: ingredient.nutrition!.protein,
+                            carbs: ingredient.nutrition!.carbs,
+                            fat: ingredient.nutrition!.fat,
+                            fiber: ingredient.nutrition!.fiber,
+                            sugar: ingredient.nutrition!.sugar,
+                            sodium: ingredient.nutrition!.sodium,
+                          ),
+                  barcode: ingredient.barcode,
+                ),
+              )
+              .toList(),
+      nutrition: NutritionInfo(
+        calories: dish.totalNutrition.calories,
+        protein: dish.totalNutrition.protein,
+        carbs: dish.totalNutrition.carbs,
+        fat: dish.totalNutrition.fat,
+        fiber: dish.totalNutrition.fiber,
+        sugar: dish.totalNutrition.sugar,
+        sodium: dish.totalNutrition.sodium,
+      ),
+      createdAt: dish.createdAt,
+      updatedAt: dish.updatedAt,
+      isFavorite: dish.isFavorite,
+      category: dish.mealType?.toJsonValue(),
+      servings: dish.servings,
+    );
+  }
+
   /// Build error response
   ChatResponse _buildErrorResponse(
     Exception error,
@@ -1860,9 +1941,10 @@ class ChatAgentService {
     final duration = DateTime.now().difference(startTime);
 
     return ChatResponse(
-      replyText: lookupAppLocalizations(
-        Locale(languageCode),
-      ).servicesChatAgentFallbackGeneric,
+      replyText:
+          lookupAppLocalizations(
+            Locale(languageCode),
+          ).servicesChatAgentFallbackGeneric,
       dishes: [],
       metadata: {
         'processingTime': duration.inMilliseconds,

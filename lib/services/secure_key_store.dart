@@ -10,8 +10,11 @@ class SecureKeyStore {
   /// Same name for the legacy SharedPreferences entry and the secure entry.
   static const String apiKeyName = 'openai_api_key';
 
-  /// Anonymous device token for the managed PlatePal AI backend.
-  static const String managedTokenName = 'platepal_ai_token';
+  /// Session token for a signed-in PlatePal account (managed AI + cloud dishes).
+  static const String accountTokenName = 'platepal_account_token';
+
+  /// Retired anonymous token key from app versions before account login.
+  static const String legacyManagedTokenName = 'platepal_ai_token';
 
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
@@ -69,33 +72,35 @@ class SecureKeyStore {
     await prefs.remove(apiKeyName);
   }
 
-  /// Reads the anonymous token for the managed PlatePal AI backend.
-  static Future<String?> readManagedToken() async {
+  /// Reads the signed-in PlatePal account session token.
+  static Future<String?> readAccountToken() async {
     try {
-      return await _storage.read(key: managedTokenName);
+      return await _storage.read(key: accountTokenName);
     } catch (e) {
       debugPrint(
         'SecureKeyStore: secure storage unavailable (${e.runtimeType})',
       );
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(managedTokenName);
+      return prefs.getString(accountTokenName);
     }
   }
 
-  static Future<void> writeManagedToken(String token) async {
+  static Future<void> writeAccountToken(String token) async {
     try {
-      await _storage.write(key: managedTokenName, value: token);
+      await _storage.write(key: accountTokenName, value: token);
     } catch (_) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(managedTokenName, token);
+      await prefs.setString(accountTokenName, token);
     }
   }
 
-  static Future<void> deleteManagedToken() async {
+  static Future<void> deleteAccountToken() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(managedTokenName);
+    await prefs.remove(accountTokenName);
+    await prefs.remove(legacyManagedTokenName);
     try {
-      await _storage.delete(key: managedTokenName);
+      await _storage.delete(key: accountTokenName);
+      await _storage.delete(key: legacyManagedTokenName);
     } catch (_) {}
   }
 

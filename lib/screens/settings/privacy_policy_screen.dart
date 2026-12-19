@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../utils/legal_links.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -21,6 +23,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
         localizations.screensPrivacyStorageBody,
       ),
       (localizations.screensPrivacyAiTitle, localizations.screensPrivacyAiBody),
+      (
+        localizations.screensPrivacyAccountTitle,
+        localizations.screensPrivacyAccountBody,
+      ),
       (
         localizations.screensPrivacyFoodFactsTitle,
         localizations.screensPrivacyFoodFactsBody,
@@ -102,9 +108,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             ],
             OutlinedButton.icon(
               onPressed: () async {
-                final url = Uri.parse(
-                  'https://github.com/MrLappes/platepal-tracker-flutter/blob/main/PRIVACY.md',
-                );
+                final url = Uri.parse(LegalLinks.privacyPolicyUrl);
                 try {
                   if (await launchUrl(
                     url,

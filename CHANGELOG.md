@@ -2,6 +2,42 @@
 
 Notable changes to PlatePal Tracker are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+## [1.18.0] - 2026-12-19
+
+### Security
+
+- Backend: aborted or broken AI streams are settled instead of cancelled; usage ledger survives account deletion; email verification (code and link) required for AI chat; server-side guard prompt, field allowlist, tool/image/size limits and OpenRouter `data_collection=deny`; trusted-proxy aware client IPs; global spend caps, token buckets and in-flight limits; session lifetimes; scrypt password hashing; persisted login/reset/verification throttles; no wildcard CORS and stricter response headers; storage key via env or systemd credential with row-bound `enc:v2`; log hygiene; request ids; AI report endpoint; account export and web deletion request; retention job; hardened systemd unit, Caddyfile, `deploy.sh` and `backup.sh`.
+
+### Added
+
+- Optional PlatePal accounts with email/password login, used for managed PlatePal AI and optional online dishes/future paid usage.
+- PlatePal AI now requires a signed-in account; free monthly usage is tracked per account. BYOK still works with or without an account and the key is never sent to our backend.
+- Optional online-dishes sync is all-or-nothing: one account-wide toggle mirrors every local dish online or keeps everything local. Turning it off removes your online dishes and shares; dishes shared with you can still be saved as local copies. Individual dishes can be shared with another PlatePal account by email.
+- Account and online-dishes screens with login/logout, plan and usage display, the sync-all switch and email sharing.
+- Offline-first cloud uploads: the app keeps working locally offline, uploads on Wi-Fi/ethernet by default, and only uses mobile data after the user enables "Sync over mobile data". Pending sync/removal runs when a permitted connection returns.
+- Account management: change password (rotates other sessions), forgot-password flow with an emailed reset code when SMTP is configured, and in-app account deletion (requires password; removes the account, online dishes, shares and AI usage history while keeping local data).
+- Server-side encrypted storage: cloud dish payloads are encrypted at rest with AES-256-GCM using a key from `PLATEPAL_TRACKER_STORAGE_KEY` or a generated `data/storage.key` (0600); existing plaintext dish rows are migrated on startup.
+- AI settings model check: compares the configured model with the models offered by the API and suggests a newer or cheaper sibling, or warns when the model was retired.
+- Optional recipe import from a public URL in chat: detects schema.org recipe data, estimates nutrition with the configured AI, and saves the result as a dish; the first URL import asks for explicit consent.
+- Migrated UI imports to the standalone `material_ui` / `cupertino_ui` packages and upgraded Flutter plugins for Flutter 3.50.
+- AI data consent: a friendly sheet explains what is sent, where it goes and that it is not used for training before the first AI request in each mode (PlatePal AI or own key). AI stays locked until you agree, consent can be withdrawn under Legal & privacy, and the AI client refuses to send anything without a valid consent.
+- AI transparency: every AI answer carries an "AI-generated, may be inaccurate, not medical advice" label with an info sheet, and the chat input has a one-line notice.
+- Report an AI answer from the flag icon or the long-press menu (wrong nutrition values, harmful advice, offensive, other). PlatePal AI reports go to the server with the request id; own-key reports open a prefilled email.
+- Email verification for PlatePal accounts: verified state, resend email, 6-digit code entry and a friendly prompt when the chat needs a verified email. Registration asks to accept the terms and confirm age 16+ or parental consent.
+- Export your account data and a link to delete your account on the web.
+- Legal & privacy screen with Impressum, privacy policy, terms of use, AI notice, open-source licenses and AI consent management.
+- Database migration tests for every released schema version.
+
+### Changed
+
+- Backend schema migrates in place: accounts, sessions, cloud dishes, email shares and password resets are added; anonymous device registration is retired; failed sign-ins are rate-limited per IP.
+- README, in-app privacy policy and PRIVACY.md now describe accounts, managed AI and optional online-dish sync.
+- Android: explicit INTERNET permission, cleartext traffic disabled, merged `queries` blocks, and cloud backup no longer includes the database, preferences or files (device transfer still does).
+- The privacy screen links to the full policy on plate-pal.de; PRIVACY.md backup section updated.
+- Chat agent settings and recipe URL import strings are now localized.
+
 ## [1.17.0] - 2026-12-16
 
 ### Added

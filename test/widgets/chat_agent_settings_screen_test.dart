@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/providers/chat_provider.dart';
@@ -6,6 +6,7 @@ import 'package:platepal_tracker/screens/settings/chat_agent_settings_screen.dar
 import 'package:platepal_tracker/services/storage/storage_service_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _FailingStorage extends StorageServiceProvider {
   @override
@@ -27,7 +28,7 @@ void main() {
           ChangeNotifierProvider<StorageServiceProvider>.value(value: storage),
         ],
         child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ChatAgentSettingsScreen(),
         ),

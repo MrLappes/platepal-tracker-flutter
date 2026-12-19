@@ -18,7 +18,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.platepal.platepaltracker"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     // NDK r28+ produces 16 KB-aligned native libraries (Android 15 requirement).
     ndkVersion = "28.2.13676358"
 

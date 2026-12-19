@@ -1,0 +1,133 @@
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from base import FakeMailer, ServerTestCase
+
+NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+
+
+def iso(dt):
+    return dt.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+class RetentionTests(ServerTestCase):
+    def setUp(self):
+        super().setUp()
+        self.app.clock = lambda: NOW
+        self.app.mailer = FakeMailer()
+
+    def db(self):
+        return sqlite3.connect(self.app.db_path)
+
+    def count(self, table):
+        with self.db() as conn:
+            return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+    def test_ledger_13_months_reports_6_months(self):
+        with self.db() as conn:
+            for month in ("2025-10", "2025-11", "2026-12"):
+                conn.execute("INSERT INTO usage_ledger VALUES (?,?,?,?)", ("k" + month, month, 1.0, "x"))
+            conn.commit()
+        token = self.register_account("rep@example.com")
+        self.req("POST", "/v1/ai/report", {"category": "other"}, token=token)
+        self.req("POST", "/v1/ai/report", {"category": "other"}, token=token)
+        with self.db() as conn:
+            conn.execute("UPDATE ai_reports SET created_at=? WHERE rowid=1", (iso(NOW - timedelta(days=190)),))
+            conn.commit()
+        counts = self.app.run_retention()
+        self.assertEqual(counts["ledger"], 1)  # only 2025-10 is older than 13 months
+        self.assertEqual(counts["reports"], 1)
+        self.assertEqual(self.count("usage_ledger"), 2)
+        self.assertEqual(self.count("ai_reports"), 1)
+
+    def test_tokens_throttles_and_registration_log(self):
+        self.register_account("tok@example.com")
+        with self.db() as conn:
+            conn.execute("UPDATE email_tokens SET expires_at=?", (iso(NOW - timedelta(minutes=1)),))
+            conn.execute("INSERT INTO throttle_events(scope,key,ts) VALUES ('x','y',?)",
+                         ((NOW - timedelta(days=3)).timestamp(),))
+            conn.execute("UPDATE registration_log SET ts=?", (iso(NOW - timedelta(days=9)),))
+            conn.commit()
+        counts = self.app.run_retention()
+        self.assertGreaterEqual(counts["email_tokens"], 1)
+        self.assertEqual(self.count("email_tokens"), 0)
+        self.assertEqual(counts["throttle_events"], 1)
+        self.assertEqual(counts["registration_log"], 1)
+
+    def test_fresh_data_is_kept(self):
+        self.register_account("keep@example.com")
+        self.app.run_retention()
+        self.assertEqual(self.count("users"), 1)
+
+    def test_inactive_account_gets_notice_then_deletion(self):
+        token = self.register_account("sleepy@example.com")
+        old = NOW - timedelta(days=705)
+        with self.db() as conn:
+            conn.execute("UPDATE users SET last_active_at=?", (iso(old),))
+            conn.commit()
+        counts = self.app.run_retention()
+        self.assertEqual(counts["inactive_notified"], 1)
+        self.assertEqual(counts["inactive_deleted"], 0)
+        self.assertEqual(self.app.mailer.mails[-1][0], "sleepy@example.com")
+        with self.db() as conn:
+            self.assertIsNotNone(conn.execute("SELECT inactivity_notice_at FROM users").fetchone()[0])
+        self.assertEqual(self.app.run_retention()["inactive_notified"], 0)  # only once
+        # 24 months inactive but notice younger than 30 days: not deleted yet
+        with self.db() as conn:
+            conn.execute("UPDATE users SET last_active_at=?, inactivity_notice_at=?",
+                         (iso(NOW - timedelta(days=731)), iso(NOW - timedelta(days=5))))
+            conn.commit()
+        self.assertEqual(self.app.run_retention()["inactive_deleted"], 0)
+        with self.db() as conn:
+            conn.execute("UPDATE users SET inactivity_notice_at=?", (iso(NOW - timedelta(days=31)),))
+            conn.commit()
+        self.assertEqual(self.app.run_retention()["inactive_deleted"], 1)
+        self.assertEqual(self.count("users"), 0)
+
+    def test_activity_after_notice_clears_it(self):
+        token = self.register_account("back@example.com")
+        with self.db() as conn:
+            conn.execute("UPDATE users SET last_active_at=?, inactivity_notice_at=?",
+                         (iso(NOW - timedelta(days=710)), iso(NOW - timedelta(days=2))))
+            conn.commit()
+        # a sign-in is activity
+        self.app.login_failure_limit = 100
+        status, _ = self.req("POST", "/v1/auth/login", {"email": "back@example.com", "password": "password123"})
+        self.assertEqual(status, 200)
+        # session touch updates last_active_at
+        token = self.req("POST", "/v1/auth/login", {"email": "back@example.com", "password": "password123"})[1]["token"]
+        self.req("GET", "/v1/auth/me", token=token)
+        with self.db() as conn:
+            active, notice = conn.execute("SELECT last_active_at, inactivity_notice_at FROM users").fetchone()
+        self.assertEqual(active, iso(NOW))
+        self.assertIsNone(notice)
+
+    def test_without_mailer_deleted_after_24_months_directly(self):
+        self.app.mailer = FakeMailer()
+        self.app.mailer.configured = False
+        self.register_account("nomail@example.com")
+        with self.db() as conn:
+            conn.execute("UPDATE users SET last_active_at=?", (iso(NOW - timedelta(days=731)),))
+            conn.commit()
+        counts = self.app.run_retention()
+        self.assertEqual((counts["inactive_notified"], counts["inactive_deleted"]), (0, 1))
+        self.assertEqual(self.count("usage_ledger"), 0)
+
+    def test_deleted_inactive_account_keeps_pseudonymous_ledger(self):
+        token = self.register_account("ledger@example.com")
+        self.req("POST", "/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]}, token=token)
+        self.app.mailer.configured = False
+        with self.db() as conn:
+            conn.execute("UPDATE users SET last_active_at=?", (iso(NOW - timedelta(days=800)),))
+            conn.commit()
+        self.app.run_retention()
+        self.assertEqual(self.count("usage_ledger"), 1)
+
+    def test_month_offset_helper(self):
+        self.assertEqual(self.app._month_offset(NOW, 13), "2025-11")
+        self.assertEqual(self.app._month_offset(datetime(2026, 1, 5, tzinfo=timezone.utc), 13), "2024-12")
+
+
+if __name__ == "__main__":
+    unittest.main()

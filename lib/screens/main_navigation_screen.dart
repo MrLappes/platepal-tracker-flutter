@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../components/ui/custom_tab_bar.dart';
 import 'meals_screen.dart';
 import 'calendar_screen.dart';

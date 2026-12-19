@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import '../components/ai/ai_consent_sheet.dart';
 import '../providers/chat_provider.dart';
+import '../services/ai/ai_consent_service.dart';
 import '../components/chat/message_bubble.dart';
 import '../components/chat/chat_input.dart';
 import '../components/chat/chat_welcome.dart';
@@ -143,9 +145,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ),
         body: Consumer<ChatProvider>(
           builder: (context, chatProvider, _) {
-            return !chatProvider.isApiKeyConfigured
-                ? _buildNoApiKeyState(context)
-                : _buildChatBody(context, chatProvider);
+            if (!chatProvider.isApiKeyConfigured) {
+              return _buildNoApiKeyState(context);
+            }
+            if (chatProvider.isAiLocked) return _buildAiLockedState(chatProvider);
+            return _buildChatBody(context, chatProvider);
           },
         ),
       ),
@@ -207,6 +211,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAiLockedState(ChatProvider chatProvider) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: AiLockedCard(
+          onReview: () async {
+            await showAiConsentSheet(context, mode: chatProvider.aiMode);
+            if (!mounted) return;
+            await chatProvider.refreshApiKeyConfiguration();
+          },
+        ),
       ),
     );
   }
@@ -280,20 +299,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       _isActivatingManagedAi
                           ? null
                           : () async {
+                            // PlatePal AI needs the user's OK first.
+                            if (!await AiConsentService.hasConsent(
+                              AiMode.managed,
+                            )) {
+                              if (!context.mounted) return;
+                              final accepted = await showAiConsentSheet(
+                                context,
+                                mode: AiMode.managed,
+                              );
+                              if (!accepted || !mounted) return;
+                            }
                             setState(() => _isActivatingManagedAi = true);
                             final error =
                                 await _chatProvider.activateManagedAi();
                             if (!mounted) return;
                             setState(() => _isActivatingManagedAi = false);
                             if (error != null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    localizations
-                                        .screensChatManagedAiActivateFailed,
-                                  ),
-                                ),
-                              );
+                              if (!context.mounted) return;
+                              await context.push('/settings/account');
+                              if (!mounted) return;
+                              await _chatProvider.refreshApiKeyConfiguration();
+                              return;
                             }
                           },
                   icon:

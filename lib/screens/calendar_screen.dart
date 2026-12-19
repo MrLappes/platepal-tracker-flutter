@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -9,7 +9,11 @@ import '../services/storage/dish_service.dart';
 import '../services/health_service.dart';
 import '../repositories/user_profile_repository.dart';
 import '../services/user_session_service.dart';
+import '../services/ai/ai_consent_service.dart';
 import '../services/chat/openai_service.dart';
+import '../components/ai/ai_consent_sheet.dart';
+import '../components/ai/ai_notice.dart';
+import '../components/ai/report_ai_sheet.dart';
 import '../components/calendar/calendar_day_detail.dart';
 import '../components/calendar/macro_summary.dart';
 import '../components/modals/dish_log_modal.dart';
@@ -468,6 +472,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
     try {
       final isConfigured = await _openAIService.isConfigured();
       if (!mounted) return;
+      if (isConfigured) {
+        final mode =
+            await _openAIService.getIsManagedMode()
+                ? AiMode.managed
+                : AiMode.byok;
+        final hasConsent = await AiConsentService.hasConsent(mode);
+        if (!mounted) return;
+        if (!hasConsent) {
+          final accepted = await showAiConsentSheet(context, mode: mode);
+          if (!accepted || !mounted) return;
+        }
+      }
       if (!isConfigured) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -531,10 +547,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
           '\n\nPlease provide a brief, actionable nutrition tip or recommendation to help me reach my goals. Keep it under 100 words.';
       final response = await _openAIService.sendMessage(contextMessage);
 
-      if (mounted) _showAiTipDialog(response);
+      if (mounted) {
+        _showAiTipDialog(
+          response,
+          requestId: _openAIService.lastRequestId,
+          model: _openAIService.lastModel,
+        );
+      }
     } catch (error) {
       debugPrint('Error getting AI tip: ${error.runtimeType}');
-      if (mounted) {
+      if (mounted &&
+          error is OpenAIServiceException &&
+          error.failure == OpenAIFailure.emailUnverified) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.componentsChatMessageBubbleErrorEmailUnverified,
+            ),
+            action: SnackBarAction(
+              label: l10n.componentsChatMessageBubbleOpenAccount,
+              onPressed: () => context.push('/settings/account'),
+            ),
+          ),
+        );
+      } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.screensCalendarFailedToGetAiTip),
@@ -547,7 +583,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
-  void _showAiTipDialog(String tip) {
+  void _showAiTipDialog(String tip, {String? requestId, String? model}) {
     final l10n = AppLocalizations.of(context);
 
     showDialog(
@@ -565,7 +601,32 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Text(l10n.screensCalendarAiNutritionTip),
               ],
             ),
-            content: Text(tip),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tip),
+                const SizedBox(height: 12),
+                AiGeneratedLabel(
+                  trailing: IconButton(
+                    tooltip: l10n.componentsAiReportTooltip,
+                    iconSize: 18,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    icon: const Icon(Icons.flag_outlined),
+                    onPressed:
+                        () => showReportAiSheet(
+                          context,
+                          messageText: tip,
+                          requestId: requestId,
+                          model: model,
+                        ),
+                  ),
+                ),
+              ],
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -1278,6 +1339,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     isCollapsible: true,
                                     initiallyExpanded: _isMacroSummaryExpanded,
                                     onAiTipPressed: _getAiTip,
+                                    isAiTipLoading: _isGeneratingTip,
                                     selectedDate: _selectedDate,
                                   ),
 

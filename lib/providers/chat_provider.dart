@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -7,6 +7,7 @@ import '../models/chat_types.dart' as agent_types;
 import '../models/chat_types.dart' show ChatMessageRole;
 import '../models/user_ingredient.dart';
 import '../models/chat_profile.dart';
+import '../services/ai/ai_consent_service.dart';
 import '../services/chat/openai_service.dart';
 import '../services/chat/chat_agent_service.dart';
 import '../services/storage/chat_profile_service.dart';
@@ -33,12 +34,16 @@ class _ChatFailure implements Exception {
 }
 
 class ChatProvider extends ChangeNotifier {
+  static const String _recipeUrlConsentKey = 'recipe_url_open_consent_v1';
+
   final OpenAIService _openAIService = OpenAIService();
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
   String? _currentTypingMessage;
   bool _isApiKeyConfigured = false;
   bool _apiKeyReadFailed = false;
+  AiMode _aiMode = AiMode.byok;
+  bool _aiConsentGranted = true;
   bool _disposed = false;
   final List<ChatNotice> _pendingNotices = [];
   final Set<ChatNotice> _shownNotices = {};
@@ -58,6 +63,13 @@ class ChatProvider extends ChangeNotifier {
   String? get currentTypingMessage => _currentTypingMessage;
   bool get hasMessages => _messages.isNotEmpty;
   bool get isApiKeyConfigured => _isApiKeyConfigured;
+
+  /// AI path (PlatePal AI or own key) the next request would use.
+  AiMode get aiMode => _aiMode;
+
+  /// An AI provider is set up but the user has not (or no longer) agreed to
+  /// send data to it; the chat stays locked until they do.
+  bool get isAiLocked => _isApiKeyConfigured && !_aiConsentGranted;
 
   /// The stored key could not be read (distinct from "no key saved").
   bool get apiKeyReadFailed => _apiKeyReadFailed;
@@ -222,6 +234,11 @@ class ChatProvider extends ChangeNotifier {
     try {
       _isApiKeyConfigured = await _openAIService.isConfigured();
       _apiKeyReadFailed = false;
+      _aiMode =
+          await _openAIService.getIsManagedMode()
+              ? AiMode.managed
+              : AiMode.byok;
+      _aiConsentGranted = await AiConsentService.hasConsent(_aiMode);
     } catch (e) {
       debugPrint('Error checking API key configuration: ${e.runtimeType}');
       // Keep the last known state instead of silently switching to test mode.
@@ -317,6 +334,14 @@ class ChatProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    // Re-read consent so withdrawing it elsewhere takes effect immediately.
+    await _checkApiKeyConfiguration();
+    if (isAiLocked) {
+      _isLoading = false;
+      notifyListeners(); // The UI shows the consent explainer.
+      return;
+    }
+
     debugPrint(
       '🔍 DEBUG: ChatProvider received ${userIngredients?.length ?? 0} ingredients',
     );
@@ -330,6 +355,17 @@ class ChatProvider extends ChangeNotifier {
       if (_agentModeEnabled && _chatAgentService == null) {
         await _initializeAgentService();
       }
+
+      // On first URL-based recipe import attempt, ask for explicit consent.
+      if (context != null && !context.mounted) return;
+      final canProceed = await _ensureRecipeUrlConsentIfNeeded(
+        content,
+        context,
+      );
+      if (!canProceed) {
+        return;
+      }
+
       final currentMessage = ChatMessage(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         content: messageContent,
@@ -421,6 +457,8 @@ class ChatProvider extends ChangeNotifier {
         timestamp: DateTime.now(),
         status: MessageStatus.sent,
         metadata: responseMetadata,
+        requestId: _isApiKeyConfigured ? _openAIService.lastRequestId : null,
+        model: _isApiKeyConfigured ? _openAIService.lastModel : null,
       );
 
       _messages.add(assistantMessage);
@@ -430,7 +468,10 @@ class ChatProvider extends ChangeNotifier {
       if (userMessage != null) {
         final failedMessage = userMessage.copyWith(
           status: MessageStatus.failed,
-          metadata: {...?userMessage.metadata, 'errorKind': _errorKindOf(e).name},
+          metadata: {
+            ...?userMessage.metadata,
+            'errorKind': _errorKindOf(e).name,
+          },
         );
         final index = _messages.indexWhere((m) => m.id == failedMessage.id);
         if (index != -1) {
@@ -451,14 +492,15 @@ class ChatProvider extends ChangeNotifier {
 
     final message = _messages[messageIndex];
     if (message.sender != MessageSender.user) return;
+    final localizations = context != null ? AppLocalizations.of(context) : null;
+    await _checkApiKeyConfiguration();
+    if (isAiLocked) return;
 
     // Update message status to sending
     _messages[messageIndex] = message.copyWith(status: MessageStatus.sending);
     notifyListeners();
     try {
       _isLoading = true;
-      final localizations =
-          context != null ? AppLocalizations.of(context) : null;
       _currentTypingMessage =
           localizations?.providersChatProviderAiThinking ?? 'AI is thinking...';
       notifyListeners();
@@ -494,6 +536,8 @@ class ChatProvider extends ChangeNotifier {
         sender: MessageSender.assistant,
         timestamp: DateTime.now(),
         status: MessageStatus.sent,
+        requestId: _isApiKeyConfigured ? _openAIService.lastRequestId : null,
+        model: _isApiKeyConfigured ? _openAIService.lastModel : null,
       );
 
       _messages.add(assistantMessage);
@@ -530,6 +574,19 @@ class ChatProvider extends ChangeNotifier {
   /// Public method to reload agent settings from SharedPreferences
   Future<void> reloadAgentSettings() async {
     await _loadAgentSettings();
+  }
+
+  /// Returns whether the user already granted recipe URL opening consent.
+  Future<bool> hasRecipeUrlConsent() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_recipeUrlConsentKey) ?? false;
+  }
+
+  /// Clears stored recipe URL consent so the next URL import asks again.
+  Future<void> resetRecipeUrlConsent() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_recipeUrlConsentKey);
+    notifyListeners();
   }
 
   /// Load profiles from storage
@@ -719,7 +776,8 @@ class ChatProvider extends ChangeNotifier {
 
     final failedContext = lastData('context_gathering')?['failedContextParts'];
     return [
-      if (failedContext is List && failedContext.isNotEmpty) 'contextIncomplete',
+      if (failedContext is List && failedContext.isNotEmpty)
+        'contextIncomplete',
       if (lastData('response_generation')?['imageAnalysisFailed'] == true)
         'imageNotAnalyzed',
     ];
@@ -778,4 +836,94 @@ class ChatProvider extends ChangeNotifier {
     'rephrase': l10n.servicesChatAgentFallbackRephrase,
     'dishInfo': l10n.servicesChatAgentFallbackDishInfo,
   };
+
+  Future<bool> _ensureRecipeUrlConsentIfNeeded(
+    String content,
+    BuildContext? context,
+  ) async {
+    // Consent is relevant only when the full agent pipeline can use tools.
+    if (!_isApiKeyConfigured || !_agentModeEnabled) {
+      return true;
+    }
+
+    final recipeUrl = _extractFirstHttpUrl(content);
+    if (recipeUrl == null) {
+      return true;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final hasConsent = prefs.getBool(_recipeUrlConsentKey) ?? false;
+    if (hasConsent) {
+      return true;
+    }
+
+    if (context == null || !context.mounted) {
+      debugPrint('⚠️ URL consent required but no BuildContext provided.');
+      return false;
+    }
+
+    final approved = await _showUrlConsentDialog(context, recipeUrl);
+    if (approved) {
+      await prefs.setBool(_recipeUrlConsentKey, true);
+      return true;
+    }
+
+    return false;
+  }
+
+  String? _extractFirstHttpUrl(String text) {
+    final match = RegExp(
+      r'https?://[^\s<>"]+',
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (match == null) {
+      return null;
+    }
+
+    final raw = match.group(0)?.trim();
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+
+    final sanitized = raw.replaceFirst(RegExp(r'[\.,;:!\?\)\]]+$'), '');
+    return sanitized.isEmpty ? null : sanitized;
+  }
+
+  Future<bool> _showUrlConsentDialog(BuildContext context, String url) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.providersChatProviderUrlConsentTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.providersChatProviderUrlConsentBody),
+                const SizedBox(height: 12),
+                SelectableText(url),
+                const SizedBox(height: 12),
+                Text(l10n.providersChatProviderUrlConsentRisk),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.providersChatProviderUrlConsentCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.providersChatProviderUrlConsentOk),
+            ),
+          ],
+        );
+      },
+    );
+
+    return result ?? false;
+  }
 }

@@ -1252,7 +1252,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensMenuChatAgentOptions => 'Chat Agent Options';
 
   @override
-  String get screensMenuConfigureApiKey => 'PlatePal AI (\$2 free/month) or your own API key';
+  String get screensMenuConfigureApiKey =>
+      'PlatePal AI (\$2 free/month) or your own API key';
 
   @override
   String get screensMenuContributors => 'Contributors';
@@ -1341,28 +1342,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensPrivacyTitle => 'Privacy policy';
 
   @override
-  String get screensPrivacyEffectiveDate => 'Effective date: 2026-10-01';
+  String get screensPrivacyEffectiveDate => 'Effective date: 2026-12-19';
 
   @override
   String get screensPrivacyOverviewTitle => 'At a glance';
 
   @override
   String get screensPrivacyOverviewBody =>
-      'PlatePal Tracker is an offline-first nutrition tracker. We do not run servers for your app data or require an account, and the app has no analytics, advertising, or tracking SDKs. The optional network features below contact their providers when used.';
+      'PlatePal Tracker is an offline-first nutrition tracker. Local meals and your own API key need no account, and the app has no analytics, advertising, or tracking SDKs. Optional PlatePal accounts, managed AI and online dishes contact our backend only when you choose them; other network features contact their providers when used.';
 
   @override
   String get screensPrivacyStorageTitle => 'Data on your device';
 
   @override
   String get screensPrivacyStorageBody =>
-      'Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform\'s secure storage; legacy keys in SharedPreferences are migrated when possible.';
+      'Dishes, meal logs, profile information (including body measurements), goals, chat history, and settings are stored on your device in SQLite or SharedPreferences. Saved food photos may also be kept in app storage. The API key you enter is stored using the platform\'s secure storage and is never sent to our backend; legacy keys in SharedPreferences are migrated when possible. A PlatePal account session token is also kept in secure storage, and your account email is kept in app preferences.';
 
   @override
   String get screensPrivacyAiTitle => 'AI chat';
 
   @override
   String get screensPrivacyAiBody =>
-      'AI chat is optional and requires your own API key. When used, your chat messages, attached images, and, when relevant, conversation history, your profile, meal logs or nutrition summaries, and saved dishes are sent to OpenAI or the OpenAI-compatible endpoint you configured. The key is sent to that provider for authentication. That provider handles this information under its own privacy policy; choose an endpoint you trust. We do not receive these requests.';
+      'AI is optional and asks for your consent before first use, separately for each mode. With PlatePal AI, your messages, meal photos you attach and the profile and meal context needed to answer go to the PlatePal server (hosted by Hostinger in Frankfurt, Germany), then to OpenRouter and a model provider such as Google, which may process them outside the EU. We ask OpenRouter to use only providers that do not store prompts or train on them (data_collection=deny); we store your account email, monthly usage cost and request metadata, not your chat content. With your own API key, your key stays in platform secure storage and your data goes directly from your phone to the provider you chose, under that provider\'s terms; we do not receive those requests. AI answers are generated automatically and may be wrong; they are not medical advice. You can report an answer in the app, and you can withdraw your consent under Legal & privacy at any time.';
+
+  @override
+  String get screensPrivacyAccountTitle =>
+      'PlatePal accounts and online dishes';
+
+  @override
+  String get screensPrivacyAccountBody =>
+      'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can change your password, request an email reset when email delivery is configured, or delete your account in the app. Account deletion removes the account, online dishes, shares and AI usage history.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1397,21 +1406,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyBackupBody =>
-      'Android\'s system backup may copy the app\'s database and preferences, including cached Health calorie readings and chat history, to your Google account or transfer them to another device. The backup rules exclude secure-storage preference files, but a legacy API key may be present in other preferences until migration. Check your Android backup settings to control this.';
+      'Android cloud backup does not include the app\'s database, preferences (which hold your chat history and cached Health calorie readings) or files, and the secure-storage files with your API key and session token are always excluded. Android\'s device-to-device transfer may still move the database and preferences to a new phone during a phone upgrade. Use the app\'s own export or backup to keep a copy.';
 
   @override
   String get screensPrivacyDeletionTitle => 'Delete your data';
 
   @override
   String get screensPrivacyDeletionBody =>
-      'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable.';
+      'In Profile, Reset App deletes the SQLite database, SharedPreferences, and saved API key on this device. Uninstalling removes app-private data. Reset does not remove saved images, exported or pre-import backup files, copies shared elsewhere, Health Connect or Apple Health records already written, or system backups; remove those separately where applicable. Reset also does not delete your PlatePal account, online dishes stored on our server or AI usage history; use Delete account in the app to remove them, or contact us if you cannot sign in.';
 
   @override
   String get screensPrivacyChildrenTitle => 'Children';
 
   @override
   String get screensPrivacyChildrenBody =>
-      'PlatePal Tracker is not intended for children. The app has no age verification; a parent or guardian should supervise use, especially before enabling external services or sharing sensitive information.';
+      'The local food diary works for everyone without an account. Creating an account and using PlatePal AI need you to be 16 or older, or to have your parents\' agreement; the app asks you to confirm this and does not verify your age. Parents and guardians are welcome to supervise use, especially before enabling external services or sharing sensitive information.';
 
   @override
   String get screensPrivacyChangesTitle => 'Changes to this policy';
@@ -1425,7 +1434,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyContactBody =>
-      'For privacy questions, email mike.busam@plate-pal.de or open a GitHub issue at github.com/MrLappes/platepal-tracker-flutter/issues. We cannot access data kept only on your device; use the app and platform controls above to delete it.';
+      'For privacy questions, email mike.busam@plate-pal.de or open a GitHub issue at github.com/MrLappes/platepal-tracker-flutter/issues. We cannot access data kept only on your device; use the app and platform controls above to delete it. For account or online-dish deletion, contact us at the address above.';
 
   @override
   String get screensPrivacyMenuSubtitle =>
@@ -3283,7 +3292,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get componentsChatMessageBubbleErrorAuth =>
-      'Your API key was rejected. Check it in the API key settings.';
+      'Your API key was rejected, or you need to sign in to PlatePal AI. Check your settings.';
 
   @override
   String get componentsChatMessageBubbleErrorRateLimit =>
@@ -3814,14 +3823,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String componentsModalsQuickAddTooLarge(String max) {
     return 'Enter at most $max';
   }
+
   @override
   String get screensChatTryManagedAi => 'Try PlatePal AI — \$2 free per month';
 
   @override
-  String get screensChatManagedAiSubtitle => 'No API key needed. Included free every month.';
+  String get screensChatManagedAiSubtitle =>
+      'Sign in with your PlatePal account. No API key needed; \$2 included every month.';
 
   @override
-  String get screensChatManagedAiActivateFailed => 'Couldn\'t activate PlatePal AI. Check your connection and try again.';
+  String get screensChatManagedAiActivateFailed =>
+      'Couldn\'t activate PlatePal AI. Check your connection and try again.';
 
   @override
   String get screensSettingsManagedAiTitle => 'PlatePal AI';
@@ -3830,45 +3842,846 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensSettingsManagedAiFreeBadge => '\$2 free / month';
 
   @override
-  String get screensSettingsManagedAiDescription => 'Use AI without your own key: every device gets \$2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.';
+  String get screensSettingsManagedAiDescription =>
+      'Sign in to use AI without your own key: every PlatePal account gets \$2 of included usage per month. When it runs out, bring your own API key below or wait for the next month.';
 
   @override
   String get screensSettingsManagedAiActive => 'PlatePal AI is active';
 
   @override
-  String get screensSettingsManagedAiActivate => 'Use PlatePal AI — \$2/month free';
+  String get screensSettingsManagedAiActivate =>
+      'Use PlatePal AI — \$2/month free';
 
   @override
   String get screensSettingsManagedAiLoading => 'Loading usage…';
 
   @override
   String screensSettingsManagedAiUsage(String remaining, String limit) {
-    return '${remaining} of ${limit} left this month';
+    return '$remaining of $limit left this month';
   }
 
   @override
   String screensSettingsManagedAiResets(String date) {
-    return 'Resets ${date}';
+    return 'Resets $date';
   }
 
   @override
   String screensSettingsManagedAiModel(String model) {
-    return 'Model: ${model}';
+    return 'Model: $model';
   }
 
   @override
   String get screensSettingsManagedAiRefresh => 'Refresh usage';
 
   @override
-  String get screensSettingsManagedAiUnavailable => 'PlatePal AI is not available right now. You can still use your own API key below.';
+  String get screensSettingsManagedAiUnavailable =>
+      'PlatePal AI is not available right now. You can still use your own API key below.';
 
   @override
-  String get screensSettingsManagedAiUpgrade => 'Unlock more usage — coming soon';
+  String get screensSettingsManagedAiUpgrade =>
+      'Unlock more usage — coming soon';
 
   @override
-  String get screensSettingsManagedAiUpgradeNote => 'More usage will be available as a monthly plan soon.';
+  String get screensSettingsManagedAiUpgradeNote =>
+      'More usage will be available as a monthly plan soon.';
 
   @override
-  String get componentsChatMessageBubbleErrorBudget => 'This month\'s free PlatePal AI usage is used up. Add your own API key in settings or try again next month.';
+  String get componentsChatMessageBubbleErrorBudget =>
+      'This month\'s free PlatePal AI usage is used up. Add your own API key in settings or try again next month.';
 
+  @override
+  String get screensMenuAccount => 'PlatePal account';
+
+  @override
+  String get screensMenuAccountSubtitle =>
+      'Sign in, AI usage and online dishes';
+
+  @override
+  String get screensMenuCloudDishes => 'Online dishes';
+
+  @override
+  String get screensMenuCloudDishesSubtitle =>
+      'Sync all dishes online or share them by email';
+
+  @override
+  String get screensAccountTitle => 'PlatePal account';
+
+  @override
+  String get screensAccountDescription =>
+      'Sign in to use PlatePal AI and optional online dishes. Bring your own API key without an account — it is stored only on this device and never sent to our server.';
+
+  @override
+  String get screensAccountEmail => 'Email';
+
+  @override
+  String get screensAccountPassword => 'Password';
+
+  @override
+  String get screensAccountLogin => 'Sign in';
+
+  @override
+  String get screensAccountRegister => 'Create account';
+
+  @override
+  String get screensAccountSwitchToRegister =>
+      'New to PlatePal? Create an account';
+
+  @override
+  String get screensAccountSwitchToLogin => 'Already have an account? Sign in';
+
+  @override
+  String get screensAccountEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get screensAccountPasswordTooShort =>
+      'Password must be at least 8 characters.';
+
+  @override
+  String get screensAccountLoginFailed =>
+      'Couldn\'t sign in. Check your email and password.';
+
+  @override
+  String get screensAccountRegisterFailed =>
+      'Couldn\'t create the account. The email may already be registered.';
+
+  @override
+  String screensAccountLoggedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String screensAccountPlan(String plan) {
+    return 'Plan: $plan';
+  }
+
+  @override
+  String get screensAccountLogout => 'Sign out';
+
+  @override
+  String get screensAccountLogoutConfirm =>
+      'Sign out of PlatePal on this device? Online dishes stay on the server; local data stays on this device.';
+
+  @override
+  String get screensAccountRefresh => 'Refresh';
+
+  @override
+  String get screensAccountCloudDishes => 'Online dishes';
+
+  @override
+  String get screensAccountCloudDishesSubtitle =>
+      'Mirror all your dishes to your PlatePal account or share individual dishes by email.';
+
+  @override
+  String get screensAccountForgotPassword => 'Forgot password?';
+
+  @override
+  String get screensAccountResetPasswordTitle => 'Reset password';
+
+  @override
+  String get screensAccountResetCode => 'Reset code';
+
+  @override
+  String get screensAccountSendResetCode => 'Send code';
+
+  @override
+  String get screensAccountResetCodeSent =>
+      'If this email exists, a reset code was sent.';
+
+  @override
+  String get screensAccountResetMailUnavailable =>
+      'Password reset email isn\'t available right now.';
+
+  @override
+  String get screensAccountResetRequestFailed =>
+      'Couldn\'t request a password reset. Check your connection and try again.';
+
+  @override
+  String get screensAccountResetPasswordAction => 'Reset password';
+
+  @override
+  String get screensAccountNewPassword => 'New password';
+
+  @override
+  String get screensAccountConfirmPassword => 'Confirm password';
+
+  @override
+  String get screensAccountPasswordsDontMatch => 'Passwords don\'t match.';
+
+  @override
+  String get screensAccountCurrentPassword => 'Current password';
+
+  @override
+  String get screensAccountCurrentPasswordWrong => 'Current password is wrong.';
+
+  @override
+  String get screensAccountResetCodeInvalid => 'Invalid or expired reset code.';
+
+  @override
+  String get screensAccountResetSuccess =>
+      'Password reset. Sign in with your new password.';
+
+  @override
+  String get screensAccountChangePassword => 'Change password';
+
+  @override
+  String get screensAccountChangePasswordSubtitle =>
+      'Updates your password and signs out other sessions.';
+
+  @override
+  String get screensAccountPasswordChanged =>
+      'Password changed. Other sessions were signed out.';
+
+  @override
+  String get screensAccountDelete => 'Delete account';
+
+  @override
+  String get screensAccountDeleteSubtitle =>
+      'Removes the account, online dishes and shares. Local data stays.';
+
+  @override
+  String get screensAccountDeleteConfirmTitle => 'Delete your account?';
+
+  @override
+  String get screensAccountDeleteConfirmBody =>
+      'This permanently removes your account, online dishes and shares from our server. Local dishes and logs on this device stay. This cannot be undone.';
+
+  @override
+  String get screensAccountDeleteAction => 'Delete account';
+
+  @override
+  String get screensAccountDeleted => 'Account deleted.';
+
+  @override
+  String get screensAccountDeleteFailed =>
+      'Couldn\'t delete the account. Check your password and connection.';
+
+  @override
+  String get screensAccountTermsNote =>
+      'PlatePal accounts use your email across the PlatePal apps. For PlatePal Tracker, this account is stored on our simple backend for now.';
+
+  @override
+  String get screensCloudDishesTitle => 'Online dishes';
+
+  @override
+  String get screensCloudDishesDescription =>
+      'Online sync is all-or-nothing: when on, every local dish is mirrored to your PlatePal account; when off, nothing is uploaded and your online copies are removed. Shared dishes are matched to PlatePal accounts by email.';
+
+  @override
+  String get screensCloudDishesYourDishes => 'Your dishes';
+
+  @override
+  String get screensCloudDishesSharedWithYou => 'Shared with you';
+
+  @override
+  String get screensCloudDishesNoLocal => 'No dishes yet.';
+
+  @override
+  String get screensCloudDishesNoShared => 'Nothing shared with you yet.';
+
+  @override
+  String get screensCloudDishesSavedOnline => 'Saved online';
+
+  @override
+  String get screensCloudDishesSaveFailed => 'Couldn\'t save the dish online.';
+
+  @override
+  String get screensCloudDishesRemoveFailed =>
+      'Couldn\'t remove the online copy.';
+
+  @override
+  String get screensCloudDishesShare => 'Share';
+
+  @override
+  String get screensCloudDishesShareTitle => 'Share with a PlatePal account';
+
+  @override
+  String get screensCloudDishesShareHint => 'Email address';
+
+  @override
+  String get screensCloudDishesShareAction => 'Share';
+
+  @override
+  String screensCloudDishesSharedWith(String emails) {
+    return 'Shared with: $emails';
+  }
+
+  @override
+  String get screensCloudDishesRemove => 'Remove';
+
+  @override
+  String get screensCloudDishesUnshareFailed => 'Couldn\'t update sharing.';
+
+  @override
+  String screensCloudDishesSharedBy(String email) {
+    return 'From $email';
+  }
+
+  @override
+  String get screensCloudDishesSaveLocalCopy => 'Save local copy';
+
+  @override
+  String get screensCloudDishesImported => 'Saved to your dishes.';
+
+  @override
+  String get screensCloudDishesImportFailed => 'Couldn\'t save the local copy.';
+
+  @override
+  String get screensCloudDishesOpenAccount => 'Open account';
+
+  @override
+  String get screensCloudDishesSyncTitle => 'Sync all dishes online';
+
+  @override
+  String get screensCloudDishesSyncSubtitle =>
+      'On: every local dish is saved to your account. Off: nothing is uploaded and online copies are removed.';
+
+  @override
+  String get screensCloudDishesSyncConfirmTitle => 'Turn off online sync?';
+
+  @override
+  String get screensCloudDishesSyncConfirmBody =>
+      'This removes all your online dishes and their shares from the server. Your local dishes stay on this device.';
+
+  @override
+  String get screensCloudDishesSyncConfirmAction => 'Turn off & remove';
+
+  @override
+  String get screensCloudDishesSyncing => 'Syncing your dishes…';
+
+  @override
+  String screensCloudDishesSynced(int count) {
+    return 'Synced online: $count';
+  }
+
+  @override
+  String get screensCloudDishesSyncFailed =>
+      'Couldn\'t sync your dishes. Check your connection and try again.';
+
+  @override
+  String get screensCloudDishesClearFailed =>
+      'Couldn\'t remove your online dishes. Check your connection and try again.';
+
+  @override
+  String get screensCloudDishesLocalOnly => 'On this device only';
+
+  @override
+  String get providersChatProviderUrlConsentTitle => 'Allow URL access?';
+
+  @override
+  String get providersChatProviderUrlConsentBody =>
+      'The assistant wants to open this URL to analyze an online recipe:';
+
+  @override
+  String get providersChatProviderUrlConsentRisk =>
+      'By tapping OK, you agree that opening this URL is your responsibility.';
+
+  @override
+  String get providersChatProviderUrlConsentCancel => 'Cancel';
+
+  @override
+  String get providersChatProviderUrlConsentOk => 'OK';
+
+  @override
+  String get servicesChatRecipeImportBlockedUrl =>
+      'That URL is not allowed for recipe import. Please provide a public http/https recipe URL.';
+
+  @override
+  String get servicesChatRecipeImportFetchFailed =>
+      'I could not fetch a valid recipe page from that URL. Please try another source.';
+
+  @override
+  String get servicesChatRecipeImportNoRecipe =>
+      'I could not detect recipe content on that page. Please share a page with ingredients and instructions.';
+
+  @override
+  String get servicesChatRecipeImportAnalyzeFailed =>
+      'I could not safely convert that recipe into a dish format right now. Please try a different recipe URL.';
+
+  @override
+  String get servicesChatRecipeImportIncomplete =>
+      'I extracted the recipe, but it was incomplete for dish creation. Please try another recipe page.';
+
+  @override
+  String servicesChatRecipeImportSuccess(String name) {
+    return 'Imported recipe \"$name\" from URL and prepared it as a new dish draft.';
+  }
+
+  @override
+  String get servicesChatRecipeImportNeedUrl =>
+      'Please provide a valid recipe URL to import.';
+
+  @override
+  String get screensCloudDishesOffline =>
+      'Offline — your dishes stay on this device and sync resumes when you\'re online.';
+
+  @override
+  String get screensCloudDishesWaitingForWifi =>
+      'Waiting for Wi-Fi — sync over mobile data is off.';
+
+  @override
+  String get screensCloudDishesMobileData => 'Sync over mobile data';
+
+  @override
+  String get screensCloudDishesMobileDataSubtitle =>
+      'Off: upload only on Wi-Fi. On: also upload over mobile data.';
+
+  @override
+  String get screensCloudDishesLoginRequired =>
+      'Sign in to save or share dishes online.';
+
+  @override
+  String get screensCloudDishesLoadFailed => 'Couldn\'t load online dishes.';
+
+  @override
+  String get screensSettingsManagedAiLoginRequired =>
+      'Sign in to your PlatePal account to use the \$2 monthly free usage.';
+
+  @override
+  String get screensSettingsManagedAiSignIn => 'Sign in to use PlatePal AI';
+
+  @override
+  String screensSettingsManagedAiSignedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get screensSettingsModelCheckTitle => 'Model check';
+
+  @override
+  String get screensSettingsModelCheckChecking =>
+      'Checking this API for newer models…';
+
+  @override
+  String get screensSettingsModelCheckFailed =>
+      'Could not check this API for newer models.';
+
+  @override
+  String get screensSettingsModelCheckRetry => 'Check again';
+
+  @override
+  String screensSettingsModelCheckCurrent(String model) {
+    return '$model is current.';
+  }
+
+  @override
+  String screensSettingsModelCheckRetired(String model) {
+    return '$model is no longer offered by this API.';
+  }
+
+  @override
+  String get screensSettingsModelCheckUnknown =>
+      'This API does not expose enough detail to compare models.';
+
+  @override
+  String screensSettingsModelCheckNewer(String model) {
+    return 'Newer model available: $model';
+  }
+
+  @override
+  String screensSettingsModelCheckCheaper(String model) {
+    return 'Cheaper tier available: $model';
+  }
+
+  @override
+  String screensSettingsModelCheckNewerCheaper(String model) {
+    return 'Newer and cheaper tier available: $model';
+  }
+
+  @override
+  String get screensSettingsModelCheckUse => 'Use';
+
+  @override
+  String get componentsAiLabel =>
+      'AI-generated · may be inaccurate · not medical advice';
+
+  @override
+  String get componentsAiInfoTooltip => 'About AI answers';
+
+  @override
+  String get componentsAiInputNotice =>
+      'AI can make mistakes. Not medical advice.';
+
+  @override
+  String get componentsAiNoticeTitle => 'About AI answers';
+
+  @override
+  String get componentsAiNoticeEstimates =>
+      'PlatePal uses AI for chat, photo estimates and tips. Answers are generated automatically and can be wrong or incomplete. Double-check important values, especially with allergies.';
+
+  @override
+  String get componentsAiNoticeNotMedical =>
+      'PlatePal does not replace medical or nutrition advice.';
+
+  @override
+  String get componentsAiNoticeReport =>
+      'You can report wrong or inappropriate answers right in the app.';
+
+  @override
+  String get componentsAiNoticeClose => 'Got it';
+
+  @override
+  String get componentsAiMenuCopy => 'Copy text';
+
+  @override
+  String get componentsAiLockedTitle => 'AI is switched off';
+
+  @override
+  String get componentsAiLockedBody =>
+      'PlatePal AI needs your OK before it sends anything. Tracking meals works fine without it.';
+
+  @override
+  String get componentsAiLockedButton => 'Review and agree';
+
+  @override
+  String get componentsAiConsentTitle => 'Before you chat with the AI';
+
+  @override
+  String get componentsAiConsentIntroManaged =>
+      'PlatePal AI is optional and free to try. To answer, some of your data has to leave your phone. The short version:';
+
+  @override
+  String get componentsAiConsentIntroByok =>
+      'You are using your own API key. To answer, some of your data goes to your AI provider. The short version:';
+
+  @override
+  String get componentsAiConsentSentTitle => 'What is sent';
+
+  @override
+  String get componentsAiConsentSentBody =>
+      'Your messages, meal photos you attach, and the profile and meal context needed to answer (like your goals or recent meals).';
+
+  @override
+  String get componentsAiConsentWhereTitle => 'Where it goes';
+
+  @override
+  String get componentsAiConsentWhereManaged =>
+      'To the PlatePal server (hosted in Germany at Hostinger), then via OpenRouter to a model provider such as Google. That provider may process it outside the EU.';
+
+  @override
+  String get componentsAiConsentWhereByok =>
+      'Straight from your phone to the AI provider you set up with your key. The PlatePal server is not involved.';
+
+  @override
+  String get componentsAiConsentTrainingTitle => 'Not used for training';
+
+  @override
+  String get componentsAiConsentTrainingManaged =>
+      'We only use providers that do not keep your prompts or train on them (data collection: deny).';
+
+  @override
+  String get componentsAiConsentTrainingByok =>
+      'Your provider\'s own terms apply. Check whether your plan allows training on your data.';
+
+  @override
+  String get componentsAiConsentPrivacyLink => 'Read the privacy policy';
+
+  @override
+  String get componentsAiConsentAgeCheckbox =>
+      'I am 16 or older, or my parents agreed.';
+
+  @override
+  String get componentsAiConsentWithdrawNote =>
+      'You can withdraw this anytime under Legal & privacy.';
+
+  @override
+  String get componentsAiConsentAccept => 'Agree and continue';
+
+  @override
+  String get componentsAiConsentLater => 'Not now';
+
+  @override
+  String get componentsAiReportTooltip => 'Report this answer';
+
+  @override
+  String get componentsAiReportTitle => 'Report this answer';
+
+  @override
+  String get componentsAiReportIntro =>
+      'Thanks for helping make PlatePal better and safer. What went wrong?';
+
+  @override
+  String get componentsAiReportCategoryNutrition => 'Wrong nutrition values';
+
+  @override
+  String get componentsAiReportCategoryHarmful => 'Harmful or unsafe advice';
+
+  @override
+  String get componentsAiReportCategoryOffensive => 'Offensive content';
+
+  @override
+  String get componentsAiReportCategoryOther => 'Other';
+
+  @override
+  String get componentsAiReportCommentLabel => 'Tell us more (optional)';
+
+  @override
+  String get componentsAiReportIncludeText => 'Include this answer\'s text';
+
+  @override
+  String get componentsAiReportIncludeTextHint =>
+      'Off by default. If on, up to 2,000 characters of the answer are sent so we can see what went wrong.';
+
+  @override
+  String get componentsAiReportServerHint =>
+      'Goes to the PlatePal team. No photos are included.';
+
+  @override
+  String get componentsAiReportEmailHint =>
+      'This report goes by email. Nothing is sent until you hit send in your mail app.';
+
+  @override
+  String get componentsAiReportSend => 'Send report';
+
+  @override
+  String get componentsAiReportWriteEmail => 'Write email';
+
+  @override
+  String get componentsAiReportSendByEmailInstead => 'Send by email instead';
+
+  @override
+  String get componentsAiReportThanks =>
+      'Thanks, report sent. It really helps!';
+
+  @override
+  String get componentsAiReportThanksEmail =>
+      'Thanks! Your email draft is ready to send.';
+
+  @override
+  String get componentsAiReportRateLimited =>
+      'You have sent a lot of reports today. Please try again tomorrow.';
+
+  @override
+  String get componentsAiReportSignInAgain =>
+      'Please sign in to your PlatePal account again, or send the report by email.';
+
+  @override
+  String get componentsAiReportFailed =>
+      'Could not send the report. Check your connection or send it by email.';
+
+  @override
+  String componentsAiReportNoMailApp(String email) {
+    return 'No email app found. Write to $email';
+  }
+
+  @override
+  String get componentsAiReportEmailSubject => 'PlatePal AI report';
+
+  @override
+  String get componentsAiReportEmailTextLabel => 'Answer text';
+
+  @override
+  String get componentsChatMessageBubbleErrorEmailUnverified =>
+      'Confirm your email first. Open your account to enter the code.';
+
+  @override
+  String get componentsChatMessageBubbleErrorConsentRequired =>
+      'AI needs your OK first. Open the chat to review it.';
+
+  @override
+  String get componentsChatMessageBubbleOpenAccount => 'Open account';
+
+  @override
+  String get screensAccountVerified => 'Email verified';
+
+  @override
+  String get screensAccountUnverifiedTitle => 'Confirm your email';
+
+  @override
+  String get screensAccountUnverifiedBody =>
+      'We sent you a code and a link. PlatePal AI starts working once your email is confirmed.';
+
+  @override
+  String get screensAccountVerifyResend => 'Resend email';
+
+  @override
+  String get screensAccountVerifyEnterCode => 'Enter code';
+
+  @override
+  String get screensAccountVerifyCodeHelp =>
+      'Type the 6-digit code from the email.';
+
+  @override
+  String get screensAccountVerifyCodeLabel => '6-digit code';
+
+  @override
+  String get screensAccountVerifyConfirm => 'Confirm';
+
+  @override
+  String get screensAccountVerifyCodeInvalid =>
+      'That code didn\'t work. Check it and try again.';
+
+  @override
+  String get screensAccountVerifyResent => 'Email sent. Check your inbox.';
+
+  @override
+  String get screensAccountVerifyThrottled =>
+      'Too many emails for today. Please try again tomorrow.';
+
+  @override
+  String get screensAccountVerifyResendFailed =>
+      'Couldn\'t send the email. Try again in a moment.';
+
+  @override
+  String get screensAccountVerifyDone => 'Email confirmed. You\'re all set!';
+
+  @override
+  String get screensAccountTermsCheckbox => 'I accept the terms of use';
+
+  @override
+  String get screensAccountReadTerms => 'Read the terms';
+
+  @override
+  String get screensAccountAgeCheckbox =>
+      'I am 16 or older, or my parents agreed.';
+
+  @override
+  String get screensAccountConsentRequired =>
+      'Please tick both boxes to create an account.';
+
+  @override
+  String get screensAccountExport => 'Export my account data';
+
+  @override
+  String get screensAccountExportSubtitle =>
+      'Get everything we store about you as a JSON file';
+
+  @override
+  String get screensAccountExportSubject => 'PlatePal account data';
+
+  @override
+  String get screensAccountExportFailed =>
+      'Couldn\'t export your account data. Try again later.';
+
+  @override
+  String get screensAccountDeleteWeb => 'Delete account on the web';
+
+  @override
+  String get screensAccountDeleteWebSubtitle =>
+      'Can\'t sign in? Request deletion with an email link.';
+
+  @override
+  String get screensLegalTitle => 'Legal & privacy';
+
+  @override
+  String get screensLegalMenuSubtitle => 'Impressum, privacy, terms, AI notice';
+
+  @override
+  String get screensLegalDisclaimerTitle => 'Estimates, not medical advice';
+
+  @override
+  String get screensLegalDisclaimerBody =>
+      'PlatePal gives estimates for calories and nutrients. It does not replace medical or nutrition advice. For health conditions or big diet changes, ask a professional.';
+
+  @override
+  String get screensLegalPrivacy => 'Privacy policy';
+
+  @override
+  String get screensLegalPrivacySubtitle => 'The full policy on our website';
+
+  @override
+  String get screensLegalPrivacyInApp => 'Privacy at a glance';
+
+  @override
+  String get screensLegalTerms => 'Terms of use';
+
+  @override
+  String get screensLegalAiNotice => 'AI notice';
+
+  @override
+  String get screensLegalAiNoticeSubtitle => 'What the AI can and cannot do';
+
+  @override
+  String get screensLegalLicenses => 'Open-source licenses';
+
+  @override
+  String get screensLegalImpressum => 'Impressum';
+
+  @override
+  String get screensLegalImpressumProvider =>
+      'Provider of this app (private person):';
+
+  @override
+  String get screensLegalConsentTitle => 'AI data consent';
+
+  @override
+  String get screensLegalConsentNone =>
+      'You haven\'t agreed to AI data sharing. AI features stay off.';
+
+  @override
+  String screensLegalConsentGiven(String mode, String date) {
+    return '$mode: agreed on $date';
+  }
+
+  @override
+  String get screensLegalConsentModeManaged => 'PlatePal AI';
+
+  @override
+  String get screensLegalConsentModeOwnKey => 'Own API key';
+
+  @override
+  String get screensLegalConsentWithdraw => 'Withdraw consent';
+
+  @override
+  String get screensLegalConsentWithdrawn =>
+      'Consent withdrawn. AI is switched off.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentTitle =>
+      'Recipe URL access consent';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentGranted =>
+      'Consent is currently granted. You can reset it to be asked again.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentNotGranted =>
+      'Consent is not granted yet. You will be asked when opening a recipe URL.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentReset =>
+      'Reset URL consent';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetTitle =>
+      'Reset URL access consent?';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetBody =>
+      'The app will ask for your approval again the next time a recipe URL is opened.';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetConfirm => 'Reset';
+
+  @override
+  String get screensSettingsChatAgentSettingsUrlConsentResetDone =>
+      'Recipe URL consent has been reset.';
+
+  @override
+  String get screensSettingsImportUrlPerServing => 'Per serving';
+
+  @override
+  String get screensSettingsImportUrlWholeRecipe => 'Whole recipe';
+
+  @override
+  String screensSettingsImportUrlImported(String name) {
+    return 'Imported \"$name\"';
+  }
+
+  @override
+  String get componentsAiNoticeData =>
+      'With PlatePal AI, your messages, photos and selected profile details go through our server to OpenRouter and a model provider. They are not used for training.';
+
+  @override
+  String get screensLegalImpressumWeb => 'Impressum on the web';
+
+  @override
+  String get screensLegalAiNoticeWeb => 'AI notice on the web';
+
+  @override
+  String get componentsAiConsentEstimates =>
+      'Estimates, not medical advice: PlatePal gives estimates and does not replace a doctor or dietitian.';
+
+  @override
+  String get componentsCalendarMacroSummaryEstimatesNote =>
+      'Values are estimates, not medical advice.';
 }

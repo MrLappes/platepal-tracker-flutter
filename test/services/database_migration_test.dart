@@ -1,0 +1,296 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:platepal_tracker/services/storage/database_service.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+/// Re-creates the schema of every released database version, fills it with
+/// sample rows, lets [DatabaseService] upgrade it and checks nothing is lost.
+
+const _latestVersion = 5;
+
+Future<void> _createBase(Database db, int version) async {
+  await db.execute('''
+    CREATE TABLE user_profiles (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL,
+      age INTEGER NOT NULL, gender TEXT NOT NULL, height REAL NOT NULL,
+      weight REAL NOT NULL, activity_level TEXT NOT NULL,
+      preferred_unit TEXT DEFAULT 'metric',
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)''');
+  await db.execute('''
+    CREATE TABLE user_metrics_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL,
+      weight REAL, height REAL, body_fat REAL, daily_calories REAL,
+      recorded_date TEXT NOT NULL)''');
+  await db.execute('''
+    CREATE TABLE fitness_goals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL,
+      goal TEXT NOT NULL, target_weight REAL NOT NULL,
+      target_calories REAL NOT NULL, target_protein REAL NOT NULL,
+      target_carbs REAL NOT NULL, target_fat REAL NOT NULL,
+      ${version >= 3 ? 'target_fiber REAL NOT NULL DEFAULT 25.0,' : ''}
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)''');
+  await db.execute('''
+    CREATE TABLE dietary_preferences (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL,
+      diet_type TEXT NOT NULL, prefer_organic INTEGER NOT NULL,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)''');
+  for (final (table, column) in [
+    ('allergies', 'allergy'),
+    ('dislikes', 'dislike'),
+    ('cuisine_preferences', 'cuisine'),
+  ]) {
+    await db.execute('''
+      CREATE TABLE $table (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        preference_id INTEGER NOT NULL, $column TEXT NOT NULL)''');
+  }
+  await db.execute('''
+    CREATE TABLE dishes (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT,
+      image_url TEXT, category TEXT, is_favorite INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      ${version >= 5 ? ', servings REAL NOT NULL DEFAULT 1' : ''})''');
+  await db.execute(
+    'CREATE TABLE ingredients (id TEXT PRIMARY KEY, name TEXT NOT NULL, barcode TEXT)',
+  );
+  await db.execute(
+    '''
+    CREATE TABLE dish_ingredients (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, dish_id TEXT NOT NULL,
+      ingredient_id TEXT NOT NULL, amount REAL NOT NULL, unit TEXT NOT NULL)''',
+  );
+  await db.execute('''
+    CREATE TABLE dish_nutrition (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, dish_id TEXT UNIQUE NOT NULL,
+      calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
+      fat REAL NOT NULL, fiber REAL NOT NULL DEFAULT 0)''');
+  await db.execute('''
+    CREATE TABLE ingredient_nutrition (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ingredient_id TEXT UNIQUE NOT NULL,
+      calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
+      fat REAL NOT NULL, fiber REAL NOT NULL DEFAULT 0)''');
+  await db.execute('''
+    CREATE TABLE meal_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL,
+      dish_id TEXT NOT NULL, serving_size REAL NOT NULL DEFAULT 1,
+      meal_type TEXT NOT NULL, logged_at TEXT NOT NULL)''');
+  if (version >= 4) {
+    await db.execute('''
+      CREATE TABLE dish_logs (
+        id TEXT PRIMARY KEY, dish_id TEXT NOT NULL, dish_name TEXT,
+        logged_at TEXT NOT NULL, meal_type TEXT NOT NULL,
+        serving_size REAL NOT NULL, calories REAL NOT NULL,
+        protein REAL NOT NULL, carbs REAL NOT NULL, fat REAL NOT NULL,
+        fiber REAL NOT NULL DEFAULT 0, notes TEXT)''');
+  } else if (version >= 2) {
+    await db.execute('''
+      CREATE TABLE dish_logs (
+        id TEXT PRIMARY KEY, dish_id TEXT NOT NULL, logged_at TEXT NOT NULL,
+        meal_type TEXT NOT NULL, serving_size REAL NOT NULL,
+        calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
+        fat REAL NOT NULL, fiber REAL NOT NULL DEFAULT 0)''');
+  }
+}
+
+Future<void> _seed(Database db, int version) async {
+  const now = '2026-01-01T10:00:00.000';
+  await db.insert('user_profiles', {
+    'id': 'u1',
+    'name': 'Ada',
+    'email': 'ada@example.com',
+    'age': 30,
+    'gender': 'female',
+    'height': 170.0,
+    'weight': 60.0,
+    'activity_level': 'moderate',
+    'created_at': now,
+    'updated_at': now,
+  });
+  await db.insert('user_metrics_history', {
+    'user_id': 'u1',
+    'weight': 60.0,
+    'recorded_date': now,
+  });
+  await db.insert('fitness_goals', {
+    'user_id': 'u1',
+    'goal': 'maintain',
+    'target_weight': 60.0,
+    'target_calories': 2000.0,
+    'target_protein': 100.0,
+    'target_carbs': 250.0,
+    'target_fat': 70.0,
+    if (version >= 3) 'target_fiber': 30.0,
+    'created_at': now,
+    'updated_at': now,
+  });
+  final pref = await db.insert('dietary_preferences', {
+    'user_id': 'u1',
+    'diet_type': 'vegetarian',
+    'prefer_organic': 1,
+    'created_at': now,
+    'updated_at': now,
+  });
+  await db.insert('allergies', {'preference_id': pref, 'allergy': 'nuts'});
+  await db.insert('dislikes', {'preference_id': pref, 'dislike': 'olives'});
+  await db.insert('cuisine_preferences', {
+    'preference_id': pref,
+    'cuisine': 'italian',
+  });
+  await db.insert('dishes', {
+    'id': 'd1',
+    'name': 'Pasta',
+    'description': 'Tomato pasta',
+    'is_favorite': 1,
+    'created_at': now,
+    'updated_at': now,
+    if (version >= 5) 'servings': 4.0,
+  });
+  await db.insert('ingredients', {'id': 'i1', 'name': 'Tomato'});
+  await db.insert('dish_ingredients', {
+    'dish_id': 'd1',
+    'ingredient_id': 'i1',
+    'amount': 200.0,
+    'unit': 'g',
+  });
+  await db.insert('dish_nutrition', {
+    'dish_id': 'd1',
+    'calories': 500.0,
+    'protein': 15.0,
+    'carbs': 80.0,
+    'fat': 10.0,
+    'fiber': 5.0,
+  });
+  await db.insert('ingredient_nutrition', {
+    'ingredient_id': 'i1',
+    'calories': 18.0,
+    'protein': 0.9,
+    'carbs': 3.9,
+    'fat': 0.2,
+    'fiber': 1.2,
+  });
+  await db.insert('meal_logs', {
+    'user_id': 'u1',
+    'dish_id': 'd1',
+    'serving_size': 2.0,
+    'meal_type': 'dinner',
+    'logged_at': '2026-01-02T19:00:00.000',
+  });
+  if (version >= 2) {
+    await db.insert('dish_logs', {
+      'id': 'log1',
+      'dish_id': 'd1',
+      'logged_at': '2026-01-03T12:00:00.000',
+      'meal_type': 'lunch',
+      'serving_size': 1.0,
+      'calories': 500.0,
+      'protein': 15.0,
+      'carbs': 80.0,
+      'fat': 10.0,
+      'fiber': 5.0,
+      if (version >= 4) 'dish_name': 'Pasta',
+    });
+  }
+}
+
+void main() {
+  sqfliteFfiInit();
+  late Directory dir;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('platepal_migration');
+  });
+
+  tearDown(() async {
+    await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
+    await dir.delete(recursive: true);
+  });
+
+  for (var from = 1; from <= _latestVersion; from++) {
+    test(
+      'upgrading from schema v$from to v$_latestVersion keeps data',
+      () async {
+        final path = p.join(dir.path, 'v$from.db');
+        final old = await databaseFactoryFfiNoIsolate.openDatabase(
+          path,
+          options: OpenDatabaseOptions(
+            version: from,
+            onCreate: (db, _) async {
+              await _createBase(db, from);
+              await _seed(db, from);
+            },
+          ),
+        );
+        await old.close();
+
+        await DatabaseService.useFactoryForTesting(
+          databaseFactoryFfiNoIsolate,
+          path: path,
+        );
+        final db = await DatabaseService.instance.database;
+
+        expect(await db.getVersion(), _latestVersion);
+
+        final profile = await db.query('user_profiles');
+        expect(profile.single['email'], 'ada@example.com');
+
+        final goals = await db.query('fitness_goals');
+        expect(goals.single['target_calories'], 2000.0);
+        expect(goals.single['target_fiber'], from >= 3 ? 30.0 : 25.0);
+
+        expect((await db.query('allergies')).single['allergy'], 'nuts');
+        expect((await db.query('dislikes')).single['dislike'], 'olives');
+        expect(
+          (await db.query('cuisine_preferences')).single['cuisine'],
+          'italian',
+        );
+
+        final dish = (await db.query('dishes')).single;
+        expect(dish['name'], 'Pasta');
+        expect(dish['servings'], from >= 5 ? 4.0 : 1.0);
+        expect((await db.query('dish_ingredients')).single['amount'], 200.0);
+        expect((await db.query('dish_nutrition')).single['calories'], 500.0);
+        expect(
+          (await db.query('ingredient_nutrition')).single['ingredient_id'],
+          'i1',
+        );
+        expect((await db.query('meal_logs')).single['meal_type'], 'dinner');
+
+        // The ledger holds the explicit log; from v1 and v2 the legacy meal log
+        // is copied in as well (v4 migration), later versions keep it as is.
+        final logs = await db.query('dish_logs', orderBy: 'logged_at');
+        if (from >= 2) {
+          expect(logs.any((row) => row['id'] == 'log1'), isTrue);
+          expect(
+            logs.firstWhere((row) => row['id'] == 'log1')['dish_name'],
+            'Pasta',
+          );
+        }
+        if (from < 4) {
+          final copied = logs.singleWhere(
+            (row) => '${row['id']}'.startsWith('meal_log_'),
+          );
+          expect(copied['calories'], 1000.0);
+          expect(copied['dish_name'], 'Pasta');
+        } else {
+          expect(
+            logs.where((row) => '${row['id']}'.startsWith('meal_log_')),
+            isEmpty,
+          );
+        }
+      },
+    );
+  }
+
+  test('fresh install creates the latest schema', () async {
+    await DatabaseService.useFactoryForTesting(
+      databaseFactoryFfiNoIsolate,
+      path: p.join(dir.path, 'fresh.db'),
+    );
+    final db = await DatabaseService.instance.database;
+    expect(await db.getVersion(), _latestVersion);
+    final columns = await db.rawQuery('PRAGMA table_info(dishes)');
+    expect(columns.map((c) => c['name']), contains('servings'));
+  });
+}

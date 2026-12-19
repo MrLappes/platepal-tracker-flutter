@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.17.0+31
+version: 1.18.0+32
 
 environment:
   sdk: ^3.7.0
@@ -43,31 +43,34 @@ dependencies:
   go_router: ^14.6.1
   uuid: ^4.5.1  # HTTP and storage
   http: ^1.2.2
-  shared_preferences: ^2.3.2
+  shared_preferences: ^2.5.6
   sqflite: ^2.3.2
   path: ^1.8.3
   dart_openai: ^5.1.0
     # Image handling
   image_picker: ^1.0.7
   # File handling and import/export
-  file_picker: ^10.3.10
+  file_picker: ^13.6.3
   csv: ^6.0.0
   archive: ^4.0.7
   path_provider: ^2.1.4
   image: ^4.0.17
-  share_plus: ^10.1.4
+  share_plus: ^13.3.1
   cross_file: ^0.3.4+1  # UI and utilities
   cached_network_image: ^3.4.1
   flutter_svg: ^2.0.10+1
   url_launcher: ^6.3.1
-  package_info_plus: ^8.3.1
+  package_info_plus: ^10.2.2
     # Barcode scanning and product search.
     # 7.x uses ML Kit 17.3+ / CameraX 1.5, whose native libraries are 16 KB
     # page-size aligned (required for Android 15+).
   mobile_scanner: ^7.5.0
     # Health data integration
-  health: ^13.1.1
+  health: ^14.0.0
   flutter_secure_storage: ^10.3.4
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
+  connectivity_plus: ^6.1.0
 
 dev_dependencies:
   flutter_test:

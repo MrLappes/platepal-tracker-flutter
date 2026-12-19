@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import '../../models/dish_models.dart';
@@ -359,47 +359,50 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
 
   Widget _buildDishCreationScreen(Dish? stored) {
     // Convert ProcessedDish to Dish for the creation screen
-    final dishData = stored ?? Dish(
-      id: widget.dish.id,
-      name: widget.dish.name,
-      description: widget.dish.description,
-      imageUrl: widget.dish.imageUrl,
-      ingredients:
-          widget.dish.ingredients.map((ingredient) {
-            return Ingredient(
-              id: ingredient.id,
-              name: ingredient.name,
-              amount: ingredient.amount,
-              unit: ingredient.unit,
-              nutrition:
-                  ingredient.nutrition != null
-                      ? NutritionInfo(
-                        calories: ingredient.nutrition!.calories,
-                        protein: ingredient.nutrition!.protein,
-                        carbs: ingredient.nutrition!.carbs,
-                        fat: ingredient.nutrition!.fat,
-                        fiber: ingredient.nutrition!.fiber,
-                        sugar: ingredient.nutrition!.sugar,
-                        sodium: ingredient.nutrition!.sodium,
-                      )
-                      : null,
-              barcode: ingredient.barcode,
-            );
-          }).toList(),
-      nutrition: NutritionInfo(
-        calories: widget.dish.totalNutrition.calories,
-        protein: widget.dish.totalNutrition.protein,
-        carbs: widget.dish.totalNutrition.carbs,
-        fat: widget.dish.totalNutrition.fat,
-        fiber: widget.dish.totalNutrition.fiber,
-        sugar: widget.dish.totalNutrition.sugar,
-        sodium: widget.dish.totalNutrition.sodium,
-      ),
-      createdAt: widget.dish.createdAt,
-      updatedAt: widget.dish.updatedAt,
-      isFavorite: widget.dish.isFavorite,
-      category: widget.dish.mealType?.toJsonValue(),
-    );
+    final dishData =
+        stored ??
+        Dish(
+          id: widget.dish.id,
+          name: widget.dish.name,
+          description: widget.dish.description,
+          imageUrl: widget.dish.imageUrl,
+          ingredients:
+              widget.dish.ingredients.map((ingredient) {
+                return Ingredient(
+                  id: ingredient.id,
+                  name: ingredient.name,
+                  amount: ingredient.amount,
+                  unit: ingredient.unit,
+                  nutrition:
+                      ingredient.nutrition != null
+                          ? NutritionInfo(
+                            calories: ingredient.nutrition!.calories,
+                            protein: ingredient.nutrition!.protein,
+                            carbs: ingredient.nutrition!.carbs,
+                            fat: ingredient.nutrition!.fat,
+                            fiber: ingredient.nutrition!.fiber,
+                            sugar: ingredient.nutrition!.sugar,
+                            sodium: ingredient.nutrition!.sodium,
+                          )
+                          : null,
+                  barcode: ingredient.barcode,
+                );
+              }).toList(),
+          nutrition: NutritionInfo(
+            calories: widget.dish.totalNutrition.calories,
+            protein: widget.dish.totalNutrition.protein,
+            carbs: widget.dish.totalNutrition.carbs,
+            fat: widget.dish.totalNutrition.fat,
+            fiber: widget.dish.totalNutrition.fiber,
+            sugar: widget.dish.totalNutrition.sugar,
+            sodium: widget.dish.totalNutrition.sodium,
+          ),
+          createdAt: widget.dish.createdAt,
+          updatedAt: widget.dish.updatedAt,
+          isFavorite: widget.dish.isFavorite,
+          category: widget.dish.mealType?.toJsonValue(),
+          servings: widget.dish.servings,
+        );
     return DishCreateScreenAdvanced(
       heroTag: "dish_create_fab_suggestion_${widget.dish.id}",
       dish: dishData,

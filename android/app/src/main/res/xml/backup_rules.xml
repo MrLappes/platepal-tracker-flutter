@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pre-Android 12 Auto Backup. Health data, meals, chat history and other personal
+  data stay on the device: the SQLite databases, the shared preferences (chat
+  history and cached health readings live there) and app files are not copied to
+  the cloud. Secure-storage files (API key, session tokens) are always excluded.
+-->
 <full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="." />
     <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
     <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
     <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration.xml" />
