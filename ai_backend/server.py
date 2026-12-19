@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 from urllib.parse import parse_qs, unquote, urlsplit
 
+import guard
 import pages
 
 try:
@@ -152,27 +153,6 @@ def _has_sensitive_key(value: Any) -> bool:
     elif isinstance(value, list):
         return any(_has_sensitive_key(item) for item in value)
     return False
-ALLOWED_REQUEST_FIELDS = {
-    "messages",
-    "temperature",
-    "top_p",
-    "max_tokens",
-    "max_completion_tokens",
-    "tools",
-    "tool_choice",
-    "response_format",
-    "stop",
-    "stream",
-    "stream_options",
-    "presence_penalty",
-    "frequency_penalty",
-    "seed",
-    "user",
-    "metadata",
-    "modalities",
-    "prediction",
-    "reasoning",
-}
 
 
 class ConfigError(ValueError):
@@ -568,6 +548,15 @@ class TrackerAIApp:
         self.public_base_url = env.get("PLATEPAL_TRACKER_PUBLIC_BASE_URL",
                                        "https://tracker.plate-pal.de").rstrip("/")
         self.email_token_ttl = timedelta(hours=24)
+        self.guard_limits = guard.Limits(
+            max_messages=int(env.get("PLATEPAL_TRACKER_MAX_MESSAGES", "60")),
+            max_text_chars=int(env.get("PLATEPAL_TRACKER_MAX_TEXT_CHARS", "100000")),
+            max_images=int(env.get("PLATEPAL_TRACKER_MAX_IMAGES", "4")),
+            max_image_bytes=int(env.get("PLATEPAL_TRACKER_MAX_IMAGE_BYTES", str(4 * 1024 * 1024))))
+        self.provider_data_collection = env.get(
+            "PLATEPAL_TRACKER_PROVIDER_DATA_COLLECTION", "deny").strip().lower()
+        if self.provider_data_collection not in ("deny", "allow"):
+            raise ConfigError("PLATEPAL_TRACKER_PROVIDER_DATA_COLLECTION must be deny or allow")
         self.max_concurrent_requests = max(1, int(env.get("PLATEPAL_TRACKER_MAX_CONCURRENT_REQUESTS", "32")))
         self.registration_daily_limit = int(env.get("PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT", "5"))
         self.login_failure_limit = int(env.get("PLATEPAL_TRACKER_LOGIN_FAILURE_LIMIT", "10"))
@@ -1854,23 +1843,14 @@ class TrackerAIApp:
     def _build_payload(self, body: Any) -> tuple[str, dict]:
         if not isinstance(body, dict):
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
-        messages = body.get("messages")
-        if not isinstance(messages, list) or not messages:
-            raise APIError(400, "messages must be a non-empty list.", "platepal_bad_request")
-        if len(messages) > 200:
-            raise APIError(400, "Too many messages.", "platepal_bad_request")
-        for message in messages:
-            if not isinstance(message, dict) or not isinstance(message.get("role"), str):
-                raise APIError(400, "Each message needs a role and content.", "platepal_bad_request")
         model = self._resolve_model(body.get("model"))
-        payload = {key: value for key, value in body.items() if key in ALLOWED_REQUEST_FIELDS}
-        payload["model"] = model
-        payload["messages"] = messages
-        if bool(payload.get("stream")):
-            options = payload.get("stream_options")
-            options = dict(options) if isinstance(options, dict) else {}
-            options["include_usage"] = True
-            payload["stream_options"] = options
+        try:
+            payload = guard.build_chat_payload(body, model, self.guard_limits,
+                                               self.provider_data_collection)
+        except guard.RequestRejected as exc:
+            raise APIError(exc.status, exc.message, exc.code) from exc
+        if payload.get("stream"):
+            payload["stream_options"] = {"include_usage": True}
         return model, payload
 
     @staticmethod

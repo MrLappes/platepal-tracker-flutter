@@ -82,7 +82,7 @@ class ServerTests(ServerTestCase):
         self.assertEqual(usage["request_count"], 1)
 
     def test_budget_exhaustion_returns_402(self):
-        self.app.free_usd = 0.0004
+        self.app.free_usd = 0.003
         token = self.register_account("budget2@example.com")
         status, _ = self.req("POST", "/v1/chat/completions", {
             "messages": [{"role": "user", "content": "one"}],
