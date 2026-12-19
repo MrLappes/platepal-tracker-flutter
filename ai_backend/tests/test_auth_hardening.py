@@ -3,7 +3,7 @@ import sqlite3
 import unittest
 import urllib.request
 
-from base import FakeClient, FakeMailer, ServerTestCase
+from base import PRODUCTION_SCRYPT_N, FakeClient, FakeMailer, ServerTestCase
 from server import (PriceBook, TrackerAIApp, hash_password, password_needs_rehash,
                     verify_password)
 
@@ -16,6 +16,10 @@ def legacy_pbkdf2(password, iterations=120_000):
 
 class PasswordHashTests(ServerTestCase):
     def test_scrypt_hash_format_and_verify(self):
+        import server
+        self.assertEqual(PRODUCTION_SCRYPT_N, 2 ** 15)
+        server.SCRYPT_N = PRODUCTION_SCRYPT_N
+        self.addCleanup(setattr, server, "SCRYPT_N", 2 ** 10)
         stored = hash_password("correct horse")
         self.assertTrue(stored.startswith("scrypt$32768$8$1$"))
         self.assertTrue(verify_password("correct horse", stored))

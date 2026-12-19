@@ -744,6 +744,20 @@ class TrackerAIApp:
                 );
                 CREATE INDEX IF NOT EXISTS idx_password_resets_user
                     ON password_resets(user_id);
+                CREATE TABLE IF NOT EXISTS usage_ledger (
+                    email_key TEXT NOT NULL,
+                    month TEXT NOT NULL,
+                    spent_usd REAL NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (email_key, month)
+                );
+                CREATE TABLE IF NOT EXISTS registration_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ip_hash TEXT NOT NULL,
+                    ts TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_registration_log_ip
+                    ON registration_log(ip_hash, ts);
                 CREATE TABLE IF NOT EXISTS throttle_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     scope TEXT NOT NULL,
@@ -778,6 +792,11 @@ class TrackerAIApp:
     def _ip_hash(self, ip: str) -> str:
         """Keyed hash: the stored value cannot be reversed by enumerating IPv4 space."""
         return hmac.new(self._derive_key("ip"), ip.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+
+    def _ledger_key(self, email: str) -> str:
+        """HMAC-SHA256(server secret, normalized email): the ledger never stores the address."""
+        return hmac.new(self._derive_key("ledger-email"), email.strip().lower().encode("utf-8"),
+                        hashlib.sha256).hexdigest()
 
     def _email_key(self, email: str) -> str:
         return hmac.new(self._derive_key("email"), email.strip().lower().encode("utf-8"),
@@ -907,7 +926,7 @@ class TrackerAIApp:
             return
         cutoff = iso(now - timedelta(days=1))
         count = conn.execute(
-            "SELECT COUNT(*) FROM users WHERE ip_hash=? AND created_at>=?",
+            "SELECT COUNT(*) FROM registration_log WHERE ip_hash=? AND ts>=?",
             (ip_hash, cutoff)).fetchone()[0]
         if count >= self.registration_daily_limit:
             raise APIError(429, "Too many new accounts from this network. Try again later.",
@@ -932,6 +951,9 @@ class TrackerAIApp:
                 ("account:" + secrets.token_hex(16), iso(now), ip_hash, email,
                  password_hash, "free"))
             user_id = cursor.lastrowid
+            conn.execute("INSERT INTO registration_log(ip_hash, ts) VALUES (?,?)",
+                         (ip_hash, iso(now)))
+            self._inherit_ledger(conn, int(user_id), email, now)
             token = self._create_session(conn, int(user_id), now)
             conn.commit()
             user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
@@ -1114,15 +1136,44 @@ class TrackerAIApp:
         password = str(body.get("password") or "")
         if not verify_password(password, user["password_hash"]):
             raise APIError(400, "Password is wrong.", "platepal_invalid_current_password")
-        email = str(user["email"] or "")
         with self.db_lock, self._connect() as conn:
-            if email:
-                conn.execute("DELETE FROM dish_shares WHERE recipient_email=?", (email,))
-            conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
-            conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
-            conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
+            self._purge_user(conn, user)
             conn.commit()
         return {"ok": True}
+
+    def _inherit_ledger(self, conn: sqlite3.Connection, user_id: int, email: str,
+                        now: datetime) -> None:
+        """A re-registered address starts the month with what its deleted account spent."""
+        row = conn.execute(
+            "SELECT spent_usd FROM usage_ledger WHERE email_key=? AND month=?",
+            (self._ledger_key(email), month_key(now))).fetchone()
+        if row and float(row["spent_usd"]) > 0:
+            conn.execute(
+                "INSERT INTO requests(user_id, month, ts, model, status, cost_usd) "
+                "VALUES (?,?,?,?,?,?)",
+                (user_id, month_key(now), iso(now), LEDGER_MODEL, "settled", float(row["spent_usd"])))
+
+    def _purge_user(self, conn: sqlite3.Connection, user: sqlite3.Row) -> None:
+        """Delete an account and everything tied to it, keeping only the pseudonymous usage ledger."""
+        now = self.clock()
+        email = str(user["email"] or "")
+        if email:
+            spent = conn.execute(
+                "SELECT month, COALESCE(SUM(cost_usd),0) AS spent FROM requests "
+                "WHERE user_id=? AND status IN ('pending','settled') GROUP BY month",
+                (user["id"],)).fetchall()
+            for row in spent:
+                if float(row["spent"]) <= 0:
+                    continue
+                conn.execute(
+                    "INSERT INTO usage_ledger(email_key, month, spent_usd, updated_at) VALUES (?,?,?,?) "
+                    "ON CONFLICT(email_key, month) DO UPDATE SET "
+                    "spent_usd=MAX(spent_usd, excluded.spent_usd), updated_at=excluded.updated_at",
+                    (self._ledger_key(email), row["month"], float(row["spent"]), iso(now)))
+            conn.execute("DELETE FROM dish_shares WHERE recipient_email=?", (email,))
+        conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+        conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
+        conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
 
     # -- cloud dishes -----------------------------------------------------
     @staticmethod
@@ -1282,7 +1333,8 @@ class TrackerAIApp:
     # -- usage ------------------------------------------------------------
     def _month_usage(self, conn: sqlite3.Connection, user_id: int, month: str) -> tuple[float, int]:
         row = conn.execute(
-            "SELECT COALESCE(SUM(cost_usd),0) AS cost, COUNT(*) AS count FROM requests "
+            "SELECT COALESCE(SUM(cost_usd),0) AS cost, "
+            "COALESCE(SUM(model != 'ledger'),0) AS count FROM requests "
             "WHERE user_id=? AND month=? AND status IN ('pending','settled')",
             (user_id, month)).fetchone()
         return float(row["cost"]), int(row["count"])
@@ -1560,6 +1612,7 @@ class TrackerAIApp:
 
 
 MIN_RESERVATION_USD = 0.0001
+LEDGER_MODEL = "ledger"
 
 
 class StreamSettler:

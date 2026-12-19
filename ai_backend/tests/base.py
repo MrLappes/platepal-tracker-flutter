@@ -14,6 +14,12 @@ from server import PriceBook, TrackerAIApp, UpstreamResult, create_server
 
 logging.getLogger("platepal-tracker-ai").addHandler(logging.NullHandler())
 
+import server as _server
+
+# production uses n=2**15; tests use a cheap cost factor unless they test the default
+PRODUCTION_SCRYPT_N = _server.SCRYPT_N
+_server.SCRYPT_N = 2 ** 10
+
 
 class FakeClient:
     def __init__(self, response=None, stream_chunks=None, fail=False):
