@@ -1235,12 +1235,32 @@ class TrackerAIApp:
             conn.commit()
         return cost
 
+    def _settle_estimated(self, request_id: int, model: str, prompt_tokens: int,
+                          output_chars: int) -> float:
+        """Settle a request whose upstream answered but never reported usage."""
+        completion_tokens = max(1, math.ceil(output_chars / 4))
+        cost = self.prices.cost(model, prompt_tokens, completion_tokens)
+        with self.db_lock, self._connect() as conn:
+            row = conn.execute("SELECT cost_usd, status FROM requests WHERE id=?",
+                               (request_id,)).fetchone()
+            if not row or row["status"] != "pending":
+                return 0.0
+            reservation = float(row["cost_usd"])
+            cost = round(min(reservation, max(cost, MIN_RESERVATION_USD)), 8)
+            conn.execute(
+                "UPDATE requests SET status='settled', prompt_tokens=?, completion_tokens=?, "
+                "cost_usd=? WHERE id=?",
+                (int(prompt_tokens), completion_tokens, cost, request_id))
+            conn.commit()
+        return cost
+
     def _cancel_request(self, request_id: int) -> None:
         with self.db_lock, self._connect() as conn:
             conn.execute("DELETE FROM requests WHERE id=? AND status='pending'", (request_id,))
             conn.commit()
 
-    def _apply_usage(self, request: dict, model: str, request_id: int) -> float:
+    def _apply_usage(self, request: dict, model: str, request_id: int,
+                     prompt_estimate: int = 16) -> float:
         usage = request.get("usage")
         usage = usage if isinstance(usage, dict) else {}
         prompt_tokens = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
@@ -1252,8 +1272,12 @@ class TrackerAIApp:
             reported_cost = None
         if prompt_tokens == 0 and completion_tokens == 0 and reported_cost is None:
             # Never leave a pending reservation behind on an unexpected response.
-            self._cancel_request(request_id)
-            return 0.0
+            chars = 0
+            for choice in request.get("choices") or []:
+                message = choice.get("message") if isinstance(choice, dict) else None
+                if isinstance(message, dict):
+                    chars += len(str(message.get("content") or ""))
+            return self._settle_estimated(request_id, model, prompt_estimate, chars)
         return self._settle_request(request_id, model, prompt_tokens, completion_tokens,
                                     reported_cost, str(request.get("id") or ""))
 
@@ -1310,17 +1334,19 @@ class TrackerAIApp:
                 content = json.dumps({"error": {"message": message, "type": "upstream_error",
                                                 "code": f"platepal_upstream_{result.status}"}}).encode()
                 return status, {"Content-Type": "application/json; charset=utf-8"}, content
+            prompt_estimate = self._estimate_prompt_tokens(payload.get("messages") or [])
             try:
                 parsed = json.loads(data.decode("utf-8"))
             except Exception as exc:
-                self._cancel_request(request_id)
+                # upstream answered 200, so the work was done: keep the minimum charge
+                self._settle_estimated(request_id, model, prompt_estimate, 0)
                 raise APIError(502, "The AI provider returned an unreadable response.",
                                "platepal_bad_upstream", "server_error") from exc
             if not isinstance(parsed, dict):
-                self._cancel_request(request_id)
+                self._settle_estimated(request_id, model, prompt_estimate, 0)
                 raise APIError(502, "The AI provider returned an unreadable response.",
                                "platepal_bad_upstream", "server_error")
-            self._apply_usage(parsed, model, request_id)
+            self._apply_usage(parsed, model, request_id, prompt_estimate)
             headers = {"Content-Type": "application/json; charset=utf-8"}
             return 200, headers, data
         finally:
@@ -1349,54 +1375,124 @@ class TrackerAIApp:
                                             "code": f"platepal_upstream_{result.status}"}}).encode()
             return status, {"Content-Type": "application/json; charset=utf-8"}, content
 
-        def generator():
-            usage: dict = {}
-            output_chars = 0
-            prompt_estimate = self._estimate_prompt_tokens(payload.get("messages") or [])
-            buffer = ""
-            settled = False
+        stream_body = StreamSettler(self, result, request_id, model,
+                             self._estimate_prompt_tokens(payload.get("messages") or []))
+        return 200, {"Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache"}, stream_body
+
+
+MIN_RESERVATION_USD = 0.0001
+
+
+class StreamSettler:
+    """Iterates an upstream SSE stream, tracks usage and always settles the request.
+
+    The upstream already answered 200, so the request is never cancelled: a
+    completed stream settles with the reported usage, an aborted or broken one
+    settles with the prompt estimate plus the output seen so far (never less
+    than the minimum reservation and never more than the original reservation).
+    """
+
+    def __init__(self, app: "TrackerAIApp", result: UpstreamResult, request_id: int,
+                 model: str, prompt_estimate: int, on_close: Callable[[], None] | None = None):
+        self.app = app
+        self.result = result
+        self.request_id = request_id
+        self.model = model
+        self.prompt_estimate = prompt_estimate
+        self.on_close = on_close
+        self.usage: dict = {}
+        self.output_chars = 0
+        self.buffer = ""
+        self.finished = False
+        self._iter = iter(result.stream or [])
+
+    def __iter__(self) -> "StreamSettler":
+        return self
+
+    def __next__(self) -> bytes:
+        if self.finished:
+            raise StopIteration
+        try:
+            chunk = next(self._iter)
+        except StopIteration:
+            self._finish(completed=True)
+            raise
+        except Exception:
+            self._finish(completed=False)
+            raise
+        self._consume(chunk)
+        return chunk
+
+    def close(self) -> None:
+        """Called by the handler when the client went away or the stream ended."""
+        if not self.finished:
+            self._finish(completed=False)
+
+    def _consume(self, chunk: bytes) -> None:
+        try:
+            self.buffer += chunk.decode("utf-8", errors="ignore")
+            if len(self.buffer) > 1_000_000:
+                self.buffer = self.buffer[-100_000:]
+            while "\n" in self.buffer:
+                line, self.buffer = self.buffer.split("\n", 1)
+                line = line.strip()
+                if not line.startswith("data:"):
+                    continue
+                raw = line[5:].strip()
+                if raw == "[DONE]":
+                    continue
+                obj = json.loads(raw)
+                if not isinstance(obj, dict):
+                    continue
+                if isinstance(obj.get("usage"), dict):
+                    self.usage = obj["usage"]
+                    self.usage.setdefault("id", obj.get("id") or "")
+                for choice in obj.get("choices") or []:
+                    delta = choice.get("delta") if isinstance(choice, dict) else None
+                    if isinstance(delta, dict):
+                        self.output_chars += len(str(delta.get("content") or ""))
+                        for call in delta.get("tool_calls") or []:
+                            fn = call.get("function") if isinstance(call, dict) else None
+                            if isinstance(fn, dict):
+                                self.output_chars += len(str(fn.get("arguments") or ""))
+        except Exception:
+            return
+
+    def _finish(self, completed: bool) -> None:
+        if self.finished:
+            return
+        self.finished = True
+        try:
+            reported = self.usage.get("cost")
             try:
-                for chunk in result.stream:
-                    yield chunk
-                    try:
-                        buffer += chunk.decode("utf-8", errors="ignore")
-                        while "\n" in buffer:
-                            line, buffer = buffer.split("\n", 1)
-                            line = line.strip()
-                            if not line.startswith("data:"):
-                                continue
-                            raw = line[5:].strip()
-                            if raw == "[DONE]":
-                                continue
-                            obj = json.loads(raw)
-                            if isinstance(obj, dict):
-                                if isinstance(obj.get("usage"), dict):
-                                    usage = obj["usage"]
-                                for choice in obj.get("choices") or []:
-                                    if isinstance(choice, dict):
-                                        delta = choice.get("delta") or {}
-                                        if isinstance(delta, dict):
-                                            output_chars += len(str(delta.get("content") or ""))
-                    except Exception:
-                        continue
-                prompt_tokens = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
-                completion_tokens = int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
-                reported_cost = usage.get("cost")
+                reported = float(reported) if reported is not None else None
+            except (TypeError, ValueError):
+                reported = None
+            prompt_tokens = _as_int(self.usage.get("prompt_tokens") or self.usage.get("input_tokens"))
+            completion_tokens = _as_int(self.usage.get("completion_tokens") or self.usage.get("output_tokens"))
+            has_usage = bool(prompt_tokens or completion_tokens or reported is not None)
+            if completed and has_usage:
+                self.app._settle_request(self.request_id, self.model, prompt_tokens,
+                                         completion_tokens, reported, str(self.usage.get("id") or ""))
+            else:
+                self.app._settle_estimated(self.request_id, self.model, self.prompt_estimate,
+                                           self.output_chars)
+        except Exception as exc:
+            LOG.error("could not settle stream: %s", type(exc).__name__)
+        finally:
+            self.result.close_quietly()
+            if self.on_close:
                 try:
-                    reported_cost = float(reported_cost) if reported_cost is not None else None
-                except (TypeError, ValueError):
-                    reported_cost = None
-                if prompt_tokens == 0 and completion_tokens == 0 and reported_cost is None:
-                    prompt_tokens = prompt_estimate
-                    completion_tokens = max(1, math.ceil(output_chars / 4))
-                self._settle_request(request_id, model, prompt_tokens, completion_tokens,
-                                     reported_cost, str(usage.get("id") or ""))
-                settled = True
-            finally:
-                result.close_quietly()
-                if not settled:
-                    self._cancel_request(request_id)
-        return 200, {"Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache"}, generator()
+                    self.on_close()
+                except Exception:
+                    pass
+
+
+def _as_int(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1562,8 +1658,10 @@ class Handler(BaseHTTPRequestHandler):
                         for chunk in payload:
                             self.wfile.write(chunk)
                             self.wfile.flush()
-                    except (BrokenPipeError, ConnectionResetError):
+                    except OSError:
                         pass
+                    finally:
+                        payload.close()
                     self.close_connection = True
                     return
                 status, headers, data = self.app.chat_completion(self._bearer(), body)
