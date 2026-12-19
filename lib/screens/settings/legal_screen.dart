@@ -227,7 +227,7 @@ class _LegalScreenState extends State<LegalScreen> {
                   Text(l10n.screensLegalImpressumProvider),
                   const SizedBox(height: 4),
                   const SelectableText(
-                    'Mike Busam\nPater-Frey-Ring 75\n86608 Oberndorf am Lech\nDeutschland',
+                    'Mike Busam\nPater-Frey-Ring 75\n86698 Oberndorf am Lech\nDeutschland',
                   ),
                   const SizedBox(height: 8),
                   TextButton.icon(

@@ -4,7 +4,7 @@ Angaben gemäß § 5 DDG (Digitale-Dienste-Gesetz)
 
 Mike Busam
 Pater-Frey-Ring 75
-86608 Oberndorf am Lech
+86698 Oberndorf am Lech
 Deutschland
 
 E-Mail: mike.busam@plate-pal.de

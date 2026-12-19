@@ -5,7 +5,7 @@ English version: https://plate-pal.de/tracker/terms (die deutsche Fassung ist ma
 
 ## 1. Geltungsbereich und Vertragspartner
 
-(1) Vertragspartner ist Mike Busam, Pater-Frey-Ring 75, 86608 Oberndorf am Lech, Deutschland, E-Mail mike.busam@plate-pal.de („wir“).
+(1) Vertragspartner ist Mike Busam, Pater-Frey-Ring 75, 86698 Oberndorf am Lech, Deutschland, E-Mail mike.busam@plate-pal.de („wir“).
 
 (2) PlatePal Tracker ist eine kostenlose Open-Source-App unter der GNU General Public License Version 2 (GPL-2.0). Die lokale Nutzung der App – Tagebuch, Gerichte, Profil, Ziele, Statistiken, Export und Import auf dem Gerät – erfordert kein Konto und unterliegt nur der GPL-2.0.
 

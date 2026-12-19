@@ -68,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Pater-Frey-Ring 75'), findsOneWidget);
-    expect(find.textContaining('86608 Oberndorf am Lech'), findsOneWidget);
+    expect(find.textContaining('86698 Oberndorf am Lech'), findsOneWidget);
     expect(find.text('Estimates, not medical advice'), findsOneWidget);
 
     await tester.tap(find.text('Privacy policy'));

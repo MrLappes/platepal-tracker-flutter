@@ -10,7 +10,7 @@ This policy explains what personal data PlatePal Tracker processes, why, on what
 Controller within the meaning of Art. 4(7) GDPR:
 
 Mike Busam (private person)
-Pater-Frey-Ring 75, 86608 Oberndorf am Lech, Germany
+Pater-Frey-Ring 75, 86698 Oberndorf am Lech, Germany
 E-mail: mike.busam@plate-pal.de
 
 PlatePal Tracker is a free, open-source app (GPL-2.0). The developer does not run a company and has no data protection officer. For privacy questions, write to the e-mail address above.

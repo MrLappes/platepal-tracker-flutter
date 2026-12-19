@@ -10,7 +10,7 @@ Diese Datenschutzerklärung erläutert, welche personenbezogenen Daten PlatePal 
 Verantwortlicher im Sinne des Art. 4 Nr. 7 DSGVO:
 
 Mike Busam (Privatperson)
-Pater-Frey-Ring 75, 86608 Oberndorf am Lech, Deutschland
+Pater-Frey-Ring 75, 86698 Oberndorf am Lech, Deutschland
 E-Mail: mike.busam@plate-pal.de
 
 PlatePal Tracker ist eine kostenlose Open-Source-App (GPL-2.0). Der Betreiber führt kein Unternehmen und hat keinen Datenschutzbeauftragten benannt. Für Datenschutzfragen schreiben Sie bitte an die oben genannte E-Mail-Adresse.
