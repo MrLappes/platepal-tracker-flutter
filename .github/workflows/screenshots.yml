@@ -85,11 +85,9 @@ jobs:
             adb shell settings put global animator_duration_scale 0
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
             adb shell am force-stop com.google.android.apps.nexuslauncher || true
-            loc="${{ matrix.locale }}"
-            ui="${loc%%-*}"
-            ADB="$(command -v adb)" bash tool/screenshots/push_demo_data.sh "$ui"
-            sleep 30
-            python3 tool/screenshots/capture_2400.py "shots/$loc"
+            # The emulator runner executes every line in its own shell, so the
+            # locale-dependent steps must share one line (variables do not survive).
+            bash -c 'set -e; loc="${{ matrix.locale }}"; ADB="$(command -v adb)" bash tool/screenshots/push_demo_data.sh "${loc%%-*}"; sleep 30; python3 tool/screenshots/capture_2400.py "shots/$loc"; ls -l "shots/$loc"'
 
       - name: Render store mockups
         run: |
