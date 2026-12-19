@@ -102,8 +102,6 @@ Die App und die KI-Funktion dienen der allgemeinen Information und Dokumentation
 
 (4) Die Haftung nach dem Produkthaftungsgesetz und bei übernommenen Garantien bleibt unberührt.
 
-[[TODO: Rechtsprüfung der Haftungsklausel vor Veröffentlichung; die Analogie zu §§ 521, 599 BGB (Haftung des unentgeltlich Leistenden) ist für Dienste, die mit personenbezogenen Daten bezahlt werden, nicht gesichert.]]
-
 ## 11. Drittanbieter
 
 Die Dienste nutzen Drittanbieter (Hosting, E-Mail-Versand, KI-Anbieter, Produktdatenbank, Gesundheitsdienste des Betriebssystems). Deren Verfügbarkeit und Verarbeitung unterliegen deren Bedingungen, soweit wir die Leistung nicht selbst erbringen. Wir haften nicht für Ausfälle, Änderungen oder Inhalte Dritter, soweit wir sie nicht zu vertreten haben.
@@ -114,7 +112,7 @@ Die Verarbeitung personenbezogener Daten richtet sich nach der Datenschutzerklä
 
 ## 13. Open Source
 
-Der Quellcode von PlatePal Tracker steht unter der GPL-2.0. Die Lizenz ist im Repository (https://github.com/MrLappes/platepal-tracker-flutter) hinterlegt. [[TODO: bestätigen, dass die Lizenz auch den Server-Quellcode in ai_backend/ abdeckt]]
+Der Quellcode von PlatePal Tracker steht unter der GPL-2.0. Die Lizenz ist im Repository (https://github.com/MrLappes/platepal-tracker-flutter) hinterlegt. Dies gilt für das gesamte Repository einschließlich des Server-Codes in ai_backend/.
 
 ## 14. Änderungen
 

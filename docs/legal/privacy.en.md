@@ -29,15 +29,15 @@ PlatePal Tracker is a free, open-source app (GPL-2.0). The developer does not ru
 |---|---|---|---|---|---|---|
 | A | Local app use | Dishes, meal logs, profile (incl. weight, height, age, gender, goals), chat history, settings, photos, diagnostic log | Operating the diary on your device | None of ours: we do not receive this data. Local processing by you on your device | Stays on device | Until you delete it (see section 9) |
 | B | Optional account (registration, login, e-mail verification, password reset, cloud dishes, sharing) | E-mail address, password (stored as hash), session tokens, verification state, acceptance of terms (version and time), age confirmation, encrypted cloud dishes, share records | Providing the account and its features | Art. 6(1)(b) GDPR (contract) for the account; Art. 6(1)(a) for optional cloud features you switch on | Our server (VPS) | Until you delete the account; inactive accounts see section 9 |
-| C | Managed AI chat (PlatePal AI free tier) | Anonymous device token (or account ID if you use an account), chat messages, attached meal photos, selected profile and meal context, conversation history, request ID, model and usage counters | Answering your questions and photo-based meal estimates | Art. 6(1)(b) GDPR; Art. 9(2)(a) GDPR (explicit consent) where health data (e.g. weight, goals, calorie or nutrition data) is included | Our server, then OpenRouter, then the model provider (see section 5) | See section 9 |
-| D | Usage ledger (quota, abuse prevention) | Device token or account ID, monthly cost totals, request counts | Enforcing the free monthly usage limit, preventing abuse and paying for the service | Art. 6(1)(f) GDPR (legitimate interest in running a free service without abuse) | Our server | 13 months, then deleted (section 9) |
-| E | AI malfunction reports | Category, optional comment, short excerpt of the message (up to 2,000 characters), request ID, model, app version, locale, account or device reference | Investigating wrong, harmful or offensive AI answers | Art. 6(1)(a) GDPR (you choose to send the report); Art. 6(1)(f) for keeping it for 6 months | Our server | 6 months |
+| C | Managed AI chat (PlatePal AI free tier) | Account ID (managed AI requires an account with a verified e-mail address), chat messages, attached meal photos, selected profile and meal context (age, gender, height, weight, activity level, goal, diet type, allergies, dislikes, cuisine preferences; no name or e-mail), conversation history, request ID, model and usage counters | Answering your questions and photo-based meal estimates | Art. 6(1)(b) GDPR; Art. 9(2)(a) GDPR (explicit consent) where health data (e.g. weight, goals, calorie or nutrition data) is included | Our server, then OpenRouter, then the model provider (see section 5) | See section 9 |
+| D | Usage ledger (quota, abuse prevention) | Account ID, monthly cost totals; after account deletion a pseudonymous key (HMAC of the e-mail address) with the monthly total, request counts | Enforcing the free monthly usage limit, preventing abuse and paying for the service | Art. 6(1)(f) GDPR (legitimate interest in running a free service without abuse) | Our server | 13 months, then deleted (section 9) |
+| E | AI malfunction reports | Category, optional comment, short excerpt of the message (up to 2,000 characters), request ID, model, app version, locale, account reference | Investigating wrong, harmful or offensive AI answers | Art. 6(1)(a) GDPR (you choose to send the report); Art. 6(1)(f) for keeping it for 6 months | Our server | 6 months, immediately on account deletion |
 | F | Product lookup (Open Food Facts) | Search text, barcode number, selected filters, IP address | Finding product nutrition data | Art. 6(1)(b) GDPR | world.openfoodfacts.org (Open Food Facts, France; section 5) | Under the provider's policy |
 | G | Health Connect (Android) / Apple Health (iOS) | Read: total and active calories burned (Android), active and basal energy (iOS). Write: nutrition from meals you log | Energy and goal calculations in the app; writing meal nutrition | Art. 9(2)(a) GDPR (explicit consent, given through the system permission and in-app settings) | Stays on device (cache); written data is held by Health Connect or Apple Health | Cache on device until you clear it or uninstall; records in Health Connect/Apple Health are controlled there |
 | H | Recipe links | URL you enter or share | Filling a new dish form | Art. 6(1)(b) GDPR | The app fetches the page directly from the website you chose (your IP address is visible to that website). Nothing is saved on our servers | Not stored by us |
 | I | Contributors screen | Image requests | Showing contributor avatars | Art. 6(1)(f) GDPR | GitHub (avatars.githubusercontent.com) | Under GitHub's policy |
 | J | Feedback e-mail | The content you write and your e-mail address | Answering your feedback | Art. 6(1)(b) and (f) GDPR | Your own e-mail app and our mailbox | Until the matter is resolved, then deleted; see section 9 |
-| K | Server operation | IP address, timestamps, request metadata in server logs, error information | Security, availability and error analysis | Art. 6(1)(f) GDPR; Art. 32 GDPR | Our server (VPS) | [[TODO: confirm log retention on the VPS, e.g. 7–14 days]] |
+| K | Server operation | IP address, timestamps, request metadata in server logs, error information | Security, availability and error analysis | Art. 6(1)(f) GDPR; Art. 32 GDPR | Our server (VPS) | 14 days. The server software does not log plain IP addresses, only a salted hash |
 | L | Dish sharing by e-mail | Recipient e-mail address and the shared dish | Letting you share a dish with a person you choose | Art. 6(1)(b) GDPR | Our server, then the recipient | Until you unshare or delete the account |
 
 Data that is never processed by us: payment data (there are no payments), location, contacts, advertising identifiers, and any data for profiling.
@@ -50,7 +50,7 @@ The app writes a short diagnostic record when an unexpected error occurs. It con
 
 **Export and import.** Export files (JSON, CSV or ZIP full backup including dish photos) are created locally when you choose to export and are shared only by you. Import reads a file you select and first creates a local pre-import backup, unless you explicitly continue without one. If you turn on automatic backup, full ZIP backups are written to a folder you choose or to app storage, and the newest five are kept.
 
-**Android system backup.** Android may copy app data (including the database, preferences, cached Health readings and chat history) to your Google account or to a new device. Secure-storage files are excluded from backup. You can control this in your Android backup settings.
+**Android system backup.** The database (meal logs, chat history, cached Health readings) and secure-storage files are excluded from Google cloud backup. A direct device-to-device transfer (e.g. by cable to a new phone) may copy the database. Please use the app's export for your own backups.
 
 ## 5. Recipients and processors
 
@@ -58,12 +58,12 @@ We use the following recipients. Where data leaves the EU/EEA, we rely on the sa
 
 | Recipient | Role | What it receives | Location | Safeguard |
 |---|---|---|---|---|
-| Hostinger International Ltd. (Cyprus), Hostinger UK Ltd. or Hostinger Global S.à r.l., depending on contract entity | Hosting provider of our server (VPS) | All server-side data in section 3 (B–E, K, L) | [[TODO: confirm VPS data centre country from Hostinger control panel]] | Data Processing Agreement (Art. 28 GDPR) at https://www.hostinger.com/legal/dpa (last revised 2026-11-27); EU Standard Contractual Clauses (Commission Decision 2021/914, Modules 2 and 3) for transfers outside the EEA |
-| United Domains (e-mail/SMTP) | Sends account and transactional e-mails (verification, password reset, account deletion) | E-mail address, message content of the transactional mail | Germany [[TODO: confirm United Domains processing location and AVV]] | [[TODO: obtain/confirm Art. 28 AVV from United Domains]] |
-| OpenRouter, Inc. (USA) | Routing layer for managed AI requests | Request content (messages, photos, context), usage metadata | USA | EU Standard Contractual Clauses (Art. 46 GDPR) as stated in OpenRouter's privacy policy (last updated 2026-12-02); DPA available at https://openrouter.ai/assets/data-processing-agreement.pdf. OpenRouter does not use our inputs or outputs for its own model training (per its policy). Requests are sent with the provider setting data_collection=deny, so only providers that do not collect data for training are selected [[TODO: verify this setting is present in the deployed backend; it is not in the current ai_backend code]] |
-| Model providers, e.g. Google (Gemini), selected by OpenRouter for each request | AI processing of your request | The same request content as sent to OpenRouter | Depends on the provider and route; may include the USA | Their terms and data processing terms; transfer safeguards as stated by the provider [[TODO: confirm EU-US DPF status of the providers actually used]] |
+| Hostinger International Ltd. (Cyprus), Hostinger UK Ltd. or Hostinger Global S.à r.l., depending on contract entity | Hosting provider of our server (VPS) | All server-side data in section 3 (B–E, K, L) | Germany (Frankfurt am Main data centre) | Data Processing Agreement (Art. 28 GDPR) at https://www.hostinger.com/legal/dpa (last revised 2026-11-27); EU Standard Contractual Clauses (Commission Decision 2021/914, Modules 2 and 3) for transfers outside the EEA |
+| united-domains GmbH, Starnberg (e-mail/SMTP) | Sends account and transactional e-mails (verification, password reset, account deletion) | E-mail address, message content of the transactional mail | Germany | Data processing agreement under Art. 28 GDPR |
+| OpenRouter, Inc. (USA) | Routing layer for managed AI requests | Request content (messages, photos, context), usage metadata | USA | EU Standard Contractual Clauses (Art. 46 GDPR) as stated in OpenRouter's privacy policy (last updated 2026-12-02); DPA available at https://openrouter.ai/assets/data-processing-agreement.pdf. OpenRouter does not use our inputs or outputs for its own model training (per its policy). Requests are sent with the provider setting data_collection=deny, so only providers that do not collect data for training are selected |
+| Model providers, e.g. Google (Gemini), selected by OpenRouter for each request | AI processing of your request | The same request content as sent to OpenRouter | Depends on the provider and route; may include the USA | Their terms and data processing terms; for US providers such as Google LLC the EU-US Data Privacy Framework (Commission adequacy decision of 10 July 2023) or EU Standard Contractual Clauses |
 | Open Food Facts (non-profit association, France) | Product database | Search text, barcode, filters, IP address | EU (France) | Their privacy policy; no transfer outside the EU/EEA |
-| GitHub, Inc. (USA) | Avatar images on the Contributors screen | Your IP address and request metadata | USA | [[TODO: confirm GitHub's DPF listing or SCCs before publication]] |
+| GitHub, Inc. (USA) | Avatar images on the Contributors screen | Your IP address and request metadata | USA | EU-US Data Privacy Framework or EU Standard Contractual Clauses |
 | Health Connect (Google) / Apple Health | Platform health stores on your device | Only the data you permitted; the app does not transfer data to them except writing meal nutrition on your device | On device | Platform's own terms |
 
 We do not sell personal data, share it for advertising, or use it for profiling.
@@ -98,11 +98,11 @@ Some recipients (OpenRouter, model providers, GitHub, Hostinger support location
 | Local data on your device | Until you use Reset App, clear the data, or uninstall |
 | Account data (e-mail, password hash, sessions, cloud dishes, share records) | Until you delete your account. Account deletion removes the account and its server-side data (see the deletion page) |
 | Verification and deletion tokens | 24 hours, single use |
-| Usage ledger (quota and cost totals) | 13 months; a deleted account keeps only the anonymised usage record needed for accounting for that period, for up to 13 months |
+| Usage ledger (quota and cost totals) | 13 months; a deleted account keeps only the pseudonymised usage record needed for accounting for that period, for up to 13 months |
 | AI malfunction reports | 6 months |
 | Inactive accounts | Deleted after 24 months without login. Where e-mail is configured, you receive a notice 30 days before deletion |
-| Server logs | [[TODO: confirm]] |
-| Backups of the server | [[TODO: confirm backup schedule and rotation (planned: 14 days daily, 6 months of rotation) and whether deleted data is removed from backups after that period]] |
+| Server logs | 14 days. The server software does not log plain IP addresses, only a salted hash |
+| Backups of the server | Daily backup, stored with restricted access, kept for 14 days. Deleted data disappears from backups after 14 days at the latest |
 | Feedback e-mails | Until the matter is resolved, then deleted |
 
 ## 10. Your rights
@@ -135,13 +135,13 @@ Under Art. 15–22 GDPR you have the right to:
 - Passwords are stored only as hashes. Session and device tokens are stored in hashed form on the server.
 - Cloud dishes are stored encrypted at rest.
 - API keys are kept in platform secure storage on the device.
-- Login attempts are throttled per IP address; registration and report endpoints are rate-limited; AI usage is capped per account or device.
+- Login, reset and verification attempts are throttled per account and IP address; registration, reports and AI requests are rate-limited; AI usage is capped per account and requires a verified e-mail address. Sessions expire automatically. Passwords are hashed with scrypt; cloud dishes are encrypted with AES-256-GCM.
 - Access to the server is limited to the operator; the source code is public and reviewable.
 - No system is perfectly secure. If a personal data breach is likely to result in a risk to your rights, we will inform you and the supervisory authority within the deadlines of Art. 33 and 34 GDPR.
 
 ## 14. Cookies and similar technologies
 
-The app does not use cookies or tracking. It stores only the technically necessary data described above (Section 4); under § 25(2) No. 2 TDDDG such storage needs no consent. [[TODO: state whether the website plate-pal.de sets cookies; if it does, add a cookie notice]]
+The app does not use cookies or tracking. It stores only the technically necessary data described above (Section 4); under § 25(2) No. 2 TDDDG such storage needs no consent. The website plate-pal.de has its own privacy policy (https://plate-pal.de/privacy).
 
 ## 15. No automated decision-making
 

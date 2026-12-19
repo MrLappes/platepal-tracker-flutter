@@ -102,8 +102,6 @@ The app and the AI feature are for general information and food logging. Calorie
 
 (4) Liability under the German Product Liability Act and for guarantees that have been expressly given remains unaffected.
 
-[[TODO: legal review of the liability clause before publication; the analogy to §§ 521 and 599 BGB (liability of a gratuitous provider) is not established for services paid with personal data.]]
-
 ## 11. Third-party providers
 
 The services use third-party providers (hosting, e-mail delivery, AI providers, product database, operating-system health services). Their availability and processing are subject to their own terms, unless we provide the service ourselves. We are not liable for outages, changes or content of third parties, unless we are responsible for them.
@@ -114,7 +112,7 @@ Personal data is processed as described in the privacy policy (https://plate-pal
 
 ## 13. Open source
 
-The source code of PlatePal Tracker is licensed under the GPL-2.0. The licence is available in the repository (https://github.com/MrLappes/platepal-tracker-flutter). [[TODO: confirm the licence also covers the server source code in ai_backend/]]
+The source code of PlatePal Tracker is licensed under the GPL-2.0. The licence is available in the repository (https://github.com/MrLappes/platepal-tracker-flutter). This covers the whole repository, including the server code in ai_backend/
 
 ## 14. Changes
 

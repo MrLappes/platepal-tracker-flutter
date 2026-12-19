@@ -42,9 +42,9 @@ Mit der Löschung des Kontos werden gelöscht:
 
 | Daten | Aufbewahrung | Grund |
 |---|---|---|
-| Anonymisierter Nutzungsnachweis (Kosten- und Anfragesummen je Monat) | bis zu 13 Monate nach dem Monat der Nutzung | Abrechnung des kostenlosen Kontingents und Missbrauchsschutz |
-| KI-Meldungen (falls Sie welche gesendet haben) | bis zu 6 Monate [[TODO: bestätigen, ob Meldungen bei Kontolöschung sofort oder erst nach Ablauf gelöscht werden]] | Prüfung von Fehlern und Missbrauch |
-| Server-Sicherungen | [[TODO: bestätigen: geplant 14 Tage täglich, 6 Monate Rotation; danach werden die Daten aus allen Sicherungen entfernt]] | Wiederherstellung nach Störungen |
+| Pseudonymisierter Nutzungsnachweis (Kosten- und Anfragesummen je Monat) | bis zu 13 Monate nach dem Monat der Nutzung | Abrechnung des kostenlosen Kontingents und Missbrauchsschutz |
+| KI-Meldungen (falls Sie welche gesendet haben) | bis zu 6 Monate (bei Kontolöschung sofort gelöscht) | Prüfung von Fehlern und Missbrauch |
+| Server-Sicherungen | 14 Tage; danach sind die Daten aus allen Sicherungen entfernt | Wiederherstellung nach Störungen |
 
 Lokale Daten auf Ihrem Gerät, exportierte Dateien, bereits geteilte Kopien, Einträge in Health Connect bzw. Apple Health und Android-Systemsicherungen sind davon **nicht** betroffen. Diese löschen Sie selbst über die jeweiligen Einstellungen.
 

@@ -42,9 +42,9 @@ Deleting the account removes:
 
 | Data | Retention | Reason |
 |---|---|---|
-| Anonymised usage record (monthly cost and request totals) | up to 13 months after the month of use | Accounting for the free allowance and abuse prevention |
-| AI malfunction reports (if you sent any) | up to 6 months [[TODO: confirm whether reports are removed immediately on account deletion or after the period]] | Investigating errors and abuse |
-| Server backups | [[TODO: confirm: planned 14 days daily, 6 months rotation; data is removed from all backups after that period]] | Recovery after failures |
+| Pseudonymised usage record (monthly cost and request totals) | up to 13 months after the month of use | Accounting for the free allowance and abuse prevention |
+| AI malfunction reports (if you sent any) | up to 6 months (deleted immediately when you delete your account) | Investigating errors and abuse |
+| Server backups | 14 days; after that the data is gone from all backups | Recovery after failures |
 
 Local data on your device, exported files, copies already shared, entries in Health Connect or Apple Health, and Android system backups are **not** affected. Remove those yourself in the respective settings.
 
