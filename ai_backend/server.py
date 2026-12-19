@@ -12,12 +12,14 @@ A small OpenAI-compatible proxy for the PlatePal Tracker app:
 * computes spend from OpenRouter's model prices, or its reported usage cost
 * never receives or stores a user's own (BYOK) API key
 
-Only the Python standard library is required. The service is designed to run
-behind Caddy on loopback (``127.0.0.1:8092``) as the ``lappy`` user.
+Requires Python 3.12 and ``python3-cryptography`` (AES-256-GCM encryption for
+stored cloud dishes). The service is designed to run behind Caddy on loopback
+(``127.0.0.1:8092``) as the ``lappy`` user.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import hmac
 import http.client
@@ -27,16 +29,23 @@ import math
 import os
 import re
 import secrets
+import smtplib
 import sqlite3
 import ssl
 import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Iterable
 from urllib.parse import unquote, urlsplit
+
+try:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+except ImportError:  # pragma: no cover - depends on system package
+    AESGCM = None
 
 LOG = logging.getLogger("platepal-tracker-ai")
 
@@ -356,10 +365,83 @@ class APIError(Exception):
         self.error_type = error_type
 
 
+class Mailer:
+    """Minimal SMTP sender for password reset codes."""
+
+    def __init__(self, host: str = "", port: int = 587, username: str = "",
+                 password: str = "", sender: str = "", use_tls: bool = True,
+                 use_ssl: bool = False):
+        self.host = host.strip()
+        self.port = port
+        self.username = username.strip()
+        self.password = password
+        self.sender = sender.strip()
+        self.use_tls = use_tls
+        self.use_ssl = use_ssl
+
+    @classmethod
+    def from_env(cls, env: dict[str, str]) -> "Mailer":
+        def flag(name: str, default: bool) -> bool:
+            raw = str(env.get(name, "")).strip().lower()
+            if not raw:
+                return default
+            return raw in ("1", "true", "yes", "on")
+
+        try:
+            port = int(env.get("PLATEPAL_TRACKER_SMTP_PORT", "587"))
+        except ValueError:
+            port = 587
+        use_ssl = flag("PLATEPAL_TRACKER_SMTP_SSL", False)
+        use_tls = flag("PLATEPAL_TRACKER_SMTP_STARTTLS", not use_ssl)
+        return cls(
+            host=str(env.get("PLATEPAL_TRACKER_SMTP_HOST", "")),
+            port=port,
+            username=str(env.get("PLATEPAL_TRACKER_SMTP_USER", "")),
+            password=str(env.get("PLATEPAL_TRACKER_SMTP_PASSWORD", "")),
+            sender=str(env.get("PLATEPAL_TRACKER_SMTP_FROM", "PlatePal Tracker <no-reply@plate-pal.de>")),
+            use_tls=use_tls,
+            use_ssl=use_ssl,
+        )
+
+    @property
+    def configured(self) -> bool:
+        return bool(self.host and self.sender)
+
+    def send_password_reset(self, to_email: str, code: str, expires_minutes: int) -> None:
+        if not self.configured:
+            raise ConfigError("SMTP is not configured")
+        message = EmailMessage()
+        message["Subject"] = "PlatePal Tracker password reset"
+        message["From"] = self.sender
+        message["To"] = to_email
+        message.set_content(
+            "Someone requested a password reset for your PlatePal Tracker account.\n\n"
+            f"Reset code: {code}\n\n"
+            f"The code is valid for {expires_minutes} minutes. If you did not request "
+            "this, you can ignore this email.\n"
+        )
+        if self.use_ssl:
+            smtp: smtplib.SMTP = smtplib.SMTP_SSL(self.host, self.port, timeout=15)
+        else:
+            smtp = smtplib.SMTP(self.host, self.port, timeout=15)
+        try:
+            if self.use_tls and not self.use_ssl:
+                smtp.starttls(context=ssl.create_default_context())
+            if self.username:
+                smtp.login(self.username, self.password)
+            smtp.send_message(message)
+        finally:
+            try:
+                smtp.quit()
+            except Exception:
+                pass
+
+
 class TrackerAIApp:
     def __init__(self, root: Path, env: dict[str, str] | None = None,
                  client: Any | None = None, price_book: PriceBook | None = None,
-                 clock: Callable[[], datetime] | None = None):
+                 clock: Callable[[], datetime] | None = None,
+                 mailer: Mailer | None = None):
         self.root = Path(root)
         env = env if env is not None else os.environ
         self.clock = clock or utcnow
@@ -416,12 +498,78 @@ class TrackerAIApp:
         self.db_lock = threading.RLock()
         self._login_lock = threading.Lock()
         self._login_failures: dict[str, list[float]] = {}
+        self._reset_lock = threading.Lock()
+        self._reset_requests: dict[str, list[float]] = {}
+        self.password_reset_hourly_limit = int(
+            env.get("PLATEPAL_TRACKER_PASSWORD_RESET_HOURLY_LIMIT", "5"))
+        self._enc_prefix = "enc:v1:"
+        self._enc_aad = b"platepal-dish-v1"
+        self._aes = self._load_storage_cipher(env)
+        self.password_reset_ttl_minutes = int(
+            env.get("PLATEPAL_TRACKER_PASSWORD_RESET_TTL_MINUTES", "30"))
+        self.mailer = mailer or Mailer.from_env(env)
         self.client = client or OpenRouterClient(self.base_url, self.api_key,
                                                  timeout=float(env.get("PLATEPAL_TRACKER_REQUEST_TIMEOUT", "120")))
         if price_book is None:
             price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
         self.prices = price_book
         self._init_db()
+
+    # -- encrypted storage -------------------------------------------------
+    def _load_storage_cipher(self, env: dict[str, str]) -> Any:
+        if AESGCM is None:
+            raise ConfigError("python3-cryptography is required for encrypted storage")
+        raw = str(env.get("PLATEPAL_TRACKER_STORAGE_KEY", "")).strip()
+        if raw:
+            try:
+                key = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
+            except Exception as exc:
+                raise ConfigError("PLATEPAL_TRACKER_STORAGE_KEY must be url-safe base64") from exc
+        else:
+            key_path = self.data_dir / "storage.key"
+            if key_path.exists():
+                try:
+                    encoded = key_path.read_text(encoding="utf-8").strip()
+                    key = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
+                except Exception as exc:
+                    raise ConfigError(f"Unreadable storage key at {key_path}") from exc
+            else:
+                key = secrets.token_bytes(32)
+                fd = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                try:
+                    os.write(fd, base64.urlsafe_b64encode(key))
+                finally:
+                    os.close(fd)
+                LOG.warning("Generated local storage encryption key at %s", key_path)
+        if len(key) != 32:
+            raise ConfigError("Storage encryption key must decode to 32 bytes")
+        return AESGCM(key)
+
+    def _encrypt_text(self, text: str) -> str:
+        nonce = secrets.token_bytes(12)
+        ciphertext = self._aes.encrypt(nonce, text.encode("utf-8"), self._enc_aad)
+        return self._enc_prefix + base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
+
+    def _decrypt_text(self, value: Any) -> str:
+        text = str(value or "")
+        if not text.startswith(self._enc_prefix):
+            return text
+        raw = base64.urlsafe_b64decode(text[len(self._enc_prefix):] + "=" * (-len(text[len(self._enc_prefix):]) % 4))
+        if len(raw) < 13:
+            raise ValueError("encrypted value is truncated")
+        plaintext = self._aes.decrypt(raw[:12], raw[12:], self._enc_aad)
+        return plaintext.decode("utf-8")
+
+    def _migrate_dish_payloads(self, conn: sqlite3.Connection) -> None:
+        rows = conn.execute("SELECT owner_id, dish_id, payload FROM cloud_dishes").fetchall()
+        for row in rows:
+            payload = row["payload"]
+            if not isinstance(payload, str) or payload.startswith(self._enc_prefix):
+                continue
+            conn.execute(
+                "UPDATE cloud_dishes SET payload=? WHERE owner_id=? AND dish_id=?",
+                (self._encrypt_text(payload), row["owner_id"], row["dish_id"]),
+            )
 
     # -- database ---------------------------------------------------------
     def _connect(self) -> sqlite3.Connection:
@@ -483,6 +631,16 @@ class TrackerAIApp:
                 );
                 CREATE INDEX IF NOT EXISTS idx_dish_shares_recipient
                     ON dish_shares(recipient_email);
+                CREATE TABLE IF NOT EXISTS password_resets (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    code_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    used_at TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_password_resets_user
+                    ON password_resets(user_id);
                 """
             )
             for name, ddl in (
@@ -498,6 +656,7 @@ class TrackerAIApp:
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email "
                 "ON users(email) WHERE email IS NOT NULL"
             )
+            self._migrate_dish_payloads(conn)
             conn.commit()
 
     # -- tokens & accounts ------------------------------------------------
@@ -652,6 +811,140 @@ class TrackerAIApp:
         user = self._account_for_token(token, touch=True)
         return {"account": self._account_data(user), "usage": self._usage_payload(user)}
 
+    def auth_change_password(self, token: str | None, body: Any) -> dict:
+        user = self._account_for_token(token, touch=True)
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        current = str(body.get("current_password") or "")
+        new_password = validate_password(body.get("new_password"))
+        if not verify_password(current, user["password_hash"]):
+            raise APIError(400, "Current password is wrong.", "platepal_invalid_current_password")
+        now = self.clock()
+        with self.db_lock, self._connect() as conn:
+            conn.execute("UPDATE users SET password_hash=? WHERE id=?",
+                         (hash_password(new_password), user["id"]))
+            conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+            conn.execute("UPDATE password_resets SET used_at=? WHERE user_id=? AND used_at IS NULL",
+                         (iso(now), user["id"]))
+            new_token = self._create_session(conn, int(user["id"]), now)
+            conn.commit()
+            updated = conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone()
+        return self._auth_payload(updated, new_token)
+
+    @staticmethod
+    def _reset_code_hash(code: str) -> str:
+        return hashlib.sha256(("platepal-reset:" + code.strip().lower()).encode("utf-8")).hexdigest()
+
+    def _check_reset_limit(self, ip: str) -> None:
+        if self.password_reset_hourly_limit <= 0 or not ip:
+            return
+        key = self._ip_hash(ip)
+        now_ts = time.time()
+        with self._reset_lock:
+            recent = [ts for ts in self._reset_requests.get(key, []) if ts >= now_ts - 3600]
+            if len(recent) >= self.password_reset_hourly_limit:
+                raise APIError(429, "Too many password reset requests. Try again later.",
+                               "platepal_reset_rate_limit", "rate_limit_error")
+            recent.append(now_ts)
+            self._reset_requests[key] = recent
+
+    def auth_request_password_reset(self, body: Any, ip: str = "") -> dict:
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        email = normalize_email(body.get("email"))
+        if not self.mailer.configured:
+            raise APIError(503, "Password reset email is not configured yet.",
+                           "platepal_mail_unavailable", "server_error")
+        self._check_reset_limit(ip)
+        now = self.clock()
+        code = secrets.token_hex(16)
+        expires = now + timedelta(minutes=self.password_reset_ttl_minutes)
+        with self.db_lock, self._connect() as conn:
+            user = conn.execute(
+                "SELECT id, email FROM users WHERE email=? AND password_hash IS NOT NULL",
+                (email,)).fetchone()
+            if user:
+                conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
+                conn.execute(
+                    "INSERT INTO password_resets(user_id, code_hash, created_at, expires_at) "
+                    "VALUES (?,?,?,?)",
+                    (user["id"], self._reset_code_hash(code), iso(now), iso(expires)))
+                conn.commit()
+        if user:
+            try:
+                self.mailer.send_password_reset(
+                    email, code, self.password_reset_ttl_minutes)
+            except Exception as exc:
+                LOG.warning("password reset mail failed: %s", exc)
+                with self.db_lock, self._connect() as conn:
+                    conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
+                    conn.commit()
+                raise APIError(503, "Could not send the reset email. Try again later.",
+                               "platepal_mail_failed", "server_error") from exc
+        return {"ok": True}
+
+    def auth_reset_password(self, body: Any) -> dict:
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        email = normalize_email(body.get("email"))
+        code = str(body.get("code") or "").strip()
+        new_password = validate_password(body.get("new_password"))
+        if not code:
+            raise APIError(400, "Invalid or expired reset code.",
+                           "platepal_invalid_reset_code")
+        now = self.clock()
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=timezone.utc)
+        now_utc = now.astimezone(timezone.utc)
+        with self.db_lock, self._connect() as conn:
+            user = conn.execute(
+                "SELECT id FROM users WHERE email=? AND password_hash IS NOT NULL",
+                (email,)).fetchone()
+            reset = None
+            if user:
+                reset = conn.execute(
+                    "SELECT id, expires_at FROM password_resets "
+                    "WHERE user_id=? AND code_hash=? AND used_at IS NULL "
+                    "ORDER BY id DESC LIMIT 1",
+                    (user["id"], self._reset_code_hash(code))).fetchone()
+            if not user or not reset:
+                raise APIError(400, "Invalid or expired reset code.",
+                               "platepal_invalid_reset_code")
+            try:
+                expires = datetime.fromisoformat(str(reset["expires_at"]).replace("Z", "+00:00"))
+                if expires.tzinfo is None:
+                    expires = expires.replace(tzinfo=timezone.utc)
+            except ValueError as exc:
+                raise APIError(400, "Invalid or expired reset code.",
+                               "platepal_invalid_reset_code") from exc
+            if expires.astimezone(timezone.utc) < now_utc:
+                raise APIError(400, "Invalid or expired reset code.",
+                               "platepal_invalid_reset_code")
+            conn.execute("UPDATE users SET password_hash=? WHERE id=?",
+                         (hash_password(new_password), user["id"]))
+            conn.execute("UPDATE password_resets SET used_at=? WHERE user_id=?",
+                         (iso(now_utc), user["id"]))
+            conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+            conn.commit()
+        return {"ok": True}
+
+    def auth_delete_account(self, token: str | None, body: Any) -> dict:
+        user = self._account_for_token(token, touch=True)
+        if not isinstance(body, dict):
+            raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
+        password = str(body.get("password") or "")
+        if not verify_password(password, user["password_hash"]):
+            raise APIError(400, "Password is wrong.", "platepal_invalid_current_password")
+        email = str(user["email"] or "")
+        with self.db_lock, self._connect() as conn:
+            if email:
+                conn.execute("DELETE FROM dish_shares WHERE recipient_email=?", (email,))
+            conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+            conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
+            conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
+            conn.commit()
+        return {"ok": True}
+
     # -- cloud dishes -----------------------------------------------------
     @staticmethod
     def _validate_dish_id(dish_id: Any) -> str:
@@ -675,8 +968,9 @@ class TrackerAIApp:
 
     def _dish_record(self, row: sqlite3.Row, shares: list[str], shared: bool = False) -> dict:
         try:
-            payload = json.loads(row["payload"])
-        except (TypeError, ValueError):
+            payload = json.loads(self._decrypt_text(row["payload"]))
+        except Exception:
+            LOG.warning("Could not decrypt stored dish payload for dish %s", row["dish_id"])
             payload = {}
         record = {
             "id": row["dish_id"],
@@ -744,6 +1038,7 @@ class TrackerAIApp:
         payload = json.dumps(dish, ensure_ascii=False, separators=(",", ":"))
         if len(payload.encode("utf-8")) > 500_000:
             raise APIError(413, "Dish is too large to save online.", "platepal_dish_too_large")
+        encrypted_payload = self._encrypt_text(payload)
         shared_with = None
         if "shared_with" in body:
             shared_with = self._validate_shared_emails(body.get("shared_with"))
@@ -753,7 +1048,7 @@ class TrackerAIApp:
                 "INSERT INTO cloud_dishes(owner_id, dish_id, payload, updated_at) "
                 "VALUES (?,?,?,?) ON CONFLICT(owner_id, dish_id) DO UPDATE SET "
                 "payload=excluded.payload, updated_at=excluded.updated_at",
-                (user["id"], dish_id, payload, now))
+                (user["id"], dish_id, encrypted_payload, now))
             if shared_with is not None:
                 conn.execute("DELETE FROM dish_shares WHERE owner_id=? AND dish_id=?",
                              (user["id"], dish_id))
@@ -1225,6 +1520,21 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/v1/auth/logout":
                 self._json(200, self.app.auth_logout(self._bearer()))
+                return
+            if path == "/v1/auth/password":
+                self._json(200, self.app.auth_change_password(
+                    self._bearer(), self._read_json()))
+                return
+            if path == "/v1/auth/password/forgot":
+                self._json(200, self.app.auth_request_password_reset(
+                    self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/auth/password/reset":
+                self._json(200, self.app.auth_reset_password(self._read_json()))
+                return
+            if path == "/v1/auth/delete":
+                self._json(200, self.app.auth_delete_account(
+                    self._bearer(), self._read_json()))
                 return
             match = re.fullmatch(r"/v1/dishes/([^/]+)/(share|unshare)", path)
             if match:

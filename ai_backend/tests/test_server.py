@@ -1,4 +1,6 @@
 import json
+import re
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -37,6 +39,15 @@ class FakeClient:
             return UpstreamResult(200, {"Content-Type": "text/event-stream"}, stream=chunks())
         return UpstreamResult(200, {"Content-Type": "application/json"},
                               body=json.dumps(self.response).encode())
+
+
+class FakeMailer:
+    def __init__(self):
+        self.configured = True
+        self.sent = []
+
+    def send_password_reset(self, to_email, code, expires_minutes):
+        self.sent.append((to_email, code, expires_minutes))
 
 
 class ServerTests(unittest.TestCase):
@@ -232,6 +243,138 @@ class ServerTests(unittest.TestCase):
             "email": "loginlimit@example.com", "password": "password123"},
             headers={"X-Forwarded-For": "9.9.9.10"})
         self.assertEqual(status, 200, body)
+
+    def test_cloud_dish_payload_is_encrypted_at_rest(self):
+        token = self.register_account("encrypted@example.com")
+        dish = {"id": "secret-dish", "name": "Secret Stew", "servings": 2,
+                "ingredients": [{"name": "Secret Spice"}]}
+        status, body = self.req("PUT", "/v1/dishes/secret-dish",
+                                {"dish": dish}, token=token)
+        self.assertEqual(status, 200, body)
+        with sqlite3.connect(self.app.db_path) as conn:
+            raw = conn.execute(
+                "SELECT payload FROM cloud_dishes WHERE dish_id='secret-dish'").fetchone()[0]
+        self.assertTrue(raw.startswith("enc:v1:"))
+        self.assertNotIn("Secret Stew", raw)
+        self.assertNotIn("Secret Spice", raw)
+
+        status, body = self.req("GET", "/v1/dishes", token=token)
+        self.assertEqual(status, 200, body)
+        self.assertEqual(body["dishes"][0]["dish"]["name"], "Secret Stew")
+        self.assertEqual(body["dishes"][0]["dish"]["ingredients"][0]["name"], "Secret Spice")
+
+    def test_legacy_plaintext_dish_payloads_are_migrated_on_startup(self):
+        token = self.register_account("legacy@example.com")
+        dish = {"id": "legacy-dish", "name": "Old Plain Dish", "ingredients": []}
+        status, body = self.req("PUT", "/v1/dishes/legacy-dish", {"dish": dish}, token=token)
+        self.assertEqual(status, 200, body)
+        with sqlite3.connect(self.app.db_path) as conn:
+            conn.execute(
+                "UPDATE cloud_dishes SET payload=? WHERE dish_id='legacy-dish'",
+                (json.dumps(dish),))
+            conn.commit()
+        self.app._init_db()
+        with sqlite3.connect(self.app.db_path) as conn:
+            raw = conn.execute(
+                "SELECT payload FROM cloud_dishes WHERE dish_id='legacy-dish'").fetchone()[0]
+        self.assertTrue(raw.startswith("enc:v1:"))
+        status, body = self.req("GET", "/v1/dishes", token=token)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["dishes"][0]["dish"]["name"], "Old Plain Dish")
+
+    def test_change_password_rotates_sessions(self):
+        token = self.register_account("changepw@example.com", "password123")
+        status, body = self.req("POST", "/v1/auth/password", {
+            "current_password": "wrongpassword", "new_password": "newpassword456"}, token=token)
+        self.assertEqual(status, 400)
+        self.assertEqual(body["error"]["code"], "platepal_invalid_current_password")
+        status, body = self.req("POST", "/v1/auth/password", {
+            "current_password": "password123", "new_password": "newpassword456"}, token=token)
+        self.assertEqual(status, 200, body)
+        new_token = body["token"]
+        self.assertNotEqual(new_token, token)
+        status, _ = self.req("GET", "/v1/auth/me", token=token)
+        self.assertEqual(status, 401)
+        status, _ = self.req("GET", "/v1/auth/me", token=new_token)
+        self.assertEqual(status, 200)
+        status, body = self.req("POST", "/v1/auth/login", {
+            "email": "changepw@example.com", "password": "password123"})
+        self.assertEqual(status, 401)
+        status, body = self.req("POST", "/v1/auth/login", {
+            "email": "changepw@example.com", "password": "newpassword456"})
+        self.assertEqual(status, 200)
+
+    def test_password_reset_with_mail_code(self):
+        token = self.register_account("reset@example.com", "password123")
+        # No SMTP configured by default in tests.
+        status, body = self.req("POST", "/v1/auth/password/forgot",
+                                {"email": "reset@example.com"})
+        self.assertEqual(status, 503)
+        self.assertEqual(body["error"]["code"], "platepal_mail_unavailable")
+        self.app.mailer = FakeMailer()
+        status, body = self.req("POST", "/v1/auth/password/forgot",
+                                {"email": "unknown@example.com"})
+        self.assertEqual(status, 200)
+        self.assertEqual(self.app.mailer.sent, [])
+        status, body = self.req("POST", "/v1/auth/password/forgot",
+                                {"email": "reset@example.com"})
+        self.assertEqual(status, 200, body)
+        self.assertEqual(len(self.app.mailer.sent), 1)
+        to_email, code, ttl = self.app.mailer.sent[0]
+        self.assertEqual(to_email, "reset@example.com")
+        self.assertEqual(ttl, 30)
+        status, body = self.req("POST", "/v1/auth/password/reset", {
+            "email": "reset@example.com", "code": "00000000000000000000000000000000",
+            "new_password": "newpassword456"})
+        self.assertEqual(status, 400)
+        self.assertEqual(body["error"]["code"], "platepal_invalid_reset_code")
+        status, body = self.req("POST", "/v1/auth/password/reset", {
+            "email": "reset@example.com", "code": code,
+            "new_password": "newpassword456"})
+        self.assertEqual(status, 200, body)
+        status, _ = self.req("GET", "/v1/auth/me", token=token)
+        self.assertEqual(status, 401)
+        status, _ = self.req("POST", "/v1/auth/password/reset", {
+            "email": "reset@example.com", "code": code,
+            "new_password": "another789"})
+        self.assertEqual(status, 400)
+        status, body = self.req("POST", "/v1/auth/login", {
+            "email": "reset@example.com", "password": "newpassword456"})
+        self.assertEqual(status, 200, body)
+
+    def test_delete_account_removes_dishes_shares_and_sessions(self):
+        token_a = self.register_account("delete-a@example.com", "password123")
+        token_b = self.register_account("delete-b@example.com", "password123")
+        status, body = self.req("PUT", "/v1/dishes/dish-a", {
+            "dish": {"id": "dish-a", "name": "A dish"},
+            "shared_with": ["delete-b@example.com"]}, token=token_a)
+        self.assertEqual(status, 200, body)
+        status, body = self.req("PUT", "/v1/dishes/dish-b", {
+            "dish": {"id": "dish-b", "name": "B dish"},
+            "shared_with": ["delete-a@example.com"]}, token=token_b)
+        self.assertEqual(status, 200, body)
+        status, body = self.req("POST", "/v1/auth/delete",
+                                {"password": "wrongpassword"}, token=token_a)
+        self.assertEqual(status, 400)
+        self.assertEqual(body["error"]["code"], "platepal_invalid_current_password")
+        status, body = self.req("POST", "/v1/auth/delete",
+                                {"password": "password123"}, token=token_a)
+        self.assertEqual(status, 200, body)
+        status, _ = self.req("GET", "/v1/auth/me", token=token_a)
+        self.assertEqual(status, 401)
+        status, _ = self.req("POST", "/v1/auth/login", {
+            "email": "delete-a@example.com", "password": "password123"})
+        self.assertEqual(status, 401)
+        status, body = self.req("GET", "/v1/dishes", token=token_b)
+        self.assertEqual(status, 200, body)
+        self.assertEqual(body["shared_with_me"], [])
+        self.assertEqual([d["id"] for d in body["dishes"]], ["dish-b"])
+        with sqlite3.connect(self.app.db_path) as conn:
+            self.assertEqual(conn.execute(
+                "SELECT COUNT(*) FROM cloud_dishes WHERE dish_id='dish-a'").fetchone()[0], 0)
+            self.assertEqual(conn.execute(
+                "SELECT COUNT(*) FROM dish_shares WHERE recipient_email='delete-a@example.com'"
+            ).fetchone()[0], 0)
 
     def test_upstream_error_cancels_reservation(self):
         self.fake.fail = True
