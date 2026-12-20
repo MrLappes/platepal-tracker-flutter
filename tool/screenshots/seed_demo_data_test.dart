@@ -7,6 +7,7 @@ import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/models/user_profile.dart';
 import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
+import 'package:platepal_tracker/services/storage/meal_plan_service.dart';
 import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -31,7 +32,7 @@ void main() {
       databaseFile.path,
     );
     addTearDown(database.close);
-    expect(await database.getVersion(), 5);
+    expect(await database.getVersion(), 7);
 
     Future<int> count(String table) async {
       final rows = await database.rawQuery(
@@ -520,6 +521,51 @@ Future<void> seedDemoData(File databaseFile, File preferencesFile) async {
     }
 
     final database = await DatabaseService.instance.database;
+
+    // Water: a few glasses today and a steady week behind it.
+    var waterId = 0;
+    for (var offset = 0; offset <= 6; offset++) {
+      final amounts = offset == 0 ? [250, 500, 330] : [250, 500, 330, 500, 250];
+      for (final (i, ml) in amounts.indexed) {
+        final at = DateTime(
+          today.year,
+          today.month,
+          today.day - offset,
+          8 + i * 3,
+          15,
+        );
+        await database.insert('water_logs', {
+          'id': 'demo-water-${waterId++}',
+          'amount_ml': ml,
+          'logged_at': at.toIso8601String(),
+          'updated_at': at.toIso8601String(),
+        });
+      }
+    }
+
+    // Meal plan: dinner and lunch ideas for the rest of this week.
+    final plans = MealPlanService(dishService: dishService);
+    final weekEnd = today.add(Duration(days: DateTime.sunday - today.weekday));
+    var planIndex = 0;
+    for (
+      var day = today;
+      !day.isAfter(weekEnd);
+      day = DateTime(day.year, day.month, day.day + 1)
+    ) {
+      await plans.addDish(
+        dish: dinners[planIndex % dinners.length],
+        date: day,
+        mealType: 'dinner',
+      );
+      if (day != today) {
+        await plans.addDish(
+          dish: lunches[planIndex % lunches.length],
+          date: day,
+          mealType: 'lunch',
+        );
+      }
+      planIndex++;
+    }
     for (var week = 8; week > 0; week--) {
       final date = DateTime(
         today.year,
