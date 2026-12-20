@@ -104,12 +104,17 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
-    override fun getInitialRoute(): String? =
-        when (intent?.action) {
-            "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE",
-            "android.intent.action.VIEW_PERMISSION_USAGE" -> "/privacy"
-            else -> super.getInitialRoute()
+    override fun getInitialRoute(): String? {
+        if (isHealthRationale(intent?.action)) return "/privacy"
+        // Cold start from a PlatePal link: hand the whole link to the router.
+        // The embedding's own route would drop the host (import-dish,
+        // connect-platepal), and the router could not tell the links apart.
+        val link = intent?.data
+        if (intent?.action == Intent.ACTION_VIEW && link?.scheme == "platepaltracker") {
+            return link.toString()
         }
+        return super.getInitialRoute()
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

@@ -18,7 +18,7 @@ print(next(c["uri"] for c in cases if c["id"] == "basic"))' "$fixture")"
 dish_name=Lasagne
 failures=0
 
-adb_ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml; }
+adb_ui() { timeout 40 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; timeout 20 adb exec-out cat /sdcard/ui.xml; }
 
 # wait_for <pattern> <seconds>: poll the UI dump until the pattern shows up.
 wait_for() {
@@ -34,16 +34,19 @@ wait_for() {
 check() {
   local name="$1" pattern="$2" status=PASS
   wait_for "$pattern" 40 || { status=FAIL; failures=$((failures + 1)); }
-  adb exec-out screencap -p >"$out/$name.png"
+  timeout 30 adb exec-out screencap -p >"$out/$name.png"
   adb_ui >"$out/$name.xml"
   printf '%s %s (expected /%s/)\n' "$status" "$name" "$pattern"
 }
 
-launch() { adb shell am start -W -a android.intent.action.VIEW -d "$1" "$package" >/dev/null; }
+launch() { timeout 60 adb shell am start -W -a android.intent.action.VIEW -d "$1" "$package" >/dev/null; }
 
 dismiss_system_dialogs() {
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 }
+
+# The launcher can ANR under emulator load; its dialog would hide the app.
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
 
 # Seeded app: onboarding is done, so the deep links open straight on top of home.
 ADB="$(command -v adb)" bash "$repo_root/tool/screenshots/push_demo_data.sh" en
