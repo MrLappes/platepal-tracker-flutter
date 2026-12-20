@@ -33,8 +33,13 @@ Files on the VPS:
    ProtectSystem). If the service fails to start, the usual suspect is
    `SystemCallFilter`: check the journal for a SIGSYS and relax it.
 3. Add the Caddy block, `caddy validate --config /etc/caddy/Caddyfile`, reload.
-4. Cron for backups (user lappy), see `backup.sh`:
-   `17 3 * * * /home/lappy/all_projects/platepal-tracker-ai/deploy/backup.sh >> /home/lappy/all_projects/platepal-tracker-ai/data/backup.log 2>&1`
+4. Backups and log retention (both are promised in the privacy policy):
+   - Cron for backups (user lappy): add the line from `backup.cron`
+     (`crontab -e`), daily 03:17, `backup.sh` keeps the last 14 daily copies.
+   - Journald keeps logs for 14 days:
+     `sudo install -d /etc/systemd/journald.conf.d && sudo install -m 644 journald-retention.conf /etc/systemd/journald.conf.d/platepal-retention.conf && sudo systemctl restart systemd-journald`
+     (`journalctl --disk-usage` and `journalctl -u platepal-tracker-ai --since "15 days ago"` to check).
+     The backend itself writes no log files; `run_retention` only cleans database tables.
 
 ## Deploying a new version
 
