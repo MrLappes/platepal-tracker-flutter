@@ -54,11 +54,11 @@ Future<void> main() async {
     'Launch link: ${launchLink != null}, default route: '
     '${WidgetsBinding.instance.platformDispatcher.defaultRouteName.split('?').first}',
   );
-  _router = createAppRouter(
-    initialLocation: platePalInitialLocation(
-      launchLink ?? WidgetsBinding.instance.platformDispatcher.defaultRouteName,
-    ),
+  final initialLocation = platePalInitialLocation(
+    launchLink ?? WidgetsBinding.instance.platformDispatcher.defaultRouteName,
   );
+  debugPrint('Initial location: ${initialLocation?.split('?').first}');
+  _router = createAppRouter(initialLocation: initialLocation);
 
   runApp(
     MultiProvider(
@@ -151,6 +151,7 @@ GoRouter createAppRouter({
   bool? showHealthStep,
 }) => GoRouter(
   initialLocation: initialLocation,
+  debugLogDiagnostics: true, // TEMP
   // platepaltracker://import-dish?d=... arrives as a location with that
   // scheme and host; send it to the import route on top of home.
   redirect:
