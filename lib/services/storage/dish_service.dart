@@ -846,7 +846,16 @@ class DishService {
 
   Future<void> deleteDishLog(String logId) async {
     final db = await _databaseService.database;
-    await db.delete('dish_logs', where: 'id = ?', whereArgs: [logId]);
+    await db.transaction((txn) async {
+      await txn.delete('dish_logs', where: 'id = ?', whereArgs: [logId]);
+      // A planned item logged as this entry is planned again, not "logged".
+      await txn.update(
+        'meal_plan_items',
+        {'logged_log_id': null},
+        where: 'logged_log_id = ?',
+        whereArgs: [logId],
+      );
+    });
   }
 
   Future<bool> saveDishFromImport(Map<String, dynamic> dishData) async {

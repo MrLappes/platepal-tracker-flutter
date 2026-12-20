@@ -113,7 +113,24 @@ class MealLogService {
   Future<void> deleteMealLog(int id) async {
     final db = await _databaseService.database;
 
-    await db.delete('dish_logs', where: 'rowid = ?', whereArgs: [id]);
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'dish_logs',
+        columns: ['id'],
+        where: 'rowid = ?',
+        whereArgs: [id],
+      );
+      await txn.delete('dish_logs', where: 'rowid = ?', whereArgs: [id]);
+      // A planned item logged as this entry is planned again, not "logged".
+      for (final row in rows) {
+        await txn.update(
+          'meal_plan_items',
+          {'logged_log_id': null},
+          where: 'logged_log_id = ?',
+          whereArgs: [row['id']],
+        );
+      }
+    });
   }
 
   // Get nutrition summary for a date range (half-open, see getMealsByDateRange)

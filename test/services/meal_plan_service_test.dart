@@ -149,6 +149,23 @@ void main() {
     expect((await plans.itemsInRange(week)).single.loggedLogId, logs.single.id);
   });
 
+  test('deleting the diary entry clears the logged mark', () async {
+    final oats = await dishes.saveDish(_dish());
+    final item = await plans.addDish(
+      dish: oats,
+      date: week,
+      mealType: 'breakfast',
+    );
+    final logged = await plans.logItem(item, now: DateTime(2026, 12, 16, 10));
+    expect((await plans.itemsInRange(week)).single.isLogged, isTrue);
+
+    await dishes.deleteDishLog(logged.loggedLogId!);
+
+    final after = (await plans.itemsInRange(week)).single;
+    expect(after.isLogged, isFalse);
+    expect(after.loggedLogId, isNull);
+  });
+
   test('log this uses now for an item planned today', () async {
     final item = await plans.addFreeText(
       name: 'Apple',
