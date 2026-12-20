@@ -553,6 +553,11 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
               AppIcons.plate,
               Colors.purple,
             ),
+            _buildDataTypeCheckbox(
+              DataType.mealPlans,
+              AppIcons.calendarCheck,
+              Colors.indigo,
+            ),
             const Divider(height: 24),
             _buildDataTypeCheckbox(
               DataType.allData,
@@ -587,6 +592,10 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
         title =
             AppLocalizations.of(context).componentsChatMessageBubbleIngredients;
         subtitle = AppLocalizations.of(context).screensSettingsExportDataIngredientsDescription;
+        break;
+      case DataType.mealPlans:
+        title = AppLocalizations.of(context).screensMealPlanExportTitle;
+        subtitle = AppLocalizations.of(context).screensMealPlanExportDescription;
         break;
       case DataType.allData:
         title = AppLocalizations.of(context).screensSettingsExportDataAllData;
@@ -1005,6 +1014,8 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
         return localizations.screensSettingsExportDataSupplements;
       case DataType.fitnessGoals:
         return localizations.screensSettingsExportDataNutritionGoalsData;
+      case DataType.mealPlans:
+        return localizations.screensMealPlanExportTitle;
     }
   }
 
