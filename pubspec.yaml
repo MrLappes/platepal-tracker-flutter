@@ -43,6 +43,7 @@ dependencies:
   go_router: ^14.6.1
   uuid: ^4.5.1  # HTTP and storage
   http: ^1.2.2
+  crypto: ^3.0.0
   shared_preferences: ^2.5.6
   sqflite: ^2.3.2
   path: ^1.8.3

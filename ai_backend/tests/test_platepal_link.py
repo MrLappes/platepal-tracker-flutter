@@ -62,6 +62,15 @@ class LinkBase(ServerTestCase):
                         {"token": mint("push", sub, h=pl.item_hash(it), **claims), "item": it})
 
 
+class HashVectorTests(unittest.TestCase):
+    def test_item_hash_matches_the_firebase_function(self):
+        # Same vector as functions/test/tracker_link.test.js.
+        it = {"ref": "r", "role": "joined", "name": "Süß 🍮", "description": "a\nb",
+              "ingredients": ["x", "y"], "plate_date": "2026-12-24"}
+        self.assertEqual(pl.item_hash(it),
+                         "702ef4108757c9bf9a8ea29adc2ea26486fd20a54f19c5c2856d41b2eedb7f81")
+
+
 class HandshakeTests(LinkBase):
     def test_full_handshake_and_status(self):
         token = self.register_account("a@example.com")
