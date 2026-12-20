@@ -6,18 +6,28 @@ import 'chat_screen.dart';
 import 'menu_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
+  const MainNavigationScreen({
+    super.key,
+    this.initialIndex = 0,
+    this.openLogFoodOnStart = false,
+  });
+
+  /// Tab shown first (0 meals, 1 calendar, 2 chat, 3 menu).
+  final int initialIndex;
+
+  /// Opens the log food sheet on the calendar, e.g. after onboarding.
+  final bool openLogFoodOnStart;
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _selectedIndex = 0;
+  late int _selectedIndex = widget.initialIndex;
 
-  final List<Widget> _screens = [
+  late final List<Widget> _screens = [
     const MealsScreen(),
-    const CalendarScreen(),
+    CalendarScreen(openLogFoodOnStart: widget.openLogFoodOnStart),
     const ChatScreen(),
     const MenuScreen(),
   ];
