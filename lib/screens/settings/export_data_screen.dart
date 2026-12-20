@@ -239,6 +239,11 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
               AppIcons.dumbbell,
               Colors.red,
             ),
+            _buildDataTypeCheckbox(
+              DataType.waterLogs,
+              AppIcons.glass,
+              Colors.lightBlue,
+            ),
             const Divider(height: 24),
             _buildDataTypeCheckbox(
               DataType.allData,
@@ -285,6 +290,14 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
               context,
             ).screensSettingsExportDataNutritionGoalsData;
         subtitle = AppLocalizations.of(context).screensSettingsExportDataFitnessGoalsDescription;
+        break;
+      case DataType.waterLogs:
+        title = AppLocalizations.of(context).screensHabitsDataWater;
+        subtitle = AppLocalizations.of(context).screensHabitsDataWaterDescription;
+        break;
+      case DataType.restDays:
+        title = AppLocalizations.of(context).screensHabitsDataRestDays;
+        subtitle = AppLocalizations.of(context).screensHabitsDataRestDaysDescription;
         break;
       case DataType.allData:
         title = AppLocalizations.of(context).screensSettingsExportDataAllData;
