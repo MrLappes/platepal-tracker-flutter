@@ -2723,7 +2723,7 @@
   },
   "screensSettingsHealthSettingsNotAvailableOnDevice": "Health Connect is not available on this device.",
   "screensSettingsHealthSettingsDisconnectTitle": "Disconnect Health",
-  "screensSettingsHealthSettingsDisconnectMessage": "This will stop syncing calories burned from Health Connect and stop writing meal data. Your existing data will be preserved.",
+  "screensSettingsHealthSettingsDisconnectMessage": "This stops reading calories burned and writing meals, deletes PlatePal's cached copy of your calories burned and withdraws the permission. Data already in Health Connect or Apple Health is not deleted.",
   "screensSettingsHealthSettingsDisconnect": "Disconnect",
   "screensSettingsHealthSettingsDataOverview": "DATA OVERVIEW",
   "screensSettingsHealthSettingsTodaysBurned": "Today's Burned",
@@ -3941,5 +3941,11 @@
   "screensDishCreateAiFillNotConfigured": "Set up AI in the settings to estimate nutrition.",
   "@screensDishCreateAiFillNotConfigured": {"description": "AI is not configured"},
   "screensDishCreateImportedPhotoHint": "PlatePal's photo is not transferred. You can add your own below.",
-  "@screensDishCreateImportedPhotoHint": {"description": "Hint in the import banner"}
+  "@screensDishCreateImportedPhotoHint": {"description": "Hint in the import banner"},
+  "screensLegalHealthConnected": "Health access (Health Connect or Apple Health) is switched on.",
+  "@screensLegalHealthConnected": {"description": "Legal screen health state"},
+  "screensLegalHealthDisconnect": "Disconnect health data",
+  "@screensLegalHealthDisconnect": {"description": "Withdraw button"},
+  "screensLegalHealthDisconnected": "Health access switched off. Nothing is read or written anymore.",
+  "@screensLegalHealthDisconnected": {"description": "Snackbar"}
 }

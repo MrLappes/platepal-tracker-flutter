@@ -2698,7 +2698,7 @@
   "screensSettingsHealthSettingsLastSynced": "Zuletzt synchronisiert: {time}",
   "screensSettingsHealthSettingsNotAvailableOnDevice": "Health Connect ist auf diesem Gerät nicht verfügbar.",
   "screensSettingsHealthSettingsDisconnectTitle": "Health trennen",
-  "screensSettingsHealthSettingsDisconnectMessage": "Dadurch wird die Synchronisierung der verbrannten Kalorien von Health Connect beendet und keine Mahlzeitdaten mehr geschrieben. Deine bestehenden Daten bleiben erhalten.",
+  "screensSettingsHealthSettingsDisconnectMessage": "Damit werden verbrauchte Kalorien nicht mehr gelesen und Mahlzeiten nicht mehr geschrieben, die zwischengespeicherten Kalorien in PlatePal gelöscht und die Berechtigung zurückgezogen. Daten, die schon in Health Connect oder Apple Health liegen, bleiben bestehen.",
   "screensSettingsHealthSettingsDisconnect": "Trennen",
   "screensSettingsHealthSettingsDataOverview": "DATENÜBERSICHT",
   "screensSettingsHealthSettingsTodaysBurned": "Heute verbrannt",
@@ -3652,5 +3652,11 @@
   "screensDishCreateAiFillNotConfigured": "Richte die KI in den Einstellungen ein, um Nährwerte zu schätzen.",
   "@screensDishCreateAiFillNotConfigured": {"description": "AI is not configured"},
   "screensDishCreateImportedPhotoHint": "Das Foto aus PlatePal wird nicht übernommen. Du kannst unten ein eigenes hinzufügen.",
-  "@screensDishCreateImportedPhotoHint": {"description": "Hint in the import banner"}
+  "@screensDishCreateImportedPhotoHint": {"description": "Hint in the import banner"},
+  "screensLegalHealthConnected": "Der Zugriff auf Gesundheitsdaten (Health Connect oder Apple Health) ist eingeschaltet.",
+  "@screensLegalHealthConnected": {"description": "Legal screen health state"},
+  "screensLegalHealthDisconnect": "Gesundheitsdaten trennen",
+  "@screensLegalHealthDisconnect": {"description": "Withdraw button"},
+  "screensLegalHealthDisconnected": "Gesundheitszugriff ausgeschaltet. Es wird nichts mehr gelesen oder geschrieben.",
+  "@screensLegalHealthDisconnected": {"description": "Snackbar"}
 }

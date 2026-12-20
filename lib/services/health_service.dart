@@ -284,14 +284,34 @@ class HealthService {
     }
   }
 
-  /// Disconnect from health data
+  /// Disconnect from health data: stops every read and write, deletes the
+  /// cached energy values and (Android) withdraws the Health Connect
+  /// permissions so the system stops granting access as well. Data already
+  /// stored in Health Connect / Apple Health is not touched.
   Future<void> disconnectFromHealth() async {
     _isConnected = false;
     _lastSyncDate = null;
     await _saveConnectionStatus(false);
     await _clearLastSyncDate();
+    await _clearEnergyCache();
     _connectionStatusController.add(false);
+    try {
+      // Android only; on iOS access can only be removed in the Health app.
+      await _health.revokePermissions();
+    } catch (e) {
+      developer.log('Could not revoke permissions: $e', name: 'HealthService');
+    }
     developer.log('Disconnected from health data', name: 'HealthService');
+  }
+
+  Future<void> _clearEnergyCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_energyCacheKey);
+      await prefs.remove(_legacyCacheKey);
+    } catch (e) {
+      developer.log('Error clearing energy cache: $e', name: 'HealthService');
+    }
   }
 
   // ── Energy burned (READ) ────────────────────────────────────────────
@@ -451,8 +471,7 @@ class HealthService {
       await prefs.setString(
         _energyCacheKey,
         jsonEncode({
-          for (final entry in existing.entries)
-            entry.key: entry.value.toJson(),
+          for (final entry in existing.entries) entry.key: entry.value.toJson(),
         }),
       );
       await prefs.remove(_legacyCacheKey);

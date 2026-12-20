@@ -4594,7 +4594,7 @@ abstract class AppLocalizations {
   /// No description provided for @screensSettingsHealthSettingsDisconnectMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will stop syncing calories burned from Health Connect and stop writing meal data. Your existing data will be preserved.'**
+  /// **'This stops reading calories burned and writing meals, deletes PlatePal\'s cached copy of your calories burned and withdraws the permission. Data already in Health Connect or Apple Health is not deleted.'**
   String get screensSettingsHealthSettingsDisconnectMessage;
 
   /// No description provided for @screensSettingsHealthSettingsDisconnect.
@@ -8038,6 +8038,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PlatePal\'s photo is not transferred. You can add your own below.'**
   String get screensDishCreateImportedPhotoHint;
+
+  /// Legal screen health state
+  ///
+  /// In en, this message translates to:
+  /// **'Health access (Health Connect or Apple Health) is switched on.'**
+  String get screensLegalHealthConnected;
+
+  /// Withdraw button
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect health data'**
+  String get screensLegalHealthDisconnect;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Health access switched off. Nothing is read or written anymore.'**
+  String get screensLegalHealthDisconnected;
 }
 
 class _AppLocalizationsDelegate

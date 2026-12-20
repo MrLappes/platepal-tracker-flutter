@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2712,7 +2711,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsHealthSettingsDisconnectMessage =>
-      'This will stop syncing calories burned from Health Connect and stop writing meal data. Your existing data will be preserved.';
+      'This stops reading calories burned and writing meals, deletes PlatePal\'s cached copy of your calories burned and withdraws the permission. Data already in Health Connect or Apple Health is not deleted.';
 
   @override
   String get screensSettingsHealthSettingsDisconnect => 'Disconnect';
@@ -4857,4 +4856,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'PlatePal\'s photo is not transferred. You can add your own below.';
+
+  @override
+  String get screensLegalHealthConnected =>
+      'Health access (Health Connect or Apple Health) is switched on.';
+
+  @override
+  String get screensLegalHealthDisconnect => 'Disconnect health data';
+
+  @override
+  String get screensLegalHealthDisconnected =>
+      'Health access switched off. Nothing is read or written anymore.';
 }
