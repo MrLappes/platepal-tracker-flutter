@@ -142,7 +142,7 @@
           "sub": "No ads. No tracking. Account optional.",
           "bullets": [
             "GPL-2.0 licensed",
-            "Your data stays on device",
+            "Online only if you choose",
             "Bring your own AI key"
           ],
           "layout": {
@@ -246,7 +246,7 @@
           "sub": "Keine Werbung. Kein Tracking. Konto optional.",
           "bullets": [
             "GPL-2.0-Lizenz",
-            "Daten bleiben auf dem Gerät",
+            "Online nur, wenn du willst",
             "Eigener KI-Schlüssel"
           ],
           "layout": {
@@ -350,7 +350,7 @@
           "sub": "Sin anuncios. Sin seguimiento. Cuenta opcional.",
           "bullets": [
             "Licencia GPL-2.0",
-            "Tus datos, en tu dispositivo",
+            "En línea solo si quieres",
             "Tu propia clave de IA"
           ],
           "layout": {
