@@ -3505,6 +3505,8 @@
   "@screensPlatePalLinkConflict": {"description": "PlatePal account already linked"},
   "screensPlatePalLinkUnavailable": "Conectar con PlatePal no está disponible ahora.",
   "@screensPlatePalLinkUnavailable": {"description": "Backend has linking switched off"},
+  "screensPlatePalLinkSignInFirst": "Primero inicia sesión con tu cuenta en esta app. Después puedes conectar PlatePal.",
+  "@screensPlatePalLinkSignInFirst": {"description": "Connect screen when not signed in to the tracker account"},
   "screensPlatePalLinkError": "No se ha podido comprobar la conexión. Inténtalo de nuevo.",
   "@screensPlatePalLinkError": {"description": "Network error"},
   "screensPlatePalInboxTitle": "Desde PlatePal",

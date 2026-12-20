@@ -4715,6 +4715,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Connecting with PlatePal is not available right now.';
 
   @override
+  String get screensPlatePalLinkSignInFirst =>
+      'Sign in to your account in this app first. Then you can connect PlatePal.';
+
+  @override
   String get screensPlatePalLinkError =>
       'Couldn\'t check the connection. Try again.';
 

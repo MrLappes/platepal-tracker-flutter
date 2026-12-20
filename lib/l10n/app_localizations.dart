@@ -7793,6 +7793,12 @@ abstract class AppLocalizations {
   /// **'Connecting with PlatePal is not available right now.'**
   String get screensPlatePalLinkUnavailable;
 
+  /// Connect screen when not signed in to the tracker account
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account in this app first. Then you can connect PlatePal.'**
+  String get screensPlatePalLinkSignInFirst;
+
   /// Network error
   ///
   /// In en, this message translates to:

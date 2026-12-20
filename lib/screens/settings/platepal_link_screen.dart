@@ -95,6 +95,10 @@ class _PlatePalLinkScreenState extends State<PlatePalLinkScreen>
         () =>
             _phase = e.isUnauthorized ? _LinkPhase.signedOut : _LinkPhase.error,
       );
+    } catch (_) {
+      // Anything unexpected (e.g. no network) must not leave a spinner.
+      if (!mounted) return;
+      setState(() => _phase = _LinkPhase.error);
     }
   }
 
@@ -245,7 +249,25 @@ class _PlatePalLinkScreenState extends State<PlatePalLinkScreen>
       body: switch (_phase) {
         _LinkPhase.loading => const Center(child: CircularProgressIndicator()),
         _LinkPhase.signedOut => _centered(
-          Text(l10n.screensPlatePalLinkError, textAlign: TextAlign.center),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.screensPlatePalLinkSignInFirst,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () async {
+                  await context.push('/settings/account');
+                  if (!mounted) return;
+                  setState(() => _phase = _LinkPhase.loading);
+                  await _load();
+                },
+                child: Text(l10n.screensAccountLogin),
+              ),
+            ],
+          ),
         ),
         _LinkPhase.unavailable => _centered(
           Text(

@@ -8,6 +8,14 @@ import 'package:platepal_tracker/screens/settings/platepal_link_screen.dart';
 import 'package:platepal_tracker/services/account/platepal_account_service.dart';
 import 'package:platepal_tracker/services/data/platepal_dish_import.dart';
 
+class _ThrowingService extends PlatePalAccountService {
+  _ThrowingService(this.error);
+  final Object error;
+
+  @override
+  Future<PlatePalLinkStatus> linkStatus() async => throw error;
+}
+
 class _FakeService extends PlatePalAccountService {
   _FakeService({
     this.linked = false,
@@ -183,6 +191,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.calls, ['disconnect']);
     expect(find.text('Continue to PlatePal'), findsOneWidget);
+  });
+
+  testWidgets('signed out asks to sign in instead of showing an error', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        PlatePalLinkScreen(
+          accountService: _ThrowingService(
+            const PlatePalAccountException(
+              'Sign in first.',
+              code: 'platepal_login_required',
+              statusCode: 401,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sign in to your account'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.textContaining("Couldn't check"), findsNothing);
+  });
+
+  testWidgets('unexpected error offers to check again', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        PlatePalLinkScreen(accountService: _ThrowingService(StateError('x'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining("Couldn't check"), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
   });
 
   testWidgets('backend without linking says so', (tester) async {
