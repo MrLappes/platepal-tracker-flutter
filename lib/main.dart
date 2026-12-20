@@ -59,6 +59,14 @@ Future<void> main() async {
   );
   debugPrint('Initial location: ${initialLocation?.split('?').first}');
   _router = createAppRouter(initialLocation: initialLocation);
+  // TEMP
+  _router.routerDelegate.addListener(
+    () => debugPrint(
+      'Router: ${_router.routerDelegate.currentConfiguration.uri.path} '
+      '(${_router.routerDelegate.currentConfiguration.matches.length} matches)',
+    ),
+  );
+  debugPrint('Router start: ${_router.routeInformationProvider.value.uri.path}');
 
   runApp(
     MultiProvider(
