@@ -2959,12 +2959,6 @@ abstract class AppLocalizations {
   /// **'Failed to save chat settings'**
   String get screensSettingsChatAgentSettingsSaveFailed;
 
-  /// Buy me creatine button text
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Me Creatine'**
-  String get screensSettingsContributorsBuyMeCreatine;
-
   /// Tooltip on a contributor profile link
   ///
   /// In en, this message translates to:
@@ -2982,18 +2976,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PlatePal Tracker is open source - join us on GitHub!'**
   String get screensSettingsContributorsOpenSourceMessage;
-
-  /// Support development section title
-  ///
-  /// In en, this message translates to:
-  /// **'Support Development'**
-  String get screensSettingsContributorsSupportDevelopment;
-
-  /// Support development message
-  ///
-  /// In en, this message translates to:
-  /// **'You want to buy me my creatine? Your support is greatly appreciated but not at all mandatory.'**
-  String get screensSettingsContributorsSupportMessage;
 
   /// All data option
   ///
@@ -4264,7 +4246,7 @@ abstract class AppLocalizations {
   /// Description when insufficient data for statistics
   ///
   /// In en, this message translates to:
-  /// **'We need at least a week of data to show meaningful statistics. Keep tracking your metrics to see trends over time.'**
+  /// **'I need a few more days for a chart: at least 4 weight entries. Check back soon.'**
   String get screensSettingsStatisticsStatisticsEmptyDescription;
 
   /// Test data description text

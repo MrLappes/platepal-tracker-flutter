@@ -1714,9 +1714,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo guardar la configuración del chat';
 
   @override
-  String get screensSettingsContributorsBuyMeCreatine => 'Cómprame creatina';
-
-  @override
   String screensSettingsContributorsOpenGitHubProfile(String name) {
     return 'Abrir el perfil de $name en GitHub';
   }
@@ -1728,14 +1725,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get screensSettingsContributorsOpenSourceMessage =>
       'PlatePal Tracker es de código abierto: ¡únete a nosotros en GitHub!';
-
-  @override
-  String get screensSettingsContributorsSupportDevelopment =>
-      'Apoyar el desarrollo';
-
-  @override
-  String get screensSettingsContributorsSupportMessage =>
-      '¿Quieres comprarme mi creatina? Tu apoyo es muy apreciado pero no es para nada obligatorio.';
 
   @override
   String get screensSettingsExportDataAllData => 'Todos los Datos';
@@ -2573,7 +2562,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensSettingsStatisticsStatisticsEmptyDescription =>
-      'Necesitamos al menos una semana de datos para mostrar estadísticas significativas. Sigue rastreando tus métricas para ver tendencias con el tiempo.';
+      'Necesito unos días más para el gráfico: al menos 4 registros de peso. Vuelve pronto.';
 
   @override
   String get screensSettingsStatisticsTestDataDescription =>

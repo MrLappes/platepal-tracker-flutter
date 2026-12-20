@@ -1786,10 +1786,6 @@
   "@screensSettingsChatAgentSettingsSaveFailed": {
     "description": "Aviso cuando falla el guardado de la configuración del chat"
   },
-  "screensSettingsContributorsBuyMeCreatine": "Cómprame creatina",
-  "@screensSettingsContributorsBuyMeCreatine": {
-    "description": "Cómprame creatina"
-  },
   "screensSettingsContributorsOpenGitHubProfile": "Abrir el perfil de {name} en GitHub",
   "@screensSettingsContributorsOpenGitHubProfile": {"description": "Perfil de un colaborador en GitHub", "placeholders": {"name": {"type": "String"}}},
   "screensSettingsContributorsContributorsThankYou": "¡Gracias a todos los que han contribuido a hacer posible PlatePal Tracker!",
@@ -1799,14 +1795,6 @@
   "screensSettingsContributorsOpenSourceMessage": "PlatePal Tracker es de código abierto: ¡únete a nosotros en GitHub!",
   "@screensSettingsContributorsOpenSourceMessage": {
     "description": "PlatePal Tracker es de código abierto: ¡únete a nosotros en GitHub!"
-  },
-  "screensSettingsContributorsSupportDevelopment": "Apoyar el desarrollo",
-  "@screensSettingsContributorsSupportDevelopment": {
-    "description": "Apoyar el desarrollo"
-  },
-  "screensSettingsContributorsSupportMessage": "¿Quieres comprarme mi creatina? Tu apoyo es muy apreciado pero no es para nada obligatorio.",
-  "@screensSettingsContributorsSupportMessage": {
-    "description": "¿Quieres comprarme mi creatina? Tu apoyo es muy apreciado pero no es para nada obligatorio."
   },
   "screensSettingsExportDataAllData": "Todos los Datos",
   "@screensSettingsExportDataAllData": {
@@ -2494,7 +2482,7 @@
   "@screensSettingsStatisticsStatistics": {
     "description": "Estadísticas"
   },
-  "screensSettingsStatisticsStatisticsEmptyDescription": "Necesitamos al menos una semana de datos para mostrar estadísticas significativas. Sigue rastreando tus métricas para ver tendencias con el tiempo.",
+  "screensSettingsStatisticsStatisticsEmptyDescription": "Necesito unos días más para el gráfico: al menos 4 registros de peso. Vuelve pronto.",
   "@screensSettingsStatisticsStatisticsEmptyDescription": {
     "description": "Necesitamos al menos una semana de datos para mostrar estadísticas significativas. Sigue rastreando tus métricas para ver tendencias con el tiempo."
   },

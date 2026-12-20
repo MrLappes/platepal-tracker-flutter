@@ -1832,10 +1832,6 @@
   "@screensSettingsChatAgentSettingsSaveFailed": {
     "description": "Snackbar message when saving chat settings fails"
   },
-  "screensSettingsContributorsBuyMeCreatine": "Buy Me Creatine",
-  "@screensSettingsContributorsBuyMeCreatine": {
-    "description": "Buy me creatine button text"
-  },
   "screensSettingsContributorsOpenGitHubProfile": "Open {name} on GitHub",
   "@screensSettingsContributorsOpenGitHubProfile": {"description": "Tooltip on a contributor profile link", "placeholders": {"name": {"type": "String"}}},
   "screensSettingsContributorsContributorsThankYou": "Thanks to everyone who has contributed to making PlatePal Tracker possible!",
@@ -1845,14 +1841,6 @@
   "screensSettingsContributorsOpenSourceMessage": "PlatePal Tracker is open source - join us on GitHub!",
   "@screensSettingsContributorsOpenSourceMessage": {
     "description": "Open source invitation message"
-  },
-  "screensSettingsContributorsSupportDevelopment": "Support Development",
-  "@screensSettingsContributorsSupportDevelopment": {
-    "description": "Support development section title"
-  },
-  "screensSettingsContributorsSupportMessage": "You want to buy me my creatine? Your support is greatly appreciated but not at all mandatory.",
-  "@screensSettingsContributorsSupportMessage": {
-    "description": "Support development message"
   },
   "screensSettingsExportDataAllData": "All Data",
   "@screensSettingsExportDataAllData": {
@@ -2542,7 +2530,7 @@
   "@screensSettingsStatisticsStatistics": {
     "description": "Statistics page title"
   },
-  "screensSettingsStatisticsStatisticsEmptyDescription": "We need at least a week of data to show meaningful statistics. Keep tracking your metrics to see trends over time.",
+  "screensSettingsStatisticsStatisticsEmptyDescription": "I need a few more days for a chart: at least 4 weight entries. Check back soon.",
   "@screensSettingsStatisticsStatisticsEmptyDescription": {
     "description": "Description when insufficient data for statistics"
   },

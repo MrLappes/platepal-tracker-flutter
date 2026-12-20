@@ -8,6 +8,7 @@ import 'package:platepal_tracker/components/ui/offline_banner.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
 import 'package:platepal_tracker/models/dish.dart';
+import 'package:platepal_tracker/components/modals/log_food_sheet.dart';
 import 'package:platepal_tracker/screens/meals_screen.dart';
 import 'package:platepal_tracker/screens/settings/about_screen.dart';
 import 'package:platepal_tracker/screens/settings/contributors_screen.dart';
@@ -104,6 +105,28 @@ void main() {
     }
   });
 
+  group('log meal sheet PlatePal source', () {
+    for (final (linked, expected) in [
+      (true, findsOneWidget),
+      (false, findsNothing),
+    ]) {
+      testWidgets('linked=$linked', (tester) async {
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              body: LogFoodSheet(
+                dishService: _NoDishes(),
+                accountService: _Account(email: 'a@b.c', linked: linked),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(ActionChip, 'From PlatePal'), expected);
+      });
+    }
+  });
+
   group('OfflineBanner', () {
     testWidgets('shows the offline line without a connection', (tester) async {
       final source = _Source([ConnectivityResult.none]);
@@ -134,16 +157,12 @@ void main() {
     });
   });
 
-  testWidgets('contributors screen has the support section', (tester) async {
+  testWidgets('contributors screen has a thank-you and no donation link', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(const ContributorsScreen()));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Buy Me Creatine'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Support Development'), findsOneWidget);
-    expect(find.text('Buy Me Creatine'), findsOneWidget);
+    expect(find.text('Buy Me Creatine'), findsNothing);
     expect(find.textContaining('Thanks to everyone'), findsOneWidget);
   });
 

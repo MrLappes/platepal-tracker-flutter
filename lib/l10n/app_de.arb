@@ -1786,10 +1786,6 @@
   "@screensSettingsChatAgentSettingsSaveFailed": {
     "description": "Meldung, wenn die Chat-Einstellungen nicht gespeichert werden konnten"
   },
-  "screensSettingsContributorsBuyMeCreatine": "Kauf mir Kreatin",
-  "@screensSettingsContributorsBuyMeCreatine": {
-    "description": "Kauf mir Kreatin"
-  },
   "screensSettingsContributorsOpenGitHubProfile": "GitHub-Profil von {name} öffnen",
   "@screensSettingsContributorsOpenGitHubProfile": {"description": "Link zum GitHub-Profil eines Mitwirkenden", "placeholders": {"name": {"type": "String"}}},
   "screensSettingsContributorsContributorsThankYou": "Danke an alle, die dazu beigetragen haben, PlatePal Tracker möglich zu machen!",
@@ -1799,14 +1795,6 @@
   "screensSettingsContributorsOpenSourceMessage": "PlatePal Tracker ist Open Source - tritt uns auf GitHub bei!",
   "@screensSettingsContributorsOpenSourceMessage": {
     "description": "PlatePal Tracker ist Open Source - tritt uns auf GitHub bei!"
-  },
-  "screensSettingsContributorsSupportDevelopment": "Entwicklung unterstützen",
-  "@screensSettingsContributorsSupportDevelopment": {
-    "description": "Entwicklung unterstützen"
-  },
-  "screensSettingsContributorsSupportMessage": "Möchtest du mir mein Kreatin kaufen? Deine Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend.",
-  "@screensSettingsContributorsSupportMessage": {
-    "description": "Möchtest du mir mein Kreatin kaufen? Deine Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend."
   },
   "screensSettingsExportDataAllData": "Alle Daten",
   "@screensSettingsExportDataAllData": {
@@ -2494,7 +2482,7 @@
   "@screensSettingsStatisticsStatistics": {
     "description": "Statistiken"
   },
-  "screensSettingsStatisticsStatisticsEmptyDescription": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolge weiter deine Messwerte, um Trends über die Zeit zu sehen.",
+  "screensSettingsStatisticsStatisticsEmptyDescription": "Für ein Diagramm brauche ich noch ein paar Tage: mindestens 4 Gewichtseinträge. Schau bald wieder rein.",
   "@screensSettingsStatisticsStatisticsEmptyDescription": {
     "description": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolge weiter deine Messwerte, um Trends über die Zeit zu sehen."
   },

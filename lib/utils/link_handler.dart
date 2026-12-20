@@ -176,17 +176,6 @@ class LinkHandler {
     await openUrl(context, 'https://github.com/$owner/$repo');
   }
 
-  /// Convenience method for opening Buy Me Coffee/Creatine with loading message
-  static Future<void> openBuyMeCreatine(BuildContext context) async {
-    final localizations = AppLocalizations.of(context);
-    await openUrl(
-      context,
-      'https://www.buymeacoffee.com/mrlappes',
-      showLoadingMessage: true,
-      loadingMessage: localizations.utilsLinkHandlerOpeningLink,
-    );
-  }
-
   /// Convenience method for opening the PlatePal website
   static Future<void> openPlatePalWebsite(BuildContext context) async {
     await openUrl(context, 'https://plate-pal.de');

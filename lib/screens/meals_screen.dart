@@ -293,6 +293,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
       context,
       dishService: _dishService,
       onCreateDish: _createNewDish,
+      accountService: widget.accountService,
     );
   }
 
