@@ -1,7 +1,9 @@
 package com.platepal.platepaltracker
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.enableEdgeToEdge
 import com.google.android.play.core.integrity.IntegrityManagerFactory
 import com.google.android.play.core.integrity.StandardIntegrityManager.PrepareIntegrityTokenRequest
@@ -31,6 +33,24 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "requestToken") requestIntegrityToken(call, result)
                 else result.notImplemented()
+            }
+        // Opens this app's page in the system settings, e.g. to allow the camera.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_SETTINGS_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "open") {
+                    val intent = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null),
+                    )
+                    try {
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                } else {
+                    result.notImplemented()
+                }
             }
     }
 
@@ -103,7 +123,8 @@ class MainActivity : FlutterFragmentActivity() {
         action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" ||
             action == "android.intent.action.VIEW_PERMISSION_USAGE"
 
-    companion object {
-        private const val INTEGRITY_CHANNEL = "com.platepal.platepaltracker/integrity"
+    private companion object {
+        const val INTEGRITY_CHANNEL = "com.platepal.platepaltracker/integrity"
+        const val APP_SETTINGS_CHANNEL = "com.platepal.platepaltracker/app_settings"
     }
 }

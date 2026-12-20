@@ -20,6 +20,7 @@ import '../components/modals/dish_log_modal.dart';
 import '../components/modals/log_food_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import '../components/ui/offline_banner.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -1089,6 +1090,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   onRefresh: _fetchCalendarData,
                   child: Column(
                     children: [
+                      const OfflineBanner(),
                       // Month header
                       Container(
                         padding: const EdgeInsets.all(16),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../models/product.dart';
+import '../../utils/app_settings.dart';
 import '../../services/open_food_facts_service.dart';
 import 'product_search_screen.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
@@ -316,6 +317,13 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                       ),
                       const SizedBox(height: 16),
                       ElevatedButton(
+                        onPressed: openAppSettings,
+                        child: Text(
+                          localizations.componentsScannerBarcodeScannerOpenSettings,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
                         onPressed: () {
                           Navigator.of(context).pop();
                         },

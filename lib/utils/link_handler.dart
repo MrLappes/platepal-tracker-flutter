@@ -176,17 +176,6 @@ class LinkHandler {
     await openUrl(context, 'https://github.com/$owner/$repo');
   }
 
-  /// Convenience method for opening Buy Me Coffee/Creatine with loading message
-  static Future<void> openBuyMeCreatine(BuildContext context) async {
-    final localizations = AppLocalizations.of(context);
-    await openUrl(
-      context,
-      'https://www.buymeacoffee.com/mrlappes',
-      showLoadingMessage: true,
-      loadingMessage: localizations.utilsLinkHandlerOpeningLink,
-    );
-  }
-
   /// Convenience method for opening the PlatePal website
   static Future<void> openPlatePalWebsite(BuildContext context) async {
     await openUrl(context, 'https://plate-pal.de');
@@ -198,37 +187,5 @@ class LinkHandler {
 
   static Future<void> openPlatePalPlayStore(BuildContext context) async {
     await openUrl(context, platePalPlayStoreUrl);
-  }
-
-  /// Test method to verify URL launching capabilities
-  static Future<void> testUrlLaunching(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final urls = [
-      'https://flutter.dev',
-      'https://github.com/MrLappes/platepal-tracker',
-      'https://plate-pal.de',
-    ];
-
-    for (final url in urls) {
-      final uri = Uri.parse(url);
-      final canLaunch = await canLaunchUrl(uri);
-
-      if (kDebugMode) {
-        print('URL: $url, Can launch: $canLaunch');
-      }
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '$url: ${canLaunch ? l10n.utilsLinkHandlerAvailable : l10n.utilsLinkHandlerNotAvailable}',
-            ),
-            duration: const Duration(seconds: 1),
-          ),
-        );
-      }
-
-      await Future.delayed(const Duration(milliseconds: 1200));
-    }
   }
 }

@@ -538,18 +538,6 @@ abstract class AppLocalizations {
   /// **'Fat'**
   String get componentsChatDishSuggestionCardFat;
 
-  /// Calories label for nutrition bar
-  ///
-  /// In en, this message translates to:
-  /// **'Calories'**
-  String get componentsChatDishSuggestionCardCalories;
-
-  /// Button text for dish details
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get componentsChatDishSuggestionCardInspect;
-
   /// Label for the user in the message bubble
   ///
   /// In en, this message translates to:
@@ -1489,36 +1477,6 @@ abstract class AppLocalizations {
   /// **'Turn flashlight off'**
   String get componentsScannerBarcodeScannerTorchOff;
 
-  /// Loard more
-  ///
-  /// In en, this message translates to:
-  /// **'Loard more'**
-  String get componentsScannerProductSearchLoadMore;
-
-  /// Local Dishes
-  ///
-  /// In en, this message translates to:
-  /// **'Local Dishes'**
-  String get componentsScannerProductSearchLocalDishes;
-
-  /// Local ingredients
-  ///
-  /// In en, this message translates to:
-  /// **'Local ingredients'**
-  String get componentsScannerProductSearchLocalIngredients;
-
-  /// Message when no products are found in search
-  ///
-  /// In en, this message translates to:
-  /// **'No products found'**
-  String get componentsScannerProductSearchNoProductsFound;
-
-  /// Product search title
-  ///
-  /// In en, this message translates to:
-  /// **'Product Search'**
-  String get componentsScannerProductSearchProductSearch;
-
   /// Placeholder text for product search
   ///
   /// In en, this message translates to:
@@ -2113,12 +2071,6 @@ abstract class AppLocalizations {
   /// **'Added to favorites'**
   String get screensMealsAddedToFavorites;
 
-  /// Add meal button text
-  ///
-  /// In en, this message translates to:
-  /// **'Add Meal'**
-  String get screensMealsAddMeal;
-
   /// Menu item to add dish to favorites
   ///
   /// In en, this message translates to:
@@ -2614,7 +2566,7 @@ abstract class AppLocalizations {
   /// App description
   ///
   /// In en, this message translates to:
-  /// **'PlatePal Tracker was created to provide a privacy-focused, open-source alternative to expensive nutrition tracking apps. We believe in putting control in your hands with no subscriptions, no ads, and no data collection.'**
+  /// **'PlatePal Tracker was created to provide a privacy-focused, open-source alternative to expensive nutrition tracking apps. We believe in putting control in your hands: no subscriptions, no ads, and your data stays on your device unless you choose an online feature.'**
   String get screensSettingsAboutAboutDescription;
 
   /// App motto
@@ -2622,12 +2574,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made by gym guys for gym guys that hate paid apps'**
   String get screensSettingsAboutAppMotto;
-
-  /// Message for coders
-  ///
-  /// In en, this message translates to:
-  /// **'Coders shouldn\'t have to pay'**
-  String get screensSettingsAboutCodersMessage;
 
   /// Privacy feature
   ///
@@ -2644,7 +2590,7 @@ abstract class AppLocalizations {
   /// GitHub repository URL
   ///
   /// In en, this message translates to:
-  /// **'github.com/MrLappes/platepal-tracker'**
+  /// **'github.com/MrLappes/platepal-tracker-flutter'**
   String get screensSettingsAboutGithubRepository;
 
   /// AI key feature
@@ -3013,35 +2959,11 @@ abstract class AppLocalizations {
   /// **'Failed to save chat settings'**
   String get screensSettingsChatAgentSettingsSaveFailed;
 
-  /// Buy me creatine button text
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Me Creatine'**
-  String get screensSettingsContributorsBuyMeCreatine;
-
-  /// GitHub repository button text
-  ///
-  /// In en, this message translates to:
-  /// **'Check Out Our GitHub Repository'**
-  String get screensSettingsContributorsCheckGitHub;
-
   /// Tooltip on a contributor profile link
   ///
   /// In en, this message translates to:
   /// **'Open {name} on GitHub'**
   String screensSettingsContributorsOpenGitHubProfile(String name);
-
-  /// Plural form for contributor count
-  ///
-  /// In en, this message translates to:
-  /// **'Contributors'**
-  String get screensSettingsContributorsContributorPlural;
-
-  /// Singular form for contributor count
-  ///
-  /// In en, this message translates to:
-  /// **'Contributor'**
-  String get screensSettingsContributorsContributorSingular;
 
   /// Thank you message for contributors
   ///
@@ -3054,24 +2976,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PlatePal Tracker is open source - join us on GitHub!'**
   String get screensSettingsContributorsOpenSourceMessage;
-
-  /// Support development section title
-  ///
-  /// In en, this message translates to:
-  /// **'Support Development'**
-  String get screensSettingsContributorsSupportDevelopment;
-
-  /// Support development message
-  ///
-  /// In en, this message translates to:
-  /// **'You want to buy me my creatine? Your support is greatly appreciated but not at all mandatory.'**
-  String get screensSettingsContributorsSupportMessage;
-
-  /// Want to contribute section title
-  ///
-  /// In en, this message translates to:
-  /// **'Want to Contribute?'**
-  String get screensSettingsContributorsWantToContribute;
 
   /// All data option
   ///
@@ -3126,12 +3030,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select data to export'**
   String get screensSettingsExportDataSelectDataToExport;
-
-  /// Supplements data type
-  ///
-  /// In en, this message translates to:
-  /// **'Supplements'**
-  String get screensSettingsExportDataSupplements;
 
   /// User profiles data type
   ///
@@ -3253,12 +3151,6 @@ abstract class AppLocalizations {
   /// **'Ingredient database'**
   String get screensSettingsExportDataIngredientsDescription;
 
-  /// Supplements section description
-  ///
-  /// In en, this message translates to:
-  /// **'Supplement tracking data'**
-  String get screensSettingsExportDataSupplementsDescription;
-
   /// Goals section description
   ///
   /// In en, this message translates to:
@@ -3286,7 +3178,7 @@ abstract class AppLocalizations {
   /// CSV format description
   ///
   /// In en, this message translates to:
-  /// **'Spreadsheet format, good for analysis'**
+  /// **'ZIP of spreadsheet files (CSV) for Excel, Numbers or Sheets, one per kind of data'**
   String get screensSettingsExportDataCsvDescription;
 
   /// Export error heading
@@ -3468,30 +3360,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advanced options'**
   String get screensSettingsImportDataAdvancedOptions;
-
-  /// Always-enabled import validation setting
-  ///
-  /// In en, this message translates to:
-  /// **'Validate data before import'**
-  String get screensSettingsImportDataValidateBeforeImport;
-
-  /// Import validation description
-  ///
-  /// In en, this message translates to:
-  /// **'Check data integrity and show warnings'**
-  String get screensSettingsImportDataValidateDescription;
-
-  /// Always-enabled backup setting
-  ///
-  /// In en, this message translates to:
-  /// **'Create backup before import'**
-  String get screensSettingsImportDataBackupBeforeImport;
-
-  /// Import backup description
-  ///
-  /// In en, this message translates to:
-  /// **'Automatically back up existing data'**
-  String get screensSettingsImportDataBackupDescription;
 
   /// Import error heading
   ///
@@ -3991,12 +3859,6 @@ abstract class AppLocalizations {
   /// **'Danger Zone'**
   String get screensSettingsProfileSettingsDangerZone;
 
-  /// Button text for debugging health data
-  ///
-  /// In en, this message translates to:
-  /// **'Debug Health Data'**
-  String get screensSettingsProfileSettingsDebugHealthData;
-
   /// Button text to disconnect from health services
   ///
   /// In en, this message translates to:
@@ -4384,7 +4246,7 @@ abstract class AppLocalizations {
   /// Description when insufficient data for statistics
   ///
   /// In en, this message translates to:
-  /// **'We need at least a week of data to show meaningful statistics. Keep tracking your metrics to see trends over time.'**
+  /// **'I need a few more days for a chart: at least 4 weight entries. Check back soon.'**
   String get screensSettingsStatisticsStatisticsEmptyDescription;
 
   /// Test data description text
@@ -4447,12 +4309,6 @@ abstract class AppLocalizations {
   /// **'The graph shows median weekly weight to account for daily fluctuations due to water weight.'**
   String get screensSettingsStatisticsWeightStatsTip;
 
-  /// Link availability true
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get utilsLinkHandlerAvailable;
-
   /// Error message when URL cannot be opened
   ///
   /// In en, this message translates to:
@@ -4482,12 +4338,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PROJECT SCHEMATICS'**
   String get screensSettingsIndustrialProjectSchematics;
-
-  /// No description provided for @screensSettingsIndustrialCoreDirectives.
-  ///
-  /// In en, this message translates to:
-  /// **'CORE_DIRECTIVES'**
-  String get screensSettingsIndustrialCoreDirectives;
 
   /// No description provided for @screensSettingsIndustrialNetworkLinks.
   ///
@@ -5054,12 +4904,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Physical Stats'**
   String get screensSettingsProfileSettingsPhysicalStats;
-
-  /// No description provided for @screensSettingsProfileSettingsBodyFatOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Body Fat % (optional)'**
-  String get screensSettingsProfileSettingsBodyFatOptional;
 
   /// No description provided for @screensSettingsProfileSettingsOptional.
   ///
@@ -8056,6 +7900,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Health access switched off. Nothing is read or written anymore.'**
   String get screensLegalHealthDisconnected;
+
+  /// Merge option description
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what you have, fill gaps from the file and add missing ingredients'**
+  String get screensSettingsImportDataMergeDescription;
+
+  /// Info line replacing the fixed validate/backup switches
+  ///
+  /// In en, this message translates to:
+  /// **'Every import checks the file first and saves a backup of your current data, so you can undo the last import.'**
+  String get screensSettingsImportDataChecksAlwaysDone;
+
+  /// Offline line in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Your entries are safe on this device.'**
+  String get componentsUiOfflineBanner;
 }
 
 class _AppLocalizationsDelegate

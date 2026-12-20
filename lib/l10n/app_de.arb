@@ -708,14 +708,6 @@
   "@componentsChatDishSuggestionCardFat": {
     "description": "Fettlabel für Nährwertbalken"
   },
-  "componentsChatDishSuggestionCardCalories": "Kalorien",
-  "@componentsChatDishSuggestionCardCalories": {
-    "description": "Kalorienlabel für Nährwertbalken"
-  },
-  "componentsChatDishSuggestionCardInspect": "Details",
-  "@componentsChatDishSuggestionCardInspect": {
-    "description": "Buttontext für Details eines Gerichts"
-  },
   "componentsChatDishSuggestionCardDetails": "Details",
   "@componentsChatDishSuggestionCardDetails": {
     "description": "Details"
@@ -938,26 +930,6 @@
   "@componentsScannerBarcodeScannerTorchOn": {"description": "Turn on the scanner flashlight"},
   "componentsScannerBarcodeScannerTorchOff": "Taschenlampe ausschalten",
   "@componentsScannerBarcodeScannerTorchOff": {"description": "Turn off the scanner flashlight"},
-  "componentsScannerProductSearchLoadMore": "Mehr laden",
-  "@componentsScannerProductSearchLoadMore": {
-    "description": "Mehr laden"
-  },
-  "componentsScannerProductSearchLocalDishes": "Lokale Gerichte",
-  "@componentsScannerProductSearchLocalDishes": {
-    "description": "Lokale Gerichte"
-  },
-  "componentsScannerProductSearchLocalIngredients": "Lokale Zutaten",
-  "@componentsScannerProductSearchLocalIngredients": {
-    "description": "Lokale Zutaten"
-  },
-  "componentsScannerProductSearchNoProductsFound": "Keine Produkte gefunden",
-  "@componentsScannerProductSearchNoProductsFound": {
-    "description": "Keine Produkte gefunden"
-  },
-  "componentsScannerProductSearchProductSearch": "Produktsuche",
-  "@componentsScannerProductSearchProductSearch": {
-    "description": "Produktsuche"
-  },
   "componentsScannerProductSearchSearchProducts": "Produkte suchen",
   "@componentsScannerProductSearchSearchProducts": {
     "description": "Produkte suchen"
@@ -1270,10 +1242,6 @@
   "screensMealsAddedToFavorites": "Zu Favoriten hinzugefügt",
   "@screensMealsAddedToFavorites": {
     "description": "Zu Favoriten hinzugefügt"
-  },
-  "screensMealsAddMeal": "Mahlzeit hinzufügen",
-  "@screensMealsAddMeal": {
-    "description": "Mahlzeit hinzufügen"
   },
   "screensMealsAddToFavorites": "Zu Favoriten hinzufügen",
   "@screensMealsAddToFavorites": {
@@ -1588,17 +1556,13 @@
   "@screensSettingsAboutAboutAppTitle": {
     "description": "Über uns"
   },
-  "screensSettingsAboutAboutDescription": "PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in deine Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung.",
+  "screensSettingsAboutAboutDescription": "PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in deine Hände zu legen: keine Abonnements, keine Werbung, und deine Daten bleiben auf deinem Gerät, solange du keine Online-Funktion nutzt.",
   "@screensSettingsAboutAboutDescription": {
     "description": "PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in deine Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung."
   },
   "screensSettingsAboutAppMotto": "Von Sportlern für Sportler gemacht, die kostenpflichtige Apps hassen",
   "@screensSettingsAboutAppMotto": {
     "description": "Von Sportlern für Sportler gemacht, die kostenpflichtige Apps hassen"
-  },
-  "screensSettingsAboutCodersMessage": "Programmierer sollten nicht bezahlen müssen",
-  "@screensSettingsAboutCodersMessage": {
-    "description": "Programmierer sollten nicht bezahlen müssen"
   },
   "screensSettingsAboutDataStaysOnDevice": "Deine Daten bleiben auf deinem Gerät",
   "@screensSettingsAboutDataStaysOnDevice": {
@@ -1608,7 +1572,7 @@
   "@screensSettingsAboutFreeOpenSource": {
     "description": "100% kostenlos und quelloffen"
   },
-  "screensSettingsAboutGithubRepository": "github.com/MrLappes/platepal-tracker",
+  "screensSettingsAboutGithubRepository": "github.com/MrLappes/platepal-tracker-flutter",
   "@screensSettingsAboutGithubRepository": {
     "description": "github.com/MrLappes/platepal-tracker"
   },
@@ -1822,24 +1786,8 @@
   "@screensSettingsChatAgentSettingsSaveFailed": {
     "description": "Meldung, wenn die Chat-Einstellungen nicht gespeichert werden konnten"
   },
-  "screensSettingsContributorsBuyMeCreatine": "Kauf mir Kreatin",
-  "@screensSettingsContributorsBuyMeCreatine": {
-    "description": "Kauf mir Kreatin"
-  },
-  "screensSettingsContributorsCheckGitHub": "Schau dir unser GitHub-Repository an",
-  "@screensSettingsContributorsCheckGitHub": {
-    "description": "Schau dir unser GitHub-Repository an"
-  },
   "screensSettingsContributorsOpenGitHubProfile": "GitHub-Profil von {name} öffnen",
   "@screensSettingsContributorsOpenGitHubProfile": {"description": "Link zum GitHub-Profil eines Mitwirkenden", "placeholders": {"name": {"type": "String"}}},
-  "screensSettingsContributorsContributorPlural": "Mitwirkende",
-  "@screensSettingsContributorsContributorPlural": {
-    "description": "Mitwirkende"
-  },
-  "screensSettingsContributorsContributorSingular": "Mitwirkender",
-  "@screensSettingsContributorsContributorSingular": {
-    "description": "Mitwirkender"
-  },
   "screensSettingsContributorsContributorsThankYou": "Danke an alle, die dazu beigetragen haben, PlatePal Tracker möglich zu machen!",
   "@screensSettingsContributorsContributorsThankYou": {
     "description": "Danke an alle, die dazu beigetragen haben, PlatePal Tracker möglich zu machen!"
@@ -1847,18 +1795,6 @@
   "screensSettingsContributorsOpenSourceMessage": "PlatePal Tracker ist Open Source - tritt uns auf GitHub bei!",
   "@screensSettingsContributorsOpenSourceMessage": {
     "description": "PlatePal Tracker ist Open Source - tritt uns auf GitHub bei!"
-  },
-  "screensSettingsContributorsSupportDevelopment": "Entwicklung unterstützen",
-  "@screensSettingsContributorsSupportDevelopment": {
-    "description": "Entwicklung unterstützen"
-  },
-  "screensSettingsContributorsSupportMessage": "Möchtest du mir mein Kreatin kaufen? Deine Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend.",
-  "@screensSettingsContributorsSupportMessage": {
-    "description": "Möchtest du mir mein Kreatin kaufen? Deine Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend."
-  },
-  "screensSettingsContributorsWantToContribute": "Möchtest du mitwirken?",
-  "@screensSettingsContributorsWantToContribute": {
-    "description": "Möchtest du mitwirken?"
   },
   "screensSettingsExportDataAllData": "Alle Daten",
   "@screensSettingsExportDataAllData": {
@@ -1900,10 +1836,6 @@
   "screensSettingsExportDataSelectDataToExport": "Zu exportierende Daten auswählen",
   "@screensSettingsExportDataSelectDataToExport": {
     "description": "Zu exportierende Daten auswählen"
-  },
-  "screensSettingsExportDataSupplements": "Nahrungsergänzungsmittel",
-  "@screensSettingsExportDataSupplements": {
-    "description": "Nahrungsergänzungsmittel"
   },
   "screensSettingsExportDataUserProfiles": "Benutzerprofile",
   "@screensSettingsExportDataUserProfiles": {
@@ -1972,8 +1904,6 @@
   "@screensSettingsExportDataUserProfilesDescription": {"description": "Beschreibung der Benutzerprofile"},
   "screensSettingsExportDataIngredientsDescription": "Zutatendatenbank",
   "@screensSettingsExportDataIngredientsDescription": {"description": "Beschreibung der Zutaten"},
-  "screensSettingsExportDataSupplementsDescription": "Daten zur Erfassung von Nahrungsergänzungsmitteln",
-  "@screensSettingsExportDataSupplementsDescription": {"description": "Beschreibung der Nahrungsergänzungsmittel"},
   "screensSettingsExportDataFitnessGoalsDescription": "Fitness- und Ernährungsziele",
   "@screensSettingsExportDataFitnessGoalsDescription": {"description": "Beschreibung der Ziele"},
   "screensSettingsExportDataAllDataDescription": "Alle deine Daten exportieren",
@@ -1982,7 +1912,7 @@
   "@screensSettingsExportDataFormatTitle": {"description": "Überschrift der Formatauswahl"},
   "screensSettingsExportDataJsonDescription": "Strukturiertes Format, ideal für Sicherungen",
   "@screensSettingsExportDataJsonDescription": {"description": "Beschreibung von JSON"},
-  "screensSettingsExportDataCsvDescription": "Tabellenformat, gut für Auswertungen",
+  "screensSettingsExportDataCsvDescription": "ZIP mit Tabellendateien (CSV) für Excel, Numbers oder Sheets, eine pro Datenart",
   "@screensSettingsExportDataCsvDescription": {"description": "Beschreibung von CSV"},
   "screensSettingsExportDataError": "Exportfehler",
   "@screensSettingsExportDataError": {"description": "Fehlerüberschrift"},
@@ -2044,14 +1974,6 @@
   "@screensSettingsImportDataOverwriteDescription": {"description": "Beschreibung für Duplikate überschreiben"},
   "screensSettingsImportDataAdvancedOptions": "Erweiterte Optionen",
   "@screensSettingsImportDataAdvancedOptions": {"description": "Überschrift erweiterter Optionen"},
-  "screensSettingsImportDataValidateBeforeImport": "Daten vor dem Import prüfen",
-  "@screensSettingsImportDataValidateBeforeImport": {"description": "Aktivierte Importprüfung"},
-  "screensSettingsImportDataValidateDescription": "Datenintegrität prüfen und Warnungen anzeigen",
-  "@screensSettingsImportDataValidateDescription": {"description": "Beschreibung der Importprüfung"},
-  "screensSettingsImportDataBackupBeforeImport": "Sicherung vor dem Import erstellen",
-  "@screensSettingsImportDataBackupBeforeImport": {"description": "Aktivierte Sicherung"},
-  "screensSettingsImportDataBackupDescription": "Vorhandene Daten automatisch sichern",
-  "@screensSettingsImportDataBackupDescription": {"description": "Beschreibung der Importsicherung"},
   "screensSettingsImportDataIssues": "Importprobleme",
   "@screensSettingsImportDataIssues": {"description": "Fehlerüberschrift"},
   "screensSettingsImportDataDetailedErrors": "Fehler im Detail:",
@@ -2295,10 +2217,6 @@
   "screensSettingsProfileSettingsDangerZone": "Gefahrenzone",
   "@screensSettingsProfileSettingsDangerZone": {
     "description": "Gefahrenzone"
-  },
-  "screensSettingsProfileSettingsDebugHealthData": "Gesundheitsdaten debuggen",
-  "@screensSettingsProfileSettingsDebugHealthData": {
-    "description": "Gesundheitsdaten debuggen"
   },
   "screensSettingsProfileSettingsDisconnectHealth": "Gesundheit trennen",
   "@screensSettingsProfileSettingsDisconnectHealth": {
@@ -2564,7 +2482,7 @@
   "@screensSettingsStatisticsStatistics": {
     "description": "Statistiken"
   },
-  "screensSettingsStatisticsStatisticsEmptyDescription": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolge weiter deine Messwerte, um Trends über die Zeit zu sehen.",
+  "screensSettingsStatisticsStatisticsEmptyDescription": "Für ein Diagramm brauche ich noch ein paar Tage: mindestens 4 Gewichtseinträge. Schau bald wieder rein.",
   "@screensSettingsStatisticsStatisticsEmptyDescription": {
     "description": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolge weiter deine Messwerte, um Trends über die Zeit zu sehen."
   },
@@ -2618,10 +2536,6 @@
   "@screensSettingsStatisticsWeightStatsTip": {
     "description": "Das Diagramm zeigt das wöchentliche Mediangewicht, um tägliche Schwankungen durch Wassergewicht zu berücksichtigen."
   },
-  "utilsLinkHandlerAvailable": "Verfügbar",
-  "@utilsLinkHandlerAvailable": {
-    "description": "Link verfügbar"
-  },
   "utilsLinkHandlerCouldNotOpenUrl": "Konnte {url} nicht öffnen",
   "@utilsLinkHandlerCouldNotOpenUrl": {
     "description": "Konnte {url} nicht öffnen",
@@ -2646,10 +2560,6 @@
   "screensSettingsIndustrialProjectSchematics": "PROJEKT-SCHEMATA",
   "@screensSettingsIndustrialProjectSchematics": {
     "description": "Industrial style header for project details"
-  },
-  "screensSettingsIndustrialCoreDirectives": "KERN_RICHTLINIEN",
-  "@screensSettingsIndustrialCoreDirectives": {
-    "description": "Industrial style header for mission/directives"
   },
   "screensSettingsIndustrialNetworkLinks": "NETZWERK_LINKS",
   "@screensSettingsIndustrialNetworkLinks": {
@@ -2777,7 +2687,6 @@
   "componentsDishesDishFormSmartNutritionCardBalancedFeedback": "Gut ausgewogen! Dieses Gericht bietet eine vielseitige Nährstoffkombination.",
   "componentsDishesDishFormSmartNutritionCardUnbalancedFeedback": "Nährwerte eingeben, um die Analyse und Empfehlungen zu sehen.",
   "screensSettingsProfileSettingsPhysicalStats": "Körperdaten",
-  "screensSettingsProfileSettingsBodyFatOptional": "Körperfett % (optional)",
   "screensSettingsProfileSettingsOptional": "Optional",
   "screensSettingsProfileSettingsNameHint": "Namen eingeben",
   "screensSettingsProfileSettingsCustomizeMacroRatios": "Makronährstoffverteilung anpassen",
@@ -3658,5 +3567,11 @@
   "screensLegalHealthDisconnect": "Gesundheitsdaten trennen",
   "@screensLegalHealthDisconnect": {"description": "Withdraw button"},
   "screensLegalHealthDisconnected": "Gesundheitszugriff ausgeschaltet. Es wird nichts mehr gelesen oder geschrieben.",
-  "@screensLegalHealthDisconnected": {"description": "Snackbar"}
+  "@screensLegalHealthDisconnected": {"description": "Snackbar"},
+  "screensSettingsImportDataMergeDescription": "Vorhandenes behalten, Lücken aus der Datei füllen und fehlende Zutaten ergänzen",
+  "@screensSettingsImportDataMergeDescription": {"description": "Merge option description"},
+  "screensSettingsImportDataChecksAlwaysDone": "Jeder Import prüft die Datei zuerst und sichert deine aktuellen Daten, damit du den letzten Import rückgängig machen kannst.",
+  "@screensSettingsImportDataChecksAlwaysDone": {"description": "Info line replacing the fixed validate/backup switches"},
+  "componentsUiOfflineBanner": "Keine Verbindung. Deine Einträge sind sicher auf dem Gerät.",
+  "@componentsUiOfflineBanner": {"description": "Offline line in the diary"}
 }

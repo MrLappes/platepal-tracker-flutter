@@ -195,6 +195,11 @@ class _ContributorsScreenState extends State<ContributorsScreen>
             ),
             const SizedBox(height: 16),
             ...contributorsList.map((c) => _buildContributorCard(c, context)),
+            Text(
+              l10n.screensSettingsContributorsContributorsThankYou,
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 32),
 
             Container(

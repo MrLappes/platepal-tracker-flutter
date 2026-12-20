@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../components/ui/empty_state_widget.dart';
@@ -5,6 +6,7 @@ import '../components/ui/loading_widget.dart';
 import '../components/modals/dish_log_modal.dart';
 import '../components/modals/log_food_sheet.dart';
 import '../models/dish.dart';
+import '../services/account/platepal_account_service.dart';
 import '../services/storage/dish_service.dart';
 import '../components/dishes/share_to_platepal.dart';
 import 'dish_create_screen.dart';
@@ -15,7 +17,18 @@ class MealsScreen extends StatefulWidget {
   /// Dish source, defaulting to the app's local storage service.
   final DishService? dishService;
 
-  const MealsScreen({super.key, this.dishService});
+  /// Account backend for the "From PlatePal" count; defaults to the real one.
+  final PlatePalAccountService? accountService;
+
+  /// Opens the inbox; defaults to the `/settings/platepal-inbox` route.
+  final Future<void> Function(BuildContext context)? onOpenInbox;
+
+  const MealsScreen({
+    super.key,
+    this.dishService,
+    this.accountService,
+    this.onOpenInbox,
+  });
 
   @override
   State<MealsScreen> createState() => _MealsScreenState();
@@ -29,11 +42,15 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
   String? _error;
   late final DishService _dishService = widget.dishService ?? DishService();
 
+  /// Plates waiting in the PlatePal inbox; 0 unless the account is linked.
+  int _inboxCount = 0;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadDishes();
+    _loadInboxCount();
   }
 
   @override
@@ -49,7 +66,32 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
       // Refresh dishes when app comes back to foreground
       debugPrint('🔄 MealsScreen: App resumed, refreshing dishes...');
       _loadDishes();
+      _loadInboxCount();
     }
+  }
+
+  /// Quietly counts the inbox. Signed out, unlinked or offline all mean no
+  /// chip; the diary never waits for or reports this.
+  Future<void> _loadInboxCount() async {
+    int count = 0;
+    try {
+      final service = widget.accountService ?? PlatePalAccountService();
+      if (await service.storedEmail() != null) {
+        final status = await service.linkStatus();
+        if (status.linked) count = (await service.inboxList()).length;
+      }
+    } catch (_) {
+      count = 0;
+    }
+    if (mounted && count != _inboxCount) setState(() => _inboxCount = count);
+  }
+
+  Future<void> _openInbox() async {
+    final open =
+        widget.onOpenInbox ??
+        (BuildContext c) => c.push<void>('/settings/platepal-inbox');
+    await open(context);
+    if (mounted) _loadInboxCount();
   }
 
   Future<void> _loadDishes() async {
@@ -121,7 +163,10 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: _loadDishes,
+        onRefresh: () async {
+          _loadInboxCount();
+          await _loadDishes();
+        },
         child: Column(
           children: [
             // Search and filters
@@ -161,6 +206,20 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                     onChanged: (value) => setState(() {}),
                   ),
                   const SizedBox(height: 16),
+
+                  if (_inboxCount > 0) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        avatar: const Icon(AppIcons.mail, size: 18),
+                        label: Text(
+                          '${localizations.screensPlatePalInboxTitle} \u00b7 $_inboxCount',
+                        ),
+                        onPressed: _openInbox,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
 
                   // Category filter chips
                   SingleChildScrollView(
@@ -234,6 +293,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
       context,
       dishService: _dishService,
       onCreateDish: _createNewDish,
+      accountService: widget.accountService,
     );
   }
 

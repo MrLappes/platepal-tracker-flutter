@@ -230,11 +230,6 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
               Colors.purple,
             ),
             _buildDataTypeCheckbox(
-              DataType.supplements,
-              AppIcons.pill,
-              Colors.teal,
-            ),
-            _buildDataTypeCheckbox(
               DataType.fitnessGoals,
               AppIcons.dumbbell,
               Colors.red,
@@ -273,11 +268,6 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
         title =
             AppLocalizations.of(context).componentsChatMessageBubbleIngredients;
         subtitle = AppLocalizations.of(context).screensSettingsExportDataIngredientsDescription;
-        break;
-      case DataType.supplements:
-        title =
-            AppLocalizations.of(context).screensSettingsExportDataSupplements;
-        subtitle = AppLocalizations.of(context).screensSettingsExportDataSupplementsDescription;
         break;
       case DataType.fitnessGoals:
         title =
