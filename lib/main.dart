@@ -48,13 +48,6 @@ Future<void> main() async {
   DiagnosticLogService.instance.install();
   final prefs = await SharedPreferences.getInstance();
   _initHealthOnLaunch(); // fire-and-forget
-  // Android hands a cold-start link over as the default route. go_router
-  // would drop its host, so resolve PlatePal links here and let them win.
-  _router = createAppRouter(
-    initialLocation: platePalInitialLocation(
-      WidgetsBinding.instance.platformDispatcher.defaultRouteName,
-    ),
-  );
 
   runApp(
     MultiProvider(
@@ -135,7 +128,13 @@ class PlatePalApp extends StatelessWidget {
   }
 }
 
-late final GoRouter _router;
+// Android hands a cold-start link over as the default route. go_router would
+// drop its host, so PlatePal links are resolved here and made to win.
+final GoRouter _router = createAppRouter(
+  initialLocation: platePalInitialLocation(
+    WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+  ),
+);
 
 /// The app's routes. `/` is the onboarding gate around the main navigation,
 /// so deep links pushed on top of it (PlatePal import) still work on a
