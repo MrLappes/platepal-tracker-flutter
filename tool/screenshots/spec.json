@@ -139,7 +139,7 @@
           "statement": true,
           "out": "7_open_source.png",
           "headline": "Open source.\n[Free forever.]",
-          "sub": "No account. No ads. No tracking.",
+          "sub": "No ads. No tracking. Account optional.",
           "bullets": [
             "GPL-2.0 licensed",
             "Your data stays on device",
@@ -243,7 +243,7 @@
           "statement": true,
           "out": "7_open_source.png",
           "headline": "Open Source.\n[Für immer kostenlos.]",
-          "sub": "Kein Konto. Keine Werbung. Kein Tracking.",
+          "sub": "Keine Werbung. Kein Tracking. Konto optional.",
           "bullets": [
             "GPL-2.0-Lizenz",
             "Daten bleiben auf dem Gerät",
@@ -347,7 +347,7 @@
           "statement": true,
           "out": "7_open_source.png",
           "headline": "Código abierto.\n[Gratis para siempre.]",
-          "sub": "Sin cuenta. Sin anuncios. Sin seguimiento.",
+          "sub": "Sin anuncios. Sin seguimiento. Cuenta opcional.",
           "bullets": [
             "Licencia GPL-2.0",
             "Tus datos, en tu dispositivo",
