@@ -100,10 +100,10 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
-  /// Appended to a calendar day's accessible date when meals are logged
+  /// Appended to a calendar day's accessible date when meals or water are logged
   ///
   /// In en, this message translates to:
-  /// **'has meals logged'**
+  /// **'has entries logged'**
   String get screensCalendarHasMealsLogged;
 
   /// Error loading meal markers for the visible week

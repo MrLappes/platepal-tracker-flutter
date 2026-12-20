@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "screensCalendarHasMealsLogged": "tiene comidas registradas",
+  "screensCalendarHasMealsLogged": "tiene registros",
   "screensCalendarFailedToLoadDates": "No se pudieron cargar las fechas del calendario",
   "screensCalendarFailedToLoadSummary": "No se pudo cargar el resumen nutricional",
   "screensCalendarProfileNudge": "Configura tu perfil para obtener objetivos diarios",

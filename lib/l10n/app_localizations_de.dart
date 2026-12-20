@@ -9,7 +9,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get screensCalendarHasMealsLogged => 'Mahlzeiten eingetragen';
+  String get screensCalendarHasMealsLogged => 'Einträge vorhanden';
 
   @override
   String get screensCalendarFailedToLoadDates =>

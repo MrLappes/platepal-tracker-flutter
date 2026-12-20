@@ -459,9 +459,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
           return days.map((day) => DateTime(month.year, month.month, day));
         }),
       );
+      // Days that only have water entries count for the streak, so they get
+      // a marker too.
+      final loggedDays = await _streakService.loggedDays();
       if (!mounted || requestId != _markerRequestId) return;
       setState(() {
-        _datesWithLogs = dateGroups.expand((dates) => dates).toSet();
+        _datesWithLogs = {
+          ...dateGroups.expand((dates) => dates),
+          for (final day in loggedDays)
+            if (months.contains(DateTime(day.year, day.month)))
+              DateTime(day.year, day.month, day.day),
+        };
       });
     } catch (error) {
       debugPrint('Error fetching dates with logs: ${error.runtimeType}');
