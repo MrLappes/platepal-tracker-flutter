@@ -468,7 +468,7 @@ class AgentTools {
   static bool wantsMealPlan(ThinkingStepResponse thinkingResult) =>
       thinkingResult.responseRequirements.contains('meal_planning') ||
       RegExp(
-        r'meal plan|weekly plan|plan (my|the|a) week|essensplan|wochenplan|plan de comidas|plan semanal',
+        r'meal plan|weekly plan|plan (my|the|a) week|essensplan|ernährungsplan|wochenplan|plan de comidas|plan semanal',
         caseSensitive: false,
       ).hasMatch(thinkingResult.userIntent);
 

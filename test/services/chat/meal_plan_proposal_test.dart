@@ -151,6 +151,20 @@ void main() {
       expect(names(AgentTools.allTools), contains('propose_meal_plan'));
     });
 
+    test('the chat chip wording in every language gets the plan tool', () {
+      for (final intent in [
+        'Help me create a weekly meal plan',
+        'Hilf mir, einen wöchentlichen Ernährungsplan zu erstellen',
+        'Ayúdame a crear un plan de comidas semanal',
+      ]) {
+        expect(
+          names(AgentTools.toolsForContext(_thinking(intent: intent))),
+          contains('propose_meal_plan'),
+          reason: intent,
+        );
+      }
+    });
+
     test('other requests do not', () {
       expect(
         names(AgentTools.toolsForContext(_thinking())),
