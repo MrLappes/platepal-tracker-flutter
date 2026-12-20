@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class EmptyStateWidget extends StatelessWidget {
   final IconData icon;
+
+  /// When set, Tilli is shown instead of [icon]. Never for the no-Tilli areas.
+  final TilliPose? pose;
   final String title;
   final String? subtitle;
   final VoidCallback? onAction;
@@ -18,6 +22,7 @@ class EmptyStateWidget extends StatelessWidget {
     this.onAction,
     this.actionLabel,
     this.secondaryActions = const [],
+    this.pose,
   });
 
   @override
@@ -28,11 +33,14 @@ class EmptyStateWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 80,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            if (pose != null)
+              Tilli(pose: pose!, size: 160)
+            else
+              Icon(
+                icon,
+                size: 80,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             const SizedBox(height: 24),
             Text(
               title,

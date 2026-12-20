@@ -80,7 +80,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('No dishes created yet'), findsOneWidget);
+    expect(find.text('No dishes yet'), findsOneWidget);
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(appBar.actions, anyOf(isNull, isEmpty));
     expect(find.byIcon(AppIcons.refresh), findsNothing);

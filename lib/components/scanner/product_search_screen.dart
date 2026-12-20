@@ -14,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import '../../utils/number_parsing.dart';
 import '../../utils/product_converter.dart';
 import '../../themes/app_icons.dart';
+import '../../widgets/brand/tilli.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Nutri-Score colour helpers
@@ -893,11 +894,14 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              q.isEmpty ? AppIcons.shapes : AppIcons.searchOff,
-              size: 48,
-              color: colorScheme.onSurface.withValues(alpha: 0.2),
-            ),
+            if (q.isEmpty)
+              Icon(
+                AppIcons.shapes,
+                size: 48,
+                color: colorScheme.onSurface.withValues(alpha: 0.2),
+              )
+            else
+              const Tilli(pose: TilliPose.search, size: 96),
             const SizedBox(height: 12),
             Text(
               q.isEmpty
@@ -954,7 +958,10 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: colorScheme.error),
+            if (_loadError == OffErrorKind.offline)
+              const Tilli(pose: TilliPose.offline, size: 96)
+            else
+              Icon(icon, size: 48, color: colorScheme.error),
             const SizedBox(height: 12),
             Text(
               message,

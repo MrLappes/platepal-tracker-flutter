@@ -12,6 +12,7 @@ import '../../services/health_service.dart';
 import '../../services/calorie_expenditure_service.dart';
 import 'dart:math' as math;
 import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 String formatStatisticsAxisDate(
   DateTime date,
@@ -738,13 +739,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                AppIcons.chartLine,
-                size: 80,
-                color: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.6),
-              ),
+              const Tilli(pose: TilliPose.chart, size: 112),
               const SizedBox(height: 24),
               Text(
                 l10n.screensSettingsStatisticsNotEnoughDataTitle,

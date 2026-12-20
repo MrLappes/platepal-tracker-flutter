@@ -461,7 +461,7 @@ void main() {
     await tester.ensureVisible(quickLog);
     await tester.tap(quickLog);
     await tester.pumpAndSettle();
-    expect(find.text('No dishes created yet'), findsOneWidget);
+    expect(find.text('No dishes yet'), findsOneWidget);
     expect(find.text('Create Dish'), findsOneWidget);
   });
 

@@ -8,6 +8,7 @@ import '../models/dish.dart';
 import '../services/storage/dish_service.dart';
 import 'dish_create_screen.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class MealsScreen extends StatefulWidget {
   /// Dish source, defaulting to the app's local storage service.
@@ -325,6 +326,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
               hasScrollBody: false,
               child: EmptyStateWidget(
                 icon: AppIcons.cutlery,
+                pose: TilliPose.fork,
                 title: localizations.screensMealsNoDishesCreated,
                 subtitle: localizations.screensMealsCreateFirstDish,
                 onAction: _createNewDish,
@@ -360,7 +362,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(AppIcons.searchOff, size: 64, color: Colors.grey),
+                    const Tilli(pose: TilliPose.search, size: 120),
                     const SizedBox(height: 16),
                     Text(
                       localizations.screensMealsNoDishesFound,

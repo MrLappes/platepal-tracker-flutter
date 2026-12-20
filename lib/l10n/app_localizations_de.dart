@@ -30,6 +30,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensCalendarLogMeal => 'Mahlzeit eintragen';
 
   @override
+  String get screensCalendarEmptyToday =>
+      'Heute ist noch nichts eingetragen. Was gab\'s?';
+
+  @override
+  String get screensCalendarEmptyPast =>
+      'An diesem Tag ist nichts eingetragen. Das ist völlig in Ordnung.';
+
+  @override
+  String get screensCalendarEmptyFuture => 'Dieser Tag ist noch frei.';
+
+  @override
   String screensCalendarCaloriesPerServing(int calories) {
     return '$calories kcal pro Portion';
   }
@@ -1215,7 +1226,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensMealsAllCategories => 'Alle Kategorien';
 
   @override
-  String get screensMealsCreateFirstDish => 'Erstes Gericht erstellen';
+  String get screensMealsCreateFirstDish =>
+      'Leg dein erstes an: Barcode scannen, Produkt suchen oder selbst eintippen.';
 
   @override
   String get screensMealsDeleteDish => 'Gericht löschen';
@@ -1245,7 +1257,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gericht konnte nicht gelöscht werden';
 
   @override
-  String get screensMealsNoDishesCreated => 'Noch keine Gerichte erstellt';
+  String get screensMealsNoDishesCreated => 'Noch keine Gerichte';
 
   @override
   String get screensMealsNoDishesFound => 'Keine Gerichte gefunden';

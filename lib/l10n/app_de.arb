@@ -9,6 +9,12 @@
   "@screensCalendarSetUpProfile": {"description": "Öffnet die Profileinstellungen vom Kalender aus"},
   "screensCalendarLogMeal": "Mahlzeit eintragen",
   "@screensCalendarLogMeal": {"description": "Öffnet die Gerichteauswahl im Kalender"},
+  "screensCalendarEmptyToday": "Heute ist noch nichts eingetragen. Was gab's?",
+  "@screensCalendarEmptyToday": {"description": "Leerzustand für heute im Kalender"},
+  "screensCalendarEmptyPast": "An diesem Tag ist nichts eingetragen. Das ist völlig in Ordnung.",
+  "@screensCalendarEmptyPast": {"description": "Leerzustand für einen vergangenen Tag im Kalender"},
+  "screensCalendarEmptyFuture": "Dieser Tag ist noch frei.",
+  "@screensCalendarEmptyFuture": {"description": "Leerzustand für einen zukünftigen Tag im Kalender"},
   "screensCalendarCaloriesPerServing": "{calories} kcal pro Portion",
   "@screensCalendarCaloriesPerServing": {
     "description": "Kalorien pro Portion in der Gerichteauswahl",
@@ -1277,7 +1283,7 @@
   "@screensMealsAllCategories": {
     "description": "Alle Kategorien"
   },
-  "screensMealsCreateFirstDish": "Erstes Gericht erstellen",
+  "screensMealsCreateFirstDish": "Leg dein erstes an: Barcode scannen, Produkt suchen oder selbst eintippen.",
   "@screensMealsCreateFirstDish": {
     "description": "Erstes Gericht erstellen"
   },
@@ -1312,7 +1318,7 @@
   "@screensMealsFailedToDeleteDish": {
     "description": "Gericht konnte nicht gelöscht werden"
   },
-  "screensMealsNoDishesCreated": "Noch keine Gerichte erstellt",
+  "screensMealsNoDishesCreated": "Noch keine Gerichte",
   "@screensMealsNoDishesCreated": {
     "description": "Noch keine Gerichte erstellt"
   },
