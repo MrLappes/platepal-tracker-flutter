@@ -603,55 +603,130 @@ def render_statement(spec: dict, screen: dict, locale: str, size: int) -> Image.
                "muted": rgb(theme["muted"])}
     y = _statement_text(draw, spec, screen, size, colours)
 
-    icon_rel = screen.get("icon", spec.get("icon"))
-    icon_size = int(screen.get("icon_size", 176))
+    return _statement_body(canvas, spec, screen, locale, y, colours)
+
+
+def _bevel(x0, y0, x1, y1, cut, corners="tr,bl"):
+    """Rectangle polygon with 45 degree cut corners (tl, tr, br, bl)."""
+    c = set(corners.split(","))
+    pts = []
+    pts += [(x0 + cut, y0), (x0, y0 + cut)] if "tl" in c else [(x0, y0)]
+    pts += [(x0, y1 - cut), (x0 + cut, y1)] if "bl" in c else [(x0, y1)]
+    pts += [(x1 - cut, y1), (x1, y1 - cut)] if "br" in c else [(x1, y1)]
+    pts += [(x1, y0 + cut), (x1 - cut, y0)] if "tr" in c else [(x1, y0)]
+    return pts
+
+
+def _mono(size: int) -> ImageFont.FreeTypeFont:
+    for name in ("DejaVuSansMono-Bold.ttf", "DejaVuSansMono.ttf"):
+        path = Path("/usr/share/fonts/truetype/dejavu") / name
+        if path.exists():
+            return ImageFont.truetype(str(path), size)
+    return font("medium", size)
+
+
+def _asset(name: str, height: int | None = None, width: int | None = None):
+    img = Image.open(HERE / "assets" / name).convert("RGBA")
+    img = img.crop(img.getbbox())
+    if height:
+        width = round(img.width * height / img.height)
+    else:
+        height = round(img.height * width / img.width)
+    return img.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def _statement_body(canvas, spec, screen, locale, y, colours):
+    """Mascot, three bevelled cards and the repo chip below the headline."""
+    theme = spec["theme"]
+    w, h = CANVAS
+    accent = rgb(theme["accent"])
     bullets = screen.get("bullets") or []
-    icon_path = resolve_path(icon_rel, locale) if icon_rel else None
-    if icon_path and icon_path.exists():
-        icon_y = int(y + 56)
-        mark = _icon(icon_path, icon_size)
-        # glow behind the mark, then a soft shadow under it
-        if theme.get("phone_glow"):
-            canvas = add_glow(canvas, (w // 2, icon_y + icon_size // 2),
-                              icon_size + 150, theme["glow"], 0.22, 2.2)
-        else:
-            canvas = add_glow(canvas, (w // 2, icon_y + icon_size // 2),
-                              icon_size + 170, "#ffffff", 0.30, 2.4)
-        shadow = Image.new("RGBA", (icon_size + 100, icon_size + 100), (0, 0, 0, 0))
-        ImageDraw.Draw(shadow).rounded_rectangle(
-            (50, 54, 50 + icon_size, 54 + icon_size), radius=38,
-            fill=(0, 0, 0, 120))
-        shadow = shadow.filter(ImageFilter.GaussianBlur(22))
-        canvas.alpha_composite(shadow, ((w - icon_size) // 2 - 50, icon_y - 50))
-        mask = rounded_mask((icon_size, icon_size), 38)
-        mark.putalpha(mask)
-        canvas.alpha_composite(mark, ((w - icon_size) // 2, icon_y))
-        draw = ImageDraw.Draw(canvas)
-        y = icon_y + icon_size
-
-    if bullets:
-        bullet_fnt = font("bold", 38)
-        gap = 86
-        widths = [draw.textlength(text, font=bullet_fnt) for text in bullets]
-        block_w = int(max(widths)) + 74
-        x0 = (w - block_w) // 2
-        y += 66
-        for i, (text, width) in enumerate(zip(bullets, widths)):
-            cy = y + i * gap
-            cx = x0 + 22
-            draw.ellipse((cx - 22, cy - 22, cx + 22, cy + 22),
-                         fill=rgb(theme["accent"]))
-            draw.line((cx - 10, cy, cx - 2, cy + 9, cx + 12, cy - 10),
-                      fill=rgb(theme["bg"][0][1]), width=5, joint="curve")
-            draw.text((x0 + 66, cy - 24), text, font=bullet_fnt,
-                      fill=colours["ink"], anchor="la")
-
+    notes = screen.get("notes") or [""] * len(bullets)
+    icons = ["icon_code.png", "icon_wifi_off.png", "icon_key.png"]
     footer = screen.get("footer", spec.get("footer"))
+
+    chip_h, chip_y = 64, 1766
+    # Tilli stands on the repo chip; her glow lights the lower half.
+    tilli_h = 640
+    tilli = _asset("tilli_wave.png", height=tilli_h)
+    tx, ty = (w - tilli.width) // 2 + 70, chip_y - tilli_h + 6
+    canvas = add_glow(canvas, (tx + tilli.width // 2, ty + tilli_h // 2 + 40),
+                      760, theme["glow"], 0.34, 2.2)
+
+    k = 2  # shapes are drawn at 2x and sampled down for clean diagonals
+    layer = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+
+    def poly(pts, fill):
+        ld.polygon([(px * k, py * k) for px, py in pts], fill=fill)
+
+    # hard-edged hatch behind Tilli
+    for i in range(9):
+        x = tx - 330 + i * 38
+        poly([(x, chip_y - 40), (x + 14, chip_y - 40),
+              (x + 14 + 170, chip_y - 40 - 170), (x + 170, chip_y - 40 - 170)],
+             (*accent, 30))
+
+    for cx, cy, r, a in ((150, 1420, 46, 255), (262, 1296, 24, 200), (110, 1560, 20, 150)):
+        poly([(cx, cy - r), (cx + r * 0.28, cy - r * 0.28), (cx + r, cy),
+              (cx + r * 0.28, cy + r * 0.28), (cx, cy + r), (cx - r * 0.28, cy + r * 0.28),
+              (cx - r, cy), (cx - r * 0.28, cy - r * 0.28)], (*accent, a))
+
+    x0, x1 = 60, w - 60
+    card_h, gap = 152, 22
+    top = int(y + 44)
+    boxes = []
+    for i in range(len(bullets)):
+        y0 = top + i * (card_h + gap)
+        boxes.append((x0, y0, x1, y0 + card_h))
+        body = _bevel(x0, y0, x1, y0 + card_h, 22)
+        poly(body, (*accent, 120))  # accent edge
+        poly(_bevel(x0 + 2, y0 + 2, x1 - 2, y0 + card_h - 2, 20), (21, 15, 23, 242))
+        poly([(x0, y0), (x0 + 7, y0), (x0 + 7, y0 + card_h - 15), (x0, y0 + card_h - 22)],
+             (*accent, 255))
+        tile = 92
+        tx0, ty0 = x0 + 34, y0 + (card_h - tile) // 2
+        poly(_bevel(tx0, ty0, tx0 + tile, ty0 + tile, 14, "tl,br"), (*accent, 150))
+        poly(_bevel(tx0 + 2, ty0 + 2, tx0 + tile - 2, ty0 + tile - 2, 12, "tl,br"),
+             (46, 24, 44, 255))
+    layer = layer.resize((w, h), Image.Resampling.LANCZOS)
+
+    # chip
+    chip_font = _mono(27)
+    chip_w = int(ImageDraw.Draw(layer).textlength(footer, font=chip_font)) + 92 if footer else 0
+    cx0 = (w - chip_w) // 2
     if footer:
-        footer_fnt = font("medium", 26)
-        width = draw.textlength(footer, font=footer_fnt)
-        draw.text(((w - width) / 2, 1774), footer, font=footer_fnt,
-                  fill=colours["muted"], anchor="la")
+        cl = Image.new("RGBA", (w * k, 200 * k), (0, 0, 0, 0))
+        cd = ImageDraw.Draw(cl)
+        for inset, col in ((0, (*accent, 150)), (2, (14, 10, 16, 255))):
+            cd.polygon([(px * k, (py - chip_y + 20) * k) for px, py in _bevel(
+                cx0 + inset, chip_y + inset, cx0 + chip_w - inset,
+                chip_y + chip_h - inset, 14 - inset, "tl,br")], fill=col)
+        cl = cl.resize((w, 200), Image.Resampling.LANCZOS)
+
+    canvas.alpha_composite(tilli, (tx, ty))
+    canvas.alpha_composite(layer)
+    if footer:
+        canvas.alpha_composite(cl, (0, chip_y - 20))
+
+    draw = ImageDraw.Draw(canvas)
+    title_f, note_f = font("bold", 40), font("regular", 28)
+    text_x_max = x1 - 36
+    for i, ((bx0, by0, _, _), text) in enumerate(zip(boxes, bullets)):
+        canvas.alpha_composite(_asset(icons[i % 3], width=56), (bx0 + 34 + 18, by0 + (card_h - 56) // 2))
+        tx_ = bx0 + 34 + 92 + 30
+        note = notes[i]
+        nf = note_f
+        while note and draw.textlength(note, font=nf) > text_x_max - tx_ and nf.size > 22:
+            nf = font("regular", nf.size - 1)
+        if note:
+            draw.text((tx_, by0 + card_h // 2 - 8), text, font=title_f, fill=colours["ink"], anchor="ls")
+            draw.text((tx_, by0 + card_h // 2 + 38), note, font=nf, fill=colours["muted"], anchor="ls")
+        else:
+            draw.text((tx_, by0 + card_h // 2 + 14), text, font=title_f, fill=colours["ink"], anchor="ls")
+    if footer:
+        draw.text((cx0 + 46, chip_y + chip_h // 2 + 1), footer, font=chip_font,
+                  fill=colours["ink"], anchor="lm")
 
     canvas = add_grain(canvas.convert("RGB"), 0.018)
     if theme.get("vignette"):

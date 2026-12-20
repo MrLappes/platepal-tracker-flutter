@@ -146,8 +146,13 @@
             "Bring your own AI key"
           ],
           "layout": {
-            "text_top": 236
-          }
+            "text_top": 170
+          },
+          "notes": [
+            "Read it, change it, share it.",
+            "Account, cloud dishes and AI are opt-in.",
+            "Use your own key for AI features."
+          ]
         }
       ]
     },
@@ -250,8 +255,13 @@
             "Eigener KI-Schlüssel"
           ],
           "layout": {
-            "text_top": 236
-          }
+            "text_top": 170
+          },
+          "notes": [
+            "Lies, ändere und teile den Code.",
+            "Konto, Cloud-Gerichte und KI sind freiwillig.",
+            "Nutze deinen eigenen Schlüssel für KI-Funktionen."
+          ]
         }
       ]
     },
@@ -354,8 +364,13 @@
             "Tu propia clave de IA"
           ],
           "layout": {
-            "text_top": 236
-          }
+            "text_top": 170
+          },
+          "notes": [
+            "Lee, modifica y comparte el código.",
+            "Cuenta, platos en la nube e IA son opcionales.",
+            "Usa tu propia clave para las funciones de IA."
+          ]
         }
       ]
     }
