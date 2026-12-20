@@ -46,6 +46,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import guard
 import pages
+from platepal_link import PlatePalLinkMixin
 
 try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -467,7 +468,10 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp:
+class TrackerAIApp(PlatePalLinkMixin):
+    APIError = APIError
+    _iso = staticmethod(iso)
+
     def __init__(self, root: Path, env: dict[str, str] | None = None,
                  client: Any | None = None, price_book: PriceBook | None = None,
                  clock: Callable[[], datetime] | None = None,
@@ -587,6 +591,7 @@ class TrackerAIApp:
         if price_book is None:
             price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
         self.prices = price_book
+        self._init_link(env)
         self._init_db()
 
     # -- web access policy -------------------------------------------------
@@ -824,6 +829,7 @@ class TrackerAIApp:
                     ON throttle_events(scope, key, ts);
                 """
             )
+            conn.executescript(self.LINK_SCHEMA)
             self._add_columns(conn, "users", (
                 ("email", "TEXT"),
                 ("password_hash", "TEXT"),
@@ -1385,6 +1391,7 @@ class TrackerAIApp:
             conn.execute("DELETE FROM dish_shares WHERE recipient_email=?", (email,))
         conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
+        self._delete_link(conn, int(user["id"]))
         conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
 
     # -- AI malfunction reports ---------------------------------------------
@@ -1461,6 +1468,7 @@ class TrackerAIApp:
                 "SELECT id, request_id, model, category, comment, message_excerpt, app_version, "
                 "locale, created_at FROM ai_reports WHERE user_id=? ORDER BY created_at",
                 (user["id"],)).fetchall()
+            platepal = self.link_export(conn, int(user["id"]))
         finally:
             conn.close()
         return {
@@ -1487,6 +1495,7 @@ class TrackerAIApp:
                 "received": [dict(row) for row in received],
             },
             "reports": [dict(row) for row in reports],
+            "platepal_link": platepal,
         }
 
     # -- web account deletion (enumeration safe) ---------------------------------
@@ -1606,6 +1615,7 @@ class TrackerAIApp:
             purge("password_resets", "DELETE FROM password_resets WHERE expires_at<?", iso(now))
             purge("throttle_events", "DELETE FROM throttle_events WHERE ts<?",
                   now.timestamp() - 2 * 86400)
+            counts.update(self.link_retention(conn))
             purge("registration_log", "DELETE FROM registration_log WHERE ts<?",
                   iso(now - timedelta(days=7)))
             conn.commit()
@@ -2581,6 +2591,15 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/dishes":
                 self._json(200, self.app.cloud_list_dishes(self._bearer()))
                 return
+            if path == "/v1/link":
+                self._json(200, self.app.link_status(self._bearer()))
+                return
+            if path == "/v1/link/hint":
+                self._json(200, self.app.link_hint(self._query().get("lid", ""), self._client_ip()))
+                return
+            if path == "/v1/inbox":
+                self._json(200, self.app.inbox_list(self._bearer()))
+                return
             if path == "/v1/account/export":
                 data = self.app.account_export(self._bearer())
                 self._send(200, {"Content-Type": "application/json; charset=utf-8",
@@ -2663,6 +2682,21 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/auth/password/reset":
                 self._json(200, self.app.auth_reset_password(self._read_json(), self._client_ip()))
                 return
+            if path == "/v1/link/start":
+                self._json(200, self.app.link_start(self._bearer(), self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/link/complete":
+                self._json(200, self.app.link_complete(self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/link/confirm":
+                self._json(200, self.app.link_confirm(self._bearer(), self._read_json()))
+                return
+            if path == "/v1/link/unlink":
+                self._json(200, self.app.link_unlink_from_platepal(self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/inbox/push":
+                self._json(200, self.app.inbox_push(self._read_json(), self._client_ip()))
+                return
             if path == "/v1/auth/delete":
                 self._json(200, self.app.auth_delete_account(
                     self._bearer(), self._read_json()))
@@ -2735,6 +2769,13 @@ class Handler(BaseHTTPRequestHandler):
             if match:
                 dish_id = unquote(match.group(1))
                 self._json(200, self.app.cloud_delete_dish(self._bearer(), dish_id))
+                return
+            if path == "/v1/link":
+                self._json(200, self.app.link_unlink(self._bearer()))
+                return
+            match = re.fullmatch(r"/v1/inbox/([A-Za-z0-9_-]{1,64})", path)
+            if match:
+                self._json(200, self.app.inbox_delete(self._bearer(), match.group(1)))
                 return
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:

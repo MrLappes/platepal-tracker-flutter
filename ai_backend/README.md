@@ -84,6 +84,25 @@ and device verdicts) and raises `APIError(403, ..., "platepal_integrity_failed")
 This build ships only the interface and refuses to start with the flag set and no
 verifier. Nothing calls Google.
 
+### PlatePal account link (optional)
+
+Voluntary link between a Tracker account and a PlatePal (Firebase) account, plus
+a "From PlatePal" inbox. Off until `PLATEPAL_TRACKER_LINK_PUBLIC_KEY` holds the
+base64url raw Ed25519 public key whose private half signs the Firebase function
+`mintTrackerLink` / `mintTrackerAction`.
+
+- `POST /v1/link/start` (signed in, PKCE challenge, 10 min) -> PlatePal confirms
+  -> `POST /v1/link/complete` (signed token `act=link`, bound to link id and
+  challenge, single use) -> `POST /v1/link/confirm` (PKCE verifier).
+- `GET /v1/link/hint?lid=` gives PlatePal the masked address; `GET /v1/link`
+  status; `DELETE /v1/link` and `POST /v1/link/unlink` (signed `act=unlink`).
+- `POST /v1/inbox/push` (signed `act=push` committing to the item hash), `GET
+  /v1/inbox`, `DELETE /v1/inbox/<id>`. Items: name, description, ingredient
+  names, date and role, same v1 limits as the app deep links, max 100 items,
+  50 pushes per day, 30 days retention, encrypted at rest.
+- Stored: tracker user id, HMAC of the Firebase uid, timestamps, inbox items.
+  Account deletion and unlinking remove all of it; included in the export.
+
 ### Trusted proxy
 
 Forwarding headers are honored only when the TCP peer is in
