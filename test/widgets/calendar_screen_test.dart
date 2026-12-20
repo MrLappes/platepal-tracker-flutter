@@ -18,6 +18,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
 
+/// A day other than today in the week the calendar opens on. The English
+/// calendar starts its week on Sunday, so on a Sunday yesterday is in the
+/// previous week and off screen: take tomorrow then.
+DateTime _otherDayOfVisibleWeek() {
+  final now = DateTime.now();
+  return DateTime(
+    now.year,
+    now.month,
+    now.day + (now.weekday == DateTime.sunday ? 1 : -1),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
@@ -487,11 +499,7 @@ void main() {
   testWidgets('quick log preselects the selected calendar day', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
-    final selectedDate = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-      DateTime.now().day - 1,
-    );
+    final selectedDate = _otherDayOfVisibleWeek();
     final now = DateTime.now();
     await DishService().saveDish(
       Dish(
@@ -547,11 +555,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
-    final selectedDate = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-      DateTime.now().day - 1,
-    );
+    final selectedDate = _otherDayOfVisibleWeek();
     final now = DateTime.now();
     final service = DishService();
     await service.saveDish(
