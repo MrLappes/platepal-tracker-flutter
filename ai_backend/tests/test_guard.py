@@ -126,7 +126,7 @@ class GuardTests(ServerTestCase):
         status, _ = self.chat({"messages": [{"role": "user", "content": "x"}], "tools": ok,
                                "tool_choice": "required"})
         self.assertEqual(status, 200)
-        self.assertEqual(len(self.upstream()["tools"]), 6)
+        self.assertEqual(len(self.upstream()["tools"]), 7)
         status, body = self.chat({"messages": [{"role": "user", "content": "x"}],
                                   "tools": [self.tool("run_shell")]})
         self.assertEqual((status, body["error"]["code"]), (400, "platepal_tool_not_allowed"))
@@ -134,6 +134,24 @@ class GuardTests(ServerTestCase):
                                   "tools": [self.tool("log_meal")],
                                   "tool_choice": {"type": "function", "function": {"name": "run_shell"}}})
         self.assertEqual(status, 400)
+
+    def test_meal_plan_proposal_tool_round_trips(self):
+        plan = {"type": "function", "function": {
+            "name": "propose_meal_plan", "description": "d",
+            "parameters": {"type": "object", "properties": {"items": {"type": "array"}}}}}
+        status, _ = self.chat({"messages": [
+            {"role": "user", "content": "plan my week"},
+            {"role": "assistant", "content": None, "tool_calls": [{
+                "id": "c1", "type": "function",
+                "function": {"name": "propose_meal_plan",
+                             "arguments": '{"items": [{"day": 1, "meal_type": "lunch", "name": "Soup"}]}'}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": "shown"},
+            {"role": "user", "content": "thanks"}], "tools": [plan], "tool_choice": "required"})
+        self.assertEqual(status, 200)
+        sent = self.upstream()
+        self.assertEqual(sent["tools"][0]["function"]["name"], "propose_meal_plan")
+        calls = [m for m in sent["messages"] if m.get("tool_calls")]
+        self.assertEqual(calls[0]["tool_calls"][0]["function"]["name"], "propose_meal_plan")
 
     def test_every_tool_name_matches_the_flutter_app(self):
         import re
