@@ -96,7 +96,7 @@ void main() {
     expect(provider.themePreference, ThemePreference.light);
     expect(provider.currentThemeName, 'Forest');
     expect(provider.isDark, isFalse);
-    expect(provider.currentTheme.colors.primary, const Color(0xFF228B22));
+    expect(provider.currentTheme.colors.primary, const Color(0xFF1B7A1B));
     expect(provider.lightTheme.brightness, Brightness.light);
     expect(provider.darkTheme.brightness, Brightness.dark);
   });

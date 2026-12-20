@@ -67,6 +67,48 @@ class MacroColors extends ThemeExtension<MacroColors> {
   }
 }
 
+/// Neutrals and status colours behind the "Midnight kitchen" (dark) and
+/// "Cream kitchen" (light) schemes. Every text/status colour here reaches at
+/// least 4.5:1 on its own background and card (see test/themes).
+class AppPalette {
+  const AppPalette._();
+
+  static const Color darkBackground = Color(0xFF0B0A0C);
+  static const Color darkCard = Color(0xFF151217);
+  static const Color darkText = Color(0xFFF7F2F6);
+  static const Color darkBorder = Color(0xFF2A222A);
+  static const Color darkOutline = Color(0xFF7A6676);
+  static const Color darkPrimary = Color(0xFFFF9FE5);
+  static const Color darkSuccess = Color(0xFF8ED6B0);
+  static const Color darkWarning = Color(0xFFFFC857);
+  static const Color darkError = Color(0xFFFFB4AB);
+
+  static const Color lightBackground = Color(0xFFFFF8F4);
+  static const Color lightCard = Color(0xFFFFFFFF);
+  static const Color lightText = Color(0xFF2B1A2A);
+  static const Color lightBorder = Color(0xFFE9DCE2);
+  static const Color lightOutline = Color(0xFF8A7486);
+  static const Color lightPrimary = Color(0xFFB4307E);
+  static const Color lightSuccess = Color(0xFF1F7A55);
+  static const Color lightWarning = Color(0xFF946200);
+  static const Color lightError = Color(0xFFB3261E);
+
+  /// Text colour for content placed on [background] (a filled button, chip).
+  static Color onColor(Color background) {
+    const Color dark = Color(0xFF3D0A30);
+    const Color light = Color(0xFFFFFFFF);
+    return _ratio(background, dark) >= _ratio(background, light) ? dark : light;
+  }
+
+  static double _ratio(Color a, Color b) {
+    final double la = a.computeLuminance();
+    final double lb = b.computeLuminance();
+    final double hi = la > lb ? la : lb;
+    final double lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
+}
+
 class AppThemeColors {
   final Color primary;
   final Color background;
@@ -113,15 +155,15 @@ class AppTheme {
       isDark: true,
       colors: AppThemeColors(
         primary: colors.primary,
-        background: const Color(0xFF0A0A0A),
-        card: const Color(0xFF121212),
-        text: const Color(0xFFffffff),
-        border: const Color(0xFF222222),
+        background: AppPalette.darkBackground,
+        card: AppPalette.darkCard,
+        text: AppPalette.darkText,
+        border: AppPalette.darkBorder,
         notification: colors.notification,
         secondary: colors.secondary,
-        success: colors.success,
-        warning: colors.warning,
-        error: colors.error,
+        success: AppPalette.darkSuccess,
+        warning: AppPalette.darkWarning,
+        error: AppPalette.darkError,
       ),
     );
   }
@@ -135,20 +177,24 @@ class AppTheme {
       isDark: false,
       colors: AppThemeColors(
         primary: colors.primary,
-        background: const Color(0xFFffffff),
-        card: const Color(0xFFf8f8f8),
-        text: const Color(0xFF000000),
-        border: const Color(0xFFe0e0e0),
+        background: AppPalette.lightBackground,
+        card: AppPalette.lightCard,
+        text: AppPalette.lightText,
+        border: AppPalette.lightBorder,
         notification: colors.notification,
         secondary: colors.secondary,
-        success: colors.success,
-        warning: colors.warning,
-        error: colors.error,
+        success: AppPalette.lightSuccess,
+        warning: AppPalette.lightWarning,
+        error: AppPalette.lightError,
       ),
     );
   }
 
   ThemeData get materialTheme {
+    // Input borders carry meaning, so they need 3:1 against the surface; the
+    // quieter `colors.border` stays for card hairlines and dividers.
+    final Color inputOutline =
+        isDark ? AppPalette.darkOutline : AppPalette.lightOutline;
     return ThemeData(
       useMaterial3: true,
       brightness: isDark ? Brightness.dark : Brightness.light,
@@ -162,6 +208,7 @@ class AppTheme {
         secondary: colors.secondary,
         error: colors.error,
         outline: colors.border,
+        onPrimary: AppPalette.onColor(colors.primary),
       ),
       scaffoldBackgroundColor: colors.background,
       cardColor: colors.card,
@@ -230,7 +277,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: colors.primary,
-          foregroundColor: isDark ? Colors.black : Colors.white,
+          foregroundColor: AppPalette.onColor(colors.primary),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: const BeveledRectangleBorder(
@@ -254,14 +301,14 @@ class AppTheme {
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? Colors.black : Colors.white,
+        fillColor: isDark ? colors.background : Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: colors.border),
+          borderSide: BorderSide(color: inputOutline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: colors.border),
+          borderSide: BorderSide(color: inputOutline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
@@ -292,16 +339,16 @@ class AppThemes {
     name: 'Light',
     isDark: false,
     colors: AppThemeColors(
-      primary: Color(0xFFfba9eb),
-      background: Color(0xFFffffff),
-      card: Color(0xFFf8f8f8),
-      text: Color(0xFF000000),
-      border: Color(0xFFe0e0e0),
+      primary: Color(0xFFB4307E),
+      background: Color(0xFFFFF8F4),
+      card: Color(0xFFFFFFFF),
+      text: Color(0xFF2B1A2A),
+      border: Color(0xFFE9DCE2),
       notification: Color(0xFFff3b30),
-      secondary: Color(0xFF6C757D),
-      success: Color(0xFF28A745),
-      warning: Color(0xFFFFC107),
-      error: Color(0xFFDC3545),
+      secondary: Color(0xFF6A5568),
+      success: Color(0xFF1F7A55),
+      warning: Color(0xFF946200),
+      error: Color(0xFFB3261E),
     ),
   );
 
@@ -309,16 +356,16 @@ class AppThemes {
     name: 'Dark',
     isDark: true,
     colors: AppThemeColors(
-      primary: Color(0xFFfba9eb),
-      background: Color(0xFF0A0A0A),
-      card: Color(0xFF121212),
-      text: Color(0xFFffffff),
-      border: Color(0xFF222222),
+      primary: Color(0xFFFF9FE5),
+      background: Color(0xFF0B0A0C),
+      card: Color(0xFF151217),
+      text: Color(0xFFF7F2F6),
+      border: Color(0xFF2A222A),
       notification: Color(0xFFff453a),
-      secondary: Color(0xFF6C757D),
-      success: Color(0xFF28A745),
-      warning: Color(0xFFFFC107),
-      error: Color(0xFFDC3545),
+      secondary: Color(0xFFA38C9E),
+      success: Color(0xFF8ED6B0),
+      warning: Color(0xFFFFC857),
+      error: Color(0xFFFFB4AB),
     ),
   );
 
@@ -333,9 +380,9 @@ class AppThemes {
       border: Color(0xFFcce7ff),
       notification: Color(0xFFff3b30),
       secondary: Color(0xFF4A90A4),
-      success: Color(0xFF00A86B),
-      warning: Color(0xFFFFB347),
-      error: Color(0xFFE74C3C),
+      success: Color(0xFF1F7A55),
+      warning: Color(0xFF946200),
+      error: Color(0xFFB3261E),
     ),
   );
 
@@ -343,16 +390,16 @@ class AppThemes {
     name: 'Forest',
     isDark: false,
     colors: AppThemeColors(
-      primary: Color(0xFF228B22),
+      primary: Color(0xFF1B7A1B),
       background: Color(0xFFffffff),
       card: Color(0xFFf0fff0),
       text: Color(0xFF000000),
       border: Color(0xFFc8e6c8),
       notification: Color(0xFFff3b30),
       secondary: Color(0xFF5D8A5D),
-      success: Color(0xFF32CD32),
-      warning: Color(0xFFFFD700),
-      error: Color(0xFFDC143C),
+      success: Color(0xFF1F7A55),
+      warning: Color(0xFF946200),
+      error: Color(0xFFB3261E),
     ),
   );
 
@@ -360,16 +407,16 @@ class AppThemes {
     name: 'PlatePal',
     isDark: false,
     colors: AppThemeColors(
-      primary: Color(0xFFe384c7),
+      primary: Color(0xFFB4307E),
       background: Color(0xFFF5F5F5),
       card: Color(0xFFffffff),
       text: Color(0xFF5B5B5B),
       border: Color(0xFFe0e0e0),
       notification: Color(0xFFff3b30),
       secondary: Color(0xFF9e6593),
-      success: Color(0xFF28A745),
-      warning: Color(0xFFFFC107),
-      error: Color(0xFFDC3545),
+      success: Color(0xFF1F7A55),
+      warning: Color(0xFF946200),
+      error: Color(0xFFB3261E),
     ),
   );
 
