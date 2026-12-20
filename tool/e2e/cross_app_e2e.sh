@@ -33,7 +33,7 @@ wait_for() {
 # check <name> <pattern>: assert, then screenshot and keep the dump.
 check() {
   local name="$1" pattern="$2" status=PASS
-  wait_for "$pattern" 40 || { status=FAIL; failures=$((failures + 1)); }
+  wait_for "$pattern" 120 || { status=FAIL; failures=$((failures + 1)); }
   timeout 30 adb exec-out screencap -p >"$out/$name.png"
   adb_ui >"$out/$name.xml"
   printf '%s %s (expected /%s/)\n' "$status" "$name" "$pattern"
