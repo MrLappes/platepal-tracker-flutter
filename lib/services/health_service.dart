@@ -68,6 +68,7 @@ class DailyEnergyBurned {
 /// Overhauled HealthService – focused on:
 ///  • READ  energy burned (Android: total + active, iOS: active + basal)
 ///  • WRITE nutrition records via [writeMealToHealth]
+///  • WRITE water via [writeHydration], only when the user turns it on
 ///
 /// Auto-sync timer removed – callers trigger syncs on-demand
 /// (app launch, screen visits).
@@ -439,6 +440,103 @@ class HealthService {
     }
   }
 
+  // ── Hydration (WRITE, opt-in) ───────────────────────────────────────
+  //
+  // Water is written only when the user turns it on in the Health settings.
+  // Its permission is asked for separately, so connecting Health does not ask
+  // for it and turning it on later does not touch the other permissions.
+
+  /// SharedPreferences key of the "write water to Health" switch (off by
+  /// default).
+  static const writeWaterPrefKey = 'health_write_water_enabled';
+
+  static const _hydrationTypes = [HealthDataType.WATER];
+  static const _hydrationAccess = [HealthDataAccess.WRITE];
+
+  /// Health Connect identifies our record by this id, so an edit replaces it
+  /// and a delete removes exactly this one.
+  static String hydrationRecordId(String entryId) => 'platepal-water-$entryId';
+
+  /// Health Connect stores hydration as an interval: each entry gets a short
+  /// one starting at its time.
+  static const hydrationInterval = Duration(seconds: 1);
+
+  /// Asks for the water write permission. True when granted.
+  Future<bool> requestHydrationWrite() async {
+    try {
+      return await _health.requestAuthorization(
+        _hydrationTypes,
+        permissions: _hydrationAccess,
+      );
+    } catch (e) {
+      developer.log(
+        'Error requesting hydration permission: $e',
+        name: 'HealthService',
+      );
+      return false;
+    }
+  }
+
+  /// Whether the user turned on writing water and Health is connected.
+  Future<bool> isHydrationWriteEnabled() async {
+    if (!_isConnected) return false;
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(writeWaterPrefKey) ?? false;
+  }
+
+  /// Writes (or, for the same [entryId] and a newer [version], replaces) one
+  /// water record. Never throws; false when skipped or failed.
+  Future<bool> writeHydration({
+    required String entryId,
+    required int amountMl,
+    required DateTime at,
+    required DateTime version,
+  }) async {
+    if (!await isHydrationWriteEnabled()) return false;
+    try {
+      return await _health.writeHealthData(
+        value: amountMl / 1000,
+        unit: HealthDataUnit.LITER,
+        type: HealthDataType.WATER,
+        startTime: at,
+        endTime: at.add(hydrationInterval),
+        clientRecordId: hydrationRecordId(entryId),
+        clientRecordVersion: version.millisecondsSinceEpoch.toDouble(),
+        recordingMethod: RecordingMethod.manual,
+      );
+    } catch (e) {
+      developer.log('Error writing hydration: $e', name: 'HealthService');
+      return false;
+    }
+  }
+
+  /// Removes the water record written for [entryId] (logged at [at]).
+  /// Never throws; false when skipped or failed.
+  Future<bool> deleteHydration({
+    required String entryId,
+    required DateTime at,
+  }) async {
+    if (!await isHydrationWriteEnabled()) return false;
+    try {
+      if (_isIOS) {
+        // HealthKit has no client record ids; the app may only delete its own
+        // samples, so delete ours in this entry's interval.
+        return await _health.delete(
+          type: HealthDataType.WATER,
+          startTime: at,
+          endTime: at.add(hydrationInterval),
+        );
+      }
+      return await _health.deleteByClientRecordId(
+        dataTypeKey: HealthDataType.WATER,
+        clientRecordId: hydrationRecordId(entryId),
+      );
+    } catch (e) {
+      developer.log('Error deleting hydration: $e', name: 'HealthService');
+      return false;
+    }
+  }
+
   // ── Local cache for energy burned ───────────────────────────────────
 
   /// Merge [days] into the locally persisted energy cache.
@@ -451,8 +549,7 @@ class HealthService {
       await prefs.setString(
         _energyCacheKey,
         jsonEncode({
-          for (final entry in existing.entries)
-            entry.key: entry.value.toJson(),
+          for (final entry in existing.entries) entry.key: entry.value.toJson(),
         }),
       );
       await prefs.remove(_legacyCacheKey);

@@ -49,7 +49,7 @@
 		<key>NSHealthShareUsageDescription</key>
 		<string>PlatePal Tracker reads your active and resting energy burned to compare the calories you burn with the calories you eat and to suggest calorie targets.</string>
 		<key>NSHealthUpdateUsageDescription</key>
-		<string>PlatePal Tracker saves the nutrition (calories, protein, carbohydrates, fat, fiber, sugar and sodium) of meals you log to Apple Health.</string>
+		<string>PlatePal Tracker saves the nutrition (calories, protein, carbohydrates, fat, fiber, sugar and sodium) of meals you log, and water you log if you turn this on, to Apple Health.</string>
 		<key>UIStatusBarHidden</key>
 		<false/>
 		<!-- Dishes shared from the PlatePal app: platepaltracker://import-dish?d=... -->

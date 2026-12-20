@@ -1,10 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Network access for the optional AI, account and product search features -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Health Connect Permissions (calories burned read + nutrition write) -->
+    <!-- Health Connect Permissions (calories burned read + nutrition write;
+         hydration write only after the user turns on writing water) -->
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
     
     <application
         android:label="PlatePal Tracker"
