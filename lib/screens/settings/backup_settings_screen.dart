@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 
 import '../../services/data/auto_backup.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Settings → Backup: automatic backups and a manual "Back up now".
 class BackupSettingsScreen extends StatefulWidget {
@@ -137,7 +138,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                     ),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.folder_outlined),
+                    leading: const Icon(AppIcons.folder),
                     title: Text(l10n.screensBackupFolder),
                     subtitle: Text(
                       settings.directory ?? l10n.screensBackupFolderDefault,
@@ -170,7 +171,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                   ),
                   const Divider(),
                   ListTile(
-                    leading: const Icon(Icons.history),
+                    leading: const Icon(AppIcons.history),
                     title: Text(
                       settings.lastBackupAt == null
                           ? l10n.screensBackupNever
@@ -199,7 +200,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                                 height: 16,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                              : const Icon(Icons.backup_outlined),
+                              : const Icon(AppIcons.cloudUpload),
                       label: Text(l10n.screensBackupNow),
                     ),
                   ),

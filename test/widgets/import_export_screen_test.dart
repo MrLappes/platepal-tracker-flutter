@@ -6,6 +6,7 @@ import 'package:platepal_tracker/screens/settings/import_data_screen.dart';
 import 'package:platepal_tracker/services/data/import_export_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
   locale: locale,
@@ -76,7 +77,7 @@ void main() {
     await tester.pumpWidget(_app(ImportResultsCard(result: result)));
 
     expect(find.text('Imported 3, skipped 2'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.warning), findsOneWidget);
     await tester.tap(find.text('Show reasons'));
     await tester.pumpAndSettle();
     expect(find.text('Missing servings'), findsOneWidget);
@@ -268,7 +269,7 @@ void main() {
     expect(await backupFailure, isFalse);
   });
 
-  testWidgets('import defaults to skip and does not offer merge', (
+  testWidgets('import defaults to skip and offers a real merge', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -281,13 +282,60 @@ void main() {
       ).groupValue,
       DuplicateHandling.skip,
     );
-    expect(find.text('Merge Duplicates'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Merge Duplicates'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Merge Duplicates'));
+    await tester.pump();
+    expect(
+      tester.widget<RadioGroup<DuplicateHandling>>(
+        find.byType(RadioGroup<DuplicateHandling>),
+      ).groupValue,
+      DuplicateHandling.merge,
+    );
+  });
+
+  testWidgets('import checks are an info line, not disabled switches', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(_app(const ImportDataScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Advanced options'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Advanced options'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('saves a backup of your current data'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.textContaining('saves a backup of your current data'),
+        findsOneWidget);
+  });
+
+  testWidgets('supplements are not offered for export or import', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(_app(const ExportDataScreen()));
+    expect(find.textContaining('Supplement'), findsNothing);
+    await tester.pumpWidget(_app(const ImportDataScreen()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Supplement'), findsNothing);
   });
 
   testWidgets('export form has no inert advanced controls', (tester) async {
     await tester.pumpWidget(_app(const ExportDataScreen()));
 
-    expect(find.text('Advanced Options'), findsNothing);
+    expect(find.text('Advanced options'), findsNothing);
     expect(find.byType(SwitchListTile), findsNothing);
   });
 

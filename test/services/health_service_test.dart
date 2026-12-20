@@ -9,6 +9,9 @@ class _FakeHealth implements Health {
   List<HealthDataPoint> points = [];
   Object? readError;
   bool installRequested = false;
+  bool revoked = false;
+  Object? revokeError;
+  int meals = 0;
   final List<List<HealthDataType>> authorizedTypes = [];
   final List<List<HealthDataAccess>?> authorizedAccess = [];
   final List<(List<HealthDataType>, DateTime, DateTime)> reads = [];
@@ -22,6 +25,12 @@ class _FakeHealth implements Health {
 
   @override
   Future<void> installHealthConnect() async => installRequested = true;
+
+  @override
+  Future<void> revokePermissions() async {
+    if (revokeError != null) throw revokeError!;
+    revoked = true;
+  }
 
   @override
   Future<bool> requestAuthorization(
@@ -48,7 +57,13 @@ class _FakeHealth implements Health {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #writeMeal) {
+      meals++;
+      return Future<bool>.value(true);
+    }
+    return super.noSuchMethod(invocation);
+  }
 }
 
 HealthDataPoint _point(HealthDataType type, double kcal, DateTime from) =>
@@ -84,11 +99,79 @@ void main() {
     expect(result.success, isTrue);
   }
 
+  group('disconnect (withdrawal)', () {
+    test(
+      'stops reads and writes, clears the cache and revokes access',
+      () async {
+        await connect();
+        health.points = [
+          _point(HealthDataType.TOTAL_CALORIES_BURNED, 2500, DateTime.now()),
+        ];
+        expect(await service.refreshCaloriesBurnedCache(), isNotNull);
+        expect(await service.getStoredEnergyBurned(), isNotEmpty);
+        final readsBefore = health.reads.length;
+
+        await service.disconnectFromHealth();
+
+        expect(service.isConnected, isFalse);
+        expect(health.revoked, isTrue);
+        expect(await service.getStoredEnergyBurned(), isEmpty);
+        expect(await service.getEnergyBurnedForDate(DateTime.now()), isNull);
+        expect(await service.refreshCaloriesBurnedCache(), isEmpty);
+        expect(
+          await service.writeMealToHealth(
+            name: 'x',
+            mealType: 'lunch',
+            calories: 1,
+            protein: 1,
+            carbs: 1,
+            fat: 1,
+            startTime: DateTime.now(),
+          ),
+          isFalse,
+        );
+        expect(health.reads.length, readsBefore);
+        expect(health.meals, 0);
+
+        final fresh = HealthService.withHealth(health);
+        await fresh.loadConnectionStatus();
+        expect(fresh.isConnected, isFalse, reason: 'stays off after a restart');
+      },
+    );
+
+    test(
+      'a failing permission revoke does not leave the app connected',
+      () async {
+        await connect();
+        health.revokeError = StateError('no Health Connect');
+        await service.disconnectFromHealth();
+        expect(service.isConnected, isFalse);
+      },
+    );
+
+    test('meals are written while connected', () async {
+      await connect();
+      await service.writeMealToHealth(
+        name: 'x',
+        mealType: 'lunch',
+        calories: 1,
+        protein: 1,
+        carbs: 1,
+        fat: 1,
+        startTime: DateTime.now(),
+      );
+      expect(health.meals, 1);
+    });
+  });
+
   group('platform energy types', () {
     test('iOS requests active + basal, never TOTAL_CALORIES_BURNED', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       await connect();
-      await service.readEnergyBurnedByDay(DateTime(2026, 3, 1), DateTime(2026, 3, 2));
+      await service.readEnergyBurnedByDay(
+        DateTime(2026, 3, 1),
+        DateTime(2026, 3, 2),
+      );
 
       expect(health.authorizedTypes.single, [
         HealthDataType.ACTIVE_ENERGY_BURNED,
@@ -109,7 +192,10 @@ void main() {
     test('Android reads total + active energy', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       await connect();
-      await service.readEnergyBurnedByDay(DateTime(2026, 3, 1), DateTime(2026, 3, 2));
+      await service.readEnergyBurnedByDay(
+        DateTime(2026, 3, 1),
+        DateTime(2026, 3, 2),
+      );
 
       expect(health.authorizedTypes.single, [
         HealthDataType.TOTAL_CALORIES_BURNED,
@@ -126,9 +212,21 @@ void main() {
   test('readEnergyBurnedByDay buckets each type per local day', () async {
     health.points = [
       _point(HealthDataType.ACTIVE_ENERGY_BURNED, 200, DateTime(2026, 3, 1, 8)),
-      _point(HealthDataType.ACTIVE_ENERGY_BURNED, 100, DateTime(2026, 3, 1, 18)),
-      _point(HealthDataType.BASAL_ENERGY_BURNED, 1600, DateTime(2026, 3, 1, 12)),
-      _point(HealthDataType.TOTAL_CALORIES_BURNED, 2500, DateTime(2026, 3, 2, 9)),
+      _point(
+        HealthDataType.ACTIVE_ENERGY_BURNED,
+        100,
+        DateTime(2026, 3, 1, 18),
+      ),
+      _point(
+        HealthDataType.BASAL_ENERGY_BURNED,
+        1600,
+        DateTime(2026, 3, 1, 12),
+      ),
+      _point(
+        HealthDataType.TOTAL_CALORIES_BURNED,
+        2500,
+        DateTime(2026, 3, 2, 9),
+      ),
     ];
 
     final days = await service.readEnergyBurnedByDay(
@@ -147,9 +245,10 @@ void main() {
   group('DailyEnergyBurned.totalExpenditure', () {
     test('prefers the total record', () {
       expect(
-        const DailyEnergyBurned(total: 2400, active: 500).totalExpenditure(
-          estimatedBasal: 1700,
-        ),
+        const DailyEnergyBurned(
+          total: 2400,
+          active: 500,
+        ).totalExpenditure(estimatedBasal: 1700),
         (2400.0, false),
       );
     });
@@ -177,9 +276,11 @@ void main() {
 
   test('getEnergyBurnedForDate reads exactly one local calendar day', () async {
     await connect();
-    for (var day = DateTime(2026, 1, 1);
-        day.year == 2026;
-        day = DateTime(day.year, day.month, day.day + 1)) {
+    for (
+      var day = DateTime(2026, 1, 1);
+      day.year == 2026;
+      day = DateTime(day.year, day.month, day.day + 1)
+    ) {
       await service.getEnergyBurnedForDate(day.add(const Duration(hours: 13)));
       final (_, start, end) = health.reads.last;
       expect(start, day);
@@ -188,20 +289,21 @@ void main() {
   });
 
   group('refreshCaloriesBurnedCache', () {
-    test('returns null and keeps the last sync date when Health fails', () async {
-      await connect();
-      health.readError = Exception('boom');
+    test(
+      'returns null and keeps the last sync date when Health fails',
+      () async {
+        await connect();
+        health.readError = Exception('boom');
 
-      expect(await service.refreshCaloriesBurnedCache(), isNull);
-      expect(service.lastSyncDate, isNull);
-    });
+        expect(await service.refreshCaloriesBurnedCache(), isNull);
+        expect(service.lastSyncDate, isNull);
+      },
+    );
 
     test('stores per-day components in the cache', () async {
       await connect();
       final now = DateTime.now();
-      health.points = [
-        _point(HealthDataType.ACTIVE_ENERGY_BURNED, 420, now),
-      ];
+      health.points = [_point(HealthDataType.ACTIVE_ENERGY_BURNED, 420, now)];
 
       final synced = await service.refreshCaloriesBurnedCache();
 

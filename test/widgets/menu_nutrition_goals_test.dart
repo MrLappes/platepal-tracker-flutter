@@ -14,6 +14,7 @@ import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/services/storage/storage_service_provider.dart';
 import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
+import 'package:platepal_tracker/services/onboarding_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
@@ -28,7 +29,10 @@ void main() {
   sqfliteFfiInit();
 
   testWidgets('nutrition goals menu opens macro customization', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    // An existing user: no first-launch intro.
+    SharedPreferences.setMockInitialValues({
+      OnboardingService.completedKey: true,
+    });
     await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
     final prefs = await SharedPreferences.getInstance();
     final storage = StorageServiceProvider()..userProfileService = _Profiles();
@@ -59,7 +63,10 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    SharedPreferences.setMockInitialValues({});
+    // An existing user: no first-launch intro.
+    SharedPreferences.setMockInitialValues({
+      OnboardingService.completedKey: true,
+    });
     final prefs = await SharedPreferences.getInstance();
     final themeProvider = ThemeProvider(prefs: prefs);
     final localeProvider = LocaleProvider(prefs: prefs);

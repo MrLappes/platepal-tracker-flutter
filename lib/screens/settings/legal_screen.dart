@@ -7,9 +7,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../components/ai/ai_notice.dart';
 import '../../services/ai/ai_consent_service.dart';
+import '../../services/health_service.dart';
 import '../../utils/feedback_mail.dart';
 import '../../utils/legal_links.dart';
 import '../../utils/link_handler.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Impressum, privacy, terms, AI notice, licenses and AI consent management.
 class LegalScreen extends StatefulWidget {
@@ -21,11 +23,29 @@ class LegalScreen extends StatefulWidget {
 
 class _LegalScreenState extends State<LegalScreen> {
   List<AiConsentRecord> _consents = const [];
+  bool _healthConnected = false;
 
   @override
   void initState() {
     super.initState();
     _loadConsents();
+    _loadHealth();
+  }
+
+  Future<void> _loadHealth() async {
+    final service = HealthService();
+    await service.loadConnectionStatus();
+    if (mounted) setState(() => _healthConnected = service.isConnected);
+  }
+
+  Future<void> _disconnectHealth() async {
+    final l10n = AppLocalizations.of(context);
+    await HealthService().disconnectFromHealth();
+    if (!mounted) return;
+    setState(() => _healthConnected = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.screensLegalHealthDisconnected)),
+    );
   }
 
   Future<void> _loadConsents() async {
@@ -97,7 +117,7 @@ class _LegalScreenState extends State<LegalScreen> {
       leading: Icon(icon, color: scheme.primary),
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: Icon(external ? Icons.open_in_new : Icons.chevron_right),
+      trailing: Icon(external ? AppIcons.openExternal : AppIcons.chevronRight),
       onTap: onTap,
     );
 
@@ -124,10 +144,7 @@ class _LegalScreenState extends State<LegalScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.favorite_outline,
-                    color: scheme.onSecondaryContainer,
-                  ),
+                  Icon(AppIcons.heart, color: scheme.onSecondaryContainer),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -159,7 +176,7 @@ class _LegalScreenState extends State<LegalScreen> {
             child: Column(
               children: [
                 tile(
-                  icon: Icons.privacy_tip_outlined,
+                  icon: AppIcons.shieldInfo,
                   title: l10n.screensLegalPrivacy,
                   subtitle: l10n.screensLegalPrivacySubtitle,
                   external: true,
@@ -170,26 +187,26 @@ class _LegalScreenState extends State<LegalScreen> {
                       ),
                 ),
                 tile(
-                  icon: Icons.phone_android,
+                  icon: AppIcons.phone,
                   title: l10n.screensLegalPrivacyInApp,
                   subtitle: l10n.screensPrivacyMenuSubtitle,
                   onTap: () => context.push('/privacy'),
                 ),
                 tile(
-                  icon: Icons.description_outlined,
+                  icon: AppIcons.document,
                   title: l10n.screensLegalTerms,
                   external: true,
                   onTap:
                       () => LinkHandler.openUrl(context, LegalLinks.termsUrl),
                 ),
                 tile(
-                  icon: Icons.auto_awesome,
+                  icon: AppIcons.sparkles,
                   title: l10n.screensLegalAiNotice,
                   subtitle: l10n.screensLegalAiNoticeSubtitle,
                   onTap: () => showAiNoticeSheet(context),
                 ),
                 tile(
-                  icon: Icons.open_in_new,
+                  icon: AppIcons.openExternal,
                   title: l10n.screensLegalAiNoticeWeb,
                   external: true,
                   onTap:
@@ -197,7 +214,7 @@ class _LegalScreenState extends State<LegalScreen> {
                           LinkHandler.openUrl(context, LegalLinks.aiNoticeUrl),
                 ),
                 tile(
-                  icon: Icons.code,
+                  icon: AppIcons.code,
                   title: l10n.screensLegalLicenses,
                   onTap: _showLicenses,
                 ),
@@ -213,7 +230,7 @@ class _LegalScreenState extends State<LegalScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.gavel_outlined, color: scheme.primary),
+                      Icon(AppIcons.gavel, color: scheme.primary),
                       const SizedBox(width: 12),
                       Text(
                         l10n.screensLegalImpressum,
@@ -236,7 +253,7 @@ class _LegalScreenState extends State<LegalScreen> {
                       alignment: Alignment.centerLeft,
                     ),
                     onPressed: _mailImpressum,
-                    icon: const Icon(Icons.mail_outline),
+                    icon: const Icon(AppIcons.mail),
                     label: Text(developerContactEmail),
                   ),
                   TextButton.icon(
@@ -249,7 +266,7 @@ class _LegalScreenState extends State<LegalScreen> {
                           context,
                           LegalLinks.impressumUrl,
                         ),
-                    icon: const Icon(Icons.open_in_new),
+                    icon: const Icon(AppIcons.openExternal),
                     label: Text(l10n.screensLegalImpressumWeb),
                   ),
                 ],
@@ -265,7 +282,7 @@ class _LegalScreenState extends State<LegalScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.verified_user_outlined, color: scheme.primary),
+                      Icon(AppIcons.shieldCheck, color: scheme.primary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -302,8 +319,21 @@ class _LegalScreenState extends State<LegalScreen> {
                         minimumSize: const Size(48, 48),
                       ),
                       onPressed: _withdraw,
-                      icon: const Icon(Icons.block),
+                      icon: const Icon(AppIcons.block),
                       label: Text(l10n.screensLegalConsentWithdraw),
+                    ),
+                  ],
+                  if (_healthConnected) ...[
+                    const SizedBox(height: 16),
+                    Text(l10n.screensLegalHealthConnected),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: _disconnectHealth,
+                      icon: const Icon(AppIcons.block),
+                      label: Text(l10n.screensLegalHealthDisconnect),
                     ),
                   ],
                 ],

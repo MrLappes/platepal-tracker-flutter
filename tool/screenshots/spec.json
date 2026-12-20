@@ -139,15 +139,20 @@
           "statement": true,
           "out": "7_open_source.png",
           "headline": "Open source.\n[Free forever.]",
-          "sub": "No account. No ads. No tracking.",
+          "sub": "No ads. No tracking. Account optional.",
           "bullets": [
             "GPL-2.0 licensed",
-            "Your data stays on device",
+            "Online only if you choose",
             "Bring your own AI key"
           ],
           "layout": {
-            "text_top": 236
-          }
+            "text_top": 170
+          },
+          "notes": [
+            "Read it, change it, share it.",
+            "Account, cloud dishes and AI are opt-in.",
+            "Use your own key for AI features."
+          ]
         }
       ]
     },
@@ -243,15 +248,20 @@
           "statement": true,
           "out": "7_open_source.png",
           "headline": "Open Source.\n[Für immer kostenlos.]",
-          "sub": "Kein Konto. Keine Werbung. Kein Tracking.",
+          "sub": "Keine Werbung. Kein Tracking. Konto optional.",
           "bullets": [
             "GPL-2.0-Lizenz",
-            "Daten bleiben auf dem Gerät",
+            "Online nur, wenn du willst",
             "Eigener KI-Schlüssel"
           ],
           "layout": {
-            "text_top": 236
-          }
+            "text_top": 170
+          },
+          "notes": [
+            "Lies, ändere und teile den Code.",
+            "Konto, Cloud-Gerichte und KI sind freiwillig.",
+            "Nutze deinen eigenen Schlüssel für KI-Funktionen."
+          ]
         }
       ]
     },
@@ -347,15 +357,20 @@
           "statement": true,
           "out": "7_open_source.png",
           "headline": "Código abierto.\n[Gratis para siempre.]",
-          "sub": "Sin cuenta. Sin anuncios. Sin seguimiento.",
+          "sub": "Sin anuncios. Sin seguimiento. Cuenta opcional.",
           "bullets": [
             "Licencia GPL-2.0",
-            "Tus datos, en tu dispositivo",
+            "En línea solo si quieres",
             "Tu propia clave de IA"
           ],
           "layout": {
-            "text_top": 236
-          }
+            "text_top": 170
+          },
+          "notes": [
+            "Lee, modifica y comparte el código.",
+            "Cuenta, platos en la nube e IA son opcionales.",
+            "Usa tu propia clave para las funciones de IA."
+          ]
         }
       ]
     }

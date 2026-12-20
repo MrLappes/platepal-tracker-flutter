@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../models/chat_profile.dart';
 import 'bot_profile_customization_dialog.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ChatHeader extends StatelessWidget {
   final ChatBotProfile botProfile;
@@ -62,7 +63,7 @@ class ChatHeader extends StatelessWidget {
 
   Widget _buildDefaultBotAvatar(BuildContext context) {
     return Icon(
-      Icons.smart_toy,
+      AppIcons.robot,
       size: 24,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
@@ -131,7 +132,7 @@ class ChatHeader extends StatelessWidget {
               IconButton(
                 onPressed: () => _editBotProfile(context),
                 icon: Icon(
-                  Icons.edit,
+                  AppIcons.edit,
                   size: 20,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

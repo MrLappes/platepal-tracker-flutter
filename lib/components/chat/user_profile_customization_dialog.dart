@@ -4,6 +4,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'dart:io';
 import '../../models/chat_profile.dart';
 import '../../services/storage/chat_profile_service.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class UserProfileCustomizationDialog extends StatefulWidget {
   final ChatUserProfile initialProfile;
@@ -52,12 +53,12 @@ class _UserProfileCustomizationDialogState
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.camera_alt),
+                leading: const Icon(AppIcons.camera),
                 title: Text(l10n.componentsChatBotProfileCustomizationDialogTakePhoto),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library),
+                leading: const Icon(AppIcons.images),
                 title: Text(l10n.componentsChatBotProfileCustomizationDialogChooseFromGallery),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
@@ -184,14 +185,14 @@ class _UserProfileCustomizationDialogState
           children: [
             TextButton.icon(
               onPressed: _pickImage,
-              icon: const Icon(Icons.camera_alt, size: 18),
+              icon: const Icon(AppIcons.camera, size: 18),
               label: Text(l10n.componentsChatBotProfileCustomizationDialogChangeAvatar),
             ),
             if (_avatarUrl != null) ...[
               const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: _removeAvatar,
-                icon: const Icon(Icons.delete, size: 18),
+                icon: const Icon(AppIcons.trash, size: 18),
                 label: Text(l10n.componentsChatBotProfileCustomizationDialogRemoveAvatar),
                 style: TextButton.styleFrom(
                   foregroundColor: Theme.of(context).colorScheme.error,
@@ -206,7 +207,7 @@ class _UserProfileCustomizationDialogState
 
   Widget _buildDefaultAvatar() {
     return Icon(
-      Icons.person,
+      AppIcons.person,
       size: 40,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
@@ -230,7 +231,7 @@ class _UserProfileCustomizationDialogState
               decoration: InputDecoration(
                 labelText: l10n.componentsChatUserProfileCustomizationDialogUsername,
                 border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.person),
+                prefixIcon: const Icon(AppIcons.person),
               ),
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _saveProfile(),

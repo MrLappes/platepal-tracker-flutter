@@ -178,6 +178,25 @@ void main() {
     });
   });
 
+  group('platePalInitialLocation', () {
+    test('resolves the cold-start link that go_router would reduce', () {
+      expect(
+        platePalInitialLocation('platepaltracker://import-dish?d=abc_-'),
+        '/import-dish?d=abc_-',
+      );
+      expect(
+        platePalInitialLocation('platepaltracker://connect-platepal'),
+        '/settings/platepal',
+      );
+    });
+
+    test('ignores the usual default routes', () {
+      expect(platePalInitialLocation('/'), isNull);
+      expect(platePalInitialLocation('/privacy'), isNull);
+      expect(platePalInitialLocation('https://example.com/?d=abc'), isNull);
+    });
+  });
+
   group('import route', () {
     Future<GoRouter> pumpRouter(WidgetTester tester) async {
       final router = GoRouter(

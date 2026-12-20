@@ -12,6 +12,8 @@ import 'package:platepal_tracker/services/data/import_export_service.dart';
 import 'package:platepal_tracker/services/health_service.dart';
 import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
+import 'package:platepal_tracker/services/storage/meal_plan_service.dart';
+import 'package:platepal_tracker/models/meal_plan.dart';
 import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -444,6 +446,92 @@ void main() {
     final rows = await _ledger();
     expect(rows.single['dish_name'], 'Rice');
     expect(rows.single['calories'], 150);
+  });
+
+  group('meal plans', () {
+    test('round-trip through a JSON export and "all data" import', () async {
+      final plans = MealPlanService(dishService: dishService);
+      final oats = (await dishService.getDishById('oats'))!;
+      await plans.addDish(
+        dish: oats,
+        date: DateTime(2026, 12, 14),
+        mealType: 'breakfast',
+        servings: 2,
+      );
+      await plans.addFreeText(
+        name: 'Leftovers',
+        date: DateTime(2026, 12, 15),
+        mealType: 'dinner',
+        source: MealPlanSource.ai,
+      );
+
+      final result = await service.exportData(
+        dataTypes: [DataType.allData],
+        format: ExportFormat.json,
+      );
+      expect(result.success, isTrue, reason: result.message);
+      final file = tempDir.listSync().whereType<File>().single;
+      final exported = json.decode(await file.readAsString()) as Map;
+      expect(exported['mealPlans'], hasLength(2));
+
+      final db = await DatabaseService.instance.database;
+      await db.delete(MealPlanService.table);
+      final reimport = await service.importData(
+        filePath: file.path,
+        dataTypes: [DataType.allData],
+        duplicateHandling: DuplicateHandling.skip,
+      );
+      expect(reimport.errors, isEmpty, reason: reimport.message);
+      final items = await plans.allItems();
+      expect(items.map((i) => i.name), ['Oats', 'Leftovers']);
+      expect(items.first.servings, 2);
+      expect(items.last.source, MealPlanSource.ai);
+    });
+
+    test('invalid plan items are skipped and counted', () async {
+      final result = await service.importData(
+        filePath: '',
+        jsonData: {
+          'mealPlans': [
+            {
+              'id': 'p1',
+              'date': '2026-12-14',
+              'mealType': 'lunch',
+              'name': 'Soup',
+            },
+            {'id': 'p2', 'date': 'monday', 'mealType': 'lunch', 'name': 'X'},
+          ],
+        },
+        dataTypes: [DataType.mealPlans],
+        duplicateHandling: DuplicateHandling.skip,
+      );
+      expect(result.itemsProcessed, 1);
+      expect(result.itemsSkipped, 1);
+      expect(
+        (await MealPlanService(dishService: dishService).allItems()).single.id,
+        'p1',
+      );
+    });
+
+    test('a restore brings the plan back', () async {
+      await MealPlanService(dishService: dishService).addFreeText(
+        name: 'Soup',
+        date: DateTime(2026, 12, 14),
+        mealType: 'lunch',
+      );
+      expect(await service.createBackupBeforeImport(), isTrue);
+      final db = await DatabaseService.instance.database;
+      await db.delete(MealPlanService.table);
+
+      final restored = await service.restoreFromLastBackup();
+      expect(restored.errors, isEmpty, reason: restored.message);
+      expect(
+        (await MealPlanService(dishService: dishService).allItems())
+            .single
+            .name,
+        'Soup',
+      );
+    });
   });
 
   group('restoreFromLastBackup', () {

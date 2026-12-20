@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../utils/link_handler.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -47,7 +48,7 @@ class _AboutScreenState extends State<AboutScreen>
       appBar: AppBar(
         title: Text(localizations.screensSettingsIndustrialSystemInfo),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(AppIcons.arrowBack),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -116,9 +117,24 @@ class _AboutScreenState extends State<AboutScreen>
               ),
               
               const SizedBox(height: 24),
-              
+
               Text(
-                localizations.screensSettingsIndustrialCoreDirectives,
+                localizations.screensSettingsAboutAboutAppTitle,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                localizations.screensSettingsAboutAboutDescription,
+                style: theme.textTheme.bodyMedium,
+              ),
+
+              const SizedBox(height: 24),
+
+              Text(
+                localizations.screensSettingsAboutWhyPlatePal,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.primary,
                   fontWeight: FontWeight.w900,
@@ -141,21 +157,23 @@ class _AboutScreenState extends State<AboutScreen>
               const SizedBox(height: 16),
               _buildLinkCard(
                 context, 
-                Icons.code, 
+                AppIcons.code, 
                 localizations.screensSettingsIndustrialSourceRepository, 
-                () => LinkHandler.openGitHubRepo(context, 'MrLappes', 'platepal-tracker-flutter')
+                () => LinkHandler.openGitHubRepo(context, 'MrLappes', 'platepal-tracker-flutter'),
+                subtitle: localizations.screensSettingsAboutGithubRepository,
               ),
               const SizedBox(height: 12),
               _buildLinkCard(
                 context, 
-                Icons.public, 
+                AppIcons.globe, 
                 localizations.screensSettingsIndustrialOfficialDomain, 
-                () => LinkHandler.openPlatePalWebsite(context)
+                () => LinkHandler.openPlatePalWebsite(context),
+                subtitle: localizations.screensSettingsAboutWebsite,
               ),
               const SizedBox(height: 12),
               _buildLinkCard(
                 context,
-                Icons.privacy_tip_outlined,
+                AppIcons.shieldInfo,
                 localizations.screensPrivacyTitle,
                 () => context.push('/privacy'),
               ),
@@ -180,7 +198,7 @@ class _AboutScreenState extends State<AboutScreen>
       ),
       child: Row(
         children: [
-          Icon(Icons.check_circle_outline, size: 16, color: colorScheme.primary),
+          Icon(AppIcons.checkCircle, size: 16, color: colorScheme.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -197,7 +215,13 @@ class _AboutScreenState extends State<AboutScreen>
     );
   }
 
-  Widget _buildLinkCard(BuildContext context, IconData icon, String label, VoidCallback onTap) {
+  Widget _buildLinkCard(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback onTap, {
+    String? subtitle,
+  }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return InkWell(
@@ -213,15 +237,28 @@ class _AboutScreenState extends State<AboutScreen>
           children: [
             Icon(icon, size: 18, color: colorScheme.primary),
             const SizedBox(width: 16),
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w900,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ),
+                ],
               ),
             ),
-            const Spacer(),
-            Icon(Icons.north_east, size: 14, color: colorScheme.primary.withValues(alpha: 0.5)),
+            Icon(AppIcons.openExternal, size: 14, color: colorScheme.primary.withValues(alpha: 0.5)),
           ],
         ),
       ),

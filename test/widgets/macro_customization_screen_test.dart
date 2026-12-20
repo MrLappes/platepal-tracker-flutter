@@ -11,6 +11,7 @@ import 'package:platepal_tracker/themes/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class _Profiles extends UserProfileService {
   @override
@@ -74,7 +75,7 @@ void main() {
     await tester.pump();
     final unpin = find.byTooltip('Unpin Protein');
     expect(unpin, findsOneWidget);
-    expect(find.byIcon(Icons.push_pin), findsOneWidget);
+    expect(find.byIcon(AppIcons.pushpinFilled), findsOneWidget);
     expect(
       tester.getSemantics(unpin).flagsCollection.isToggled,
       Tristate.isTrue,

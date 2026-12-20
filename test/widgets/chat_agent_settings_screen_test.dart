@@ -7,6 +7,7 @@ import 'package:platepal_tracker/services/storage/storage_service_provider.dart'
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class _FailingStorage extends StorageServiceProvider {
   @override
@@ -35,7 +36,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pump();
 
     expect(find.text('Failed to save chat settings'), findsOneWidget);

@@ -4,6 +4,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../services/ai/ai_consent_service.dart';
 import '../../utils/legal_links.dart';
 import '../../utils/link_handler.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Shows the AI data consent sheet for [mode].
 ///
@@ -82,7 +83,7 @@ class _AiConsentSheetState extends State<AiConsentSheet> {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome, color: theme.colorScheme.primary),
+              Icon(AppIcons.sparkles, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -117,19 +118,19 @@ class _AiConsentSheetState extends State<AiConsentSheet> {
           ),
           const SizedBox(height: 8),
           point(
-            Icons.upload_outlined,
+            AppIcons.upload,
             l10n.componentsAiConsentSentTitle,
             l10n.componentsAiConsentSentBody,
           ),
           point(
-            Icons.public,
+            AppIcons.globe,
             l10n.componentsAiConsentWhereTitle,
             _managed
                 ? l10n.componentsAiConsentWhereManaged
                 : l10n.componentsAiConsentWhereByok,
           ),
           point(
-            Icons.shield_outlined,
+            AppIcons.shield,
             l10n.componentsAiConsentTrainingTitle,
             _managed
                 ? l10n.componentsAiConsentTrainingManaged
@@ -138,7 +139,7 @@ class _AiConsentSheetState extends State<AiConsentSheet> {
           TextButton.icon(
             onPressed:
                 () => LinkHandler.openUrl(context, LegalLinks.privacyPolicyUrl),
-            icon: const Icon(Icons.open_in_new, size: 18),
+            icon: const Icon(AppIcons.openExternal, size: 18),
             label: Text(l10n.componentsAiConsentPrivacyLink),
           ),
           if (_managed)
@@ -198,7 +199,7 @@ class AiLockedCard extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.lock_outline, size: 56, color: theme.colorScheme.primary),
+        Icon(AppIcons.lock, size: 56, color: theme.colorScheme.primary),
         const SizedBox(height: 16),
         Text(
           l10n.componentsAiLockedTitle,
@@ -218,7 +219,7 @@ class AiLockedCard extends StatelessWidget {
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: onReview,
-          icon: const Icon(Icons.verified_user_outlined),
+          icon: const Icon(AppIcons.shieldCheck),
           label: Text(l10n.componentsAiLockedButton),
         ),
       ],

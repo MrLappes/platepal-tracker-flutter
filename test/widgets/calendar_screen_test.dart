@@ -17,6 +17,7 @@ import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// A day other than today in the week the calendar opens on. The English
 /// calendar starts its week on Sunday, so on a Sunday yesterday is in the
@@ -58,30 +59,36 @@ void main() {
     );
   });
 
-  testWidgets('profile load failure shows an error instead of the setup nudge', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
-    final db = await DatabaseService.instance.database;
-    await db.execute('DROP TABLE user_profiles');
+  testWidgets(
+    'profile load failure shows an error instead of the setup nudge',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
+      final db = await DatabaseService.instance.database;
+      await db.execute('DROP TABLE user_profiles');
 
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const CalendarScreen(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CalendarScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.text("Your profile couldn't be loaded, so daily targets aren't shown."),
-      findsOneWidget,
-    );
-    expect(find.text('Set up your profile to get daily targets'), findsNothing);
-    expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
-  });
+      expect(
+        find.text(
+          "Your profile couldn't be loaded, so daily targets aren't shown.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Set up your profile to get daily targets'),
+        findsNothing,
+      );
+      expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
+    },
+  );
 
   testWidgets('AI tip configuration failure shows the localized error', (
     tester,
@@ -102,10 +109,13 @@ void main() {
     await tester.pumpAndSettle();
 
     tester.widget<MacroSummary>(find.byType(MacroSummary)).onAiTipPressed!();
-  await tester.pump();
+    await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.text('Failed to get AI tip. Please try again.'), findsOneWidget);
+    expect(
+      find.text('Failed to get AI tip. Please try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('calendar navigation exposes localized button actions', (
@@ -141,9 +151,10 @@ void main() {
     expect(today, findsOneWidget);
     expect(tester.getSemantics(today).flagsCollection.isButton, isTrue);
     expect(
-      tester.getSemantics(today).getSemanticsData().hasAction(
-        SemanticsAction.tap,
-      ),
+      tester
+          .getSemantics(today)
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
       isTrue,
     );
     semantics.dispose();
@@ -186,7 +197,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final selectedDay = find.bySemanticsLabel(
-      RegExp('${DateFormat.yMMMMEEEEd('en').format(now)}.*has meals logged'),
+      RegExp('${DateFormat.yMMMMEEEEd('en').format(now)}.*has entries logged'),
     );
     expect(selectedDay, findsOneWidget);
     final marker = find.descendant(
@@ -202,11 +213,47 @@ void main() {
     final markerColor =
         (tester.widget<Container>(marker).decoration! as BoxDecoration).color;
     final selectedBackground =
-        tester.widget<Material>(
-          find.descendant(of: selectedDay, matching: find.byType(Material)),
-        ).color;
+        tester
+            .widget<Material>(
+              find.descendant(of: selectedDay, matching: find.byType(Material)),
+            )
+            .color;
     expect(markerColor, isNot(selectedBackground));
     expect(markerColor, Theme.of(tester.element(marker)).colorScheme.onPrimary);
+  });
+
+  testWidgets('a day with only water gets a marker like the streak counts it', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
+    final now = DateTime.now();
+    final db = await DatabaseService.instance.database;
+    await db.insert('water_logs', {
+      'id': 'water-only',
+      'amount_ml': 250,
+      'logged_at': DateTime(now.year, now.month, now.day, 9).toIso8601String(),
+      'updated_at': DateTime(now.year, now.month, now.day, 9).toIso8601String(),
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const CalendarScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          '${DateFormat.yMMMMEEEEd('en').format(now)}.*has entries logged',
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('calendar prompts when saved profile has no calorie target', (
@@ -460,7 +507,7 @@ void main() {
     await tester.ensureVisible(quickLog);
     await tester.tap(quickLog);
     await tester.pumpAndSettle();
-    expect(find.text('No dishes created yet'), findsOneWidget);
+    expect(find.text('No dishes yet'), findsOneWidget);
     expect(find.text('Create Dish'), findsOneWidget);
   });
 
@@ -604,7 +651,7 @@ void main() {
       tester.widget<MacroSummary>(find.byType(MacroSummary)).calories,
       120,
     );
-    expect(find.bySemanticsLabel(RegExp('has meals logged')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('has entries logged')), findsOneWidget);
     semantics.dispose();
   });
 
@@ -652,15 +699,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (var month = 0; month < monthsAhead; month++) {
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(AppIcons.chevronRight).first);
       await tester.pumpAndSettle();
     }
 
     expect(
-      find.bySemanticsLabel(RegExp('Mahlzeiten eingetragen')),
+      find.bySemanticsLabel(RegExp('Einträge vorhanden')),
       findsOneWidget,
     );
-    await tester.tap(find.bySemanticsLabel(RegExp('Mahlzeiten eingetragen')));
+    await tester.tap(find.bySemanticsLabel(RegExp('Einträge vorhanden')));
     await tester.pumpAndSettle();
     expect(find.text('POTAJE'), findsOneWidget);
     expect(
@@ -692,7 +739,7 @@ void main() {
       ),
     );
 
-    final infoButton = find.byIcon(Icons.info_outline);
+    final infoButton = find.byIcon(AppIcons.info);
     expect(tester.getSize(infoButton).width, 16);
     expect(
       tester

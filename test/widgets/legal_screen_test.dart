@@ -10,6 +10,7 @@ import 'package:platepal_tracker/screens/menu_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:platepal_tracker/screens/settings/legal_screen.dart';
 import 'package:platepal_tracker/services/ai/ai_consent_service.dart';
+import 'package:platepal_tracker/services/health_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -123,6 +124,40 @@ void main() {
     expect(await AiConsentService.hasConsent(AiMode.managed), isFalse);
     expect(await AiConsentService.hasConsent(AiMode.byok), isFalse);
     expect(find.textContaining("haven't agreed"), findsOneWidget);
+  });
+
+  testWidgets('health access can be withdrawn from the consent area', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(
+      aiConsentPrefs({'health_connected': true}),
+    );
+    await bigScreen(tester);
+    await tester.pumpWidget(_app(const LegalScreen()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Health access'), findsOneWidget);
+    await tester.tap(find.text('Disconnect health data'));
+    // the platform channel call to revoke access completes in real time
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(HealthService().isConnected, isFalse);
+    expect(
+      (await SharedPreferences.getInstance()).getBool('health_connected'),
+      isFalse,
+    );
+    expect(find.text('Disconnect health data'), findsNothing);
+    expect(find.textContaining('Nothing is read or written'), findsOneWidget);
+  });
+
+  testWidgets('no health withdrawal is offered while Health is off', (
+    tester,
+  ) async {
+    await bigScreen(tester);
+    await tester.pumpWidget(_app(const LegalScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Disconnect health data'), findsNothing);
   });
 
   testWidgets('the menu reaches the legal screen in one tap', (tester) async {

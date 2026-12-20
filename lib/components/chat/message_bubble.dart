@@ -19,6 +19,8 @@ import '../modals/dish_log_modal.dart';
 import 'agent_steps_modal.dart';
 import 'dish_suggestion_card.dart';
 import 'meal_log_proposal_card.dart';
+import 'meal_plan_proposal_card.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class MessageBubble extends StatelessWidget {
   final ChatMessage message;
@@ -28,6 +30,8 @@ class MessageBubble extends StatelessWidget {
 
   /// Persists that the user logged or dismissed a proposal card.
   final void Function(int index, String status)? onMealLogProposalStatusChanged;
+  final void Function(int index, String status)?
+  onMealPlanProposalStatusChanged;
 
   const MessageBubble({
     super.key,
@@ -36,6 +40,7 @@ class MessageBubble extends StatelessWidget {
     this.userProfile,
     this.botProfile,
     this.onMealLogProposalStatusChanged,
+    this.onMealPlanProposalStatusChanged,
   });
 
   @override
@@ -171,7 +176,7 @@ class MessageBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    Icons.info_outline,
+                    AppIcons.info,
                     size: 16,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -205,7 +210,7 @@ class MessageBubble extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.psychology,
+                      AppIcons.thought,
                       size: 16,
                       color: theme.colorScheme.primary,
                     ),
@@ -242,7 +247,7 @@ class MessageBubble extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          Icons.restaurant_menu,
+                          AppIcons.plate,
                           size: 18,
                           color: theme.colorScheme.primary,
                         ),
@@ -275,6 +280,21 @@ class MessageBubble extends StatelessWidget {
                           onMealLogProposalStatusChanged?.call(index, status),
                 ),
               ],
+            if (!isUser)
+              for (final (index, proposal) in _proposals(
+                'mealPlanProposals',
+              ).indexed) ...[
+                const SizedBox(height: 12),
+                MealPlanProposalCard(
+                  key: ValueKey('${message.id}-plan-$index'),
+                  proposal: proposal,
+                  status: _proposalStatus('mealPlanProposalStatus', index),
+                  onStatusChanged:
+                      (status) =>
+                          onMealPlanProposalStatusChanged?.call(index, status),
+                  onOpenPlan: () => context.push('/meal-plan'),
+                ),
+              ],
             if (!isUser && _hasRecommendation()) ...[
               const SizedBox(height: 12),
               Container(
@@ -297,7 +317,7 @@ class MessageBubble extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          Icons.lightbulb_outline,
+                          AppIcons.lightbulb,
                           size: 18,
                           color: theme.colorScheme.secondary,
                         ),
@@ -335,7 +355,7 @@ class MessageBubble extends StatelessWidget {
                     minHeight: 48,
                   ),
                   icon: Icon(
-                    Icons.flag_outlined,
+                    AppIcons.flag,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   onPressed: () => _reportMessage(context),
@@ -463,7 +483,7 @@ class MessageBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.copy),
+                  leading: const Icon(AppIcons.copy),
                   title: Text(l10n.componentsAiMenuCopy),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -471,7 +491,7 @@ class MessageBubble extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.flag_outlined),
+                  leading: const Icon(AppIcons.flag),
                   title: Text(l10n.componentsAiReportTitle),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -570,7 +590,7 @@ class MessageBubble extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              icon: const Icon(Icons.refresh, size: 14),
+              icon: const Icon(AppIcons.refresh, size: 14),
               label: Text(
                 localizations.componentsChatMessageBubbleRetryMessage,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -586,7 +606,7 @@ class MessageBubble extends StatelessWidget {
                   minimumSize: const Size(0, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
-                icon: const Icon(Icons.mark_email_unread_outlined, size: 14),
+                icon: const Icon(AppIcons.mailUnread, size: 14),
                 label: Text(
                   localizations.componentsChatMessageBubbleOpenAccount,
                 ),
@@ -598,7 +618,7 @@ class MessageBubble extends StatelessWidget {
                   minimumSize: const Size(0, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
-                icon: const Icon(Icons.key, size: 14),
+                icon: const Icon(AppIcons.key, size: 14),
                 label: Text(
                   localizations.componentsChatMessageBubbleOpenApiKeySettings,
                 ),
@@ -647,6 +667,20 @@ class MessageBubble extends StatelessWidget {
       for (final proposal in proposals)
         if (proposal is Map) Map<String, dynamic>.from(proposal),
     ];
+  }
+
+  List<Map<String, dynamic>> _proposals(String key) {
+    final proposals = message.metadata?[key];
+    if (proposals is! List) return const [];
+    return [
+      for (final proposal in proposals)
+        if (proposal is Map) Map<String, dynamic>.from(proposal),
+    ];
+  }
+
+  String? _proposalStatus(String key, int index) {
+    final statuses = message.metadata?[key];
+    return statuses is Map ? statuses['$index'] as String? : null;
   }
 
   String? _mealLogProposalStatus(int index) {
@@ -704,7 +738,7 @@ class MessageBubble extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.error_outline,
+                AppIcons.errorCircle,
                 color: Theme.of(context).colorScheme.error,
               ),
               const SizedBox(width: 8),
@@ -900,7 +934,7 @@ class MessageBubble extends StatelessWidget {
             width: double.infinity,
             height: 200,
             color: theme.colorScheme.surfaceContainerHigh,
-            child: const Icon(Icons.error),
+            child: const Icon(AppIcons.errorCircle),
           );
         },
       );
@@ -917,7 +951,7 @@ class MessageBubble extends StatelessWidget {
             width: double.infinity,
             height: 200,
             color: theme.colorScheme.surfaceContainerHigh,
-            child: const Icon(Icons.error),
+            child: const Icon(AppIcons.errorCircle),
           );
         },
       );
@@ -985,7 +1019,7 @@ class MessageBubble extends StatelessWidget {
                       ? theme.colorScheme.secondary.withValues(alpha: 0.3)
                       : theme.colorScheme.primary.withValues(alpha: 0.3),
               child: Icon(
-                isUser ? Icons.person : Icons.smart_toy,
+                isUser ? AppIcons.person : AppIcons.robot,
                 size: 20,
                 color:
                     isUser
@@ -1005,7 +1039,7 @@ class MessageBubble extends StatelessWidget {
     return Container(
       color: isUser ? theme.colorScheme.secondary : theme.colorScheme.primary,
       child: Icon(
-        isUser ? Icons.person : Icons.smart_toy,
+        isUser ? AppIcons.person : AppIcons.robot,
         size: 24,
         color:
             isUser
@@ -1040,7 +1074,7 @@ class MessageBubble extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.restaurant,
+                AppIcons.cutlery,
                 size: 16,
                 color: theme.colorScheme.primary,
               ),

@@ -8,7 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Re-creates the schema of every released database version, fills it with
 /// sample rows, lets [DatabaseService] upgrade it and checks nothing is lost.
 
-const _latestVersion = 5;
+const _latestVersion = 7;
 
 Future<void> _createBase(Database db, int version) async {
   await db.execute('''
@@ -76,6 +76,13 @@ Future<void> _createBase(Database db, int version) async {
       id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL,
       dish_id TEXT NOT NULL, serving_size REAL NOT NULL DEFAULT 1,
       meal_type TEXT NOT NULL, logged_at TEXT NOT NULL)''');
+  if (version >= 6) {
+    await db.execute('''
+      CREATE TABLE water_logs (
+        id TEXT PRIMARY KEY, amount_ml INTEGER NOT NULL,
+        logged_at TEXT NOT NULL, updated_at TEXT NOT NULL)''');
+    await db.execute('CREATE TABLE rest_days (day TEXT PRIMARY KEY)');
+  }
   if (version >= 4) {
     await db.execute('''
       CREATE TABLE dish_logs (
@@ -91,6 +98,16 @@ Future<void> _createBase(Database db, int version) async {
         meal_type TEXT NOT NULL, serving_size REAL NOT NULL,
         calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
         fat REAL NOT NULL, fiber REAL NOT NULL DEFAULT 0)''');
+  }
+  if (version >= 7) {
+    await db.execute('''
+      CREATE TABLE meal_plan_items (
+        id TEXT PRIMARY KEY, plan_date TEXT NOT NULL, meal_type TEXT NOT NULL,
+        position INTEGER NOT NULL DEFAULT 0, dish_id TEXT, name TEXT NOT NULL,
+        servings REAL NOT NULL DEFAULT 1, calories REAL, protein REAL,
+        carbs REAL, fat REAL, fiber REAL, notes TEXT,
+        source TEXT NOT NULL DEFAULT 'user', logged_log_id TEXT,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL)''');
   }
 }
 
@@ -192,6 +209,26 @@ Future<void> _seed(Database db, int version) async {
       if (version >= 4) 'dish_name': 'Pasta',
     });
   }
+  if (version >= 6) {
+    await db.insert('water_logs', {
+      'id': 'w1',
+      'amount_ml': 250,
+      'logged_at': '2026-01-03T09:00:00.000',
+      'updated_at': '2026-01-03T09:00:00.000',
+    });
+    await db.insert('rest_days', {'day': '2026-01-04'});
+  }
+  if (version >= 7) {
+    await db.insert('meal_plan_items', {
+      'id': 'plan1',
+      'plan_date': '2026-01-05',
+      'meal_type': 'dinner',
+      'dish_id': 'd1',
+      'name': 'Pasta',
+      'created_at': now,
+      'updated_at': now,
+    });
+  }
 }
 
 void main() {
@@ -279,6 +316,31 @@ void main() {
             isEmpty,
           );
         }
+
+        // v6 adds the water log and rest days; earlier versions start empty.
+        final water = await db.query('water_logs');
+        final restDays = await db.query('rest_days');
+        if (from >= 6) {
+          expect(water.single['amount_ml'], 250);
+          expect(restDays.single['day'], '2026-01-04');
+        } else {
+          expect(water, isEmpty);
+          expect(restDays, isEmpty);
+        }
+        // v7 adds the meal plan table; planned items survive later upgrades.
+        final planned = await db.query('meal_plan_items');
+        if (from >= 7) {
+          expect(planned.single['name'], 'Pasta');
+        } else {
+          expect(planned, isEmpty);
+        }
+        final planColumns = await db.rawQuery(
+          'PRAGMA table_info(meal_plan_items)',
+        );
+        expect(
+          planColumns.map((c) => c['name']),
+          containsAll(<String>['plan_date', 'meal_type', 'dish_id', 'source']),
+        );
       },
     );
   }
@@ -292,5 +354,12 @@ void main() {
     expect(await db.getVersion(), _latestVersion);
     final columns = await db.rawQuery('PRAGMA table_info(dishes)');
     expect(columns.map((c) => c['name']), contains('servings'));
+    final water = await db.rawQuery('PRAGMA table_info(water_logs)');
+    expect(
+      water.map((c) => c['name']),
+      containsAll(['id', 'amount_ml', 'logged_at', 'updated_at']),
+    );
+    expect(await db.query('rest_days'), isEmpty);
+    expect(await db.query('meal_plan_items'), isEmpty);
   });
 }

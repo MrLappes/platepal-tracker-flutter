@@ -5,6 +5,10 @@ import 'dart:convert';
 const String platePalLinkScheme = 'platepaltracker';
 const String platePalImportHost = 'import-dish';
 
+/// `platepaltracker://connect-platepal`: opens the connection screen (sent by
+/// PlatePal's "Connect" row; the Tracker starts the handshake).
+const String platePalConnectHost = 'connect-platepal';
+
 /// In-app route that opens the dish form prefilled from a link.
 const String platePalImportRoute = '/import-dish';
 
@@ -80,6 +84,24 @@ String? platePalImportRedirect(Uri uri) {
   ).toString();
 }
 
+/// The connection screen for `platepaltracker://connect-platepal`, else null.
+String? platePalConnectRedirect(Uri uri) =>
+    uri.scheme.toLowerCase() == platePalLinkScheme &&
+            uri.host.toLowerCase() == platePalConnectHost
+        ? '/settings/platepal'
+        : null;
+
+/// The in-app location for the route the platform started the app with.
+///
+/// On a cold start Android hands the app the link as its default route name.
+/// go_router would keep only the query of a link without a path and lose the
+/// host, so the PlatePal links are resolved here instead.
+String? platePalInitialLocation(String defaultRouteName) {
+  final uri = Uri.tryParse(defaultRouteName);
+  if (uri == null) return null;
+  return platePalImportRedirect(uri) ?? platePalConnectRedirect(uri);
+}
+
 /// Decodes and strictly validates the `d` parameter of an import link.
 /// Throws [PlatePalImportException].
 PlatePalDishDraft decodePlatePalDish(String? link) {
@@ -153,7 +175,8 @@ PlatePalDishDraft decodePlatePalDish(String? link) {
   }
 
   final servings = decoded['servings'];
-  if (servings != null && (servings is! int || servings < 1 || servings > 100)) {
+  if (servings != null &&
+      (servings is! int || servings < 1 || servings > 100)) {
     throw const PlatePalImportException(PlatePalImportError.invalidContent);
   }
 

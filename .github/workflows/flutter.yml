@@ -204,9 +204,12 @@ jobs:
         env:
           NAME: ${{ steps.version.outputs.name }}
           CODE: ${{ steps.version.outputs.code }}
+          # Repository variable (not a secret): number of the Cloud project linked in Play Console.
+          # Empty means the app sends no Play Integrity token.
+          CLOUD_PROJECT: ${{ vars.PLATEPAL_CLOUD_PROJECT_NUMBER }}
         run: |
-          flutter build apk --split-per-abi --release --build-name="$NAME" --build-number="$CODE"
-          flutter build appbundle --release --build-name="$NAME" --build-number="$CODE"
+          flutter build apk --split-per-abi --release --build-name="$NAME" --build-number="$CODE" --dart-define=PLATEPAL_CLOUD_PROJECT_NUMBER="$CLOUD_PROJECT"
+          flutter build appbundle --release --build-name="$NAME" --build-number="$CODE" --dart-define=PLATEPAL_CLOUD_PROJECT_NUMBER="$CLOUD_PROJECT"
 
       - name: Require targetSdkVersion 36 or newer
         run: |

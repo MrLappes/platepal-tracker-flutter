@@ -10,22 +10,33 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../storage/dish_service.dart';
 import '../storage/database_service.dart';
+import '../storage/meal_plan_service.dart';
 import '../storage/user_profile_service.dart';
+import '../habits/streak_service.dart';
+import '../habits/water_service.dart';
 import '../../models/dish.dart';
+import '../../models/water_entry.dart';
 import '../../models/user_profile.dart';
 import 'backup_archive.dart';
+import 'csv_export.dart';
+import 'import_merge.dart';
 
 enum DataType {
   userProfiles,
   dishes,
   mealLogs,
   ingredients,
-  supplements,
   fitnessGoals,
+  waterLogs,
+  restDays,
+
+  /// Weekly meal plans (`meal_plan_items`).
+  mealPlans,
   allData,
 }
 
 /// `zip` is a full backup: the JSON export plus the dish photos it uses.
+/// `csv` is a ZIP of spreadsheet files, one per entity (see csv_export.dart).
 enum ExportFormat { json, csv, zip }
 
 enum DuplicateHandling { skip, overwrite, merge }
@@ -50,10 +61,12 @@ class _SectionExportException implements Exception {
 }
 
 class ImportExportService {
-  ImportExportService({DishService? dishService})
-    : _dishService = dishService ?? DishService();
+  ImportExportService({DishService? dishService, WaterService? waterService})
+    : _dishService = dishService ?? DishService(),
+      _waterService = waterService ?? WaterService();
 
   final DishService _dishService;
+  final WaterService _waterService;
   final UserProfileService _userProfileService = UserProfileService();
 
   // Upper bounds for imported meal-log fields.
@@ -85,8 +98,12 @@ class ImportExportService {
     'dishes',
     'mealLogs',
     'ingredients',
+    // Old files list supplements; they were never stored, so they are ignored.
     'supplements',
     'fitnessGoals',
+    'waterLogs',
+    'restDays',
+    'mealPlans',
     'dishLogs',
     'dish_logs',
     'user_profile',
@@ -99,6 +116,9 @@ class ImportExportService {
     DataType.dishes,
     DataType.ingredients,
     DataType.mealLogs,
+    DataType.waterLogs,
+    DataType.restDays,
+    DataType.mealPlans,
   ];
 
   Future<ImportExportResult> exportData({
@@ -146,7 +166,10 @@ class ImportExportService {
 
       final directory = await getApplicationDocumentsDirectory();
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final filename = 'platepal_export_$timestamp.${format.name}';
+      final filename =
+          format == ExportFormat.csv
+              ? 'platepal_export_${timestamp}_csv.zip'
+              : 'platepal_export_$timestamp.${format.name}';
       final file = File('${directory.path}/$filename');
 
       if (format == ExportFormat.json) {
@@ -164,8 +187,14 @@ class ImportExportService {
           await compute(_encodeArchive, (exportData, images)),
         );
       } else {
-        final csvData = _convertToCSV(exportData);
-        await file.writeAsString(csvData);
+        final includesProfiles =
+            dataTypes.contains(DataType.userProfiles) ||
+            dataTypes.contains(DataType.allData);
+        final files = buildCsvFiles(
+          exportData,
+          metricsHistory: includesProfiles ? await _getMetricsHistory() : [],
+        );
+        await file.writeAsBytes(encodeCsvArchive(files));
       }
 
       debugPrint('Export successful: ${file.path} ($itemsProcessed items)');
@@ -350,9 +379,10 @@ class ImportExportService {
                 ? 'Import completed. Processed $totalProcessed items.'
                 : 'Import completed. Imported $totalProcessed items, '
                     'skipped $skipped.',
-        errorCode: errors.isEmpty && detailedResults.parsingErrors.isEmpty
-          ? null
-          : ImportExportErrorCode.importFailed,
+        errorCode:
+            errors.isEmpty && detailedResults.parsingErrors.isEmpty
+                ? null
+                : ImportExportErrorCode.importFailed,
         itemsProcessed: totalProcessed,
         duplicatesFound: totalDuplicates,
         errors: errors,
@@ -443,7 +473,12 @@ class ImportExportService {
   ) async {
     final input = InputFileStream(file.path);
     try {
-      final contents = readBackupArchive(ZipDecoder().decodeStream(input));
+      final archive = ZipDecoder().decodeStream(input);
+      if (archive.find(backupArchiveDataFile) == null &&
+          isCsvArchive(archive)) {
+        return readCsvArchive(archive);
+      }
+      final contents = readBackupArchive(archive);
       final wanted = archivedDishImagePaths(contents.data);
       final copies = <String, String>{};
       if (wanted.isNotEmpty) {
@@ -487,28 +522,6 @@ class ImportExportService {
         errors: result.errors,
         itemsSkipped: result.itemsSkipped,
         errorCode: result.errorCode,
-      );
-    } catch (e) {
-      return ImportResult(
-        success: false,
-        itemsProcessed: 0,
-        duplicatesFound: 0,
-        errors: [e.toString()],
-        errorCode: ImportExportErrorCode.importFailed,
-      );
-    }
-  }
-
-  /// Save valid items only (for error recovery)
-  Future<ImportResult> saveValidItemsOnly() async {
-    try {
-      // This would save previously validated items
-      // For now, return a success result
-      return ImportResult(
-        success: true,
-        itemsProcessed: 0,
-        duplicatesFound: 0,
-        errors: [],
       );
     } catch (e) {
       return ImportResult(
@@ -686,6 +699,157 @@ class ImportExportService {
       message: 'Processed $processed meal logs',
       itemsProcessed: processed,
       duplicatesFound: duplicates,
+      errors: errors,
+    );
+  }
+
+  /// Water entries: each needs an amount within [WaterEntry.minAmountMl] to
+  /// [WaterEntry.maxAmountMl] ml and a time; an id is made up when missing.
+  /// Existing ids are skipped, or replaced with [DuplicateHandling.overwrite].
+  /// Imported entries are not written to Health Connect.
+  Future<ImportExportResult> _processWaterLogs(
+    Map<String, dynamic> data,
+    DuplicateHandling duplicateHandling,
+    ImportDetailedResults detailedResults,
+  ) async {
+    const typeName = 'waterLogs';
+    final raw = data[typeName];
+    final items = raw is List ? raw : const <dynamic>[];
+    final entries = <WaterEntry>[];
+    var invalid = 0;
+    for (var i = 0; i < items.length; i++) {
+      final entry = _parseWaterEntry(items[i]);
+      if (entry == null) {
+        invalid++;
+        detailedResults.addValidationError(
+          typeName,
+          ValidationError(
+            field: 'amountMl',
+            error: 'Water entry needs an amount of 1-5000 ml and a time',
+            value: items[i].toString(),
+            itemIndex: i,
+          ),
+        );
+        continue;
+      }
+      entries.add(entry);
+    }
+
+    final errors = <String>[];
+    var saved = 0;
+    var duplicates = 0;
+    try {
+      (saved, duplicates) = await _waterService.importEntries(
+        entries,
+        overwrite: duplicateHandling != DuplicateHandling.skip,
+      );
+    } catch (e) {
+      errors.add('No water entries imported: $e');
+      detailedResults.addProcessingError(
+        ProcessingError(
+          type: typeName,
+          index: 0,
+          error: e.toString(),
+          item: '${entries.length} water entries',
+        ),
+      );
+    }
+    detailedResults.summary[typeName] = TypeSummary(
+      total: items.length,
+      processed: saved,
+      duplicates: duplicates,
+      skipped: invalid,
+      errors: errors.length,
+    );
+    return ImportExportResult(
+      success: errors.isEmpty,
+      message: 'Processed $saved water entries',
+      itemsProcessed: saved,
+      duplicatesFound: duplicates,
+      errors: errors,
+    );
+  }
+
+  static final _uuidGenerator = const Uuid();
+
+  WaterEntry? _parseWaterEntry(dynamic item) {
+    if (item is! Map) return null;
+    final amount = item['amountMl'];
+    if (amount is! num || !WaterEntry.isValidAmount(amount)) return null;
+    final at = item['loggedAt'];
+    if (at is! String || at.length > _maxDateLength) return null;
+    final loggedAt = DateTime.tryParse(at);
+    if (loggedAt == null) return null;
+    final rawId = item['id'];
+    final id =
+        rawId is String && rawId.isNotEmpty && rawId.length <= _maxIdLength
+            ? rawId
+            : _uuidGenerator.v4();
+    final updated = item['updatedAt'];
+    final updatedAt =
+        updated is String && updated.length <= _maxDateLength
+            ? DateTime.tryParse(updated)
+            : null;
+    return WaterEntry(
+      id: id,
+      amountMl: amount.round(),
+      loggedAt: loggedAt.toLocal(),
+      updatedAt: (updatedAt ?? loggedAt).toLocal(),
+    );
+  }
+
+  /// Rest days as `yyyy-MM-dd` strings; invalid ones are skipped.
+  Future<ImportExportResult> _processRestDays(
+    Map<String, dynamic> data,
+    ImportDetailedResults detailedResults,
+  ) async {
+    const typeName = 'restDays';
+    final raw = data[typeName];
+    final items = raw is List ? raw : const <dynamic>[];
+    final streaks = StreakService();
+    var saved = 0;
+    var invalid = 0;
+    final errors = <String>[];
+    for (var i = 0; i < items.length; i++) {
+      final value = items[i];
+      final day =
+          value is String && value.length <= _maxDateLength
+              ? DateTime.tryParse(value)
+              : null;
+      if (day == null) {
+        invalid++;
+        detailedResults.addValidationError(
+          typeName,
+          ValidationError(
+            field: 'day',
+            error: 'Rest day must be a date',
+            value: value.toString(),
+            itemIndex: i,
+          ),
+        );
+        continue;
+      }
+      try {
+        await streaks.setRestDay(day, true);
+        saved++;
+      } catch (e) {
+        if (errors.length < ImportDetailedResults.maxErrorsPerSection) {
+          errors.add('Error processing restDays item at index $i: $e');
+        }
+      }
+    }
+    detailedResults.summary[typeName] = TypeSummary(
+      total: items.length,
+      processed: saved,
+      duplicates: 0,
+      skipped: invalid,
+      errors: errors.length,
+    );
+    return ImportExportResult(
+      success: errors.isEmpty,
+      message: 'Processed $saved rest days',
+      itemsProcessed: saved,
+      duplicatesFound: 0,
       errors: errors,
     );
   }
@@ -920,16 +1084,33 @@ class ImportExportService {
           } catch (e) {
             throw Exception('Failed to retrieve ingredients: $e');
           }
-        case DataType.supplements:
-          // No supplements table in database yet
-          debugPrint('⚠️ Supplements export not implemented (no database table)');
-          return <Map<String, dynamic>>[];
         case DataType.fitnessGoals:
           try {
             final fitnessGoals = await _getAllFitnessGoals();
             return fitnessGoals;
           } catch (e) {
             throw Exception('Failed to retrieve fitness goals: $e');
+          }
+        case DataType.waterLogs:
+          try {
+            final entries = await _waterService.allEntries();
+            return entries.map((e) => e.toJson()).toList();
+          } catch (e) {
+            throw Exception('Failed to retrieve water logs: $e');
+          }
+        case DataType.restDays:
+          try {
+            final days = await StreakService().restDays();
+            return (days.toList()..sort()).map(StreakService.dayKey).toList();
+          } catch (e) {
+            throw Exception('Failed to retrieve rest days: $e');
+          }
+        case DataType.mealPlans:
+          try {
+            final items = await MealPlanService().allItems();
+            return items.map((item) => item.toJson()).toList();
+          } catch (e) {
+            throw Exception('Failed to retrieve meal plans: $e');
           }
         case DataType.allData:
           final allData = <String, dynamic>{};
@@ -1082,6 +1263,23 @@ class ImportExportService {
       // Special handling for meal logs
       if (type == DataType.mealLogs) {
         return await _processMealLogs(data, detailedResults);
+      }
+      if (type == DataType.waterLogs) {
+        return await _processWaterLogs(
+          data,
+          duplicateHandling,
+          detailedResults,
+        );
+      }
+      if (type == DataType.mealPlans) {
+        return await _processMealPlans(
+          data,
+          duplicateHandling,
+          detailedResults,
+        );
+      }
+      if (type == DataType.restDays) {
+        return await _processRestDays(data, detailedResults);
       }
 
       List<dynamic> items = [];
@@ -1381,7 +1579,8 @@ class ImportExportService {
     return {
       'id': oldProfile['id']?.toString() ?? _generateId(),
       'name': oldProfile['name']?.toString() ?? 'User',
-      'email': oldProfile['email']?.toString() ?? 'imported.user@platepal.local',
+      'email':
+          oldProfile['email']?.toString() ?? 'imported.user@platepal.local',
       'age': _legacyAge(oldProfile['age'] ?? oldProfile['dateOfBirth']) ?? 25,
       'gender': oldProfile['gender']?.toString() ?? 'other',
       'height': _safeParseDouble(oldProfile['height']) ?? 170.0,
@@ -1392,8 +1591,12 @@ class ImportExportService {
             'sedentary',
       ),
       'preferredUnit': metric == false ? 'imperial' : 'metric',
-      'createdAt': timestamp(oldProfile['createdAt'] ?? oldProfile['created_at']),
-      'updatedAt': timestamp(oldProfile['updatedAt'] ?? oldProfile['updated_at']),
+      'createdAt': timestamp(
+        oldProfile['createdAt'] ?? oldProfile['created_at'],
+      ),
+      'updatedAt': timestamp(
+        oldProfile['updatedAt'] ?? oldProfile['updated_at'],
+      ),
       'goals': {
         'goal': _snakeCase(
           oldProfile['fitnessGoal'] ??
@@ -1409,7 +1612,8 @@ class ImportExportService {
             _safeParseDouble(oldProfile['dailyCalorieTarget']) ?? 2000.0,
         'targetProtein':
             _safeParseDouble(oldProfile['dailyProteinTarget']) ?? 150.0,
-        'targetCarbs': _safeParseDouble(oldProfile['dailyCarbsTarget']) ?? 250.0,
+        'targetCarbs':
+            _safeParseDouble(oldProfile['dailyCarbsTarget']) ?? 250.0,
         'targetFat': _safeParseDouble(oldProfile['dailyFatTarget']) ?? 65.0,
         'targetFiber': _safeParseDouble(oldProfile['dailyFiberTarget']) ?? 25.0,
       },
@@ -1687,7 +1891,12 @@ class ImportExportService {
         }
         final nutrition = map['nutrition'];
         if (nutrition is Map<String, dynamic>) {
-          for (final nutrient in const ['calories', 'protein', 'carbs', 'fat']) {
+          for (final nutrient in const [
+            'calories',
+            'protein',
+            'carbs',
+            'fat',
+          ]) {
             if (nutrition[nutrient] is! num) {
               errors.add(
                 ValidationError(
@@ -1783,7 +1992,9 @@ class ImportExportService {
         }
         return false;
       case DataType.mealLogs:
-      case DataType.supplements:
+      case DataType.waterLogs:
+      case DataType.restDays:
+      case DataType.mealPlans:
       case DataType.allData:
         return false;
     }
@@ -1829,15 +2040,19 @@ class ImportExportService {
           executor,
         );
         break;
-      case DataType.supplements:
-        debugPrint('⚠️ Supplements saving not yet implemented (no database table)');
-        break;
       case DataType.fitnessGoals:
         await _saveFitnessGoalItem(
           item as Map<String, dynamic>,
           duplicateHandling,
         );
         break;
+      case DataType.waterLogs:
+      case DataType.restDays:
+        throw Exception('${type.name} are processed as a whole section');
+      case DataType.mealPlans:
+        throw Exception(
+          'Meal plans should be processed through _processMealPlans',
+        );
       case DataType.allData:
         throw Exception('allData should not be processed as individual items');
     }
@@ -1882,8 +2097,10 @@ class ImportExportService {
             await _dishService.updateDish(dish);
             break;
           case DuplicateHandling.merge:
-            // For now, treat merge as overwrite
-            await _dishService.updateDish(dish);
+            final merged = mergeDish(existingDish, dish);
+            if (!identical(merged, existingDish)) {
+              await _dishService.updateDish(merged);
+            }
             break;
         }
       } else {
@@ -1899,7 +2116,9 @@ class ImportExportService {
   Dish _convertToDishObject(Map<String, dynamic> dishData) {
     try {
       final withId =
-          dishData['id'] == null ? {...dishData, 'id': _generateId()} : dishData;
+          dishData['id'] == null
+              ? {...dishData, 'id': _generateId()}
+              : dishData;
       // Handle direct Dish JSON format
       if (withId['ingredients'] is List) {
         return Dish.fromJson(withId);
@@ -1924,15 +2143,21 @@ class ImportExportService {
       final profile = _convertToUserProfileObject(profileData);
 
       // Check if profile already exists
-      final existingProfile = await _userProfileService.getUserProfile(profile.id);
+      final existingProfile = await _userProfileService.getUserProfile(
+        profile.id,
+      );
 
       if (existingProfile != null) {
         switch (duplicateHandling) {
           case DuplicateHandling.skip:
             return;
           case DuplicateHandling.overwrite:
-          case DuplicateHandling.merge:
             await _userProfileService.saveUserProfile(profile);
+            break;
+          case DuplicateHandling.merge:
+            await _userProfileService.saveUserProfile(
+              mergeUserProfile(existingProfile, profile),
+            );
             break;
         }
       } else {
@@ -1957,36 +2182,61 @@ class ImportExportService {
       final name = ingredientData['name'] as String;
       final barcode = ingredientData['barcode'] as String?;
 
-      // Save/update ingredient
-      await db.insert(
-        'ingredients',
-        {
+      final nutrition =
+          ingredientData['nutrition'] is Map<String, dynamic>
+              ? ingredientData['nutrition'] as Map<String, dynamic>
+              : null;
+      final nutritionRow =
+          nutrition == null
+              ? null
+              : {
+                'ingredient_id': id,
+                'calories': nutrition['calories'],
+                'protein': nutrition['protein'],
+                'carbs': nutrition['carbs'],
+                'fat': nutrition['fat'],
+                'fiber': nutrition['fiber'] ?? 0.0,
+              };
+
+      if (duplicateHandling == DuplicateHandling.merge) {
+        // Keep the local row; only fill a missing barcode and nutrition.
+        await db.insert('ingredients', {
           'id': id,
           'name': name,
           'barcode': barcode,
-        },
-        conflictAlgorithm: duplicateHandling == DuplicateHandling.skip
-            ? ConflictAlgorithm.ignore
-            : ConflictAlgorithm.replace,
-      );
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        if (barcode != null && barcode.isNotEmpty) {
+          await db.update(
+            'ingredients',
+            {'barcode': barcode},
+            where: "id = ? AND (barcode IS NULL OR barcode = '')",
+            whereArgs: [id],
+          );
+        }
+        if (nutritionRow != null) {
+          await db.insert(
+            'ingredient_nutrition',
+            nutritionRow,
+            conflictAlgorithm: ConflictAlgorithm.ignore,
+          );
+        }
+        return;
+      }
 
-      // Save nutrition info if available
-      if (ingredientData.containsKey('nutrition') &&
-          ingredientData['nutrition'] != null) {
-        final nutrition = ingredientData['nutrition'] as Map<String, dynamic>;
+      final conflict =
+          duplicateHandling == DuplicateHandling.skip
+              ? ConflictAlgorithm.ignore
+              : ConflictAlgorithm.replace;
+      await db.insert('ingredients', {
+        'id': id,
+        'name': name,
+        'barcode': barcode,
+      }, conflictAlgorithm: conflict);
+      if (nutritionRow != null) {
         await db.insert(
           'ingredient_nutrition',
-          {
-            'ingredient_id': id,
-            'calories': nutrition['calories'],
-            'protein': nutrition['protein'],
-            'carbs': nutrition['carbs'],
-            'fat': nutrition['fat'],
-            'fiber': nutrition['fiber'] ?? 0.0,
-          },
-          conflictAlgorithm: duplicateHandling == DuplicateHandling.skip
-              ? ConflictAlgorithm.ignore
-              : ConflictAlgorithm.replace,
+          nutritionRow,
+          conflictAlgorithm: conflict,
         );
       }
     } catch (e) {
@@ -2013,7 +2263,9 @@ class ImportExportService {
           whereArgs: [id],
         );
 
-        if (existing.isNotEmpty && duplicateHandling == DuplicateHandling.skip) {
+        // Goals are history rows: merging keeps the existing one.
+        if (existing.isNotEmpty &&
+            duplicateHandling != DuplicateHandling.overwrite) {
           return;
         }
       }
@@ -2030,12 +2282,15 @@ class ImportExportService {
           'target_carbs': goalData['targetCarbs'],
           'target_fat': goalData['targetFat'],
           'target_fiber': goalData['targetFiber'] ?? 25.0,
-          'created_at': goalData['createdAt'] ?? DateTime.now().toIso8601String(),
-          'updated_at': goalData['updatedAt'] ?? DateTime.now().toIso8601String(),
+          'created_at':
+              goalData['createdAt'] ?? DateTime.now().toIso8601String(),
+          'updated_at':
+              goalData['updatedAt'] ?? DateTime.now().toIso8601String(),
         },
-        conflictAlgorithm: duplicateHandling == DuplicateHandling.skip
-            ? ConflictAlgorithm.ignore
-            : ConflictAlgorithm.replace,
+        conflictAlgorithm:
+            duplicateHandling == DuplicateHandling.skip
+                ? ConflictAlgorithm.ignore
+                : ConflictAlgorithm.replace,
       );
     } catch (e) {
       debugPrint('❌ Error saving fitness goal: ${_logError(e)}');
@@ -2056,32 +2311,6 @@ class ImportExportService {
       return UserProfile.fromJson(convertedData);
     } catch (e) {
       debugPrint('❌ Error converting user profile data: ${_logError(e)}');
-      rethrow;
-    }
-  }
-
-  String _convertToCSV(Map<String, dynamic> data) {
-    try {
-      final buffer = StringBuffer();
-      buffer.writeln('Type,Data');
-
-      for (final entry in data.entries) {
-        if (entry.value is List) {
-          final list = entry.value as List;
-          for (final item in list) {
-            try {
-              final jsonString = json.encode(item).replaceAll('"', '""');
-              buffer.writeln('${entry.key},"$jsonString"');
-            } catch (e) {
-              // Skip this item and continue
-              continue;
-            }
-          }
-        }
-      }
-
-      return buffer.toString();
-    } catch (e) {
       rethrow;
     }
   }
@@ -2168,6 +2397,12 @@ class ImportExportService {
     return [];
   }
 
+  /// Weight, height, body fat and calorie history, oldest first.
+  Future<List<Map<String, dynamic>>> _getMetricsHistory() async {
+    final db = await DatabaseService.instance.database;
+    return db.query('user_metrics_history', orderBy: 'recorded_date ASC');
+  }
+
   /// Get all dish logs from dish_logs table
   Future<List<Map<String, dynamic>>> _getAllDishLogs() async {
     final db = await DatabaseService.instance.database;
@@ -2241,7 +2476,8 @@ class ImportExportService {
           where: 'preference_id = ?',
           whereArgs: [prefId],
         );
-        final allergies = allergiesMaps.map((m) => m['allergy'] as String).toList();
+        final allergies =
+            allergiesMaps.map((m) => m['allergy'] as String).toList();
 
         // Get dislikes
         final dislikesMaps = await db.query(
@@ -2249,7 +2485,8 @@ class ImportExportService {
           where: 'preference_id = ?',
           whereArgs: [prefId],
         );
-        final dislikes = dislikesMaps.map((m) => m['dislike'] as String).toList();
+        final dislikes =
+            dislikesMaps.map((m) => m['dislike'] as String).toList();
 
         // Get cuisine preferences
         final cuisineMaps = await db.query(
@@ -2257,7 +2494,8 @@ class ImportExportService {
           where: 'preference_id = ?',
           whereArgs: [prefId],
         );
-        final cuisines = cuisineMaps.map((m) => m['cuisine'] as String).toList();
+        final cuisines =
+            cuisineMaps.map((m) => m['cuisine'] as String).toList();
 
         userProfile['preferences'] = {
           'allergies': allergies,
@@ -2316,21 +2554,28 @@ class ImportExportService {
   /// Get all fitness goals
   Future<List<Map<String, dynamic>>> _getAllFitnessGoals() async {
     final db = await DatabaseService.instance.database;
-    final goalsMaps = await db.query('fitness_goals', orderBy: 'created_at DESC');
-    
-    return goalsMaps.map((map) => {
-      'id': map['id'],
-      'userId': map['user_id'],
-      'goal': map['goal'],
-      'targetWeight': map['target_weight'],
-      'targetCalories': map['target_calories'],
-      'targetProtein': map['target_protein'],
-      'targetCarbs': map['target_carbs'],
-      'targetFat': map['target_fat'],
-      'targetFiber': map['target_fiber'],
-      'createdAt': map['created_at'],
-      'updatedAt': map['updated_at'],
-    }).toList();
+    final goalsMaps = await db.query(
+      'fitness_goals',
+      orderBy: 'created_at DESC',
+    );
+
+    return goalsMaps
+        .map(
+          (map) => {
+            'id': map['id'],
+            'userId': map['user_id'],
+            'goal': map['goal'],
+            'targetWeight': map['target_weight'],
+            'targetCalories': map['target_calories'],
+            'targetProtein': map['target_protein'],
+            'targetCarbs': map['target_carbs'],
+            'targetFat': map['target_fat'],
+            'targetFiber': map['target_fiber'],
+            'createdAt': map['created_at'],
+            'updatedAt': map['updated_at'],
+          },
+        )
+        .toList();
   }
 
   /// Create automatic backup of current data
@@ -2500,7 +2745,8 @@ class ImportExportService {
         await _clearAllData();
         rollback = await importData(
           filePath: snapshotPath,
-          jsonData: await compute(_decodeJson, snapshotJson) as Map<String, dynamic>,
+          jsonData:
+              await compute(_decodeJson, snapshotJson) as Map<String, dynamic>,
           dataTypes: [DataType.allData],
           duplicateHandling: DuplicateHandling.overwrite,
         );
@@ -2589,6 +2835,37 @@ class ImportExportService {
     }
   }
 
+  /// Imports the `mealPlans` section. Items are validated one by one; an
+  /// existing id is skipped unless [duplicateHandling] overwrites.
+  Future<ImportExportResult> _processMealPlans(
+    Map<String, dynamic> data,
+    DuplicateHandling duplicateHandling,
+    ImportDetailedResults detailedResults,
+  ) async {
+    final raw = data[DataType.mealPlans.name];
+    final items = raw is List ? raw : const [];
+    final result = await MealPlanService().importItems(
+      items,
+      overwrite: duplicateHandling != DuplicateHandling.skip,
+    );
+    final skipped = result.invalid;
+    detailedResults.summary[DataType.mealPlans.name] = TypeSummary(
+      total: items.length,
+      processed: result.imported,
+      duplicates:
+          duplicateHandling == DuplicateHandling.skip ? result.duplicates : 0,
+      skipped: skipped,
+      errors: 0,
+    );
+    return ImportExportResult(
+      success: true,
+      message: 'Processed ${result.imported} mealPlans items',
+      itemsProcessed: result.imported,
+      duplicatesFound: result.duplicates,
+      errors: const [],
+    );
+  }
+
   /// Clear all data from database (for restore functionality)
   Future<void> _clearAllData() async {
     final db = await DatabaseService.instance.database;
@@ -2596,6 +2873,9 @@ class ImportExportService {
       // Clear in reverse dependency order
       await txn.delete('dish_logs');
       await txn.delete('meal_logs');
+      await txn.delete('water_logs');
+      await txn.delete('rest_days');
+      await txn.delete(MealPlanService.table);
       await txn.delete('dish_ingredients');
       await txn.delete('dish_nutrition');
       await txn.delete('ingredient_nutrition');
@@ -2689,12 +2969,8 @@ class _ImportedLog {
     required this.notes,
   });
 
-  String get key => ImportExportService._logKey(
-    dishId,
-    loggedAt,
-    mealType,
-    servingSize,
-  );
+  String get key =>
+      ImportExportService._logKey(dishId, loggedAt, mealType, servingSize);
 }
 
 enum ImportExportErrorCode {
@@ -2789,11 +3065,7 @@ class ImportDetailedResults {
   }
 
   bool _keepError(String section) {
-    final count = _errorCounts.update(
-      section,
-      (n) => n + 1,
-      ifAbsent: () => 1,
-    );
+    final count = _errorCounts.update(section, (n) => n + 1, ifAbsent: () => 1);
     if (count <= maxErrorsPerSection) return true;
     omittedErrors++;
     return false;

@@ -11,6 +11,7 @@ import '../../services/health_service.dart';
 
 import '../../services/user_session_service.dart';
 import 'macro_customization_screen.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key});
@@ -664,7 +665,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           actions: [
             if (_hasUnsavedChanges)
               IconButton(
-                icon: const Icon(Icons.save),
+                icon: const Icon(AppIcons.save),
                 onPressed: _isSaving ? null : _saveProfile,
                 tooltip: l10n.componentsChatBotProfileCustomizationDialogSave,
               ),
@@ -824,14 +825,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               controller: _nameController,
               label: l10n.screensSettingsImportProfileCompletionName,
               hint: l10n.screensSettingsProfileSettingsNameHint,
-              icon: Icons.person,
+              icon: AppIcons.person,
               validator: (value) => _validateRequired(value, 'Name'),
             ),
             const SizedBox(height: 16),
             _buildTextField(
               controller: _ageController,
               label: l10n.screensSettingsImportProfileCompletionAge,
-              icon: Icons.cake,
+              icon: AppIcons.cake,
               keyboardType: TextInputType.number,
               validator: _validateAge,
             ),
@@ -839,7 +840,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             _buildDropdown<String>(
               value: _selectedGender,
               label: l10n.screensSettingsImportProfileCompletionGender,
-              icon: Icons.person_outline,
+              icon: AppIcons.person,
               items: [
                 DropdownMenuItem(
                   value: 'male',
@@ -880,7 +881,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               controller: _heightController,
               label:
                   '${l10n.screensSettingsImportProfileCompletionHeight} (${isMetric ? 'cm' : 'in'})',
-              icon: Icons.height,
+              icon: AppIcons.ruler,
               keyboardType: TextInputType.number,
               validator: _validateHeight,
             ),
@@ -889,7 +890,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               controller: _weightController,
               label:
                   '${l10n.screensSettingsImportProfileCompletionWeight} (${isMetric ? 'kg' : 'lbs'})',
-              icon: Icons.monitor_weight,
+              icon: AppIcons.scale,
               keyboardType: TextInputType.number,
               validator: _validateWeight,
             ),
@@ -898,7 +899,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               controller: _bodyFatController,
               label: '${l10n.screensSettingsStatisticsBodyFat} (%)',
               helper: l10n.screensSettingsProfileSettingsOptional,
-              icon: Icons.fitness_center,
+              icon: AppIcons.dumbbell,
               keyboardType: TextInputType.number,
               floatingLabelBehavior: FloatingLabelBehavior.always,
               validator: _validateBodyFat,
@@ -907,7 +908,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             _buildDropdown<String>(
               value: _selectedActivityLevel,
               label: l10n.screensSettingsImportProfileCompletionActivityLevel,
-              icon: Icons.directions_run,
+              icon: AppIcons.sneaker,
               items:
                   _activityLevels.keys.map((level) {
                     return DropdownMenuItem(
@@ -938,7 +939,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             _buildDropdown<String>(
               value: _selectedFitnessGoal,
               label: l10n.screensSettingsImportProfileCompletionFitnessGoal,
-              icon: Icons.flag,
+              icon: AppIcons.flag,
               items:
                   _fitnessGoals.keys.map((goal) {
                     return DropdownMenuItem(
@@ -959,7 +960,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               controller: _targetWeightController,
               label:
                   '${l10n.screensSettingsProfileSettingsTargetWeight} (${isMetric ? 'kg' : 'lbs'})',
-              icon: Icons.track_changes,
+              icon: AppIcons.target,
               keyboardType: TextInputType.number,
               validator: _validateWeight,
             ),
@@ -969,7 +970,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () => _navigateToMacroCustomization(),
-                icon: const Icon(Icons.tune),
+                icon: const Icon(AppIcons.tune),
                 label: Text(
                   l10n.screensSettingsProfileSettingsCustomizeMacroRatios,
                 ),
@@ -993,7 +994,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             _buildDropdown<String>(
               value: _selectedUnitSystem,
               label: l10n.screensSettingsImportProfileCompletionUnitSystem,
-              icon: Icons.straighten,
+              icon: AppIcons.ruler,
               items: [
                 DropdownMenuItem(
                   value: 'metric',
@@ -1033,8 +1034,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               children: [
                 Icon(
                   _healthService.isConnected
-                      ? Icons.health_and_safety
-                      : Icons.health_and_safety_outlined,
+                      ? AppIcons.shieldHeart
+                      : AppIcons.shieldHeart,
                   color:
                       _healthService.isConnected ? Colors.green : Colors.grey,
                 ),
@@ -1093,7 +1094,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   // Refresh health status when returning
                   _initializeHealthService();
                 },
-                icon: const Icon(Icons.settings, size: 16),
+                icon: const Icon(AppIcons.settings, size: 16),
                 label: Text(
                   AppLocalizations.of(
                     context,
@@ -1398,7 +1399,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.warning, color: colorScheme.error, size: 20),
+                Icon(AppIcons.warning, color: colorScheme.error, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1421,7 +1422,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   foregroundColor: colorScheme.onError,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
-                icon: const Icon(Icons.delete_forever),
+                icon: const Icon(AppIcons.trashForever),
                 label: Text(
                   l10n.screensSettingsProfileSettingsResetApp,
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -1445,7 +1446,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           (context) => AlertDialog(
             title: Row(
               children: [
-                Icon(Icons.warning, color: colorScheme.error),
+                Icon(AppIcons.warning, color: colorScheme.error),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

@@ -43,6 +43,7 @@ dependencies:
   go_router: ^14.6.1
   uuid: ^4.5.1  # HTTP and storage
   http: ^1.2.2
+  crypto: ^3.0.0
   shared_preferences: ^2.5.6
   sqflite: ^2.3.2
   path: ^1.8.3
@@ -105,12 +106,19 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/mascot/
+    - assets/mascot/dark/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  fonts:
+    - family: PlatePalTrackerIcons
+      fonts:
+        - asset: assets/fonts/PlatePalTrackerIcons.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

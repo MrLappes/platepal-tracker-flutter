@@ -13,6 +13,7 @@ import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/services/storage/storage_service_provider.dart';
 import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
+import 'package:platepal_tracker/services/onboarding_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:url_launcher_platform_interface/link.dart';
@@ -41,7 +42,10 @@ class _FailingUrlLauncher extends UrlLauncherPlatform {
 }
 
 Future<void> _pumpApp(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
+  // An existing user: no first-launch intro.
+  SharedPreferences.setMockInitialValues({
+    OnboardingService.completedKey: true,
+  });
   await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageServiceProvider()..userProfileService = _Profiles();
@@ -162,10 +166,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(
-      launcher.attemptedUrl,
-      'https://plate-pal.de/tracker/privacy',
-    );
+    expect(launcher.attemptedUrl, 'https://plate-pal.de/tracker/privacy');
     expect(
       find.text('Datenschutzerklärung konnte nicht geöffnet werden.'),
       findsOneWidget,

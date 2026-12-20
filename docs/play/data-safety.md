@@ -12,7 +12,7 @@ Play's definitions: "collected" means data transmitted off the device to the dev
 | Is all user data encrypted in transit? | Yes. All server calls use HTTPS/TLS. |
 | Can users request that their data is deleted? | Yes. In-app (account settings) and a web link (https://plate-pal.de/tracker/delete-account) |
 | Do you provide a way to delete data without an account? | Local data: Reset App on the device or uninstall. Account data: web link. |
-| Is data collected for advertising, analytics or fraud prevention? | Fraud/abuse prevention only (usage limits and rate limits). No advertising, no analytics. |
+| Is data collected for advertising, analytics or fraud prevention? | Fraud/abuse prevention only (usage limits, rate limits and, when switched on, the Play Integrity check). No advertising, no analytics. |
 | Does the app have an account? | Yes, optional. The local app works without one. |
 
 ## 2. Data types
@@ -24,13 +24,16 @@ Columns: Collected (C) / Shared (S), Required or Optional, Purpose, Notes.
 | Personal info → Email address | C | Optional (only for an account, and for dish sharing the recipient's address) | Account management, Account security, Communications (verification and password reset), Sharing with recipients | Recipient e-mail for sharing is entered by the user. Declare under Personal info → Email address. |
 | Personal info → User IDs | C | Required for managed AI | Account management, Fraud prevention, security, and abuse prevention | Account ID (managed AI requires a verified account). Not declared as shared. |
 | Health and fitness → Health info | C (only when managed AI receives health-related context) | Optional (user chooses to use AI and to include profile or meal context) | App functionality (AI answers) | Body weight, height and goals sent to managed AI when included. Health Connect data is **not** sent (stays on device, so not collected). Fields sent when the AI requests profile context: age, gender, height, weight, activity level, fitness goal, diet type, allergies, dislikes, cuisine preferences (no name or e-mail). |
-| Health and fitness → Fitness info | Not collected | — | — | Calorie burn read from Health Connect stays on device. |
+| Health and fitness → Fitness info | Not collected | — | — | Calorie burn read from Health Connect stays on device. Water entries, rest days and streak settings are stored only on the device (not collected); writing water to Health Connect happens on the device and is not a transfer to us. |
 | Photos and videos → Photos | C and S (to OpenRouter and model provider) | Optional (user attaches a meal photo to AI chat) | App functionality (meal estimation) | Shared with the AI providers listed in the privacy policy. |
 | Messages → Other in-app messages | C and S (AI providers) | Optional (AI chat) | App functionality | Chat messages sent to managed AI. Local chat history is not collected. |
+| App activity → Other user-generated content (PlatePal connection) | C | Optional (user connects a PlatePal account) | Account management, App functionality | Pseudonymous reference (HMAC) to the PlatePal account, connection date, and plates the user sends to the inbox (name, description, ingredient names), kept 30 days. Covered by the user-generated content and user ID declarations; no new data type. |
 | App activity → Other user-generated content | C (dish sharing, AI reports comment) | Optional | App functionality, Other (malfunction reports) | Shared dishes and AI reports with optional comment. |
 | App info and performance → Crash logs / Diagnostics | Not collected automatically | — | — | The diagnostic log stays on device and is sent only when the user chooses to share it with an app. Declare only if it is sent off-device by the user; not required otherwise. |
 | Search and product lookup (Open Food Facts) | S (to Open Food Facts) | Optional (user searches or scans) | App functionality | Search text and barcode are sent to Open Food Facts. Declare as App activity → Other user-generated content, shared. Conservative choice: declare as shared. |
+| App activity → Weekly meal plans | Not collected | — | — | Meal plans are stored only on the device. A weekly plan requested in the chat is an ordinary AI chat message (Messages row above), sent only when the user sends it; the proposal is saved to the local plan only after the user taps save. The first-launch introduction stores profile basics locally and sends nothing. No new data type. |
 | Device or other IDs | Not collected | — | — | No advertising ID. |
+| Play Integrity API (Android, only while PLATEPAL_TRACKER_PLAY_INTEGRITY=1 on the server) | Processed by Google; verdicts not stored by us | Required for sign-in and managed AI while switched on | Fraud prevention, security, and compliance | Google Play services creates a token on the device, our server has Google decode it and stores neither token nor verdict. Check the Play Console form wording for the Play Integrity API when enabling it (Google documents the API as its own processing); declare Security/fraud prevention as a purpose if the form asks. |
 | Location, contacts, financial info, calendar, files and docs | Not collected | — | — | No such access. |
 
 Not declared: IP addresses in server logs are processed for security (Art. 6(1)(f) GDPR) and are not separate Play categories when not used for profiling. The backend stores only a salted hash of the IP address for rate limiting and keeps logs 14 days; no declaration needed beyond the categories above.
@@ -51,8 +54,11 @@ The app uses Health Connect (Android) and Apple Health (iOS). Answer "Yes" to th
 
 - Reads: total and active calories burned (Android); active and basal energy (iOS).
 - Writes: nutrition values for meals the user logs, only if the user turns this on.
+- Writes: hydration (WRITE_HYDRATION) for water the user logs, only after the user turns on "Write water" in the app's Health settings; the permission is requested at that moment, separately from the others. Edits and deletes in the app update or remove the record the app wrote (client record id). The app does not read hydration.
+- Permission declaration text for WRITE_HYDRATION (Play Console): "PlatePal Tracker lets users log the water they drink. If the user turns on 'Write water', each entry is saved to Health Connect as a hydration record so other health apps can show it. The data stays on the device and is not sent to our servers or AI providers."
 - No sale, no advertising, no use for credit, insurance or employment decisions.
 - Health data is not sent to developer servers or AI providers.
+- Withdrawal: Health settings and Legal and privacy offer "Disconnect health data": all reads and writes stop, cached readings are deleted and the Health Connect permission is revoked (Android).
 - Limited-use statement: the Health Connect policy page we fetched (2026-12-19) does not contain a separate limited-use statement, but the Google Health API policy requires one for Health API data. Including the statement in the privacy policy (section 7) is the conservative choice.
 
 Google Play's Health Connect permissions policy (support.google.com/googleplay/android-developer/answer/12991134) lists the approved use cases (fitness and wellness, among others). Our use is fitness and wellness (calorie targets). Request only the permissions the app actually uses.

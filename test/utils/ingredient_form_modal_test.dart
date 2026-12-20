@@ -4,6 +4,7 @@ import 'package:platepal_tracker/components/dishes/dish_form/ingredient_form_mod
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 void main() {
   testWidgets('saving an ingredient preserves its product barcode', (
@@ -39,7 +40,7 @@ void main() {
 
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     expect(saved?.barcode, '0123456789012');
@@ -94,7 +95,7 @@ void main() {
     expect(fields[5].controller?.text, '10,5');
     expect(fields[6].controller?.text, '2,0');
 
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
     expect(saved?.amount, 125.5);
     expect(saved?.nutrition?.calories, 120.75);

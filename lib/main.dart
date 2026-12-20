@@ -6,11 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'services/diagnostic_log_service.dart';
 import 'services/health_service.dart';
 import 'screens/main_navigation_screen.dart';
+import 'screens/onboarding/onboarding_gate.dart';
+import 'services/onboarding_service.dart';
 import 'screens/meals_screen.dart';
 import 'screens/dish_create_screen.dart';
 import 'screens/menu_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/meal_plan_screen.dart';
 import 'screens/settings/about_screen.dart';
 import 'screens/settings/api_key_settings_screen.dart';
 import 'screens/settings/macro_customization_screen.dart';
@@ -21,11 +24,15 @@ import 'screens/settings/export_data_screen.dart';
 import 'screens/settings/import_data_screen.dart';
 import 'screens/settings/chat_agent_settings_screen.dart';
 import 'screens/settings/health_settings_screen.dart';
+import 'screens/settings/habits_settings_screen.dart';
+import 'screens/water_screen.dart';
 import 'screens/settings/legal_screen.dart';
 import 'screens/settings/privacy_policy_screen.dart';
 import 'screens/settings/backup_settings_screen.dart';
 import 'screens/settings/account_screen.dart';
 import 'screens/settings/cloud_dishes_screen.dart';
+import 'screens/settings/platepal_inbox_screen.dart';
+import 'screens/settings/platepal_link_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
 import 'services/data/platepal_dish_import.dart';
@@ -121,30 +128,68 @@ class PlatePalApp extends StatelessWidget {
   }
 }
 
-final GoRouter _router = GoRouter(
+// Android hands a cold-start link over as the default route. go_router would
+// drop its host, so PlatePal links are resolved here and made to win.
+final GoRouter _router = createAppRouter(
+  initialLocation: platePalInitialLocation(
+    WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+  ),
+);
+
+/// The app's routes. `/` is the onboarding gate around the main navigation,
+/// so deep links pushed on top of it (PlatePal import) still work on a
+/// first launch.
+@visibleForTesting
+GoRouter createAppRouter({
+  String? initialLocation,
+  OnboardingService? onboarding,
+  bool? showHealthStep,
+}) => GoRouter(
+  initialLocation: initialLocation,
+  // A link that started the app must beat the platform default route.
+  overridePlatformDefaultLocation: initialLocation != null,
   // platepaltracker://import-dish?d=... arrives as a location with that
   // scheme and host; send it to the import route on top of home.
-  redirect: (context, state) => platePalImportRedirect(state.uri),
+  redirect:
+      (context, state) =>
+          platePalImportRedirect(state.uri) ??
+          platePalConnectRedirect(state.uri),
   routes: [
     GoRoute(
       path: '/',
-      builder: (context, state) => const MainNavigationScreen(),
+      builder:
+          (context, state) => OnboardingGate(
+            service: onboarding,
+            showHealthStep: showHealthStep,
+            home:
+                (context, {required bool logFirstMeal}) => MainNavigationScreen(
+                  initialIndex: logFirstMeal ? 1 : 0,
+                  openLogFoodOnStart: logFirstMeal,
+                ),
+          ),
       routes: [
         GoRoute(
           path: platePalImportRoute.substring(1),
           builder:
-              (context, state) => PlatePalImportScreen(
-                payload: state.uri.queryParameters['d'],
-              ),
+              (context, state) =>
+                  PlatePalImportScreen(payload: state.uri.queryParameters['d']),
         ),
       ],
     ),
     GoRoute(path: '/meals', builder: (context, state) => const MealsScreen()),
     GoRoute(
+      path: '/meal-plan',
+      builder: (context, state) => const MealPlanScreen(),
+    ),
+    GoRoute(
       path: '/dishes/create',
       builder: (context, state) => const DishCreateScreenAdvanced(),
     ),
     GoRoute(path: '/menu', builder: (context, state) => const MenuScreen()),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingReplayScreen(),
+    ),
     GoRoute(
       path: '/privacy',
       builder: (context, state) => const PrivacyPolicyScreen(),
@@ -198,6 +243,11 @@ final GoRouter _router = GoRouter(
       path: '/settings/health',
       builder: (context, state) => const HealthSettingsScreen(),
     ),
+    GoRoute(path: waterRoute, builder: buildWaterRoute),
+    GoRoute(
+      path: '/settings/habits',
+      builder: (context, state) => const HabitsSettingsScreen(),
+    ),
     GoRoute(
       path: '/settings/backup',
       builder: (context, state) => const BackupSettingsScreen(),
@@ -209,6 +259,14 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/settings/account',
       builder: (context, state) => const AccountScreen(),
+    ),
+    GoRoute(
+      path: '/settings/platepal',
+      builder: (context, state) => const PlatePalLinkScreen(),
+    ),
+    GoRoute(
+      path: '/settings/platepal-inbox',
+      builder: (context, state) => const PlatePalInboxScreen(),
     ),
     GoRoute(
       path: '/settings/cloud-dishes',

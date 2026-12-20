@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../components/ui/empty_state_widget.dart';
@@ -5,14 +6,29 @@ import '../components/ui/loading_widget.dart';
 import '../components/modals/dish_log_modal.dart';
 import '../components/modals/log_food_sheet.dart';
 import '../models/dish.dart';
+import '../services/account/platepal_account_service.dart';
 import '../services/storage/dish_service.dart';
+import '../components/dishes/share_to_platepal.dart';
 import 'dish_create_screen.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class MealsScreen extends StatefulWidget {
   /// Dish source, defaulting to the app's local storage service.
   final DishService? dishService;
 
-  const MealsScreen({super.key, this.dishService});
+  /// Account backend for the "From PlatePal" count; defaults to the real one.
+  final PlatePalAccountService? accountService;
+
+  /// Opens the inbox; defaults to the `/settings/platepal-inbox` route.
+  final Future<void> Function(BuildContext context)? onOpenInbox;
+
+  const MealsScreen({
+    super.key,
+    this.dishService,
+    this.accountService,
+    this.onOpenInbox,
+  });
 
   @override
   State<MealsScreen> createState() => _MealsScreenState();
@@ -26,11 +42,15 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
   String? _error;
   late final DishService _dishService = widget.dishService ?? DishService();
 
+  /// Plates waiting in the PlatePal inbox; 0 unless the account is linked.
+  int _inboxCount = 0;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadDishes();
+    _loadInboxCount();
   }
 
   @override
@@ -46,7 +66,32 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
       // Refresh dishes when app comes back to foreground
       debugPrint('🔄 MealsScreen: App resumed, refreshing dishes...');
       _loadDishes();
+      _loadInboxCount();
     }
+  }
+
+  /// Quietly counts the inbox. Signed out, unlinked or offline all mean no
+  /// chip; the diary never waits for or reports this.
+  Future<void> _loadInboxCount() async {
+    int count = 0;
+    try {
+      final service = widget.accountService ?? PlatePalAccountService();
+      if (await service.storedEmail() != null) {
+        final status = await service.linkStatus();
+        if (status.linked) count = (await service.inboxList()).length;
+      }
+    } catch (_) {
+      count = 0;
+    }
+    if (mounted && count != _inboxCount) setState(() => _inboxCount = count);
+  }
+
+  Future<void> _openInbox() async {
+    final open =
+        widget.onOpenInbox ??
+        (BuildContext c) => c.push<void>('/settings/platepal-inbox');
+    await open(context);
+    if (mounted) _loadInboxCount();
   }
 
   Future<void> _loadDishes() async {
@@ -116,9 +161,19 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
         title: Text(
           '${localizations.componentsUiCustomTabBarMeals.toUpperCase()} //',
         ),
+        actions: [
+          IconButton(
+            tooltip: localizations.screensMealPlanOpen,
+            onPressed: () => context.push('/meal-plan'),
+            icon: const Icon(AppIcons.calendarCheck),
+          ),
+        ],
       ),
       body: RefreshIndicator(
-        onRefresh: _loadDishes,
+        onRefresh: () async {
+          _loadInboxCount();
+          await _loadDishes();
+        },
         child: Column(
           children: [
             // Search and filters
@@ -142,7 +197,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                     controller: _searchController,
                     decoration: InputDecoration(
                       hintText: localizations.screensMealsSearchDishes,
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: const Icon(AppIcons.search),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -158,6 +213,20 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                     onChanged: (value) => setState(() {}),
                   ),
                   const SizedBox(height: 16),
+
+                  if (_inboxCount > 0) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        avatar: const Icon(AppIcons.mail, size: 18),
+                        label: Text(
+                          '${localizations.screensPlatePalInboxTitle} \u00b7 $_inboxCount',
+                        ),
+                        onPressed: _openInbox,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
 
                   // Category filter chips
                   SingleChildScrollView(
@@ -211,14 +280,14 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                     heroTag: 'meals_create_fab',
                     onPressed: _createNewDish,
                     tooltip: localizations.screensDishCreateCreateDish,
-                    child: const Icon(Icons.add),
+                    child: const Icon(AppIcons.add),
                   ),
                   const SizedBox(height: 12),
                   FloatingActionButton.extended(
                     heroTag: 'meals_fab',
                     onPressed: _openLogFood,
                     tooltip: localizations.componentsModalsLogFoodTitle,
-                    icon: const Icon(Icons.restaurant_menu),
+                    icon: const Icon(AppIcons.plate),
                     label: Text(localizations.componentsModalsLogFoodTitle),
                   ),
                 ],
@@ -231,6 +300,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
       context,
       dishService: _dishService,
       onCreateDish: _createNewDish,
+      accountService: widget.accountService,
     );
   }
 
@@ -281,7 +351,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    Icons.error_outline,
+                    AppIcons.errorCircle,
                     size: 64,
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -323,7 +393,8 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyStateWidget(
-                icon: Icons.restaurant,
+                icon: AppIcons.cutlery,
+                pose: TilliPose.fork,
                 title: localizations.screensMealsNoDishesCreated,
                 subtitle: localizations.screensMealsCreateFirstDish,
                 onAction: _createNewDish,
@@ -331,10 +402,9 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                 secondaryActions: [
                   OutlinedButton.icon(
                     onPressed:
-                        () => _createNewDish(
-                          entry: DishCreateEntry.scanBarcode,
-                        ),
-                    icon: const Icon(Icons.qr_code_scanner),
+                        () =>
+                            _createNewDish(entry: DishCreateEntry.scanBarcode),
+                    icon: const Icon(AppIcons.barcodeScan),
                     label: Text(localizations.screensMealsScanBarcode),
                   ),
                   OutlinedButton.icon(
@@ -342,7 +412,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                         () => _createNewDish(
                           entry: DishCreateEntry.searchProduct,
                         ),
-                    icon: const Icon(Icons.search),
+                    icon: const Icon(AppIcons.search),
                     label: Text(localizations.screensMealsSearchFood),
                   ),
                 ],
@@ -359,7 +429,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.search_off, size: 64, color: Colors.grey),
+                    const Tilli(pose: TilliPose.search, size: 120),
                     const SizedBox(height: 16),
                     Text(
                       localizations.screensMealsNoDishesFound,
@@ -464,14 +534,14 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                             : localizations.screensMealsAddToFavorites,
                     onPressed: () => _toggleFavorite(dish),
                     icon: Icon(
-                      dish.isFavorite ? Icons.star : Icons.star_border,
+                      dish.isFavorite ? AppIcons.starFilled : AppIcons.star,
                       color: Colors.amber,
                       size: 20,
                     ),
                   ),
                   PopupMenuButton<String>(
                     icon: Icon(
-                      Icons.more_vert,
+                      AppIcons.moreVert,
                       size: 18,
                       color: colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
@@ -482,6 +552,9 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                           break;
                         case 'favorite':
                           _toggleFavorite(dish);
+                          break;
+                        case 'share':
+                          shareDishToPlatePal(context, dish);
                           break;
                         case 'delete':
                           _deleteDish(dish);
@@ -495,7 +568,7 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                             child: Row(
                               children: [
                                 Icon(
-                                  Icons.edit,
+                                  AppIcons.edit,
                                   size: 18,
                                   color: colorScheme.onSurface,
                                 ),
@@ -514,8 +587,8 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                               children: [
                                 Icon(
                                   dish.isFavorite
-                                      ? Icons.star
-                                      : Icons.star_border,
+                                      ? AppIcons.starFilled
+                                      : AppIcons.star,
                                   size: 18,
                                   color: Colors.amber,
                                 ),
@@ -533,11 +606,29 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                             ),
                           ),
                           PopupMenuItem(
+                            value: 'share',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  AppIcons.share,
+                                  size: 18,
+                                  color: colorScheme.onSurface,
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).screensMealsShareToPlatePal,
+                                ),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem(
                             value: 'delete',
                             child: Row(
                               children: [
                                 Icon(
-                                  Icons.delete,
+                                  AppIcons.trash,
                                   size: 18,
                                   color: colorScheme.error,
                                 ),

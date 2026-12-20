@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../utils/image_utils.dart'; // Adjust the import based on your project structure
 import '../ai/ai_consent_service.dart';
+import '../integrity/play_integrity_service.dart';
 import '../secure_key_store.dart';
 
 class OpenAIModel {
@@ -462,6 +463,19 @@ class OpenAIService {
   String get selectedModel => _selectedModelCache ?? 'gpt-4o';
   String? _selectedModelCache;
 
+  /// Managed AI requests carry a Play Integrity token when one is available.
+  Future<Map<String, String>> _withIntegrity(
+    Uri url,
+    Map<String, String> headers,
+    Object body,
+  ) async {
+    if (body is! String || !url.toString().startsWith(managedBaseUrl)) {
+      return headers;
+    }
+    final token = await PlayIntegrityService.instance.tokenFor(body);
+    return token == null ? headers : {...headers, integrityHeader: token};
+  }
+
   Future<http.Response> _post(
     Uri url,
     Map<String, String> headers,
@@ -469,10 +483,12 @@ class OpenAIService {
     Duration timeout,
   ) {
     final client = _httpClient;
-    final request =
-        client != null
-            ? client.post(url, headers: headers, body: body)
-            : http.post(url, headers: headers, body: body);
+    final request = _withIntegrity(url, headers, body).then(
+      (signed) =>
+          client != null
+              ? client.post(url, headers: signed, body: body)
+              : http.post(url, headers: signed, body: body),
+    );
     return request.timeout(
       timeout,
       onTimeout:

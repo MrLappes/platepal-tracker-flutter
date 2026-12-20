@@ -1,12 +1,98 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/dish.dart';
 import '../chat/openai_service.dart' show ManagedUsage, OpenAIService;
+import '../integrity/play_integrity_service.dart';
 import '../secure_key_store.dart';
+
+/// Whether this account is connected with a PlatePal account (optional,
+/// voluntary; the server stores only the pairing and its time).
+class PlatePalLinkStatus {
+  const PlatePalLinkStatus({
+    required this.available,
+    required this.linked,
+    this.since,
+    this.pending = false,
+  });
+
+  final bool available;
+  final bool linked;
+  final DateTime? since;
+  final bool pending;
+}
+
+/// A plate sent from PlatePal (name, description, ingredient names, date).
+class PlatePalInboxItem {
+  const PlatePalInboxItem({
+    required this.id,
+    required this.name,
+    required this.ingredients,
+    required this.role,
+    this.description,
+    this.plateDate,
+    this.receivedAt,
+  });
+
+  final String id;
+  final String name;
+  final String? description;
+  final List<String> ingredients;
+
+  /// `hosted` or `joined`.
+  final String role;
+  final String? plateDate;
+  final DateTime? receivedAt;
+
+  static PlatePalInboxItem? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final id = json['id'];
+    final name = json['name'];
+    final ingredients = json['ingredients'];
+    if (id is! String || name is! String || ingredients is! List) return null;
+    return PlatePalInboxItem(
+      id: id,
+      name: name,
+      description: json['description'] as String?,
+      ingredients: ingredients.whereType<String>().toList(),
+      role: json['role'] == 'hosted' ? 'hosted' : 'joined',
+      plateDate: json['plate_date'] as String?,
+      receivedAt: DateTime.tryParse('${json['received_at']}'),
+    );
+  }
+}
+
+/// A started link: the id PlatePal confirms and the PKCE verifier that stays
+/// on this device.
+class PlatePalLinkAttempt {
+  const PlatePalLinkAttempt({required this.linkId, required this.verifier});
+
+  final String linkId;
+  final String verifier;
+
+  Uri get platePalUri => Uri(
+    scheme: 'platepal',
+    host: 'link',
+    queryParameters: {'lid': linkId, 'c': pkceChallenge(verifier)},
+  );
+}
+
+/// base64url (no padding) of the SHA-256 of [verifier].
+String pkceChallenge(String verifier) => base64Url
+    .encode(sha256.convert(utf8.encode(verifier)).bytes)
+    .replaceAll('=', '');
+
+String newPkceVerifier([Random? random]) {
+  final rng = random ?? Random.secure();
+  return base64Url
+      .encode([for (var i = 0; i < 32; i++) rng.nextInt(256)])
+      .replaceAll('=', '');
+}
 
 class PlatePalAccountException implements Exception {
   const PlatePalAccountException(this.message, {this.code, this.statusCode});
@@ -113,6 +199,23 @@ class PlatePalAccountService {
       if (token != null) 'Authorization': 'Bearer $token',
     };
     final encoded = body == null ? null : jsonEncode(body);
+    return _dispatch(method, uri, headers, encoded, path);
+  }
+
+  static const Set<String> _integrityPaths = {'/auth/register', '/auth/login'};
+
+  Future<http.Response> _dispatch(
+    String method,
+    Uri uri,
+    Map<String, String> baseHeaders,
+    String? encoded,
+    String path,
+  ) async {
+    var headers = baseHeaders;
+    if (encoded != null && _integrityPaths.contains(path)) {
+      final integrity = await PlayIntegrityService.instance.tokenFor(encoded);
+      if (integrity != null) headers = {...headers, integrityHeader: integrity};
+    }
     final client = _httpClient;
     late final Future<http.Response> future;
     switch (method) {
@@ -204,6 +307,86 @@ class PlatePalAccountService {
   Future<String?> storedEmail() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_emailKey);
+  }
+
+  // -- PlatePal link and inbox ---------------------------------------------
+
+  Future<PlatePalLinkStatus> linkStatus() async {
+    final data = _decodeObject(
+      await _send('GET', '/link', token: await _token()),
+      '/link',
+    );
+    return PlatePalLinkStatus(
+      available: data['available'] == true,
+      linked: data['linked'] == true,
+      since: DateTime.tryParse('${data['since']}'),
+      pending: data['pending'] == true,
+    );
+  }
+
+  /// Starts a connection; open [PlatePalLinkAttempt.platePalUri] next.
+  Future<PlatePalLinkAttempt> linkStart() async {
+    final verifier = newPkceVerifier();
+    final data = _decodeObject(
+      await _send(
+        'POST',
+        '/link/start',
+        token: await _token(),
+        body: {'challenge': pkceChallenge(verifier)},
+      ),
+      '/link/start',
+    );
+    final id = data['link_id'];
+    if (id is! String) {
+      throw const PlatePalAccountException(
+        'The PlatePal service returned an incomplete response.',
+        code: 'platepal_bad_response',
+      );
+    }
+    return PlatePalLinkAttempt(linkId: id, verifier: verifier);
+  }
+
+  /// Activates the link once PlatePal confirmed. Throws a
+  /// `platepal_link_pending` exception while PlatePal has not confirmed yet.
+  Future<DateTime?> linkConfirm(PlatePalLinkAttempt attempt) async {
+    final data = _decodeObject(
+      await _send(
+        'POST',
+        '/link/confirm',
+        token: await _token(),
+        body: {'link_id': attempt.linkId, 'verifier': attempt.verifier},
+      ),
+      '/link/confirm',
+    );
+    return DateTime.tryParse('${data['since']}');
+  }
+
+  Future<void> linkDisconnect() async {
+    _decodeObject(
+      await _send('DELETE', '/link', token: await _token()),
+      '/link',
+    );
+  }
+
+  Future<List<PlatePalInboxItem>> inboxList() async {
+    final data = _decodeObject(
+      await _send('GET', '/inbox', token: await _token()),
+      '/inbox',
+    );
+    final items = data['items'];
+    if (items is! List) return const [];
+    return items.map(PlatePalInboxItem.fromJson).nonNulls.toList();
+  }
+
+  Future<void> inboxDelete(String id) async {
+    _decodeObject(
+      await _send(
+        'DELETE',
+        '/inbox/${Uri.encodeComponent(id)}',
+        token: await _token(),
+      ),
+      '/inbox',
+    );
   }
 
   AccountState _parseAuth(Map<String, dynamic> data) {

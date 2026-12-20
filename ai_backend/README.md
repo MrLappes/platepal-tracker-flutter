@@ -75,14 +75,69 @@ legacy `data/storage.key` (still works, logs a warning). The same key derives th
 HMAC keys for the ledger, IP and token hashes: rotating it invalidates
 dishes, ledger inheritance and pending tokens.
 
-### Play Integrity (not implemented)
+### Play Integrity (optional, off by default)
 
-`PLATEPAL_TRACKER_PLAY_INTEGRITY=1` expects a verifier object implementing
-`IntegrityVerifier.verify(token, user_id)` that checks the `X-PlatePal-Integrity`
-header with Google's `decodeIntegrityToken` API (nonce bound to the request, app
-and device verdicts) and raises `APIError(403, ..., "platepal_integrity_failed")`.
-This build ships only the interface and refuses to start with the flag set and no
-verifier. Nothing calls Google.
+`PLATEPAL_TRACKER_PLAY_INTEGRITY=1` makes the server require a valid
+`X-PlatePal-Integrity` header on `POST /v1/auth/register`, `/v1/auth/login`,
+`/v1/chat/completions` (managed AI). The app requests a *standard* Play Integrity
+token bound to the SHA-256 hex of the exact request body. `integrity.py` decodes it
+with Google's `decodeIntegrityToken` (service account, OAuth2 JWT bearer flow, access
+token cached) and requires: matching request hash, package `com.platepal.platepaltracker`,
+`appRecognitionVerdict=PLAY_RECOGNIZED`, `MEETS_DEVICE_INTEGRITY`, a token younger than
+10 minutes (`PLATEPAL_TRACKER_PLAY_INTEGRITY_MAX_AGE_SECONDS`) and not used before.
+Failures answer 403 `platepal_integrity_failed`; Google or network trouble answers
+503 `platepal_integrity_unavailable` (fail closed). With the flag off nothing is
+checked and nothing calls Google. Builds without Play (F-Droid style, emulators,
+sideloads) send no token and are rejected while the flag is on: that is the point.
+
+Setup (one time):
+
+1. Play Console, app PlatePal Tracker, **Test and release > App integrity > Play
+   Integrity API**: link a Google Cloud project (note its **project number**).
+2. In that Cloud project: **APIs & Services > Library > Play Integrity API > Enable**.
+3. **IAM & Admin > Service accounts > Create** (e.g. `platepal-integrity`); it must
+   live in the same (linked) Cloud project. No IAM role is normally needed for
+   `decodeIntegrityToken` (access follows the Play Console link); if Google answers
+   403 `PERMISSION_DENIED`, grant it **Service Usage Consumer**. This has not been
+   tested against the live API yet. Create a JSON key and download it.
+4. On the VPS: `sudo install -m 600 -o root -g root key.json /etc/platepal-tracker/play_integrity_sa.json`
+   and delete the downloaded file. Uncomment
+   (remove the `# `) the line
+   `LoadCredential=play_integrity_sa.json:/etc/platepal-tracker/play_integrity_sa.json`
+   in the unit (the server reads `$CREDENTIALS_DIRECTORY/play_integrity_sa.json`;
+   alternatively set `PLATEPAL_TRACKER_PLAY_INTEGRITY_CREDENTIALS=/path/to/file`).
+5. App build: pass the project number, e.g. `--dart-define=PLATEPAL_CLOUD_PROJECT_NUMBER=1234567890`
+   or, for the release workflow, create the repository variable
+   `PLATEPAL_CLOUD_PROJECT_NUMBER` (GitHub: Settings > Secrets and variables >
+   Actions > Variables; it is not a secret). Without it the app sends no token.
+6. Ship an app version with this client first, then set
+   `PLATEPAL_TRACKER_PLAY_INTEGRITY=1` in `.env` and restart. Older app versions
+   send no token and will get 403 on sign-in and managed AI, so roll out the
+   flag only after most users have updated (or accept that).
+7. Check: `journalctl -u platepal-tracker-ai -n 50`; a sign-in from the Play
+   build must work, one from a debug/sideloaded build must answer 403.
+
+The decoded verdicts are not stored or logged. Optional: `PLATEPAL_TRACKER_PLAY_INTEGRITY_PACKAGE`
+overrides the package name (testing only).
+
+### PlatePal account link (optional)
+
+Voluntary link between a Tracker account and a PlatePal (Firebase) account, plus
+a "From PlatePal" inbox. Off until `PLATEPAL_TRACKER_LINK_PUBLIC_KEY` holds the
+base64url raw Ed25519 public key whose private half signs the Firebase function
+`mintTrackerLink` / `mintTrackerAction`.
+
+- `POST /v1/link/start` (signed in, PKCE challenge, 10 min) -> PlatePal confirms
+  -> `POST /v1/link/complete` (signed token `act=link`, bound to link id and
+  challenge, single use) -> `POST /v1/link/confirm` (PKCE verifier).
+- `GET /v1/link/hint?lid=` gives PlatePal the masked address; `GET /v1/link`
+  status; `DELETE /v1/link` and `POST /v1/link/unlink` (signed `act=unlink`).
+- `POST /v1/inbox/push` (signed `act=push` committing to the item hash), `GET
+  /v1/inbox`, `DELETE /v1/inbox/<id>`. Items: name, description, ingredient
+  names, date and role, same v1 limits as the app deep links, max 100 items,
+  50 pushes per day, 30 days retention, encrypted at rest.
+- Stored: tracker user id, HMAC of the Firebase uid, timestamps, inbox items.
+  Account deletion and unlinking remove all of it; included in the export.
 
 ### Trusted proxy
 

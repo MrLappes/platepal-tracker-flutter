@@ -5,11 +5,12 @@ PlatePal Tracker es un diario de alimentación que guarda tus datos en el dispos
 - Revisa tu diario en el calendario, compara cada día las calorías y los macronutrientes con tus objetivos y registra comidas directamente desde allí.
 - Calcula objetivos de calorías y macronutrientes a partir de tu perfil con la fórmula de Mifflin-St Jeor; ajusta su distribución a tus preferencias.
 - Consulta la evolución de tu peso y tus calorías en las estadísticas.
-- Usa, si lo deseas, el chat con IA para obtener sugerencias de platos. Necesitas tu propia clave de API de OpenAI o de un servicio compatible, guardada de forma segura.
+- Usa, si lo deseas, el chat con IA para obtener sugerencias de platos: con tu propia clave de API de OpenAI o de un servicio compatible, o con la IA gratuita de PlatePal con una cuenta verificada. Tu clave se guarda de forma segura.
+- Envía platos a la app PlatePal y recíbelos de ella mediante una conexión que controlas y puedes quitar cuando quieras.
 - Con tu permiso, conecta Health Connect en Android o Apple Health en iOS para consultar las calorías gastadas y registrar los nutrientes de tus comidas.
 - Exporta e importa tus datos en JSON o CSV. Antes de importar, la app hace una copia de seguridad que permite deshacer la importación. Si falla, te pregunta si quieres continuar sin ella.
 - Elige inglés, español o alemán y un tema claro, oscuro o según el sistema.
 
-Sin cuenta, anuncios ni seguimiento. Las comidas y los datos de tu perfil se guardan en tu dispositivo. Las búsquedas de productos se envían a Open Food Facts; si usas la IA, los mensajes y el contexto pertinente se envían al proveedor que elijas. El servicio de IA puede tener costes. El acceso a datos de salud es opcional. Consulta la política de privacidad de la app.
+Sin anuncios ni seguimiento. El diario funciona sin cuenta y las comidas y los datos de tu perfil se guardan en tu dispositivo. La cuenta es opcional y solo hace falta para la IA de PlatePal y los platos en línea opcionales. Las búsquedas de productos se envían a Open Food Facts. Con tu propia clave de API, los mensajes de IA y el contexto pertinente van al proveedor que elijas; con la IA de PlatePal pasan por el servidor de PlatePal y OpenRouter hasta un proveedor de modelos que no puede entrenar con ellos. El acceso a datos de salud es opcional. Consulta la política de privacidad de la app.
 
 Código abierto con licencia GPL-2.0. Los datos nutricionales y las sugerencias de la IA no sustituyen el asesoramiento médico.

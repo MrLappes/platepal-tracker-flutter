@@ -100,10 +100,10 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
-  /// Appended to a calendar day's accessible date when meals are logged
+  /// Appended to a calendar day's accessible date when meals or water are logged
   ///
   /// In en, this message translates to:
-  /// **'has meals logged'**
+  /// **'has entries logged'**
   String get screensCalendarHasMealsLogged;
 
   /// Error loading meal markers for the visible week
@@ -135,6 +135,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log meal'**
   String get screensCalendarLogMeal;
+
+  /// Empty state for today in the calendar when no meal is logged
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged today yet. What did you have?'**
+  String get screensCalendarEmptyToday;
+
+  /// Empty state for a past day in the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged on this day. That\'s perfectly fine.'**
+  String get screensCalendarEmptyPast;
+
+  /// Empty state for a future day in the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'This day is still open.'**
+  String get screensCalendarEmptyFuture;
 
   /// Calories in a dish serving in the calendar picker
   ///
@@ -519,18 +537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fat'**
   String get componentsChatDishSuggestionCardFat;
-
-  /// Calories label for nutrition bar
-  ///
-  /// In en, this message translates to:
-  /// **'Calories'**
-  String get componentsChatDishSuggestionCardCalories;
-
-  /// Button text for dish details
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get componentsChatDishSuggestionCardInspect;
 
   /// Label for the user in the message bubble
   ///
@@ -1471,36 +1477,6 @@ abstract class AppLocalizations {
   /// **'Turn flashlight off'**
   String get componentsScannerBarcodeScannerTorchOff;
 
-  /// Loard more
-  ///
-  /// In en, this message translates to:
-  /// **'Loard more'**
-  String get componentsScannerProductSearchLoadMore;
-
-  /// Local Dishes
-  ///
-  /// In en, this message translates to:
-  /// **'Local Dishes'**
-  String get componentsScannerProductSearchLocalDishes;
-
-  /// Local ingredients
-  ///
-  /// In en, this message translates to:
-  /// **'Local ingredients'**
-  String get componentsScannerProductSearchLocalIngredients;
-
-  /// Message when no products are found in search
-  ///
-  /// In en, this message translates to:
-  /// **'No products found'**
-  String get componentsScannerProductSearchNoProductsFound;
-
-  /// Product search title
-  ///
-  /// In en, this message translates to:
-  /// **'Product Search'**
-  String get componentsScannerProductSearchProductSearch;
-
   /// Placeholder text for product search
   ///
   /// In en, this message translates to:
@@ -2095,12 +2071,6 @@ abstract class AppLocalizations {
   /// **'Added to favorites'**
   String get screensMealsAddedToFavorites;
 
-  /// Add meal button text
-  ///
-  /// In en, this message translates to:
-  /// **'Add Meal'**
-  String get screensMealsAddMeal;
-
   /// Menu item to add dish to favorites
   ///
   /// In en, this message translates to:
@@ -2116,7 +2086,7 @@ abstract class AppLocalizations {
   /// Empty state subtitle encouraging dish creation
   ///
   /// In en, this message translates to:
-  /// **'Create your first dish to get started'**
+  /// **'Add your first one: scan a barcode, search a product or type it in.'**
   String get screensMealsCreateFirstDish;
 
   /// Dialog title for dish deletion
@@ -2164,7 +2134,7 @@ abstract class AppLocalizations {
   /// Empty state title when no dishes exist
   ///
   /// In en, this message translates to:
-  /// **'No dishes created yet'**
+  /// **'No dishes yet'**
   String get screensMealsNoDishesCreated;
 
   /// Message when search returns no results
@@ -2446,7 +2416,7 @@ abstract class AppLocalizations {
   /// Privacy policy section about optional AI chat modes
   ///
   /// In en, this message translates to:
-  /// **'AI is optional and asks for your consent before first use, separately for each mode. With PlatePal AI, your messages, meal photos you attach and the profile and meal context needed to answer go to the PlatePal server (hosted by Hostinger in Frankfurt, Germany), then to OpenRouter and a model provider such as Google, which may process them outside the EU. We ask OpenRouter to use only providers that do not store prompts or train on them (data_collection=deny); we store your account email, monthly usage cost and request metadata, not your chat content. With your own API key, your key stays in platform secure storage and your data goes directly from your phone to the provider you chose, under that provider\'s terms; we do not receive those requests. AI answers are generated automatically and may be wrong; they are not medical advice. You can report an answer in the app, and you can withdraw your consent under Legal & privacy at any time.'**
+  /// **'AI is optional and asks for your consent before first use, separately for each mode. With PlatePal AI, your messages, meal photos you attach and the profile and meal context needed to answer go to the PlatePal server (hosted by Hostinger in Frankfurt, Germany), then to OpenRouter and a model provider such as Google, which may process them outside the EU. We ask OpenRouter to use only providers that do not store prompts or train on them (data_collection=deny); we store your account email, monthly usage cost and request metadata, not your chat content. With your own API key, your key stays in platform secure storage and your data goes directly from your phone to the provider you chose, under that provider\'s terms; we do not receive those requests. AI answers are generated automatically and may be wrong; they are not medical advice. You can report an answer in the app, and you can withdraw your consent under Legal & privacy at any time. Fill in nutrition with AI sends the dish name, description, ingredient names and servings only when you tap it, and only after you agreed.'**
   String get screensPrivacyAiBody;
 
   /// Privacy policy section about accounts and online dishes
@@ -2458,7 +2428,7 @@ abstract class AppLocalizations {
   /// Privacy policy section about optional accounts and online dishes
   ///
   /// In en, this message translates to:
-  /// **'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can change your password, request an email reset when email delivery is configured, or delete your account in the app. Account deletion removes the account, online dishes, shares and AI usage history.'**
+  /// **'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can change your password, request an email reset when email delivery is configured, or delete your account in the app. Account deletion removes the account, online dishes, shares and AI usage history. If you connect a PlatePal account, our server keeps a pseudonymous reference to it (no name or email) and the plates you send to your inbox for 30 days or until you add or remove them; disconnecting deletes both. On Android, Google Play Integrity may check on sign-in and PlatePal AI that the request comes from the genuine app: Google Play services creates a token on your device, our server sends it to Google to be checked and does not store the result.'**
   String get screensPrivacyAccountBody;
 
   /// Open Food Facts section heading
@@ -2482,7 +2452,7 @@ abstract class AppLocalizations {
   /// Health access and local use
   ///
   /// In en, this message translates to:
-  /// **'With your permission, the app reads calories burned (total and active on Android, active and basal on iOS) from Health Connect or Apple Health and writes nutrition for meals you log to that service. Readings are cached on this device and used for in-app energy and goal calculations; the app does not include Health readings in AI requests or send them to a developer server. Health Connect and Apple Health control their own stored records.'**
+  /// **'With your permission, the app reads calories burned (total and active on Android, active and basal on iOS) from Health Connect or Apple Health and writes nutrition for meals you log to that service. Readings are cached on this device and used for in-app energy and goal calculations; the app does not include Health readings in AI requests or send them to a developer server. Health Connect and Apple Health control their own stored records. Disconnect health data in Health settings or under Legal and privacy: the app then stops all reads and writes, deletes its cached readings and withdraws the permission (on iOS you remove access in the Health app).'**
   String get screensPrivacyHealthBody;
 
   /// External content section heading
@@ -2596,7 +2566,7 @@ abstract class AppLocalizations {
   /// App description
   ///
   /// In en, this message translates to:
-  /// **'PlatePal Tracker was created to provide a privacy-focused, open-source alternative to expensive nutrition tracking apps. We believe in putting control in your hands with no subscriptions, no ads, and no data collection.'**
+  /// **'PlatePal Tracker was created to provide a privacy-focused, open-source alternative to expensive nutrition tracking apps. We believe in putting control in your hands: no subscriptions, no ads, and your data stays on your device unless you choose an online feature.'**
   String get screensSettingsAboutAboutDescription;
 
   /// App motto
@@ -2604,12 +2574,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made by gym guys for gym guys that hate paid apps'**
   String get screensSettingsAboutAppMotto;
-
-  /// Message for coders
-  ///
-  /// In en, this message translates to:
-  /// **'Coders shouldn\'t have to pay'**
-  String get screensSettingsAboutCodersMessage;
 
   /// Privacy feature
   ///
@@ -2626,7 +2590,7 @@ abstract class AppLocalizations {
   /// GitHub repository URL
   ///
   /// In en, this message translates to:
-  /// **'github.com/MrLappes/platepal-tracker'**
+  /// **'github.com/MrLappes/platepal-tracker-flutter'**
   String get screensSettingsAboutGithubRepository;
 
   /// AI key feature
@@ -2995,35 +2959,11 @@ abstract class AppLocalizations {
   /// **'Failed to save chat settings'**
   String get screensSettingsChatAgentSettingsSaveFailed;
 
-  /// Buy me creatine button text
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Me Creatine'**
-  String get screensSettingsContributorsBuyMeCreatine;
-
-  /// GitHub repository button text
-  ///
-  /// In en, this message translates to:
-  /// **'Check Out Our GitHub Repository'**
-  String get screensSettingsContributorsCheckGitHub;
-
   /// Tooltip on a contributor profile link
   ///
   /// In en, this message translates to:
   /// **'Open {name} on GitHub'**
   String screensSettingsContributorsOpenGitHubProfile(String name);
-
-  /// Plural form for contributor count
-  ///
-  /// In en, this message translates to:
-  /// **'Contributors'**
-  String get screensSettingsContributorsContributorPlural;
-
-  /// Singular form for contributor count
-  ///
-  /// In en, this message translates to:
-  /// **'Contributor'**
-  String get screensSettingsContributorsContributorSingular;
 
   /// Thank you message for contributors
   ///
@@ -3036,24 +2976,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PlatePal Tracker is open source - join us on GitHub!'**
   String get screensSettingsContributorsOpenSourceMessage;
-
-  /// Support development section title
-  ///
-  /// In en, this message translates to:
-  /// **'Support Development'**
-  String get screensSettingsContributorsSupportDevelopment;
-
-  /// Support development message
-  ///
-  /// In en, this message translates to:
-  /// **'You want to buy me my creatine? Your support is greatly appreciated but not at all mandatory.'**
-  String get screensSettingsContributorsSupportMessage;
-
-  /// Want to contribute section title
-  ///
-  /// In en, this message translates to:
-  /// **'Want to Contribute?'**
-  String get screensSettingsContributorsWantToContribute;
 
   /// All data option
   ///
@@ -3108,12 +3030,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select data to export'**
   String get screensSettingsExportDataSelectDataToExport;
-
-  /// Supplements data type
-  ///
-  /// In en, this message translates to:
-  /// **'Supplements'**
-  String get screensSettingsExportDataSupplements;
 
   /// User profiles data type
   ///
@@ -3235,12 +3151,6 @@ abstract class AppLocalizations {
   /// **'Ingredient database'**
   String get screensSettingsExportDataIngredientsDescription;
 
-  /// Supplements section description
-  ///
-  /// In en, this message translates to:
-  /// **'Supplement tracking data'**
-  String get screensSettingsExportDataSupplementsDescription;
-
   /// Goals section description
   ///
   /// In en, this message translates to:
@@ -3268,7 +3178,7 @@ abstract class AppLocalizations {
   /// CSV format description
   ///
   /// In en, this message translates to:
-  /// **'Spreadsheet format, good for analysis'**
+  /// **'ZIP of spreadsheet files (CSV) for Excel, Numbers or Sheets, one per kind of data'**
   String get screensSettingsExportDataCsvDescription;
 
   /// Export error heading
@@ -3450,30 +3360,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advanced options'**
   String get screensSettingsImportDataAdvancedOptions;
-
-  /// Always-enabled import validation setting
-  ///
-  /// In en, this message translates to:
-  /// **'Validate data before import'**
-  String get screensSettingsImportDataValidateBeforeImport;
-
-  /// Import validation description
-  ///
-  /// In en, this message translates to:
-  /// **'Check data integrity and show warnings'**
-  String get screensSettingsImportDataValidateDescription;
-
-  /// Always-enabled backup setting
-  ///
-  /// In en, this message translates to:
-  /// **'Create backup before import'**
-  String get screensSettingsImportDataBackupBeforeImport;
-
-  /// Import backup description
-  ///
-  /// In en, this message translates to:
-  /// **'Automatically back up existing data'**
-  String get screensSettingsImportDataBackupDescription;
 
   /// Import error heading
   ///
@@ -3973,12 +3859,6 @@ abstract class AppLocalizations {
   /// **'Danger Zone'**
   String get screensSettingsProfileSettingsDangerZone;
 
-  /// Button text for debugging health data
-  ///
-  /// In en, this message translates to:
-  /// **'Debug Health Data'**
-  String get screensSettingsProfileSettingsDebugHealthData;
-
   /// Button text to disconnect from health services
   ///
   /// In en, this message translates to:
@@ -4366,7 +4246,7 @@ abstract class AppLocalizations {
   /// Description when insufficient data for statistics
   ///
   /// In en, this message translates to:
-  /// **'We need at least a week of data to show meaningful statistics. Keep tracking your metrics to see trends over time.'**
+  /// **'I need a few more days for a chart: at least 4 weight entries. Check back soon.'**
   String get screensSettingsStatisticsStatisticsEmptyDescription;
 
   /// Test data description text
@@ -4429,12 +4309,6 @@ abstract class AppLocalizations {
   /// **'The graph shows median weekly weight to account for daily fluctuations due to water weight.'**
   String get screensSettingsStatisticsWeightStatsTip;
 
-  /// Link availability true
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get utilsLinkHandlerAvailable;
-
   /// Error message when URL cannot be opened
   ///
   /// In en, this message translates to:
@@ -4464,12 +4338,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PROJECT SCHEMATICS'**
   String get screensSettingsIndustrialProjectSchematics;
-
-  /// No description provided for @screensSettingsIndustrialCoreDirectives.
-  ///
-  /// In en, this message translates to:
-  /// **'CORE_DIRECTIVES'**
-  String get screensSettingsIndustrialCoreDirectives;
 
   /// No description provided for @screensSettingsIndustrialNetworkLinks.
   ///
@@ -4576,7 +4444,7 @@ abstract class AppLocalizations {
   /// No description provided for @screensSettingsHealthSettingsDisconnectMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will stop syncing calories burned from Health Connect and stop writing meal data. Your existing data will be preserved.'**
+  /// **'This stops reading calories burned and writing meals, deletes PlatePal\'s cached copy of your calories burned and withdraws the permission. Data already in Health Connect or Apple Health is not deleted.'**
   String get screensSettingsHealthSettingsDisconnectMessage;
 
   /// No description provided for @screensSettingsHealthSettingsDisconnect.
@@ -5036,12 +4904,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Physical Stats'**
   String get screensSettingsProfileSettingsPhysicalStats;
-
-  /// No description provided for @screensSettingsProfileSettingsBodyFatOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Body Fat % (optional)'**
-  String get screensSettingsProfileSettingsBodyFatOptional;
 
   /// No description provided for @screensSettingsProfileSettingsOptional.
   ///
@@ -6371,18 +6233,6 @@ abstract class AppLocalizations {
   /// **'PlatePal AI is not available right now. You can still use your own API key below.'**
   String get screensSettingsManagedAiUnavailable;
 
-  /// Unlock more usage — coming soon
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock more usage — coming soon'**
-  String get screensSettingsManagedAiUpgrade;
-
-  /// More usage will be available as a monthly plan soon.
-  ///
-  /// In en, this message translates to:
-  /// **'More usage will be available as a monthly plan soon.'**
-  String get screensSettingsManagedAiUpgradeNote;
-
   /// This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month.
   ///
   /// In en, this message translates to:
@@ -7463,6 +7313,12 @@ abstract class AppLocalizations {
   /// **'Email confirmed. You\'re all set!'**
   String get screensAccountVerifyDone;
 
+  /// Account registration success
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Welcome to PlatePal!'**
+  String get screensAccountCreated;
+
   /// Registration checkbox
   ///
   /// In en, this message translates to:
@@ -7738,6 +7594,1618 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values are estimates, not medical advice.'**
   String get componentsCalendarMacroSummaryEstimatesNote;
+
+  /// Menu item that opens PlatePal with a prefilled plate
+  ///
+  /// In en, this message translates to:
+  /// **'Share to PlatePal'**
+  String get screensMealsShareToPlatePal;
+
+  /// Dialog title when PlatePal is missing
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal isn\'t installed'**
+  String get screensMealsPlatePalNotInstalledTitle;
+
+  /// Dialog text when PlatePal is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Install PlatePal to share this dish as a plate. Only the name, description and ingredient names are sent, never calories or personal data.'**
+  String get screensMealsPlatePalNotInstalledMessage;
+
+  /// Button that opens the PlatePal Play Store listing
+  ///
+  /// In en, this message translates to:
+  /// **'Get PlatePal'**
+  String get screensMealsPlatePalGetApp;
+
+  /// Snackbar when the dish has no usable name
+  ///
+  /// In en, this message translates to:
+  /// **'This dish can\'t be shared. Give it a name first.'**
+  String get screensMealsPlatePalShareFailed;
+
+  /// Snackbar when the store listing failed to open
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the store.'**
+  String get screensMealsPlatePalOpenFailed;
+
+  /// Title of the PlatePal connection screen
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal'**
+  String get screensPlatePalLinkTitle;
+
+  /// Account row to connect the PlatePal account
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with PlatePal'**
+  String get screensPlatePalLinkRowTitle;
+
+  /// Subtitle of the connect row
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Makes sharing dishes between the apps easier.'**
+  String get screensPlatePalLinkRowSubtitle;
+
+  /// Consent heading
+  ///
+  /// In en, this message translates to:
+  /// **'Connect accounts'**
+  String get screensPlatePalLinkConsentTitle;
+
+  /// Consent lead
+  ///
+  /// In en, this message translates to:
+  /// **'Voluntary. You can disconnect at any time.'**
+  String get screensPlatePalLinkLead;
+
+  /// Consent heading
+  ///
+  /// In en, this message translates to:
+  /// **'What is stored'**
+  String get screensPlatePalLinkStoredHead;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'that your PlatePal Tracker account and your PlatePal account belong together'**
+  String get screensPlatePalLinkStored1;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'the date of the connection'**
+  String get screensPlatePalLinkStored2;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'plates you send from PlatePal to your inbox here (name, description, ingredient names, date), kept for 30 days'**
+  String get screensPlatePalLinkStored3;
+
+  /// Consent heading
+  ///
+  /// In en, this message translates to:
+  /// **'What is not shared'**
+  String get screensPlatePalLinkNotSharedHead;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'your food diary, calories, weight, targets, Health Connect data'**
+  String get screensPlatePalLinkNotShared1;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'your AI chats'**
+  String get screensPlatePalLinkNotShared2;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'your PlatePal chats and ratings'**
+  String get screensPlatePalLinkNotShared3;
+
+  /// Primary button of the consent screen
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to PlatePal'**
+  String get screensPlatePalLinkContinue;
+
+  /// Link to the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get screensPlatePalLinkPrivacy;
+
+  /// Shown while PlatePal has to confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation in PlatePal ...'**
+  String get screensPlatePalLinkWaiting;
+
+  /// Button to check whether PlatePal confirmed
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get screensPlatePalLinkCheckAgain;
+
+  /// Connected state title
+  ///
+  /// In en, this message translates to:
+  /// **'Connected with PlatePal'**
+  String get screensPlatePalLinkConnected;
+
+  /// Connected since a date
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String screensPlatePalLinkSince(String date);
+
+  /// Disconnect button
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get screensPlatePalLinkDisconnect;
+
+  /// Disconnect dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect?'**
+  String get screensPlatePalLinkDisconnectTitle;
+
+  /// Disconnect dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'Both accounts stay as they are. The connection record is deleted in both apps and the plates in your inbox are removed. Dishes already brought over stay where they are.'**
+  String get screensPlatePalLinkDisconnectBody;
+
+  /// Snack bar after disconnecting
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected.'**
+  String get screensPlatePalLinkDisconnected;
+
+  /// Snack bar after connecting
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Sharing dishes between the apps is now easier.'**
+  String get screensPlatePalLinkDone;
+
+  /// Link request expired
+  ///
+  /// In en, this message translates to:
+  /// **'The request has expired. Please start again.'**
+  String get screensPlatePalLinkExpired;
+
+  /// PlatePal account already linked
+  ///
+  /// In en, this message translates to:
+  /// **'This PlatePal account is already connected to another Tracker account. Disconnect it there first.'**
+  String get screensPlatePalLinkConflict;
+
+  /// Backend has linking switched off
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting with PlatePal is not available right now.'**
+  String get screensPlatePalLinkUnavailable;
+
+  /// Connect screen when not signed in to the tracker account
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account in this app first. Then you can connect PlatePal.'**
+  String get screensPlatePalLinkSignInFirst;
+
+  /// Network error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the connection. Try again.'**
+  String get screensPlatePalLinkError;
+
+  /// Inbox screen title
+  ///
+  /// In en, this message translates to:
+  /// **'From PlatePal'**
+  String get screensPlatePalInboxTitle;
+
+  /// Inbox row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Plates you sent from PlatePal'**
+  String get screensPlatePalInboxSubtitle;
+
+  /// Empty inbox
+  ///
+  /// In en, this message translates to:
+  /// **'Plates you send from PlatePal appear here for 30 days.'**
+  String get screensPlatePalInboxEmpty;
+
+  /// Inbox item role
+  ///
+  /// In en, this message translates to:
+  /// **'You hosted this plate'**
+  String get screensPlatePalInboxHosted;
+
+  /// Inbox item role
+  ///
+  /// In en, this message translates to:
+  /// **'You joined this plate'**
+  String get screensPlatePalInboxJoined;
+
+  /// Inbox item action
+  ///
+  /// In en, this message translates to:
+  /// **'Add as dish'**
+  String get screensPlatePalInboxLog;
+
+  /// Inbox item action
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get screensPlatePalInboxRemove;
+
+  /// Chip on inbox items
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition missing'**
+  String get screensPlatePalInboxNutritionMissing;
+
+  /// Button on an imported dish that estimates nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in nutrition with AI'**
+  String get screensDishCreateAiFill;
+
+  /// Button label while estimating
+  ///
+  /// In en, this message translates to:
+  /// **'Estimating ...'**
+  String get screensDishCreateAiFillBusy;
+
+  /// Note after the AI filled in nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated by AI from name, description and ingredients. Check and edit the values before you save.'**
+  String get screensDishCreateAiFillDone;
+
+  /// AI estimate failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t estimate nutrition. Enter the values yourself or try again.'**
+  String get screensDishCreateAiFillFailed;
+
+  /// AI is not configured
+  ///
+  /// In en, this message translates to:
+  /// **'Set up AI in the settings to estimate nutrition.'**
+  String get screensDishCreateAiFillNotConfigured;
+
+  /// Hint in the import banner
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal\'s photo is not transferred. You can add your own below.'**
+  String get screensDishCreateImportedPhotoHint;
+
+  /// Legal screen health state
+  ///
+  /// In en, this message translates to:
+  /// **'Health access (Health Connect or Apple Health) is switched on.'**
+  String get screensLegalHealthConnected;
+
+  /// Withdraw button
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect health data'**
+  String get screensLegalHealthDisconnect;
+
+  /// Snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Health access switched off. Nothing is read or written anymore.'**
+  String get screensLegalHealthDisconnected;
+
+  /// Merge option description
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what you have, fill gaps from the file and add missing ingredients'**
+  String get screensSettingsImportDataMergeDescription;
+
+  /// Info line replacing the fixed validate/backup switches
+  ///
+  /// In en, this message translates to:
+  /// **'Every import checks the file first and saves a backup of your current data, so you can undo the last import.'**
+  String get screensSettingsImportDataChecksAlwaysDone;
+
+  /// Offline line in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Your entries are safe on this device.'**
+  String get componentsUiOfflineBanner;
+
+  /// Water card and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get componentsHabitsWaterTitle;
+
+  /// Water total against the daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'{total} of {goal}'**
+  String componentsHabitsWaterProgress(String total, String goal);
+
+  /// Water card when nothing is logged for the day
+  ///
+  /// In en, this message translates to:
+  /// **'First glass of the day?'**
+  String get componentsHabitsWaterEmpty;
+
+  /// Water card when the goal is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Water goal reached.'**
+  String get componentsHabitsWaterGoalReached;
+
+  /// Quick add of a glass of water
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get componentsHabitsWaterGlass;
+
+  /// Quick add of a bottle of water
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle'**
+  String get componentsHabitsWaterBottle;
+
+  /// Button to log a custom water amount
+  ///
+  /// In en, this message translates to:
+  /// **'Other amount'**
+  String get componentsHabitsWaterCustom;
+
+  /// Screen reader label of a quick add button
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount}'**
+  String componentsHabitsWaterAddAmount(String amount);
+
+  /// Snack bar after logging water
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} logged.'**
+  String componentsHabitsWaterLogged(String amount);
+
+  /// Undo action in snack bars
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get componentsHabitsUndo;
+
+  /// Opens the water screen
+  ///
+  /// In en, this message translates to:
+  /// **'Water details'**
+  String get componentsHabitsWaterOpenDetail;
+
+  /// Error when saving water fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save water. Try again.'**
+  String get componentsHabitsWaterSaveFailed;
+
+  /// Title of the water amount dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Water amount'**
+  String get componentsHabitsWaterAmountTitle;
+
+  /// Amount field label with unit
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({unit})'**
+  String componentsHabitsWaterAmountLabel(String unit);
+
+  /// Invalid water amount
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount between 1 and 5000 ml.'**
+  String get componentsHabitsWaterAmountInvalid;
+
+  /// Time of a water entry
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get componentsHabitsTime;
+
+  /// Dialog cancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get componentsHabitsCancel;
+
+  /// Dialog save
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get componentsHabitsSave;
+
+  /// Logging streak length
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
+  String componentsHabitsStreakDays(int count);
+
+  /// Shown instead of a zero after a streak ended
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh start, any time.'**
+  String get componentsHabitsStreakFreshStart;
+
+  /// Days with entries in the current month
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No days logged this month yet} =1{1 day logged this month} other{{count} days logged this month}}'**
+  String componentsHabitsStreakMonth(int count);
+
+  /// Streak sheet and settings section title
+  ///
+  /// In en, this message translates to:
+  /// **'Logging streak'**
+  String get componentsHabitsStreakSheetTitle;
+
+  /// How the streak works
+  ///
+  /// In en, this message translates to:
+  /// **'{grace, plural, =0{A day counts when it has a meal or water. Today never ends the streak, and neither do rest days. No reminders, no notifications.} =1{A day counts when it has a meal or water. Today never ends the streak, and neither do rest days or one other day off per week. No reminders, no notifications.} other{A day counts when it has a meal or water. Today never ends the streak, and neither do rest days or {grace} other days off per week. No reminders, no notifications.}}'**
+  String componentsHabitsStreakExplainer(int grace);
+
+  /// Switch that marks a day as a rest day
+  ///
+  /// In en, this message translates to:
+  /// **'{date} is a rest day'**
+  String componentsHabitsRestDayFor(String date);
+
+  /// Rest day switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Rest days never end the streak.'**
+  String get componentsHabitsRestDayDescription;
+
+  /// Quiet celebration when the day's calorie and protein targets are reached
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s targets reached.'**
+  String get componentsHabitsTargetsReached;
+
+  /// Habits settings title
+  ///
+  /// In en, this message translates to:
+  /// **'Water and streak'**
+  String get screensHabitsTitle;
+
+  /// Menu tile subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Water goal, logging streak, celebrations'**
+  String get screensHabitsMenuSubtitle;
+
+  /// Water goal dialog and tile
+  ///
+  /// In en, this message translates to:
+  /// **'Daily water goal'**
+  String get screensHabitsWaterGoalTitle;
+
+  /// Disclaimer below the water goal
+  ///
+  /// In en, this message translates to:
+  /// **'A general guide, not medical advice. Food provides some water too, and needs vary with heat, activity and health. If you have been told to limit fluids, follow that advice.'**
+  String get screensHabitsWaterGoalHint;
+
+  /// Water goal suggested from body weight (about 33 ml per kg)
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion from your profile: {amount}'**
+  String screensHabitsWaterGoalSuggestion(String amount);
+
+  /// Applies the suggested water goal
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get screensHabitsWaterGoalUseSuggestion;
+
+  /// Invalid water goal
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a goal between 500 and 6000 ml.'**
+  String get screensHabitsWaterGoalInvalid;
+
+  /// Switch for the calendar water card
+  ///
+  /// In en, this message translates to:
+  /// **'Show water on the calendar'**
+  String get screensHabitsShowWaterCard;
+
+  /// Streak switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show logging streak'**
+  String get screensHabitsStreaksEnabled;
+
+  /// Streak switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Counts days with a meal or water. No reminders, no notifications.'**
+  String get screensHabitsStreaksEnabledDescription;
+
+  /// Grace days setting
+  ///
+  /// In en, this message translates to:
+  /// **'Days off per week'**
+  String get screensHabitsGraceDays;
+
+  /// Grace days subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Days without entries that don\'t end the streak, besides rest days.'**
+  String get screensHabitsGraceDaysDescription;
+
+  /// Celebrations section title
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrations'**
+  String get screensHabitsCelebrationsTitle;
+
+  /// Celebration switch
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrate reached targets'**
+  String get screensHabitsCelebrationsEnabled;
+
+  /// Celebration switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A short note from Tilli, at most once a day, when today\'s calorie and protein targets are reached. Never about weight.'**
+  String get screensHabitsCelebrationsEnabledDescription;
+
+  /// Local-only note on the habits settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Water, rest days and these settings are stored only on this device.'**
+  String get screensHabitsPrivacyNote;
+
+  /// Daily water goal on the water screen
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {amount}'**
+  String screensWaterGoal(String amount);
+
+  /// Opens the water goal dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Change goal'**
+  String get screensWaterEditGoal;
+
+  /// Water entries section
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get screensWaterEntries;
+
+  /// No water entries for the day
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged on this day.'**
+  String get screensWaterNoEntries;
+
+  /// Water history section
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get screensWaterLast7Days;
+
+  /// Edit a water entry
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get screensWaterEdit;
+
+  /// Delete a water entry
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get screensWaterDelete;
+
+  /// Snack bar after deleting water
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted.'**
+  String get screensWaterDeleted;
+
+  /// Health setting: write water
+  ///
+  /// In en, this message translates to:
+  /// **'Write water'**
+  String get screensSettingsHealthSettingsWriteWater;
+
+  /// Health setting: write water subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Save water you log as hydration in Health Connect or Apple Health. Asks for that permission.'**
+  String get screensSettingsHealthSettingsWriteWaterDescription;
+
+  /// Hydration permission was denied
+  ///
+  /// In en, this message translates to:
+  /// **'Permission not granted. Water stays in the app.'**
+  String get screensSettingsHealthSettingsWriteWaterDenied;
+
+  /// Export/import section: water
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get screensHabitsDataWater;
+
+  /// Export/import section description: water
+  ///
+  /// In en, this message translates to:
+  /// **'Water entries with amount and time'**
+  String get screensHabitsDataWaterDescription;
+
+  /// Export/import section: rest days
+  ///
+  /// In en, this message translates to:
+  /// **'Rest days'**
+  String get screensHabitsDataRestDays;
+
+  /// Export/import section description: rest days
+  ///
+  /// In en, this message translates to:
+  /// **'Days marked as rest days for the streak'**
+  String get screensHabitsDataRestDaysDescription;
+
+  /// Privacy section title
+  ///
+  /// In en, this message translates to:
+  /// **'Water and streak'**
+  String get screensPrivacyHabitsTitle;
+
+  /// Privacy section body
+  ///
+  /// In en, this message translates to:
+  /// **'Water entries, rest days, your water goal and the streak and celebration settings are stored only on this device. Water entries and rest days are part of JSON exports and backups. If you turn on \"Write water\" in the Health settings, each water entry is also written to Health Connect (hydration) or Apple Health (water) on your device, and editing or deleting it in the app updates or removes that record. The streak has no reminders or notifications.'**
+  String get screensPrivacyHabitsBody;
+
+  /// Button to the next onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Button to the previous onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboardingBack;
+
+  /// Skip an optional onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onboardingSkip;
+
+  /// Progress label for screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String onboardingStepLabel(int current, int total);
+
+  /// Welcome headline, Tilli speaks
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, I\'m Tilli.'**
+  String get onboardingWelcomeTitle;
+
+  /// What the app is
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal Tracker is your food diary. Log what you eat, see energy and macros, and plan your week.'**
+  String get onboardingWelcomeBody;
+
+  /// Fact: diary is local
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary stays on this device.'**
+  String get onboardingWelcomeLocal;
+
+  /// Fact: no account needed
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed for the diary.'**
+  String get onboardingWelcomeNoAccount;
+
+  /// Fact: AI only on tap
+  ///
+  /// In en, this message translates to:
+  /// **'AI features only send a request when you tap them.'**
+  String get onboardingWelcomeAiOnTap;
+
+  /// Start button on the welcome step
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s start'**
+  String get onboardingStart;
+
+  /// Language and theme step title
+  ///
+  /// In en, this message translates to:
+  /// **'Language and look'**
+  String get onboardingPrefsTitle;
+
+  /// Language and theme step text
+  ///
+  /// In en, this message translates to:
+  /// **'You can change both later in the menu.'**
+  String get onboardingPrefsBody;
+
+  /// Profile basics step title
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get onboardingAboutTitle;
+
+  /// Profile basics step text
+  ///
+  /// In en, this message translates to:
+  /// **'These basics let the app estimate your daily energy needs. They stay on this device, and you can change them any time.'**
+  String get onboardingAboutBody;
+
+  /// Age field label
+  ///
+  /// In en, this message translates to:
+  /// **'Age (years)'**
+  String get onboardingAge;
+
+  /// Sex choice label
+  ///
+  /// In en, this message translates to:
+  /// **'Sex for the energy formula'**
+  String get onboardingSex;
+
+  /// Why sex is asked
+  ///
+  /// In en, this message translates to:
+  /// **'The formula uses different constants. \"Not specified\" uses the midpoint.'**
+  String get onboardingSexHelp;
+
+  /// Sex option
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get onboardingSexFemale;
+
+  /// Sex option
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get onboardingSexMale;
+
+  /// Sex option
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get onboardingSexUnspecified;
+
+  /// Activity choice label
+  ///
+  /// In en, this message translates to:
+  /// **'How active is a typical week?'**
+  String get onboardingActivity;
+
+  /// Activity option
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly sitting'**
+  String get onboardingActivitySedentary;
+
+  /// Activity option detail
+  ///
+  /// In en, this message translates to:
+  /// **'Little or no exercise'**
+  String get onboardingActivitySedentaryHint;
+
+  /// Activity option
+  ///
+  /// In en, this message translates to:
+  /// **'Lightly active'**
+  String get onboardingActivityLight;
+
+  /// Activity option detail
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise 1–3 days a week'**
+  String get onboardingActivityLightHint;
+
+  /// Activity option
+  ///
+  /// In en, this message translates to:
+  /// **'Moderately active'**
+  String get onboardingActivityModerate;
+
+  /// Activity option detail
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise 3–5 days a week'**
+  String get onboardingActivityModerateHint;
+
+  /// Activity option
+  ///
+  /// In en, this message translates to:
+  /// **'Very active'**
+  String get onboardingActivityVery;
+
+  /// Activity option detail
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise 6–7 days a week'**
+  String get onboardingActivityVeryHint;
+
+  /// Activity option
+  ///
+  /// In en, this message translates to:
+  /// **'Extra active'**
+  String get onboardingActivityExtra;
+
+  /// Activity option detail
+  ///
+  /// In en, this message translates to:
+  /// **'Physical job or training twice a day'**
+  String get onboardingActivityExtraHint;
+
+  /// Goal choice label
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your goal?'**
+  String get onboardingGoal;
+
+  /// Goal option
+  ///
+  /// In en, this message translates to:
+  /// **'Lower body weight'**
+  String get onboardingGoalLose;
+
+  /// Goal option effect
+  ///
+  /// In en, this message translates to:
+  /// **'Target about 500 kcal under your estimated needs'**
+  String get onboardingGoalLoseHint;
+
+  /// Goal option
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my weight'**
+  String get onboardingGoalMaintain;
+
+  /// Goal option effect
+  ///
+  /// In en, this message translates to:
+  /// **'Target matches your estimated needs'**
+  String get onboardingGoalMaintainHint;
+
+  /// Goal option
+  ///
+  /// In en, this message translates to:
+  /// **'Higher body weight'**
+  String get onboardingGoalGain;
+
+  /// Goal option effect
+  ///
+  /// In en, this message translates to:
+  /// **'Target about 300 kcal above your estimated needs'**
+  String get onboardingGoalGainHint;
+
+  /// Goal option
+  ///
+  /// In en, this message translates to:
+  /// **'Build muscle'**
+  String get onboardingGoalMuscle;
+
+  /// Goal option effect
+  ///
+  /// In en, this message translates to:
+  /// **'Target about 200 kcal above your estimated needs'**
+  String get onboardingGoalMuscleHint;
+
+  /// Height and weight step title (no mascot)
+  ///
+  /// In en, this message translates to:
+  /// **'Height and weight'**
+  String get onboardingBodyTitle;
+
+  /// Height and weight step text
+  ///
+  /// In en, this message translates to:
+  /// **'Used only for the energy estimate and stored on this device.'**
+  String get onboardingBodyBody;
+
+  /// Unit system option
+  ///
+  /// In en, this message translates to:
+  /// **'Metric (cm, kg)'**
+  String get onboardingUnitsMetric;
+
+  /// Unit system option
+  ///
+  /// In en, this message translates to:
+  /// **'Imperial (in, lb)'**
+  String get onboardingUnitsImperial;
+
+  /// Height field, metric
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get onboardingHeightCm;
+
+  /// Height field, imperial
+  ///
+  /// In en, this message translates to:
+  /// **'Height (in)'**
+  String get onboardingHeightIn;
+
+  /// Weight field, metric
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get onboardingWeightKg;
+
+  /// Weight field, imperial
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (lb)'**
+  String get onboardingWeightLb;
+
+  /// Health step title
+  ///
+  /// In en, this message translates to:
+  /// **'{service} (optional)'**
+  String onboardingHealthTitle(String service);
+
+  /// Health step intro
+  ///
+  /// In en, this message translates to:
+  /// **'If you connect {service}, PlatePal Tracker:'**
+  String onboardingHealthBody(String service);
+
+  /// What is read from health
+  ///
+  /// In en, this message translates to:
+  /// **'reads the energy you burn (total and active calories) to show it next to what you ate'**
+  String get onboardingHealthReads;
+
+  /// What is written to health
+  ///
+  /// In en, this message translates to:
+  /// **'writes the nutrition of meals you log (energy and nutrients)'**
+  String get onboardingHealthWrites;
+
+  /// Health scope and how to disconnect
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing else is read. You can disconnect any time in the menu under Health & Fitness.'**
+  String get onboardingHealthNothingElse;
+
+  /// Connect health button
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {service}'**
+  String onboardingHealthConnect(String service);
+
+  /// Health connected
+  ///
+  /// In en, this message translates to:
+  /// **'{service} is connected.'**
+  String onboardingHealthConnected(String service);
+
+  /// Health connection failed or denied
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected. You can try again later in the menu.'**
+  String get onboardingHealthFailed;
+
+  /// AI intro step title
+  ///
+  /// In en, this message translates to:
+  /// **'AI help, if you want it'**
+  String get onboardingAiTitle;
+
+  /// AI intro step text
+  ///
+  /// In en, this message translates to:
+  /// **'The diary works without AI. For help such as estimating a meal from a photo or planning a week, there are two ways:'**
+  String get onboardingAiBody;
+
+  /// AI option: own key
+  ///
+  /// In en, this message translates to:
+  /// **'Your own API key'**
+  String get onboardingAiOwnKey;
+
+  /// AI option: own key detail
+  ///
+  /// In en, this message translates to:
+  /// **'Requests go from this device straight to the provider you choose.'**
+  String get onboardingAiOwnKeyHint;
+
+  /// AI option: PlatePal account
+  ///
+  /// In en, this message translates to:
+  /// **'Optional free PlatePal account'**
+  String get onboardingAiAccount;
+
+  /// AI option: account detail
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in and use AI with included monthly usage, without an API key.'**
+  String get onboardingAiAccountHint;
+
+  /// AI consent is asked later
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent until you tap an AI feature. The first time, the app asks for your consent.'**
+  String get onboardingAiConsent;
+
+  /// Where AI is set up
+  ///
+  /// In en, this message translates to:
+  /// **'Set it up whenever you like in the menu under AI & Features.'**
+  String get onboardingAiLater;
+
+  /// PlatePal teaser title
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking with others?'**
+  String get onboardingPlatePalTitle;
+
+  /// PlatePal teaser text
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal is our app for sharing meals with others. You can bring dishes over from PlatePal and connect both apps later in the menu. This is optional.'**
+  String get onboardingPlatePalBody;
+
+  /// Finish title with targets
+  ///
+  /// In en, this message translates to:
+  /// **'Your targets are set.'**
+  String get onboardingFinishTitle;
+
+  /// Finish text with targets
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from your basics. You can change them any time.'**
+  String get onboardingFinishBody;
+
+  /// Finish title without profile
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all set.'**
+  String get onboardingFinishSkippedTitle;
+
+  /// Finish text without profile
+  ///
+  /// In en, this message translates to:
+  /// **'Without profile basics the app uses standard targets. Add your basics in the menu under Profile whenever you like.'**
+  String get onboardingFinishSkippedBody;
+
+  /// Label above daily targets
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get onboardingFinishPerDay;
+
+  /// Daily energy target
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kcal'**
+  String onboardingFinishKcal(String value);
+
+  /// Macro target in grams
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g'**
+  String onboardingFinishGrams(String value);
+
+  /// Finish: log first meal
+  ///
+  /// In en, this message translates to:
+  /// **'Log your first meal'**
+  String get onboardingFinishLogFirst;
+
+  /// Finish: open the app
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the app'**
+  String get onboardingFinishGoToApp;
+
+  /// Finish in replay mode
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get onboardingFinishDone;
+
+  /// Profile could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Please try again.'**
+  String get onboardingSaveFailed;
+
+  /// Menu entry to replay onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Show the intro again'**
+  String get screensMenuReplayOnboarding;
+
+  /// Menu entry subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Language, profile basics and what the app does'**
+  String get screensMenuReplayOnboardingSubtitle;
+
+  /// Meal plan screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan'**
+  String get screensMealPlanTitle;
+
+  /// Button that opens the meal plan
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly meal plan'**
+  String get screensMealPlanOpen;
+
+  /// Week shown, e.g. 14 – 20 Dec
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String screensMealPlanWeekRange(String start, String end);
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get screensMealPlanPreviousWeek;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get screensMealPlanNextWeek;
+
+  /// Jump to the current week
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get screensMealPlanThisWeek;
+
+  /// Action
+  ///
+  /// In en, this message translates to:
+  /// **'Copy last week'**
+  String get screensMealPlanCopyLastWeek;
+
+  /// After copying last week
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Last week has nothing planned.} =1{Copied 1 item from last week.} other{Copied {count} items from last week.}}'**
+  String screensMealPlanCopied(int count);
+
+  /// Action
+  ///
+  /// In en, this message translates to:
+  /// **'Clear week'**
+  String get screensMealPlanClearWeek;
+
+  /// Confirm dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this week?'**
+  String get screensMealPlanClearWeekTitle;
+
+  /// Confirm dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'This removes everything planned for {range}. Your diary entries stay as they are.'**
+  String screensMealPlanClearWeekBody(String range);
+
+  /// Confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get screensMealPlanClearWeekConfirm;
+
+  /// Cancel button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get screensMealPlanCancel;
+
+  /// Empty week title
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned yet.'**
+  String get screensMealPlanEmptyTitle;
+
+  /// Empty week text
+  ///
+  /// In en, this message translates to:
+  /// **'Add dishes or notes to any day, or ask the chat for a weekly plan.'**
+  String get screensMealPlanEmptyBody;
+
+  /// Empty week: open chat
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the chat'**
+  String get screensMealPlanAskChat;
+
+  /// Add button tooltip for a day
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {day}'**
+  String screensMealPlanAddTo(String day);
+
+  /// Day without items
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned.'**
+  String get screensMealPlanNothingThisDay;
+
+  /// Planned nutrition of a day
+  ///
+  /// In en, this message translates to:
+  /// **'Planned: {kcal} kcal · P {protein} g · C {carbs} g · F {fat} g'**
+  String screensMealPlanPlanned(
+    String kcal,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Screen reader text for planned nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {kcal} kilocalories, {protein} grams protein, {carbs} grams carbs, {fat} grams fat'**
+  String screensMealPlanPlannedSemantics(
+    String kcal,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Planned below the target, a fact
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal under your target of {target} kcal'**
+  String screensMealPlanUnderTarget(String kcal, String target);
+
+  /// Planned above the target, a fact
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal over your target of {target} kcal'**
+  String screensMealPlanOverTarget(String kcal, String target);
+
+  /// Planned matches the target
+  ///
+  /// In en, this message translates to:
+  /// **'Matches your target of {target} kcal'**
+  String screensMealPlanOnTarget(String target);
+
+  /// Items left out of the totals
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item has no nutrition values.} other{{count} items have no nutrition values.}}'**
+  String screensMealPlanWithoutValues(int count);
+
+  /// Servings of an item
+  ///
+  /// In en, this message translates to:
+  /// **'{servings} servings'**
+  String screensMealPlanServings(String servings);
+
+  /// Energy of an item
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String screensMealPlanItemKcal(String kcal);
+
+  /// Item without nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'No values'**
+  String get screensMealPlanNoValues;
+
+  /// Planned dish was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Dish deleted, saved values are used'**
+  String get screensMealPlanDishDeleted;
+
+  /// Label of an AI-generated item
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggestion'**
+  String get screensMealPlanAiBadge;
+
+  /// Label of an item that was logged
+  ///
+  /// In en, this message translates to:
+  /// **'Logged'**
+  String get screensMealPlanLoggedBadge;
+
+  /// Tooltip of an item's menu
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String screensMealPlanItemActions(String name);
+
+  /// Item action
+  ///
+  /// In en, this message translates to:
+  /// **'Log this'**
+  String get screensMealPlanLogThis;
+
+  /// Item action for a logged item
+  ///
+  /// In en, this message translates to:
+  /// **'Log again'**
+  String get screensMealPlanLogAgain;
+
+  /// After logging an item
+  ///
+  /// In en, this message translates to:
+  /// **'Logged for {day}.'**
+  String screensMealPlanLoggedFor(String day);
+
+  /// Item action
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get screensMealPlanMove;
+
+  /// Item action
+  ///
+  /// In en, this message translates to:
+  /// **'Change servings'**
+  String get screensMealPlanChangeServings;
+
+  /// Item action
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get screensMealPlanRemove;
+
+  /// Save button
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get screensMealPlanSave;
+
+  /// Add sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Add to plan'**
+  String get screensMealPlanAddTitle;
+
+  /// Move sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get screensMealPlanMoveTitle;
+
+  /// Day picker label
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get screensMealPlanDay;
+
+  /// Meal picker label
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get screensMealPlanMeal;
+
+  /// Add sheet tab
+  ///
+  /// In en, this message translates to:
+  /// **'My dishes'**
+  String get screensMealPlanFromDishes;
+
+  /// Add sheet tab
+  ///
+  /// In en, this message translates to:
+  /// **'Free text'**
+  String get screensMealPlanFreeText;
+
+  /// Dish search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search your dishes'**
+  String get screensMealPlanSearchDishes;
+
+  /// No dishes to pick
+  ///
+  /// In en, this message translates to:
+  /// **'No dishes found. Add a free text entry instead.'**
+  String get screensMealPlanNoDishes;
+
+  /// Free text name field
+  ///
+  /// In en, this message translates to:
+  /// **'What do you plan to eat?'**
+  String get screensMealPlanFreeTextName;
+
+  /// Nutrition fields heading
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving (optional)'**
+  String get screensMealPlanPerServingOptional;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Energy (kcal)'**
+  String get screensMealPlanKcalField;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get screensMealPlanProteinField;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get screensMealPlanCarbsField;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get screensMealPlanFatField;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Servings'**
+  String get screensMealPlanServingsField;
+
+  /// Add button
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get screensMealPlanAdd;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get screensMealPlanNameRequired;
+
+  /// Validation
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}.'**
+  String screensMealPlanNumberRange(String min, String max);
+
+  /// Dialog when logging an item without values
+  ///
+  /// In en, this message translates to:
+  /// **'Add values to log it'**
+  String get screensMealPlanNeedsValuesTitle;
+
+  /// Dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no nutrition values yet. Enter them per serving.'**
+  String screensMealPlanNeedsValuesBody(String name);
+
+  /// Generic error
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Please try again.'**
+  String get screensMealPlanError;
+
+  /// Too many items in one meal
+  ///
+  /// In en, this message translates to:
+  /// **'This meal already has {max} items.'**
+  String screensMealPlanSlotFull(int max);
+
+  /// Privacy note on the plan screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is stored only on this device.'**
+  String get screensMealPlanLocalNote;
+
+  /// Export section
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plans'**
+  String get screensMealPlanExportTitle;
+
+  /// Export section detail
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekly plans'**
+  String get screensMealPlanExportDescription;
+
+  /// Card title
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly plan proposal'**
+  String get componentsChatMealPlanProposalTitle;
+
+  /// AI disclosure on the card
+  ///
+  /// In en, this message translates to:
+  /// **'Generated by AI. Nutrition values are estimates and can be wrong. Nothing is saved until you add it.'**
+  String get componentsChatMealPlanProposalAiNote;
+
+  /// Week picker label
+  ///
+  /// In en, this message translates to:
+  /// **'Add to'**
+  String get componentsChatMealPlanProposalWeek;
+
+  /// Save button
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 item to the plan} other{Add {count} items to the plan}}'**
+  String componentsChatMealPlanProposalSave(int count);
+
+  /// Dismiss button
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get componentsChatMealPlanProposalDismiss;
+
+  /// Status after saving
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your meal plan'**
+  String get componentsChatMealPlanProposalSaved;
+
+  /// Status after dismissing
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get componentsChatMealPlanProposalDismissed;
+
+  /// Open the plan
+  ///
+  /// In en, this message translates to:
+  /// **'Open plan'**
+  String get componentsChatMealPlanProposalOpenPlan;
+
+  /// Remove one proposed item
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String componentsChatMealPlanProposalRemove(String name);
+
+  /// Proposal could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'This plan proposal could not be read.'**
+  String get componentsChatMealPlanProposalInvalid;
+
+  /// Total of a proposed day
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String componentsChatMealPlanProposalDayTotal(String kcal);
 }
 
 class _AppLocalizationsDelegate

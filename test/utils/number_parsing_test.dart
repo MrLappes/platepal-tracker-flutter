@@ -60,4 +60,11 @@ void main() {
       '1,23',
     );
   });
+
+  test('formatCount groups thousands for the locale', () {
+    expect(formatCount(2000, 'de'), '2.000');
+    expect(formatCount(2000, 'en'), '2,000');
+    expect(formatCount(1999.6, 'en'), '2,000');
+    expect(formatCount(850, 'de'), '850');
+  });
 }

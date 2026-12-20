@@ -4,12 +4,21 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../models/dish.dart';
 import '../../models/meal_type.dart';
 import '../../screens/dish_create_screen.dart';
+import '../../screens/settings/platepal_inbox_screen.dart';
+import '../../services/account/platepal_account_service.dart';
 import '../../services/storage/dish_service.dart';
 import 'dish_log_modal.dart';
 import 'quick_add_modal.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Ways to log something besides picking a saved dish.
-enum LogFoodAction { quickAdd, scanBarcode, searchProducts, createDish }
+enum LogFoodAction {
+  quickAdd,
+  scanBarcode,
+  searchProducts,
+  createDish,
+  platePal,
+}
 
 /// What the user picked in the [LogFoodSheet].
 sealed class LogFoodChoice {
@@ -85,13 +94,19 @@ Future<bool> showLogFoodFlow(
   DateTime? date,
   String? mealType,
   required VoidCallback onCreateDish,
+  PlatePalAccountService? accountService,
 }) async {
   final choice = await showModalBottomSheet<LogFoodChoice>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => LogFoodSheet(dishService: dishService, mealType: mealType),
+    builder:
+        (_) => LogFoodSheet(
+          dishService: dishService,
+          mealType: mealType,
+          accountService: accountService,
+        ),
   );
   if (!context.mounted || choice == null) return false;
 
@@ -153,6 +168,12 @@ Future<bool> showLogFoodFlow(
     case LogFoodActionChoice(action: LogFoodAction.createDish):
       onCreateDish();
       return false;
+    case LogFoodActionChoice(action: LogFoodAction.platePal):
+      // The inbox turns a plate into a saved dish; logging is a second step.
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PlatePalInboxScreen()),
+      );
+      return false;
   }
 }
 
@@ -163,7 +184,15 @@ class LogFoodSheet extends StatefulWidget {
   /// Meal type the sheet was opened for, shown as a subtitle.
   final String? mealType;
 
-  const LogFoodSheet({super.key, required this.dishService, this.mealType});
+  /// Used to show the PlatePal source only when the account is linked.
+  final PlatePalAccountService? accountService;
+
+  const LogFoodSheet({
+    super.key,
+    required this.dishService,
+    this.mealType,
+    this.accountService,
+  });
 
   @override
   State<LogFoodSheet> createState() => _LogFoodSheetState();
@@ -179,11 +208,23 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
   String _query = '';
   bool _isLoading = true;
   bool _hasError = false;
+  bool _platePalLinked = false;
 
   @override
   void initState() {
     super.initState();
     _loadDishes();
+    _checkPlatePal();
+  }
+
+  /// Quiet check; signed out, unlinked or offline all hide the source.
+  Future<void> _checkPlatePal() async {
+    try {
+      final service = widget.accountService ?? PlatePalAccountService();
+      if (await service.storedEmail() == null) return;
+      final linked = (await service.linkStatus()).linked;
+      if (mounted && linked) setState(() => _platePalLinked = true);
+    } catch (_) {}
   }
 
   Future<void> _loadDishes() async {
@@ -274,7 +315,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                                 context,
                               ).closeButtonTooltip,
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(AppIcons.close),
                         ),
                       ],
                     ),
@@ -284,7 +325,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                     child: TextField(
                       decoration: InputDecoration(
                         labelText: l10n.screensMealsSearchDishes,
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: const Icon(AppIcons.search),
                       ),
                       onChanged:
                           (value) => setState(() {
@@ -299,7 +340,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                       spacing: 8,
                       children: [
                         ActionChip(
-                          avatar: const Icon(Icons.bolt),
+                          avatar: const Icon(AppIcons.bolt),
                           label: Text(l10n.componentsModalsLogFoodQuickAdd),
                           onPressed:
                               () => _choose(
@@ -309,7 +350,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                               ),
                         ),
                         ActionChip(
-                          avatar: const Icon(Icons.qr_code_scanner),
+                          avatar: const Icon(AppIcons.barcodeScan),
                           label: Text(l10n.screensMealsScanBarcode),
                           onPressed:
                               () => _choose(
@@ -319,7 +360,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                               ),
                         ),
                         ActionChip(
-                          avatar: const Icon(Icons.travel_explore),
+                          avatar: const Icon(AppIcons.globe),
                           label: Text(
                             l10n.componentsModalsLogFoodSearchOpenFoodFacts,
                           ),
@@ -330,6 +371,17 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                                 ),
                               ),
                         ),
+                        if (_platePalLinked)
+                          ActionChip(
+                            avatar: const Icon(AppIcons.mail),
+                            label: Text(l10n.screensPlatePalInboxTitle),
+                            onPressed:
+                                () => _choose(
+                                  const LogFoodActionChoice(
+                                    LogFoodAction.platePal,
+                                  ),
+                                ),
+                          ),
                       ],
                     ),
                   ),
@@ -374,7 +426,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                     const LogFoodActionChoice(LogFoodAction.createDish),
                   ),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              icon: const Icon(Icons.add),
+              icon: const Icon(AppIcons.add),
               label: Text(l10n.screensDishCreateCreateDish),
             ),
           ],
@@ -429,7 +481,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
     final colors = Theme.of(context).colorScheme;
     return ListTile(
       leading: Icon(
-        dish.isFavorite ? Icons.star : Icons.restaurant_outlined,
+        dish.isFavorite ? AppIcons.starFilled : AppIcons.cutlery,
         color: colors.primary,
       ),
       title: Text(dish.name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -438,7 +490,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
           dish.nutritionPerServing.calories.round(),
         ),
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(AppIcons.chevronRight),
       onTap: () => _choose(LogFoodDishChoice(dish)),
     );
   }

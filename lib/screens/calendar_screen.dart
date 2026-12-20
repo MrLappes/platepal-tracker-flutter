@@ -18,10 +18,28 @@ import '../components/calendar/calendar_day_detail.dart';
 import '../components/calendar/macro_summary.dart';
 import '../components/modals/dish_log_modal.dart';
 import '../components/modals/log_food_sheet.dart';
+import '../components/habits/streak_chip.dart';
+import '../components/habits/water_actions.dart';
+import '../components/habits/water_card.dart';
+import '../components/habits/water_dialogs.dart';
+import '../services/habits/goal_celebration.dart';
+import '../services/habits/habit_settings.dart';
+import '../services/habits/streak.dart';
+import '../services/habits/streak_service.dart';
+import '../services/habits/water_service.dart';
+import '../utils/water_units.dart';
+import '../widgets/brand/tilli.dart';
+import '../widgets/brand/tilli_snack_bar.dart';
+import 'water_screen.dart' show waterRouteFor;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
+import '../components/ui/offline_banner.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+  const CalendarScreen({super.key, this.openLogFoodOnStart = false});
+
+  /// Opens the log food sheet once the calendar has loaded.
+  final bool openLogFoodOnStart;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -32,6 +50,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   final HealthService _healthService = HealthService();
   late final UserProfileRepository _userProfileRepository;
   final OpenAIService _openAIService = OpenAIService();
+  final WaterService _waterService = WaterService();
+  final StreakService _streakService = StreakService();
+  HabitSettings _habits = const HabitSettings();
+  StreakSummary _streak = StreakSummary.empty;
+  int? _waterTotalMl;
   DateTime _selectedDate = DateTime.now();
   bool _isLoading = true;
   bool _isLoadingSummary = false;
@@ -53,6 +76,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Set<DateTime> _datesWithLogs = {};
   int? _firstDayOfWeekIndex;
   int _markerRequestId = 0;
+  bool _openedLogFoodOnStart = false;
 
   @override
   void initState() {
@@ -80,6 +104,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
       await _initializeServices();
       if (!mounted) return;
       await _fetchCalendarData();
+      if (widget.openLogFoodOnStart && !_openedLogFoodOnStart && mounted) {
+        _openedLogFoodOnStart = true;
+        _openLogFood();
+      }
     } catch (error) {
       debugPrint('Error initializing calendar: ${error.runtimeType}');
       if (mounted) {
@@ -115,6 +143,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     try {
       await _loadUserProfile();
       if (!mounted) return;
+      await _loadHabits();
+      if (!mounted) return;
       await _loadCalendarDates();
       if (!mounted) return;
       await _handleDateSelect(_selectedDate);
@@ -145,6 +175,125 @@ class _CalendarScreenState extends State<CalendarScreen> {
       debugPrint('Error loading user profile: ${error.runtimeType}');
       if (mounted) setState(() => _profileLoadFailed = true);
     }
+  }
+
+  WaterUnit get _waterUnit =>
+      WaterUnit.fromPreferredUnit(_userProfile?.preferredUnit);
+
+  Future<void> _loadHabits() async {
+    try {
+      final habits = await HabitSettings.load();
+      if (!mounted) return;
+      setState(() => _habits = habits);
+      await _loadStreak();
+    } catch (error) {
+      debugPrint('Error loading habit settings: ${error.runtimeType}');
+    }
+  }
+
+  Future<void> _loadStreak() async {
+    if (!_habits.streaksEnabled) {
+      if (mounted) setState(() => _streak = StreakSummary.empty);
+      return;
+    }
+    try {
+      final summary = await _streakService.summary(
+        today: DateTime.now(),
+        graceDaysPerWeek: _habits.graceDaysPerWeek,
+        firstDayOfWeek: weekdayFromMaterialIndex(_firstDayOfWeekIndex ?? 1),
+      );
+      if (mounted) setState(() => _streak = summary);
+    } catch (error) {
+      debugPrint('Error loading streak: ${error.runtimeType}');
+    }
+  }
+
+  Future<void> _loadWater(DateTime date) async {
+    try {
+      final total = await _waterService.totalForDate(date);
+      if (!mounted || !_isSameDay(date, _selectedDate)) return;
+      setState(() => _waterTotalMl = total);
+    } catch (error) {
+      debugPrint('Error loading water: ${error.runtimeType}');
+    }
+  }
+
+  static bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  Future<void> _onWaterChanged() async {
+    await _loadWater(_selectedDate);
+    await _loadStreak();
+  }
+
+  Future<void> _addWater(int ml) => logWaterWithUndo(
+    context,
+    service: _waterService,
+    amountMl: ml,
+    day: _selectedDate,
+    unit: _waterUnit,
+    onChanged: _onWaterChanged,
+  );
+
+  Future<void> _addCustomWater() async {
+    final result = await showWaterAmountDialog(
+      context,
+      unit: _waterUnit,
+      initialTime: waterTimeFor(_selectedDate),
+    );
+    if (result == null || !mounted) return;
+    await _addWater(result.amountMl);
+  }
+
+  Future<void> _openWater() async {
+    await context.push(waterRouteFor(_selectedDate));
+    if (!mounted) return;
+    await _loadHabits();
+    await _loadWater(_selectedDate);
+  }
+
+  Future<void> _openStreakSheet() async {
+    final day = _selectedDate;
+    final isRest = await _streakService.isRestDay(day);
+    if (!mounted) return;
+    await showStreakSheet(
+      context,
+      summary: _streak,
+      graceDaysPerWeek: _habits.graceDaysPerWeek,
+      day: day,
+      isRestDay: isRest,
+      onRestDayChanged: (value) async {
+        await _streakService.setRestDay(day, value);
+        await _loadStreak();
+      },
+      onOpenSettings: () async {
+        await context.push('/settings/habits');
+        if (mounted) await _loadHabits();
+      },
+    );
+  }
+
+  /// Once a day, quietly, when today's own targets are reached.
+  Future<void> _maybeCelebrate(DailyMacroSummary summary) async {
+    if (!_habits.celebrationsEnabled) return;
+    final today = DateTime.now();
+    if (!_isSameDay(_selectedDate, today)) return;
+    final goals = _userProfile?.goals;
+    if (goals == null) return;
+    final reached = GoalCelebration.targetsReached(
+      calories: summary.calories,
+      calorieTarget: goals.targetCalories,
+      protein: summary.protein,
+      proteinTarget: goals.targetProtein,
+    );
+    if (!reached || !await GoalCelebration.claimToday(today)) return;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      tilliSnackBar(
+        AppLocalizations.of(context).componentsHabitsTargetsReached,
+        pose: TilliPose.goal,
+      ),
+    );
   }
 
   Future<void> _openProfile() async {
@@ -180,6 +329,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Future<void> _refreshSelectedDay() async {
     await _handleDateSelect(_selectedDate);
     if (mounted) await _loadCalendarDates();
+    if (mounted) await _loadStreak();
   }
 
   Future<void> _editLog(DishLog log) async {
@@ -309,9 +459,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
           return days.map((day) => DateTime(month.year, month.month, day));
         }),
       );
+      // Days that only have water entries count for the streak, so they get
+      // a marker too.
+      final loggedDays = await _streakService.loggedDays();
       if (!mounted || requestId != _markerRequestId) return;
       setState(() {
-        _datesWithLogs = dateGroups.expand((dates) => dates).toSet();
+        _datesWithLogs = {
+          ...dateGroups.expand((dates) => dates),
+          for (final day in loggedDays)
+            if (months.contains(DateTime(day.year, day.month)))
+              DateTime(day.year, day.month, day.day),
+        };
       });
     } catch (error) {
       debugPrint('Error fetching dates with logs: ${error.runtimeType}');
@@ -346,7 +504,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _selectedDayLogs = [];
       _hasLoadedDayLogs = false;
       _isLoadingSummary = true;
+      _waterTotalMl = null;
     });
+    _loadWater(date);
     try {
       final logs = await _dishService.getDishLogsForDate(date);
       if (!mounted || requestId != _selectionRequestId) return;
@@ -359,6 +519,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       setState(() {
         _selectedDaySummary = summary;
       });
+      await _maybeCelebrate(summary);
     } catch (error) {
       debugPrint('Error loading logs for date: ${error.runtimeType}');
       if (!mounted || requestId != _selectionRequestId) return;
@@ -397,7 +558,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.info_outline,
+                        AppIcons.info,
                         size: 16,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -446,6 +607,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         if (!mounted) return;
         await _handleDateSelect(_selectedDate);
         if (!mounted) return;
+        await _loadStreak();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -593,7 +755,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             title: Row(
               children: [
                 Icon(
-                  Icons.auto_awesome,
+                  AppIcons.sparkles,
                   color: Theme.of(context).colorScheme.primary,
                   size: 24,
                 ),
@@ -615,7 +777,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: const Icon(Icons.flag_outlined),
+                    icon: const Icon(AppIcons.flag),
                     onPressed:
                         () => showReportAiSheet(
                           context,
@@ -903,12 +1065,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
           IconButton(
             tooltip: l10n.screensCalendarCopyFromPreviousDay(mealName),
             onPressed: () => _copyMealFromPreviousDay(type),
-            icon: Icon(Icons.copy_all, color: colorScheme.onSurfaceVariant),
+            icon: Icon(AppIcons.copy, color: colorScheme.onSurfaceVariant),
           ),
           IconButton(
             tooltip: l10n.screensCalendarAddToMeal(mealName),
             onPressed: () => _openLogFood(mealType: type.toJsonValue()),
-            icon: Icon(Icons.add, color: colorScheme.primary),
+            icon: Icon(AppIcons.add, color: colorScheme.primary),
           ),
         ],
       ),
@@ -1004,7 +1166,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               PopupMenuButton<String>(
                 tooltip: l10n.screensCalendarEntryActions,
                 icon: Icon(
-                  Icons.more_vert,
+                  AppIcons.moreVert,
                   size: 18,
                   color: colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
@@ -1039,7 +1201,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 tooltip: l10n.screensCalendarDeleteLog,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.close,
+                  AppIcons.close,
                   size: 18,
                   color: colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
@@ -1060,7 +1222,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         heroTag: 'calendar_log_meal',
         onPressed: _openLogFood,
         tooltip: AppLocalizations.of(context).componentsModalsLogFoodTitle,
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcons.add),
         label: Text(AppLocalizations.of(context).componentsModalsLogFoodTitle),
       ),
       body: SafeArea(
@@ -1088,6 +1250,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   onRefresh: _fetchCalendarData,
                   child: Column(
                     children: [
+                      const OfflineBanner(),
                       // Month header
                       Container(
                         padding: const EdgeInsets.all(16),
@@ -1109,7 +1272,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).previousMonthTooltip,
-                              icon: const Icon(Icons.chevron_left),
+                              icon: const Icon(AppIcons.chevronLeft),
                             ),
                             Text(
                               _getMonthYearText(),
@@ -1124,7 +1287,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).nextMonthTooltip,
-                              icon: const Icon(Icons.chevron_right),
+                              icon: const Icon(AppIcons.chevronRight),
                             ),
                           ],
                         ),
@@ -1146,7 +1309,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).previousPageTooltip,
-                              icon: const Icon(Icons.keyboard_arrow_left),
+                              icon: const Icon(AppIcons.chevronLeft),
                             ),
                             Semantics(
                               button: true,
@@ -1172,7 +1335,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
-                                            Icons.calendar_today,
+                                            AppIcons.calendar,
                                             size: 16,
                                             color: colorScheme.onSurfaceVariant,
                                           ),
@@ -1198,7 +1361,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).nextPageTooltip,
-                              icon: const Icon(Icons.keyboard_arrow_right),
+                              icon: const Icon(AppIcons.chevronRight),
                             ),
                           ],
                         ),
@@ -1221,6 +1384,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Column(
                               children: [
+                                if (_habits.streaksEnabled &&
+                                    _streak.hasHistory)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: StreakChip(
+                                      summary: _streak,
+                                      onTap: _openStreakSheet,
+                                    ),
+                                  ),
                                 if (_isLoadingSummary)
                                   const Padding(
                                     padding: EdgeInsets.all(16),
@@ -1341,6 +1513,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     onAiTipPressed: _getAiTip,
                                     isAiTipLoading: _isGeneratingTip,
                                     selectedDate: _selectedDate,
+                                  ),
+
+                                if (_habits.showWaterCard &&
+                                    _waterTotalMl != null &&
+                                    !_isLoadingSummary)
+                                  WaterCard(
+                                    totalMl: _waterTotalMl!,
+                                    goalMl: _habits.waterGoalMl,
+                                    unit: _waterUnit,
+                                    onAdd: _addWater,
+                                    onCustom: _addCustomWater,
+                                    onOpen: _openWater,
                                   ),
 
                                 // Calendar Day Detail

@@ -46,6 +46,9 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import guard
 import pages
+from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerifier,
+                       PlayIntegrityVerifier, request_hash_for)
+from platepal_link import PlatePalLinkMixin
 
 try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -467,7 +470,10 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp:
+class TrackerAIApp(PlatePalLinkMixin):
+    APIError = APIError
+    _iso = staticmethod(iso)
+
     def __init__(self, root: Path, env: dict[str, str] | None = None,
                  client: Any | None = None, price_book: PriceBook | None = None,
                  clock: Callable[[], datetime] | None = None,
@@ -541,8 +547,10 @@ class TrackerAIApp:
         self._inflight_lock = threading.Lock()
         if str(env.get("PLATEPAL_TRACKER_PLAY_INTEGRITY", "0")).strip().lower() in ("1", "true", "yes", "on"):
             if integrity_verifier is None:
-                raise ConfigError("PLATEPAL_TRACKER_PLAY_INTEGRITY=1 needs a verifier implementation; "
-                                  "this build only ships the interface")
+                try:
+                    integrity_verifier = PlayIntegrityVerifier.from_env(env)
+                except ValueError as exc:
+                    raise ConfigError(str(exc)) from exc
             self.integrity = integrity_verifier
         else:
             self.integrity = DisabledIntegrityVerifier()
@@ -587,6 +595,7 @@ class TrackerAIApp:
         if price_book is None:
             price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
         self.prices = price_book
+        self._init_link(env)
         self._init_db()
 
     # -- web access policy -------------------------------------------------
@@ -824,6 +833,7 @@ class TrackerAIApp:
                     ON throttle_events(scope, key, ts);
                 """
             )
+            conn.executescript(self.LINK_SCHEMA)
             self._add_columns(conn, "users", (
                 ("email", "TEXT"),
                 ("password_hash", "TEXT"),
@@ -1008,7 +1018,9 @@ class TrackerAIApp:
             raise APIError(429, "Too many new accounts from this network. Try again later.",
                            "platepal_registration_rate_limit", "rate_limit_error")
 
-    def auth_register(self, body: Any, ip: str) -> dict:
+    def auth_register(self, body: Any, ip: str, integrity_token: str | None = None,
+                      request_hash: str | None = None) -> dict:
+        self.check_integrity(integrity_token, None, request_hash)
         if not isinstance(body, dict):
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
         email = normalize_email(body.get("email"))
@@ -1049,7 +1061,9 @@ class TrackerAIApp:
             LOG.warning("verification mail not sent: %s", type(exc).__name__)
         return self._auth_payload(user, token)
 
-    def auth_login(self, body: Any, ip: str = "") -> dict:
+    def auth_login(self, body: Any, ip: str = "", integrity_token: str | None = None,
+                   request_hash: str | None = None) -> dict:
+        self.check_integrity(integrity_token, None, request_hash)
         if not isinstance(body, dict):
             raise APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
         email = str(body.get("email") or "").strip().lower()
@@ -1385,6 +1399,7 @@ class TrackerAIApp:
             conn.execute("DELETE FROM dish_shares WHERE recipient_email=?", (email,))
         conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
+        self._delete_link(conn, int(user["id"]))
         conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
 
     # -- AI malfunction reports ---------------------------------------------
@@ -1461,6 +1476,7 @@ class TrackerAIApp:
                 "SELECT id, request_id, model, category, comment, message_excerpt, app_version, "
                 "locale, created_at FROM ai_reports WHERE user_id=? ORDER BY created_at",
                 (user["id"],)).fetchall()
+            platepal = self.link_export(conn, int(user["id"]))
         finally:
             conn.close()
         return {
@@ -1487,6 +1503,7 @@ class TrackerAIApp:
                 "received": [dict(row) for row in received],
             },
             "reports": [dict(row) for row in reports],
+            "platepal_link": platepal,
         }
 
     # -- web account deletion (enumeration safe) ---------------------------------
@@ -1606,6 +1623,7 @@ class TrackerAIApp:
             purge("password_resets", "DELETE FROM password_resets WHERE expires_at<?", iso(now))
             purge("throttle_events", "DELETE FROM throttle_events WHERE ts<?",
                   now.timestamp() - 2 * 86400)
+            counts.update(self.link_retention(conn))
             purge("registration_log", "DELETE FROM registration_log WHERE ts<?",
                   iso(now - timedelta(days=7)))
             conn.commit()
@@ -2112,8 +2130,15 @@ class TrackerAIApp:
                 self._inflight.pop(user_id, None)
 
     # -- chat completions -------------------------------------------------
+    def check_integrity(self, integrity_token: str | None, user_id: int | None = None,
+                        request_hash: str | None = None) -> None:
+        try:
+            self.integrity.verify(integrity_token, user_id=user_id, request_hash=request_hash)
+        except IntegrityError as exc:
+            raise APIError(exc.status, exc.message, exc.code, "permission_error") from exc
+
     def prepare_chat(self, token: str | None, body: Any, ip: str = "",
-                     integrity_token: str | None = None) -> ChatContext:
+                     integrity_token: str | None = None, request_hash: str | None = None) -> ChatContext:
         user = self._user_for_token(token)
         if self.require_email_verification and not user["email_verified_at"]:
             raise APIError(403, "Confirm your email address to use PlatePal AI.",
@@ -2122,7 +2147,7 @@ class TrackerAIApp:
             raise APIError(503,
                            "PlatePal AI is not configured yet. Add your own API key in settings.",
                            "platepal_not_configured", "service_unavailable")
-        self.integrity.verify(integrity_token, user_id=int(user["id"]))
+        self.check_integrity(integrity_token, int(user["id"]), request_hash)
         self._take_rate_token("account", str(user["id"]), self.account_requests_per_10min)
         if ip:
             self._take_rate_token("ip", self._ip_hash(ip), self.ip_requests_per_10min)
@@ -2162,8 +2187,9 @@ class TrackerAIApp:
         return status, {"Content-Type": "application/json; charset=utf-8"}, content
 
     def chat_completion(self, token: str | None, body: Any, ip: str = "",
-                        integrity_token: str | None = None) -> tuple[int, dict[str, str], bytes]:
-        ctx = self.prepare_chat(token, body, ip, integrity_token)
+                        integrity_token: str | None = None,
+                        request_hash: str | None = None) -> tuple[int, dict[str, str], bytes]:
+        ctx = self.prepare_chat(token, body, ip, integrity_token, request_hash)
         try:
             return self._run_chat(ctx)
         finally:
@@ -2205,8 +2231,9 @@ class TrackerAIApp:
             result.close_quietly()
 
     def chat_completion_stream(self, token: str | None, body: Any, ip: str = "",
-                               integrity_token: str | None = None):
-        ctx = self.prepare_chat(token, body, ip, integrity_token)
+                               integrity_token: str | None = None,
+                               request_hash: str | None = None):
+        ctx = self.prepare_chat(token, body, ip, integrity_token, request_hash)
         user_id = int(ctx.user["id"])
         try:
             result = self.client.chat_completion(ctx.payload, stream=True)
@@ -2268,24 +2295,6 @@ def _parse_networks(raw: str) -> list:
         except ValueError as exc:
             raise ConfigError(f"invalid trusted proxy network: {item}") from exc
     return networks
-
-
-class IntegrityVerifier:
-    """Hook for Play Integrity checks (PLATEPAL_TRACKER_PLAY_INTEGRITY=1).
-
-    A real verifier decodes the ``X-PlatePal-Integrity`` token with Google's
-    ``decodeIntegrityToken`` API, checks the nonce against the request and the
-    app/device verdicts, and raises ``APIError(403, ..., "platepal_integrity_failed")``.
-    This build ships only the interface; see README "Play Integrity".
-    """
-
-    def verify(self, token: str | None, user_id: int) -> None:  # pragma: no cover - interface
-        raise NotImplementedError
-
-
-class DisabledIntegrityVerifier(IntegrityVerifier):
-    def verify(self, token: str | None, user_id: int) -> None:
-        return None
 
 
 MIN_RESERVATION_USD = 0.0001
@@ -2405,6 +2414,7 @@ def _as_int(value: Any) -> int:
 
 
 class Handler(BaseHTTPRequestHandler):
+    _body_hash: str | None = None
     server_version = "PlatePal"
     sys_version = ""
     protocol_version = "HTTP/1.1"
@@ -2543,9 +2553,13 @@ class Handler(BaseHTTPRequestHandler):
             raise APIError(413, "Request body is too large.", "platepal_body_too_large")
         raw = self._read_exact(length)
         try:
+            self._body_hash = request_hash_for(raw)
             return json.loads(raw.decode("utf-8"))
         except Exception as exc:
             raise APIError(400, "Request body must be valid JSON.", "platepal_bad_request") from exc
+
+    def _with_integrity(self, body: Any) -> tuple[Any, str, str | None, str | None]:
+        return body, self._client_ip(), self.headers.get("X-PlatePal-Integrity"), self._body_hash
 
     def do_OPTIONS(self) -> None:
         self._send(204, {}, b"")
@@ -2580,6 +2594,15 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/v1/dishes":
                 self._json(200, self.app.cloud_list_dishes(self._bearer()))
+                return
+            if path == "/v1/link":
+                self._json(200, self.app.link_status(self._bearer()))
+                return
+            if path == "/v1/link/hint":
+                self._json(200, self.app.link_hint(self._query().get("lid", ""), self._client_ip()))
+                return
+            if path == "/v1/inbox":
+                self._json(200, self.app.inbox_list(self._bearer()))
                 return
             if path == "/v1/account/export":
                 data = self.app.account_export(self._bearer())
@@ -2622,10 +2645,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, self.app.register(self._client_ip()))
                 return
             if path == "/v1/auth/register":
-                self._json(200, self.app.auth_register(self._read_json(), self._client_ip()))
+                self._json(200, self.app.auth_register(*self._with_integrity(self._read_json())))
                 return
             if path == "/v1/auth/login":
-                self._json(200, self.app.auth_login(self._read_json(), self._client_ip()))
+                self._json(200, self.app.auth_login(*self._with_integrity(self._read_json())))
                 return
             if path == "/v1/auth/verify-email/request":
                 self._json(200, self.app.auth_request_verification(self._bearer(), self._client_ip()))
@@ -2663,6 +2686,21 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/auth/password/reset":
                 self._json(200, self.app.auth_reset_password(self._read_json(), self._client_ip()))
                 return
+            if path == "/v1/link/start":
+                self._json(200, self.app.link_start(self._bearer(), self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/link/complete":
+                self._json(200, self.app.link_complete(self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/link/confirm":
+                self._json(200, self.app.link_confirm(self._bearer(), self._read_json()))
+                return
+            if path == "/v1/link/unlink":
+                self._json(200, self.app.link_unlink_from_platepal(self._read_json(), self._client_ip()))
+                return
+            if path == "/v1/inbox/push":
+                self._json(200, self.app.inbox_push(self._read_json(), self._client_ip()))
+                return
             if path == "/v1/auth/delete":
                 self._json(200, self.app.auth_delete_account(
                     self._bearer(), self._read_json()))
@@ -2679,7 +2717,8 @@ class Handler(BaseHTTPRequestHandler):
                 stream = isinstance(body, dict) and bool(body.get("stream"))
                 if stream:
                     status, headers, payload = self.app.chat_completion_stream(
-                        self._bearer(), body, self._client_ip(), self.headers.get("X-PlatePal-Integrity"))
+                        self._bearer(), body, self._client_ip(), self.headers.get("X-PlatePal-Integrity"),
+                        self._body_hash)
                     if isinstance(payload, bytes):
                         self._send(status, headers, payload)
                         return
@@ -2702,7 +2741,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.close_connection = True
                     return
                 status, headers, data = self.app.chat_completion(
-                    self._bearer(), body, self._client_ip(), self.headers.get("X-PlatePal-Integrity"))
+                    self._bearer(), body, self._client_ip(), self.headers.get("X-PlatePal-Integrity"),
+                        self._body_hash)
                 self._send(status, headers, data)
                 return
             raise APIError(404, "Not found.", "platepal_not_found")
@@ -2735,6 +2775,13 @@ class Handler(BaseHTTPRequestHandler):
             if match:
                 dish_id = unquote(match.group(1))
                 self._json(200, self.app.cloud_delete_dish(self._bearer(), dish_id))
+                return
+            if path == "/v1/link":
+                self._json(200, self.app.link_unlink(self._bearer()))
+                return
+            match = re.fullmatch(r"/v1/inbox/([A-Za-z0-9_-]{1,64})", path)
+            if match:
+                self._json(200, self.app.inbox_delete(self._bearer(), match.group(1)))
                 return
             raise APIError(404, "Not found.", "platepal_not_found")
         except APIError as error:
