@@ -1,1 +1,6 @@
-Fehlerbehebungen und Verbesserungen.
+- Neu: Wasser tracken, Serien mit Ruhetagen und ein Wochen-Essensplan
+- Kurze Einführung beim ersten Start
+- PlatePal-Gerichte übernehmen, Nährwerte per KI ergänzen und Gerichte an PlatePal senden
+- Neues Design mit Tilli und eigenen Icons
+- Mehr Schutz für die KI und KI-Fehler direkt melden
+- Export als CSV, aktualisierte Datenschutzerklärung und viele Fehlerbehebungen

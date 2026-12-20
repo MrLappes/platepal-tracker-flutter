@@ -1,1 +1,6 @@
-Correcciones de errores y mejoras.
+- Nuevo: registro de agua, rachas con días de descanso y plan semanal de comidas
+- Breve introducción al primer inicio
+- Trae platos de PlatePal, completa los nutrientes con IA y envía platos a PlatePal
+- Nuevo diseño con Tilli e iconos propios
+- Más protección en la IA y opción para informar de errores de la IA
+- Exportación CSV, política de privacidad actualizada y muchas correcciones
