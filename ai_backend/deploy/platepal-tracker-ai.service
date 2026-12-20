@@ -13,6 +13,8 @@ EnvironmentFile=/home/lappy/all_projects/platepal-tracker-ai/.env
 # stored next to the database). Create /etc/platepal-tracker/storage_key (root:root 0600)
 # and uncomment; the backend reads $CREDENTIALS_DIRECTORY/storage_key.
 #LoadCredential=storage_key:/etc/platepal-tracker/storage_key
+# Only with PLATEPAL_TRACKER_PLAY_INTEGRITY=1 (service account JSON, root:root 0600):
+# LoadCredential=play_integrity_sa.json:/etc/platepal-tracker/play_integrity_sa.json
 ExecStart=/usr/bin/python3 -u /home/lappy/all_projects/platepal-tracker-ai/server.py --host 127.0.0.1 --port 8092
 Environment=PYTHONDONTWRITEBYTECODE=1
 Restart=on-failure

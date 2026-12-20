@@ -156,7 +156,7 @@ class IntegrityConfigTests(ServerTestCase):
         calls = []
 
         class Verifier:
-            def verify(self, token, user_id):
+            def verify(self, token, user_id=None, request_hash=None):
                 calls.append(token)
 
         app = TrackerAIApp(self.root, env={
@@ -166,7 +166,7 @@ class IntegrityConfigTests(ServerTestCase):
         app.prices.models = app.models
         token = app.auth_register({"email": "i@example.com", "password": "password123"}, "1.1.1.1")["token"]
         app.chat_completion(token, CHAT, "1.1.1.1", "integrity-token")
-        self.assertEqual(calls, ["integrity-token"])
+        self.assertEqual(calls, [None, "integrity-token"])  # register has no token, chat does
 
 
 if __name__ == "__main__":
