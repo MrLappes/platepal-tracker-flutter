@@ -4864,4 +4864,575 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'PlatePal\'s photo is not transferred. You can add your own below.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingSkip => 'Skip for now';
+
+  @override
+  String onboardingStepLabel(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'Hi, I\'m Tilli.';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'PlatePal Tracker is your food diary. Log what you eat, see energy and macros, and plan your week.';
+
+  @override
+  String get onboardingWelcomeLocal => 'Your diary stays on this device.';
+
+  @override
+  String get onboardingWelcomeNoAccount => 'No account needed for the diary.';
+
+  @override
+  String get onboardingWelcomeAiOnTap =>
+      'AI features only send a request when you tap them.';
+
+  @override
+  String get onboardingStart => 'Let\'s start';
+
+  @override
+  String get onboardingPrefsTitle => 'Language and look';
+
+  @override
+  String get onboardingPrefsBody => 'You can change both later in the menu.';
+
+  @override
+  String get onboardingAboutTitle => 'About you';
+
+  @override
+  String get onboardingAboutBody =>
+      'These basics let the app estimate your daily energy needs. They stay on this device, and you can change them any time.';
+
+  @override
+  String get onboardingAge => 'Age (years)';
+
+  @override
+  String get onboardingSex => 'Sex for the energy formula';
+
+  @override
+  String get onboardingSexHelp =>
+      'The formula uses different constants. \"Not specified\" uses the midpoint.';
+
+  @override
+  String get onboardingSexFemale => 'Female';
+
+  @override
+  String get onboardingSexMale => 'Male';
+
+  @override
+  String get onboardingSexUnspecified => 'Not specified';
+
+  @override
+  String get onboardingActivity => 'How active is a typical week?';
+
+  @override
+  String get onboardingActivitySedentary => 'Mostly sitting';
+
+  @override
+  String get onboardingActivitySedentaryHint => 'Little or no exercise';
+
+  @override
+  String get onboardingActivityLight => 'Lightly active';
+
+  @override
+  String get onboardingActivityLightHint => 'Exercise 1–3 days a week';
+
+  @override
+  String get onboardingActivityModerate => 'Moderately active';
+
+  @override
+  String get onboardingActivityModerateHint => 'Exercise 3–5 days a week';
+
+  @override
+  String get onboardingActivityVery => 'Very active';
+
+  @override
+  String get onboardingActivityVeryHint => 'Exercise 6–7 days a week';
+
+  @override
+  String get onboardingActivityExtra => 'Extra active';
+
+  @override
+  String get onboardingActivityExtraHint =>
+      'Physical job or training twice a day';
+
+  @override
+  String get onboardingGoal => 'What\'s your goal?';
+
+  @override
+  String get onboardingGoalLose => 'Lower body weight';
+
+  @override
+  String get onboardingGoalLoseHint =>
+      'Target about 500 kcal under your estimated needs';
+
+  @override
+  String get onboardingGoalMaintain => 'Keep my weight';
+
+  @override
+  String get onboardingGoalMaintainHint =>
+      'Target matches your estimated needs';
+
+  @override
+  String get onboardingGoalGain => 'Higher body weight';
+
+  @override
+  String get onboardingGoalGainHint =>
+      'Target about 300 kcal above your estimated needs';
+
+  @override
+  String get onboardingGoalMuscle => 'Build muscle';
+
+  @override
+  String get onboardingGoalMuscleHint =>
+      'Target about 200 kcal above your estimated needs';
+
+  @override
+  String get onboardingBodyTitle => 'Height and weight';
+
+  @override
+  String get onboardingBodyBody =>
+      'Used only for the energy estimate and stored on this device.';
+
+  @override
+  String get onboardingUnitsMetric => 'Metric (cm, kg)';
+
+  @override
+  String get onboardingUnitsImperial => 'Imperial (in, lb)';
+
+  @override
+  String get onboardingHeightCm => 'Height (cm)';
+
+  @override
+  String get onboardingHeightIn => 'Height (in)';
+
+  @override
+  String get onboardingWeightKg => 'Weight (kg)';
+
+  @override
+  String get onboardingWeightLb => 'Weight (lb)';
+
+  @override
+  String onboardingHealthTitle(String service) {
+    return '$service (optional)';
+  }
+
+  @override
+  String onboardingHealthBody(String service) {
+    return 'If you connect $service, PlatePal Tracker:';
+  }
+
+  @override
+  String get onboardingHealthReads =>
+      'reads the energy you burn (total and active calories) to show it next to what you ate';
+
+  @override
+  String get onboardingHealthWrites =>
+      'writes the nutrition of meals you log (energy and nutrients)';
+
+  @override
+  String get onboardingHealthNothingElse =>
+      'Nothing else is read. You can disconnect any time in the menu under Health & Fitness.';
+
+  @override
+  String onboardingHealthConnect(String service) {
+    return 'Connect $service';
+  }
+
+  @override
+  String onboardingHealthConnected(String service) {
+    return '$service is connected.';
+  }
+
+  @override
+  String get onboardingHealthFailed =>
+      'Not connected. You can try again later in the menu.';
+
+  @override
+  String get onboardingAiTitle => 'AI help, if you want it';
+
+  @override
+  String get onboardingAiBody =>
+      'The diary works without AI. For help such as estimating a meal from a photo or planning a week, there are two ways:';
+
+  @override
+  String get onboardingAiOwnKey => 'Your own API key';
+
+  @override
+  String get onboardingAiOwnKeyHint =>
+      'Requests go from this device straight to the provider you choose.';
+
+  @override
+  String get onboardingAiAccount => 'Optional free PlatePal account';
+
+  @override
+  String get onboardingAiAccountHint =>
+      'Sign in and use AI with included monthly usage, without an API key.';
+
+  @override
+  String get onboardingAiConsent =>
+      'Nothing is sent until you tap an AI feature. The first time, the app asks for your consent.';
+
+  @override
+  String get onboardingAiLater =>
+      'Set it up whenever you like in the menu under AI & Features.';
+
+  @override
+  String get onboardingPlatePalTitle => 'Cooking with others?';
+
+  @override
+  String get onboardingPlatePalBody =>
+      'PlatePal is our app for sharing meals with others. You can bring dishes over from PlatePal and connect both apps later in the menu. This is optional.';
+
+  @override
+  String get onboardingFinishTitle => 'Your targets are set.';
+
+  @override
+  String get onboardingFinishBody =>
+      'Estimated from your basics. You can change them any time.';
+
+  @override
+  String get onboardingFinishSkippedTitle => 'You\'re all set.';
+
+  @override
+  String get onboardingFinishSkippedBody =>
+      'Without profile basics the app uses standard targets. Add your basics in the menu under Profile whenever you like.';
+
+  @override
+  String get onboardingFinishPerDay => 'Per day';
+
+  @override
+  String onboardingFinishKcal(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String onboardingFinishGrams(String value) {
+    return '$value g';
+  }
+
+  @override
+  String get onboardingFinishLogFirst => 'Log your first meal';
+
+  @override
+  String get onboardingFinishGoToApp => 'Go to the app';
+
+  @override
+  String get onboardingFinishDone => 'Done';
+
+  @override
+  String get onboardingSaveFailed => 'That didn\'t work. Please try again.';
+
+  @override
+  String get screensMenuReplayOnboarding => 'Show the intro again';
+
+  @override
+  String get screensMenuReplayOnboardingSubtitle =>
+      'Language, profile basics and what the app does';
+
+  @override
+  String get screensMealPlanTitle => 'Meal plan';
+
+  @override
+  String get screensMealPlanOpen => 'Weekly meal plan';
+
+  @override
+  String screensMealPlanWeekRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get screensMealPlanPreviousWeek => 'Previous week';
+
+  @override
+  String get screensMealPlanNextWeek => 'Next week';
+
+  @override
+  String get screensMealPlanThisWeek => 'This week';
+
+  @override
+  String get screensMealPlanCopyLastWeek => 'Copy last week';
+
+  @override
+  String screensMealPlanCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copied $count items from last week.',
+      one: 'Copied 1 item from last week.',
+      zero: 'Last week has nothing planned.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get screensMealPlanClearWeek => 'Clear week';
+
+  @override
+  String get screensMealPlanClearWeekTitle => 'Clear this week?';
+
+  @override
+  String screensMealPlanClearWeekBody(String range) {
+    return 'This removes everything planned for $range. Your diary entries stay as they are.';
+  }
+
+  @override
+  String get screensMealPlanClearWeekConfirm => 'Clear';
+
+  @override
+  String get screensMealPlanCancel => 'Cancel';
+
+  @override
+  String get screensMealPlanEmptyTitle => 'Nothing planned yet.';
+
+  @override
+  String get screensMealPlanEmptyBody =>
+      'Add dishes or notes to any day, or ask the chat for a weekly plan.';
+
+  @override
+  String get screensMealPlanAskChat => 'Ask the chat';
+
+  @override
+  String screensMealPlanAddTo(String day) {
+    return 'Add to $day';
+  }
+
+  @override
+  String get screensMealPlanNothingThisDay => 'Nothing planned.';
+
+  @override
+  String screensMealPlanPlanned(
+    String kcal,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Planned: $kcal kcal · P $protein g · C $carbs g · F $fat g';
+  }
+
+  @override
+  String screensMealPlanPlannedSemantics(
+    String kcal,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Planned $kcal kilocalories, $protein grams protein, $carbs grams carbs, $fat grams fat';
+  }
+
+  @override
+  String screensMealPlanUnderTarget(String kcal, String target) {
+    return '$kcal kcal under your target of $target kcal';
+  }
+
+  @override
+  String screensMealPlanOverTarget(String kcal, String target) {
+    return '$kcal kcal over your target of $target kcal';
+  }
+
+  @override
+  String screensMealPlanOnTarget(String target) {
+    return 'Matches your target of $target kcal';
+  }
+
+  @override
+  String screensMealPlanWithoutValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items have no nutrition values.',
+      one: '1 item has no nutrition values.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screensMealPlanServings(String servings) {
+    return '$servings servings';
+  }
+
+  @override
+  String screensMealPlanItemKcal(String kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get screensMealPlanNoValues => 'No values';
+
+  @override
+  String get screensMealPlanDishDeleted =>
+      'Dish deleted, saved values are used';
+
+  @override
+  String get screensMealPlanAiBadge => 'AI suggestion';
+
+  @override
+  String get screensMealPlanLoggedBadge => 'Logged';
+
+  @override
+  String screensMealPlanItemActions(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get screensMealPlanLogThis => 'Log this';
+
+  @override
+  String get screensMealPlanLogAgain => 'Log again';
+
+  @override
+  String screensMealPlanLoggedFor(String day) {
+    return 'Logged for $day.';
+  }
+
+  @override
+  String get screensMealPlanMove => 'Move';
+
+  @override
+  String get screensMealPlanChangeServings => 'Change servings';
+
+  @override
+  String get screensMealPlanRemove => 'Remove';
+
+  @override
+  String get screensMealPlanSave => 'Save';
+
+  @override
+  String get screensMealPlanAddTitle => 'Add to plan';
+
+  @override
+  String get screensMealPlanMoveTitle => 'Move to';
+
+  @override
+  String get screensMealPlanDay => 'Day';
+
+  @override
+  String get screensMealPlanMeal => 'Meal';
+
+  @override
+  String get screensMealPlanFromDishes => 'My dishes';
+
+  @override
+  String get screensMealPlanFreeText => 'Free text';
+
+  @override
+  String get screensMealPlanSearchDishes => 'Search your dishes';
+
+  @override
+  String get screensMealPlanNoDishes =>
+      'No dishes found. Add a free text entry instead.';
+
+  @override
+  String get screensMealPlanFreeTextName => 'What do you plan to eat?';
+
+  @override
+  String get screensMealPlanPerServingOptional => 'Per serving (optional)';
+
+  @override
+  String get screensMealPlanKcalField => 'Energy (kcal)';
+
+  @override
+  String get screensMealPlanProteinField => 'Protein (g)';
+
+  @override
+  String get screensMealPlanCarbsField => 'Carbs (g)';
+
+  @override
+  String get screensMealPlanFatField => 'Fat (g)';
+
+  @override
+  String get screensMealPlanServingsField => 'Servings';
+
+  @override
+  String get screensMealPlanAdd => 'Add';
+
+  @override
+  String get screensMealPlanNameRequired => 'Enter a name.';
+
+  @override
+  String screensMealPlanNumberRange(String min, String max) {
+    return 'Enter a number from $min to $max.';
+  }
+
+  @override
+  String get screensMealPlanNeedsValuesTitle => 'Add values to log it';
+
+  @override
+  String screensMealPlanNeedsValuesBody(String name) {
+    return '$name has no nutrition values yet. Enter them per serving.';
+  }
+
+  @override
+  String get screensMealPlanError => 'That didn\'t work. Please try again.';
+
+  @override
+  String screensMealPlanSlotFull(int max) {
+    return 'This meal already has $max items.';
+  }
+
+  @override
+  String get screensMealPlanLocalNote =>
+      'Your plan is stored only on this device.';
+
+  @override
+  String get screensMealPlanExportTitle => 'Meal plans';
+
+  @override
+  String get screensMealPlanExportDescription => 'Your weekly plans';
+
+  @override
+  String get componentsChatMealPlanProposalTitle => 'Weekly plan proposal';
+
+  @override
+  String get componentsChatMealPlanProposalAiNote =>
+      'Generated by AI. Nutrition values are estimates and can be wrong. Nothing is saved until you add it.';
+
+  @override
+  String get componentsChatMealPlanProposalWeek => 'Add to';
+
+  @override
+  String componentsChatMealPlanProposalSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count items to the plan',
+      one: 'Add 1 item to the plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get componentsChatMealPlanProposalDismiss => 'Dismiss';
+
+  @override
+  String get componentsChatMealPlanProposalSaved => 'Added to your meal plan';
+
+  @override
+  String get componentsChatMealPlanProposalDismissed => 'Dismissed';
+
+  @override
+  String get componentsChatMealPlanProposalOpenPlan => 'Open plan';
+
+  @override
+  String componentsChatMealPlanProposalRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get componentsChatMealPlanProposalInvalid =>
+      'This plan proposal could not be read.';
+
+  @override
+  String componentsChatMealPlanProposalDayTotal(String kcal) {
+    return '$kcal kcal';
+  }
 }
