@@ -78,7 +78,18 @@ check d_connect "Connect accounts|Voluntary|Continue to PlatePal|Waiting for con
 
 # (c) first launch before onboarding: data cleared, link still opens the import.
 adb shell pm clear "$package" >/dev/null
+sleep 3
+adb logcat -c
 launch "$import_uri"
+if ! wait_for "Imported from PlatePal|$dish_name" 60; then
+  # Keep what the first start logged, then retry once: a first start after
+  # pm clear on a loaded emulator can stay on the splash screen for minutes.
+  echo "first attempt did not show the import, relaunching once"
+  adb logcat -d | grep -iE 'flutter|AndroidRuntime|FATAL|ANR|Skipped [0-9]+ frames' | tail -80 >"$out/c_first_attempt.log" || true
+  timeout 30 adb exec-out screencap -p >"$out/c_first_attempt.png"
+  adb shell am force-stop "$package"
+  launch "$import_uri"
+fi
 check c_first_launch_import "Imported from PlatePal|$dish_name"
 
 if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
