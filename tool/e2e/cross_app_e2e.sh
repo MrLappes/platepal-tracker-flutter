@@ -74,7 +74,7 @@ adb shell am force-stop "$package"
 launch 'platepaltracker://connect-platepal'
 # The emulator has no PlatePal account or network, so the screen may show
 # its connection error instead of the consent text.
-check d_connect "Connect accounts|Voluntary|Continue to PlatePal|Waiting for confirmation|Connected with PlatePal|check the connection"
+check d_connect "Connect accounts|Voluntary|Continue to PlatePal|Waiting for confirmation|Connected with PlatePal|check the connection|Sign in to your account"
 
 # (c) first launch before onboarding: data cleared, link still opens the import.
 adb shell pm clear "$package" >/dev/null
