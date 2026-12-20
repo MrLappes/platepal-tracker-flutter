@@ -553,6 +553,11 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
               AppIcons.plate,
               Colors.purple,
             ),
+            _buildDataTypeCheckbox(
+              DataType.waterLogs,
+              AppIcons.glass,
+              Colors.lightBlue,
+            ),
             const Divider(height: 24),
             _buildDataTypeCheckbox(
               DataType.allData,
@@ -587,6 +592,14 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
         title =
             AppLocalizations.of(context).componentsChatMessageBubbleIngredients;
         subtitle = AppLocalizations.of(context).screensSettingsExportDataIngredientsDescription;
+        break;
+      case DataType.waterLogs:
+        title = AppLocalizations.of(context).screensHabitsDataWater;
+        subtitle = AppLocalizations.of(context).screensHabitsDataWaterDescription;
+        break;
+      case DataType.restDays:
+        title = AppLocalizations.of(context).screensHabitsDataRestDays;
+        subtitle = AppLocalizations.of(context).screensHabitsDataRestDaysDescription;
         break;
       case DataType.allData:
         title = AppLocalizations.of(context).screensSettingsExportDataAllData;
@@ -1018,6 +1031,10 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
         return localizations.screensSettingsExportDataUserProfiles;
       case DataType.ingredients:
         return localizations.componentsChatMessageBubbleIngredients;
+      case DataType.waterLogs:
+        return localizations.screensHabitsDataWater;
+      case DataType.restDays:
+        return localizations.screensHabitsDataRestDays;
       case DataType.allData:
         return localizations.screensSettingsExportDataAllData;
       case DataType.fitnessGoals:

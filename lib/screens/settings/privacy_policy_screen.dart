@@ -37,6 +37,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
         localizations.screensPrivacyHealthBody,
       ),
       (
+        localizations.screensPrivacyHabitsTitle,
+        localizations.screensPrivacyHabitsBody,
+      ),
+      (
         localizations.screensPrivacyExternalTitle,
         localizations.screensPrivacyExternalBody,
       ),

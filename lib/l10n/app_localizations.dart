@@ -7918,6 +7918,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection. Your entries are safe on this device.'**
   String get componentsUiOfflineBanner;
+
+  /// Water card and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get componentsHabitsWaterTitle;
+
+  /// Water total against the daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'{total} of {goal}'**
+  String componentsHabitsWaterProgress(String total, String goal);
+
+  /// Water card when nothing is logged for the day
+  ///
+  /// In en, this message translates to:
+  /// **'First glass of the day?'**
+  String get componentsHabitsWaterEmpty;
+
+  /// Water card when the goal is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Water goal reached.'**
+  String get componentsHabitsWaterGoalReached;
+
+  /// Quick add of a glass of water
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get componentsHabitsWaterGlass;
+
+  /// Quick add of a bottle of water
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle'**
+  String get componentsHabitsWaterBottle;
+
+  /// Button to log a custom water amount
+  ///
+  /// In en, this message translates to:
+  /// **'Other amount'**
+  String get componentsHabitsWaterCustom;
+
+  /// Screen reader label of a quick add button
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount}'**
+  String componentsHabitsWaterAddAmount(String amount);
+
+  /// Snack bar after logging water
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} logged.'**
+  String componentsHabitsWaterLogged(String amount);
+
+  /// Undo action in snack bars
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get componentsHabitsUndo;
+
+  /// Opens the water screen
+  ///
+  /// In en, this message translates to:
+  /// **'Water details'**
+  String get componentsHabitsWaterOpenDetail;
+
+  /// Error when saving water fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save water. Try again.'**
+  String get componentsHabitsWaterSaveFailed;
+
+  /// Title of the water amount dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Water amount'**
+  String get componentsHabitsWaterAmountTitle;
+
+  /// Amount field label with unit
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({unit})'**
+  String componentsHabitsWaterAmountLabel(String unit);
+
+  /// Invalid water amount
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount between 1 and 5000 ml.'**
+  String get componentsHabitsWaterAmountInvalid;
+
+  /// Time of a water entry
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get componentsHabitsTime;
+
+  /// Dialog cancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get componentsHabitsCancel;
+
+  /// Dialog save
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get componentsHabitsSave;
+
+  /// Logging streak length
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
+  String componentsHabitsStreakDays(int count);
+
+  /// Shown instead of a zero after a streak ended
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh start, any time.'**
+  String get componentsHabitsStreakFreshStart;
+
+  /// Days with entries in the current month
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No days logged this month yet} =1{1 day logged this month} other{{count} days logged this month}}'**
+  String componentsHabitsStreakMonth(int count);
+
+  /// Streak sheet and settings section title
+  ///
+  /// In en, this message translates to:
+  /// **'Logging streak'**
+  String get componentsHabitsStreakSheetTitle;
+
+  /// How the streak works
+  ///
+  /// In en, this message translates to:
+  /// **'{grace, plural, =0{A day counts when it has a meal or water. Today never ends the streak, and neither do rest days. No reminders, no notifications.} =1{A day counts when it has a meal or water. Today never ends the streak, and neither do rest days or one other day off per week. No reminders, no notifications.} other{A day counts when it has a meal or water. Today never ends the streak, and neither do rest days or {grace} other days off per week. No reminders, no notifications.}}'**
+  String componentsHabitsStreakExplainer(int grace);
+
+  /// Switch that marks a day as a rest day
+  ///
+  /// In en, this message translates to:
+  /// **'{date} is a rest day'**
+  String componentsHabitsRestDayFor(String date);
+
+  /// Rest day switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Rest days never end the streak.'**
+  String get componentsHabitsRestDayDescription;
+
+  /// Quiet celebration when the day's calorie and protein targets are reached
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s targets reached.'**
+  String get componentsHabitsTargetsReached;
+
+  /// Habits settings title
+  ///
+  /// In en, this message translates to:
+  /// **'Water and streak'**
+  String get screensHabitsTitle;
+
+  /// Menu tile subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Water goal, logging streak, celebrations'**
+  String get screensHabitsMenuSubtitle;
+
+  /// Water goal dialog and tile
+  ///
+  /// In en, this message translates to:
+  /// **'Daily water goal'**
+  String get screensHabitsWaterGoalTitle;
+
+  /// Disclaimer below the water goal
+  ///
+  /// In en, this message translates to:
+  /// **'A general guide, not medical advice. Food provides some water too, and needs vary with heat, activity and health. If you have been told to limit fluids, follow that advice.'**
+  String get screensHabitsWaterGoalHint;
+
+  /// Water goal suggested from body weight (about 33 ml per kg)
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion from your profile: {amount}'**
+  String screensHabitsWaterGoalSuggestion(String amount);
+
+  /// Applies the suggested water goal
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get screensHabitsWaterGoalUseSuggestion;
+
+  /// Invalid water goal
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a goal between 500 and 6000 ml.'**
+  String get screensHabitsWaterGoalInvalid;
+
+  /// Switch for the calendar water card
+  ///
+  /// In en, this message translates to:
+  /// **'Show water on the calendar'**
+  String get screensHabitsShowWaterCard;
+
+  /// Streak switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show logging streak'**
+  String get screensHabitsStreaksEnabled;
+
+  /// Streak switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Counts days with a meal or water. No reminders, no notifications.'**
+  String get screensHabitsStreaksEnabledDescription;
+
+  /// Grace days setting
+  ///
+  /// In en, this message translates to:
+  /// **'Days off per week'**
+  String get screensHabitsGraceDays;
+
+  /// Grace days subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Days without entries that don\'t end the streak, besides rest days.'**
+  String get screensHabitsGraceDaysDescription;
+
+  /// Celebrations section title
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrations'**
+  String get screensHabitsCelebrationsTitle;
+
+  /// Celebration switch
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrate reached targets'**
+  String get screensHabitsCelebrationsEnabled;
+
+  /// Celebration switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A short note from Tilli, at most once a day, when today\'s calorie and protein targets are reached. Never about weight.'**
+  String get screensHabitsCelebrationsEnabledDescription;
+
+  /// Local-only note on the habits settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Water, rest days and these settings are stored only on this device.'**
+  String get screensHabitsPrivacyNote;
+
+  /// Daily water goal on the water screen
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {amount}'**
+  String screensWaterGoal(String amount);
+
+  /// Opens the water goal dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Change goal'**
+  String get screensWaterEditGoal;
+
+  /// Water entries section
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get screensWaterEntries;
+
+  /// No water entries for the day
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged on this day.'**
+  String get screensWaterNoEntries;
+
+  /// Water history section
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get screensWaterLast7Days;
+
+  /// Edit a water entry
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get screensWaterEdit;
+
+  /// Delete a water entry
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get screensWaterDelete;
+
+  /// Snack bar after deleting water
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted.'**
+  String get screensWaterDeleted;
+
+  /// Health setting: write water
+  ///
+  /// In en, this message translates to:
+  /// **'Write water'**
+  String get screensSettingsHealthSettingsWriteWater;
+
+  /// Health setting: write water subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Save water you log as hydration in Health Connect or Apple Health. Asks for that permission.'**
+  String get screensSettingsHealthSettingsWriteWaterDescription;
+
+  /// Hydration permission was denied
+  ///
+  /// In en, this message translates to:
+  /// **'Permission not granted. Water stays in the app.'**
+  String get screensSettingsHealthSettingsWriteWaterDenied;
+
+  /// Export/import section: water
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get screensHabitsDataWater;
+
+  /// Export/import section description: water
+  ///
+  /// In en, this message translates to:
+  /// **'Water entries with amount and time'**
+  String get screensHabitsDataWaterDescription;
+
+  /// Export/import section: rest days
+  ///
+  /// In en, this message translates to:
+  /// **'Rest days'**
+  String get screensHabitsDataRestDays;
+
+  /// Export/import section description: rest days
+  ///
+  /// In en, this message translates to:
+  /// **'Days marked as rest days for the streak'**
+  String get screensHabitsDataRestDaysDescription;
+
+  /// Privacy section title
+  ///
+  /// In en, this message translates to:
+  /// **'Water and streak'**
+  String get screensPrivacyHabitsTitle;
+
+  /// Privacy section body
+  ///
+  /// In en, this message translates to:
+  /// **'Water entries, rest days, your water goal and the streak and celebration settings are stored only on this device. Water entries and rest days are part of JSON exports and backups. If you turn on \"Write water\" in the Health settings, each water entry is also written to Health Connect (hydration) or Apple Health (water) on your device, and editing or deleting it in the app updates or removes that record. The streak has no reminders or notifications.'**
+  String get screensPrivacyHabitsBody;
 }
 
 class _AppLocalizationsDelegate

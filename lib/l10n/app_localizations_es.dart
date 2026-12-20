@@ -4893,4 +4893,241 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get componentsUiOfflineBanner =>
       'Sin conexión. Tus entradas están a salvo en el dispositivo.';
+
+  @override
+  String get componentsHabitsWaterTitle => 'Agua';
+
+  @override
+  String componentsHabitsWaterProgress(String total, String goal) {
+    return '$total de $goal';
+  }
+
+  @override
+  String get componentsHabitsWaterEmpty => '¿El primer vaso del día?';
+
+  @override
+  String get componentsHabitsWaterGoalReached => 'Objetivo de agua alcanzado.';
+
+  @override
+  String get componentsHabitsWaterGlass => 'Vaso';
+
+  @override
+  String get componentsHabitsWaterBottle => 'Botella';
+
+  @override
+  String get componentsHabitsWaterCustom => 'Otra cantidad';
+
+  @override
+  String componentsHabitsWaterAddAmount(String amount) {
+    return 'Añadir $amount';
+  }
+
+  @override
+  String componentsHabitsWaterLogged(String amount) {
+    return '$amount registrado.';
+  }
+
+  @override
+  String get componentsHabitsUndo => 'Deshacer';
+
+  @override
+  String get componentsHabitsWaterOpenDetail => 'Detalles del agua';
+
+  @override
+  String get componentsHabitsWaterSaveFailed =>
+      'No se pudo guardar el agua. Inténtalo de nuevo.';
+
+  @override
+  String get componentsHabitsWaterAmountTitle => 'Cantidad de agua';
+
+  @override
+  String componentsHabitsWaterAmountLabel(String unit) {
+    return 'Cantidad ($unit)';
+  }
+
+  @override
+  String get componentsHabitsWaterAmountInvalid =>
+      'Introduce una cantidad entre 1 y 5000 ml.';
+
+  @override
+  String get componentsHabitsTime => 'Hora';
+
+  @override
+  String get componentsHabitsCancel => 'Cancelar';
+
+  @override
+  String get componentsHabitsSave => 'Guardar';
+
+  @override
+  String componentsHabitsStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días seguidos',
+      one: '1 día seguido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get componentsHabitsStreakFreshStart =>
+      'Nuevo comienzo, cuando quieras.';
+
+  @override
+  String componentsHabitsStreakMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días registrados este mes',
+      one: '1 día registrado este mes',
+      zero: 'Aún ningún día registrado este mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get componentsHabitsStreakSheetTitle => 'Racha de registros';
+
+  @override
+  String componentsHabitsStreakExplainer(int grace) {
+    String _temp0 = intl.Intl.pluralLogic(
+      grace,
+      locale: localeName,
+      other:
+          'Un día cuenta cuando tiene una comida o agua. Hoy nunca termina la racha, ni tampoco los días de descanso ni otros $grace días libres por semana. Sin recordatorios ni notificaciones.',
+      one:
+          'Un día cuenta cuando tiene una comida o agua. Hoy nunca termina la racha, ni tampoco los días de descanso ni otro día libre por semana. Sin recordatorios ni notificaciones.',
+      zero:
+          'Un día cuenta cuando tiene una comida o agua. Hoy nunca termina la racha, ni tampoco los días de descanso. Sin recordatorios ni notificaciones.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String componentsHabitsRestDayFor(String date) {
+    return '$date es un día de descanso';
+  }
+
+  @override
+  String get componentsHabitsRestDayDescription =>
+      'Los días de descanso nunca terminan la racha.';
+
+  @override
+  String get componentsHabitsTargetsReached => 'Objetivos de hoy alcanzados.';
+
+  @override
+  String get screensHabitsTitle => 'Agua y racha';
+
+  @override
+  String get screensHabitsMenuSubtitle =>
+      'Objetivo de agua, racha, celebraciones';
+
+  @override
+  String get screensHabitsWaterGoalTitle => 'Objetivo diario de agua';
+
+  @override
+  String get screensHabitsWaterGoalHint =>
+      'Una orientación general, no un consejo médico. La comida también aporta agua, y la necesidad varía con el calor, la actividad y la salud. Si te han indicado limitar los líquidos, sigue esa indicación.';
+
+  @override
+  String screensHabitsWaterGoalSuggestion(String amount) {
+    return 'Sugerencia según tu perfil: $amount';
+  }
+
+  @override
+  String get screensHabitsWaterGoalUseSuggestion => 'Usar';
+
+  @override
+  String get screensHabitsWaterGoalInvalid =>
+      'Introduce un objetivo entre 500 y 6000 ml.';
+
+  @override
+  String get screensHabitsShowWaterCard => 'Mostrar el agua en el calendario';
+
+  @override
+  String get screensHabitsStreaksEnabled => 'Mostrar la racha de registros';
+
+  @override
+  String get screensHabitsStreaksEnabledDescription =>
+      'Cuenta los días con una comida o agua. Sin recordatorios ni notificaciones.';
+
+  @override
+  String get screensHabitsGraceDays => 'Días libres por semana';
+
+  @override
+  String get screensHabitsGraceDaysDescription =>
+      'Días sin registros que no terminan la racha, además de los días de descanso.';
+
+  @override
+  String get screensHabitsCelebrationsTitle => 'Celebraciones';
+
+  @override
+  String get screensHabitsCelebrationsEnabled =>
+      'Celebrar objetivos alcanzados';
+
+  @override
+  String get screensHabitsCelebrationsEnabledDescription =>
+      'Una breve nota de Tilli, como mucho una vez al día, cuando alcanzas tus objetivos de calorías y proteína de hoy. Nunca sobre el peso.';
+
+  @override
+  String get screensHabitsPrivacyNote =>
+      'El agua, los días de descanso y estos ajustes se guardan solo en este dispositivo.';
+
+  @override
+  String screensWaterGoal(String amount) {
+    return 'Objetivo: $amount';
+  }
+
+  @override
+  String get screensWaterEditGoal => 'Cambiar objetivo';
+
+  @override
+  String get screensWaterEntries => 'Entradas';
+
+  @override
+  String get screensWaterNoEntries => 'No hay nada registrado este día.';
+
+  @override
+  String get screensWaterLast7Days => 'Últimos 7 días';
+
+  @override
+  String get screensWaterEdit => 'Editar';
+
+  @override
+  String get screensWaterDelete => 'Eliminar';
+
+  @override
+  String get screensWaterDeleted => 'Entrada eliminada.';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWater => 'Escribir agua';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWaterDescription =>
+      'Guarda el agua que registras como hidratación en Health Connect o Apple Health. Pide ese permiso.';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWaterDenied =>
+      'Permiso no concedido. El agua se queda en la aplicación.';
+
+  @override
+  String get screensHabitsDataWater => 'Agua';
+
+  @override
+  String get screensHabitsDataWaterDescription =>
+      'Entradas de agua con cantidad y hora';
+
+  @override
+  String get screensHabitsDataRestDays => 'Días de descanso';
+
+  @override
+  String get screensHabitsDataRestDaysDescription =>
+      'Días marcados como descanso para la racha';
+
+  @override
+  String get screensPrivacyHabitsTitle => 'Agua y racha';
+
+  @override
+  String get screensPrivacyHabitsBody =>
+      'Las entradas de agua, los días de descanso, tu objetivo de agua y los ajustes de racha y celebraciones se guardan solo en este dispositivo. Las entradas de agua y los días de descanso forman parte de las exportaciones JSON y las copias de seguridad. Si activas \"Escribir agua\" en los ajustes de Health, cada entrada de agua también se escribe en tu dispositivo en Health Connect (hidratación) o Apple Health (agua), y editarla o eliminarla en la aplicación actualiza o elimina ese registro. La racha no tiene recordatorios ni notificaciones.';
 }

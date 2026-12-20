@@ -11,7 +11,10 @@ import 'package:uuid/uuid.dart';
 import '../storage/dish_service.dart';
 import '../storage/database_service.dart';
 import '../storage/user_profile_service.dart';
+import '../habits/streak_service.dart';
+import '../habits/water_service.dart';
 import '../../models/dish.dart';
+import '../../models/water_entry.dart';
 import '../../models/user_profile.dart';
 import 'backup_archive.dart';
 import 'csv_export.dart';
@@ -23,6 +26,8 @@ enum DataType {
   mealLogs,
   ingredients,
   fitnessGoals,
+  waterLogs,
+  restDays,
   allData,
 }
 
@@ -52,10 +57,12 @@ class _SectionExportException implements Exception {
 }
 
 class ImportExportService {
-  ImportExportService({DishService? dishService})
-    : _dishService = dishService ?? DishService();
+  ImportExportService({DishService? dishService, WaterService? waterService})
+    : _dishService = dishService ?? DishService(),
+      _waterService = waterService ?? WaterService();
 
   final DishService _dishService;
+  final WaterService _waterService;
   final UserProfileService _userProfileService = UserProfileService();
 
   // Upper bounds for imported meal-log fields.
@@ -90,6 +97,8 @@ class ImportExportService {
     // Old files list supplements; they were never stored, so they are ignored.
     'supplements',
     'fitnessGoals',
+    'waterLogs',
+    'restDays',
     'dishLogs',
     'dish_logs',
     'user_profile',
@@ -102,6 +111,8 @@ class ImportExportService {
     DataType.dishes,
     DataType.ingredients,
     DataType.mealLogs,
+    DataType.waterLogs,
+    DataType.restDays,
   ];
 
   Future<ImportExportResult> exportData({
@@ -686,6 +697,157 @@ class ImportExportService {
     );
   }
 
+  /// Water entries: each needs an amount within [WaterEntry.minAmountMl] to
+  /// [WaterEntry.maxAmountMl] ml and a time; an id is made up when missing.
+  /// Existing ids are skipped, or replaced with [DuplicateHandling.overwrite].
+  /// Imported entries are not written to Health Connect.
+  Future<ImportExportResult> _processWaterLogs(
+    Map<String, dynamic> data,
+    DuplicateHandling duplicateHandling,
+    ImportDetailedResults detailedResults,
+  ) async {
+    const typeName = 'waterLogs';
+    final raw = data[typeName];
+    final items = raw is List ? raw : const <dynamic>[];
+    final entries = <WaterEntry>[];
+    var invalid = 0;
+    for (var i = 0; i < items.length; i++) {
+      final entry = _parseWaterEntry(items[i]);
+      if (entry == null) {
+        invalid++;
+        detailedResults.addValidationError(
+          typeName,
+          ValidationError(
+            field: 'amountMl',
+            error: 'Water entry needs an amount of 1-5000 ml and a time',
+            value: items[i].toString(),
+            itemIndex: i,
+          ),
+        );
+        continue;
+      }
+      entries.add(entry);
+    }
+
+    final errors = <String>[];
+    var saved = 0;
+    var duplicates = 0;
+    try {
+      (saved, duplicates) = await _waterService.importEntries(
+        entries,
+        overwrite: duplicateHandling != DuplicateHandling.skip,
+      );
+    } catch (e) {
+      errors.add('No water entries imported: $e');
+      detailedResults.addProcessingError(
+        ProcessingError(
+          type: typeName,
+          index: 0,
+          error: e.toString(),
+          item: '${entries.length} water entries',
+        ),
+      );
+    }
+    detailedResults.summary[typeName] = TypeSummary(
+      total: items.length,
+      processed: saved,
+      duplicates: duplicates,
+      skipped: invalid,
+      errors: errors.length,
+    );
+    return ImportExportResult(
+      success: errors.isEmpty,
+      message: 'Processed $saved water entries',
+      itemsProcessed: saved,
+      duplicatesFound: duplicates,
+      errors: errors,
+    );
+  }
+
+  static final _uuidGenerator = const Uuid();
+
+  WaterEntry? _parseWaterEntry(dynamic item) {
+    if (item is! Map) return null;
+    final amount = item['amountMl'];
+    if (amount is! num || !WaterEntry.isValidAmount(amount)) return null;
+    final at = item['loggedAt'];
+    if (at is! String || at.length > _maxDateLength) return null;
+    final loggedAt = DateTime.tryParse(at);
+    if (loggedAt == null) return null;
+    final rawId = item['id'];
+    final id =
+        rawId is String && rawId.isNotEmpty && rawId.length <= _maxIdLength
+            ? rawId
+            : _uuidGenerator.v4();
+    final updated = item['updatedAt'];
+    final updatedAt =
+        updated is String && updated.length <= _maxDateLength
+            ? DateTime.tryParse(updated)
+            : null;
+    return WaterEntry(
+      id: id,
+      amountMl: amount.round(),
+      loggedAt: loggedAt.toLocal(),
+      updatedAt: (updatedAt ?? loggedAt).toLocal(),
+    );
+  }
+
+  /// Rest days as `yyyy-MM-dd` strings; invalid ones are skipped.
+  Future<ImportExportResult> _processRestDays(
+    Map<String, dynamic> data,
+    ImportDetailedResults detailedResults,
+  ) async {
+    const typeName = 'restDays';
+    final raw = data[typeName];
+    final items = raw is List ? raw : const <dynamic>[];
+    final streaks = StreakService();
+    var saved = 0;
+    var invalid = 0;
+    final errors = <String>[];
+    for (var i = 0; i < items.length; i++) {
+      final value = items[i];
+      final day =
+          value is String && value.length <= _maxDateLength
+              ? DateTime.tryParse(value)
+              : null;
+      if (day == null) {
+        invalid++;
+        detailedResults.addValidationError(
+          typeName,
+          ValidationError(
+            field: 'day',
+            error: 'Rest day must be a date',
+            value: value.toString(),
+            itemIndex: i,
+          ),
+        );
+        continue;
+      }
+      try {
+        await streaks.setRestDay(day, true);
+        saved++;
+      } catch (e) {
+        if (errors.length < ImportDetailedResults.maxErrorsPerSection) {
+          errors.add('Error processing restDays item at index $i: $e');
+        }
+      }
+    }
+    detailedResults.summary[typeName] = TypeSummary(
+      total: items.length,
+      processed: saved,
+      duplicates: 0,
+      skipped: invalid,
+      errors: errors.length,
+    );
+    return ImportExportResult(
+      success: errors.isEmpty,
+      message: 'Processed $saved rest days',
+      itemsProcessed: saved,
+      duplicatesFound: 0,
+      errors: errors,
+    );
+  }
+
   /// Lets the UI isolate draw a frame during long import loops.
   static Future<void> _yieldPeriodically(int i) async {
     if (i % _yieldInterval == _yieldInterval - 1) {
@@ -923,6 +1085,20 @@ class ImportExportService {
           } catch (e) {
             throw Exception('Failed to retrieve fitness goals: $e');
           }
+        case DataType.waterLogs:
+          try {
+            final entries = await _waterService.allEntries();
+            return entries.map((e) => e.toJson()).toList();
+          } catch (e) {
+            throw Exception('Failed to retrieve water logs: $e');
+          }
+        case DataType.restDays:
+          try {
+            final days = await StreakService().restDays();
+            return (days.toList()..sort()).map(StreakService.dayKey).toList();
+          } catch (e) {
+            throw Exception('Failed to retrieve rest days: $e');
+          }
         case DataType.allData:
           final allData = <String, dynamic>{};
           final failed = <String>[];
@@ -1074,6 +1250,16 @@ class ImportExportService {
       // Special handling for meal logs
       if (type == DataType.mealLogs) {
         return await _processMealLogs(data, detailedResults);
+      }
+      if (type == DataType.waterLogs) {
+        return await _processWaterLogs(
+          data,
+          duplicateHandling,
+          detailedResults,
+        );
+      }
+      if (type == DataType.restDays) {
+        return await _processRestDays(data, detailedResults);
       }
 
       List<dynamic> items = [];
@@ -1786,6 +1972,8 @@ class ImportExportService {
         }
         return false;
       case DataType.mealLogs:
+      case DataType.waterLogs:
+      case DataType.restDays:
       case DataType.allData:
         return false;
     }
@@ -1837,6 +2025,9 @@ class ImportExportService {
           duplicateHandling,
         );
         break;
+      case DataType.waterLogs:
+      case DataType.restDays:
+        throw Exception('${type.name} are processed as a whole section');
       case DataType.allData:
         throw Exception('allData should not be processed as individual items');
     }
@@ -2626,6 +2817,8 @@ class ImportExportService {
       // Clear in reverse dependency order
       await txn.delete('dish_logs');
       await txn.delete('meal_logs');
+      await txn.delete('water_logs');
+      await txn.delete('rest_days');
       await txn.delete('dish_ingredients');
       await txn.delete('dish_nutrition');
       await txn.delete('ingredient_nutrition');

@@ -4889,4 +4889,239 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get componentsUiOfflineBanner =>
       'Keine Verbindung. Deine Einträge sind sicher auf dem Gerät.';
+
+  @override
+  String get componentsHabitsWaterTitle => 'Wasser';
+
+  @override
+  String componentsHabitsWaterProgress(String total, String goal) {
+    return '$total von $goal';
+  }
+
+  @override
+  String get componentsHabitsWaterEmpty => 'Erstes Glas heute?';
+
+  @override
+  String get componentsHabitsWaterGoalReached => 'Wasserziel erreicht.';
+
+  @override
+  String get componentsHabitsWaterGlass => 'Glas';
+
+  @override
+  String get componentsHabitsWaterBottle => 'Flasche';
+
+  @override
+  String get componentsHabitsWaterCustom => 'Andere Menge';
+
+  @override
+  String componentsHabitsWaterAddAmount(String amount) {
+    return '$amount eintragen';
+  }
+
+  @override
+  String componentsHabitsWaterLogged(String amount) {
+    return '$amount eingetragen.';
+  }
+
+  @override
+  String get componentsHabitsUndo => 'Rückgängig';
+
+  @override
+  String get componentsHabitsWaterOpenDetail => 'Wasser im Detail';
+
+  @override
+  String get componentsHabitsWaterSaveFailed =>
+      'Wasser konnte nicht gespeichert werden. Versuch es noch einmal.';
+
+  @override
+  String get componentsHabitsWaterAmountTitle => 'Wassermenge';
+
+  @override
+  String componentsHabitsWaterAmountLabel(String unit) {
+    return 'Menge ($unit)';
+  }
+
+  @override
+  String get componentsHabitsWaterAmountInvalid =>
+      'Gib eine Menge zwischen 1 und 5000 ml ein.';
+
+  @override
+  String get componentsHabitsTime => 'Uhrzeit';
+
+  @override
+  String get componentsHabitsCancel => 'Abbrechen';
+
+  @override
+  String get componentsHabitsSave => 'Speichern';
+
+  @override
+  String componentsHabitsStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage in Folge',
+      one: '1 Tag in Folge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get componentsHabitsStreakFreshStart => 'Neuer Start, jederzeit.';
+
+  @override
+  String componentsHabitsStreakMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage diesen Monat eingetragen',
+      one: '1 Tag diesen Monat eingetragen',
+      zero: 'Diesen Monat noch kein Tag eingetragen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get componentsHabitsStreakSheetTitle => 'Eintragsserie';
+
+  @override
+  String componentsHabitsStreakExplainer(int grace) {
+    String _temp0 = intl.Intl.pluralLogic(
+      grace,
+      locale: localeName,
+      other:
+          'Ein Tag zählt, wenn er eine Mahlzeit oder Wasser hat. Heute beendet die Serie nie, Ruhetage und $grace weitere freie Tage pro Woche auch nicht. Keine Erinnerungen, keine Benachrichtigungen.',
+      one:
+          'Ein Tag zählt, wenn er eine Mahlzeit oder Wasser hat. Heute beendet die Serie nie, Ruhetage und ein weiterer freier Tag pro Woche auch nicht. Keine Erinnerungen, keine Benachrichtigungen.',
+      zero:
+          'Ein Tag zählt, wenn er eine Mahlzeit oder Wasser hat. Heute beendet die Serie nie, Ruhetage auch nicht. Keine Erinnerungen, keine Benachrichtigungen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String componentsHabitsRestDayFor(String date) {
+    return '$date ist ein Ruhetag';
+  }
+
+  @override
+  String get componentsHabitsRestDayDescription =>
+      'Ruhetage beenden die Serie nie.';
+
+  @override
+  String get componentsHabitsTargetsReached => 'Tagesziele erreicht.';
+
+  @override
+  String get screensHabitsTitle => 'Wasser und Serie';
+
+  @override
+  String get screensHabitsMenuSubtitle =>
+      'Wasserziel, Eintragsserie, kleine Erfolge';
+
+  @override
+  String get screensHabitsWaterGoalTitle => 'Tägliches Wasserziel';
+
+  @override
+  String get screensHabitsWaterGoalHint =>
+      'Ein allgemeiner Richtwert, keine medizinische Empfehlung. Auch Essen liefert Wasser, und der Bedarf hängt von Hitze, Bewegung und Gesundheit ab. Wenn dir eine begrenzte Trinkmenge empfohlen wurde, halte dich daran.';
+
+  @override
+  String screensHabitsWaterGoalSuggestion(String amount) {
+    return 'Vorschlag aus deinem Profil: $amount';
+  }
+
+  @override
+  String get screensHabitsWaterGoalUseSuggestion => 'Übernehmen';
+
+  @override
+  String get screensHabitsWaterGoalInvalid =>
+      'Gib ein Ziel zwischen 500 und 6000 ml ein.';
+
+  @override
+  String get screensHabitsShowWaterCard => 'Wasser im Kalender zeigen';
+
+  @override
+  String get screensHabitsStreaksEnabled => 'Eintragsserie zeigen';
+
+  @override
+  String get screensHabitsStreaksEnabledDescription =>
+      'Zählt Tage mit einer Mahlzeit oder Wasser. Keine Erinnerungen, keine Benachrichtigungen.';
+
+  @override
+  String get screensHabitsGraceDays => 'Freie Tage pro Woche';
+
+  @override
+  String get screensHabitsGraceDaysDescription =>
+      'Tage ohne Eintrag, die die Serie nicht beenden, zusätzlich zu Ruhetagen.';
+
+  @override
+  String get screensHabitsCelebrationsTitle => 'Kleine Erfolge';
+
+  @override
+  String get screensHabitsCelebrationsEnabled => 'Erreichte Tagesziele feiern';
+
+  @override
+  String get screensHabitsCelebrationsEnabledDescription =>
+      'Höchstens einmal am Tag ein kurzer Hinweis von Tilli, wenn deine heutigen Kalorien- und Proteinziele erreicht sind. Nie zum Gewicht.';
+
+  @override
+  String get screensHabitsPrivacyNote =>
+      'Wasser, Ruhetage und diese Einstellungen werden nur auf diesem Gerät gespeichert.';
+
+  @override
+  String screensWaterGoal(String amount) {
+    return 'Ziel: $amount';
+  }
+
+  @override
+  String get screensWaterEditGoal => 'Ziel ändern';
+
+  @override
+  String get screensWaterEntries => 'Einträge';
+
+  @override
+  String get screensWaterNoEntries => 'An diesem Tag ist nichts eingetragen.';
+
+  @override
+  String get screensWaterLast7Days => 'Letzte 7 Tage';
+
+  @override
+  String get screensWaterEdit => 'Bearbeiten';
+
+  @override
+  String get screensWaterDelete => 'Löschen';
+
+  @override
+  String get screensWaterDeleted => 'Eintrag gelöscht.';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWater => 'Wasser schreiben';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWaterDescription =>
+      'Eingetragenes Wasser als Flüssigkeitszufuhr in Health Connect oder Apple Health speichern. Fragt dafür nach der Berechtigung.';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWaterDenied =>
+      'Berechtigung nicht erteilt. Wasser bleibt in der App.';
+
+  @override
+  String get screensHabitsDataWater => 'Wasser';
+
+  @override
+  String get screensHabitsDataWaterDescription =>
+      'Wassereinträge mit Menge und Uhrzeit';
+
+  @override
+  String get screensHabitsDataRestDays => 'Ruhetage';
+
+  @override
+  String get screensHabitsDataRestDaysDescription =>
+      'Als Ruhetag markierte Tage der Serie';
+
+  @override
+  String get screensPrivacyHabitsTitle => 'Wasser und Serie';
+
+  @override
+  String get screensPrivacyHabitsBody =>
+      'Wassereinträge, Ruhetage, dein Wasserziel und die Einstellungen für Serie und kleine Erfolge werden nur auf diesem Gerät gespeichert. Wassereinträge und Ruhetage sind Teil von JSON-Exporten und Sicherungen. Wenn du in den Health-Einstellungen \"Wasser schreiben\" einschaltest, wird jeder Wassereintrag auf deinem Gerät auch in Health Connect (Flüssigkeitszufuhr) oder Apple Health (Wasser) geschrieben; Bearbeiten oder Löschen in der App ändert oder entfernt diesen Eintrag. Die Serie hat keine Erinnerungen oder Benachrichtigungen.';
 }

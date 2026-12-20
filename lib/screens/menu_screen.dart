@@ -158,7 +158,16 @@ class MenuScreen extends StatelessWidget {
             context,
             title: AppLocalizations.of(context).screensMenuHealthAndFitness,
             icon: AppIcons.shieldHeart,
-            children: [_buildHealthTile(context)],
+            children: [
+              _buildHealthTile(context),
+              _buildSettingsTile(
+                context,
+                title: AppLocalizations.of(context).screensHabitsTitle,
+                subtitle: AppLocalizations.of(context).screensHabitsMenuSubtitle,
+                icon: AppIcons.glass,
+                onTap: () => context.push('/settings/habits'),
+              ),
+            ],
           ),
           _buildSettingsSection(
             context,

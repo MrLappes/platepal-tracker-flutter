@@ -10,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 /// and `dish_logs` is a self-contained ledger that must outlive its dish.
 class DatabaseService {
   static const String _databaseName = 'platepal.db';
-  static const int _databaseVersion = 5;
+  static const int _databaseVersion = 6;
 
   // Private constructor for singleton pattern
   DatabaseService._();
@@ -246,6 +246,8 @@ class DatabaseService {
     await db.execute(
       'CREATE INDEX idx_dish_logs_dish_id ON dish_logs (dish_id)',
     );
+
+    await _createHabitTables(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -295,6 +297,27 @@ class DatabaseService {
         'ALTER TABLE dishes ADD COLUMN servings REAL NOT NULL DEFAULT 1',
       );
     }
+
+    if (oldVersion < 6) {
+      await _createHabitTables(db);
+    }
+  }
+
+  /// v6: water log (ml, local time) and the days the user marked as rest
+  /// days for the logging streak (`yyyy-MM-dd`).
+  static Future<void> _createHabitTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE water_logs (
+        id TEXT PRIMARY KEY,
+        amount_ml INTEGER NOT NULL,
+        logged_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX idx_water_logs_logged_at ON water_logs (logged_at)',
+    );
+    await db.execute('CREATE TABLE rest_days (day TEXT PRIMARY KEY)');
   }
 
   /// v4 dish_logs: name/notes snapshot and no FK to dishes, so a log keeps
