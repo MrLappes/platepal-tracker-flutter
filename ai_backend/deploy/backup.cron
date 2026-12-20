@@ -1,0 +1,3 @@
+# Crontab entry for user lappy (crontab -e): daily database backup at 03:17,
+# the last 14 daily copies are kept by backup.sh (privacy policy: backups 14 days).
+17 3 * * * /home/lappy/all_projects/platepal-tracker-ai/deploy/backup.sh >> /home/lappy/all_projects/platepal-tracker-ai/data/backup.log 2>&1

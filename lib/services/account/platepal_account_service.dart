@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/dish.dart';
 import '../chat/openai_service.dart' show ManagedUsage, OpenAIService;
+import '../integrity/play_integrity_service.dart';
 import '../secure_key_store.dart';
 
 /// Whether this account is connected with a PlatePal account (optional,
@@ -198,6 +199,23 @@ class PlatePalAccountService {
       if (token != null) 'Authorization': 'Bearer $token',
     };
     final encoded = body == null ? null : jsonEncode(body);
+    return _dispatch(method, uri, headers, encoded, path);
+  }
+
+  static const Set<String> _integrityPaths = {'/auth/register', '/auth/login'};
+
+  Future<http.Response> _dispatch(
+    String method,
+    Uri uri,
+    Map<String, String> baseHeaders,
+    String? encoded,
+    String path,
+  ) async {
+    var headers = baseHeaders;
+    if (encoded != null && _integrityPaths.contains(path)) {
+      final integrity = await PlayIntegrityService.instance.tokenFor(encoded);
+      if (integrity != null) headers = {...headers, integrityHeader: integrity};
+    }
     final client = _httpClient;
     late final Future<http.Response> future;
     switch (method) {

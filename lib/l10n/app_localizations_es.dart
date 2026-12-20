@@ -1404,14 +1404,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyAiBody =>
-      'La IA es opcional y pide tu consentimiento antes del primer uso, por separado para cada modo. Con PlatePal AI, tus mensajes, las fotos de comidas que adjuntes y el contexto de perfil y comidas necesario para responder van al servidor de PlatePal (alojado por Hostinger en Fráncfort, Alemania) y de ahí a OpenRouter y a un proveedor de modelos como Google, que puede procesarlos fuera de la UE. Pedimos a OpenRouter usar solo proveedores que no guarden los mensajes ni entrenen con ellos (data_collection=deny); guardamos el correo de tu cuenta, el coste mensual de uso y metadatos de las solicitudes, pero no el contenido del chat. Con tu propia clave API, la clave permanece en el almacenamiento seguro del sistema y tus datos van directamente de tu teléfono al proveedor que elegiste, según sus condiciones; nosotros no recibimos esas solicitudes. Las respuestas de la IA se generan automáticamente y pueden ser incorrectas; no son consejo médico. Puedes denunciar una respuesta en la app y retirar tu consentimiento en cualquier momento en Legal y privacidad.';
+      'La IA es opcional y pide tu consentimiento antes del primer uso, por separado para cada modo. Con PlatePal AI, tus mensajes, las fotos de comidas que adjuntes y el contexto de perfil y comidas necesario para responder van al servidor de PlatePal (alojado por Hostinger en Fráncfort, Alemania) y de ahí a OpenRouter y a un proveedor de modelos como Google, que puede procesarlos fuera de la UE. Pedimos a OpenRouter usar solo proveedores que no guarden los mensajes ni entrenen con ellos (data_collection=deny); guardamos el correo de tu cuenta, el coste mensual de uso y metadatos de las solicitudes, pero no el contenido del chat. Con tu propia clave API, la clave permanece en el almacenamiento seguro del sistema y tus datos van directamente de tu teléfono al proveedor que elegiste, según sus condiciones; nosotros no recibimos esas solicitudes. Las respuestas de la IA se generan automáticamente y pueden ser incorrectas; no son consejo médico. Puedes denunciar una respuesta en la app y retirar tu consentimiento en cualquier momento en Legal y privacidad. «Completar nutrición con IA» envía el nombre, la descripción, los ingredientes y las raciones del plato solo cuando lo pulsas y después de aceptar.';
 
   @override
   String get screensPrivacyAccountTitle => 'Cuentas PlatePal y platos en línea';
 
   @override
   String get screensPrivacyAccountBody =>
-      'Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA; el contenido de los platos en línea se cifra en reposo con AES-256-GCM. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando activas la sincronización en línea de tu cuenta; al desactivarla se eliminan del servidor tus platos en línea y comparticiones. Al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes cambiar tu contraseña, restablecerla por correo cuando el envío esté configurado o eliminar tu cuenta en la aplicación. Eliminar la cuenta borra la cuenta, los platos en línea, las comparticiones y el historial de uso de IA.';
+      'Usar PlatePal AI requiere una cuenta PlatePal con tu correo y contraseña; los platos opcionales en línea usan el mismo correo en las aplicaciones de PlatePal. En nuestro backend guardamos tu correo, un hash de contraseña, tokens de sesión y el coste mensual del uso de IA; el contenido de los platos en línea se cifra en reposo con AES-256-GCM. Las contraseñas se guardan como hash, nunca en texto plano. Tu propia clave API nunca se envía ni se guarda en nuestro servidor. Los platos solo se suben cuando activas la sincronización en línea de tu cuenta; al desactivarla se eliminan del servidor tus platos en línea y comparticiones. Al compartir, el plato se envía a la cuenta con el correo que introduzcas. Puedes cambiar tu contraseña, restablecerla por correo cuando el envío esté configurado o eliminar tu cuenta en la aplicación. Eliminar la cuenta borra la cuenta, los platos en línea, las comparticiones y el historial de uso de IA. Si conectas una cuenta de PlatePal, nuestro servidor guarda una referencia seudónima (sin nombre ni correo) y los platos que envíes a tu bandeja durante 30 días o hasta que los añadas o quites; al desconectar se borran ambos. En Android, Google Play Integrity puede comprobar al iniciar sesión y con la IA de PlatePal que la solicitud viene de la app original: Google Play Services crea un token en tu dispositivo, nuestro servidor lo envía a Google para comprobarlo y no guarda el resultado.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1425,7 +1425,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyHealthBody =>
-      'Con tu permiso, la aplicación lee las calorías quemadas (totales y activas en Android; activas y basales en iOS) de Health Connect o Apple Health y escribe allí los datos nutricionales de las comidas que registras. Las lecturas se guardan temporalmente en este dispositivo y se usan para cálculos de energía y objetivos dentro de la aplicación; no se incluyen en las solicitudes a la IA ni se envían a un servidor del desarrollador. Health Connect y Apple Health gestionan sus propios registros.';
+      'Con tu permiso, la aplicación lee las calorías quemadas (totales y activas en Android; activas y basales en iOS) de Health Connect o Apple Health y escribe allí los datos nutricionales de las comidas que registras. Las lecturas se guardan temporalmente en este dispositivo y se usan para cálculos de energía y objetivos dentro de la aplicación; no se incluyen en las solicitudes a la IA ni se envían a un servidor del desarrollador. Health Connect y Apple Health gestionan sus propios registros. Puedes desconectar los datos de salud en los ajustes de salud o en Legal y privacidad: la app deja de leer y escribir, borra sus lecturas guardadas y retira el permiso (en iOS quitas el acceso en la app Salud).';
 
   @override
   String get screensPrivacyExternalTitle => 'Enlaces e imágenes externos';
@@ -2774,7 +2774,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensSettingsHealthSettingsDisconnectMessage =>
-      'Esto dejará de sincronizar las calorías quemadas de Health Connect y dejará de escribir datos de comidas. Sus datos existentes se conservarán.';
+      'Se dejan de leer las calorías gastadas y de escribir comidas, se borra la copia de calorías gastadas guardada en PlatePal y se retira el permiso. Los datos que ya están en Health Connect o Apple Health no se borran.';
 
   @override
   String get screensSettingsHealthSettingsDisconnect => 'Desconectar';
@@ -3969,14 +3969,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'PlatePal AI no está disponible ahora mismo. Puedes seguir usando tu propia clave de API abajo.';
 
   @override
-  String get screensSettingsManagedAiUpgrade =>
-      'Desbloquear más uso: próximamente';
-
-  @override
-  String get screensSettingsManagedAiUpgradeNote =>
-      'Pronto habrá más uso disponible como plan mensual.';
-
-  @override
   String get componentsChatMessageBubbleErrorBudget =>
       'Se agotó el uso gratuito de PlatePal AI de este mes. Añade tu propia clave de API en ajustes o vuelve a intentarlo el próximo mes.';
 
@@ -4971,4 +4963,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'La foto de PlatePal no se transfiere. Puedes añadir una propia abajo.';
+
+  @override
+  String get screensLegalHealthConnected =>
+      'El acceso a los datos de salud (Health Connect o Apple Health) está activado.';
+
+  @override
+  String get screensLegalHealthDisconnect => 'Desconectar datos de salud';
+
+  @override
+  String get screensLegalHealthDisconnected =>
+      'Acceso a salud desactivado. Ya no se lee ni se escribe nada.';
 }

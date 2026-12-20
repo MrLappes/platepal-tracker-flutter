@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../components/ai/ai_notice.dart';
 import '../../services/ai/ai_consent_service.dart';
+import '../../services/health_service.dart';
 import '../../utils/feedback_mail.dart';
 import '../../utils/legal_links.dart';
 import '../../utils/link_handler.dart';
@@ -22,11 +23,29 @@ class LegalScreen extends StatefulWidget {
 
 class _LegalScreenState extends State<LegalScreen> {
   List<AiConsentRecord> _consents = const [];
+  bool _healthConnected = false;
 
   @override
   void initState() {
     super.initState();
     _loadConsents();
+    _loadHealth();
+  }
+
+  Future<void> _loadHealth() async {
+    final service = HealthService();
+    await service.loadConnectionStatus();
+    if (mounted) setState(() => _healthConnected = service.isConnected);
+  }
+
+  Future<void> _disconnectHealth() async {
+    final l10n = AppLocalizations.of(context);
+    await HealthService().disconnectFromHealth();
+    if (!mounted) return;
+    setState(() => _healthConnected = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.screensLegalHealthDisconnected)),
+    );
   }
 
   Future<void> _loadConsents() async {
@@ -125,10 +144,7 @@ class _LegalScreenState extends State<LegalScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    AppIcons.heart,
-                    color: scheme.onSecondaryContainer,
-                  ),
+                  Icon(AppIcons.heart, color: scheme.onSecondaryContainer),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -305,6 +321,19 @@ class _LegalScreenState extends State<LegalScreen> {
                       onPressed: _withdraw,
                       icon: const Icon(AppIcons.block),
                       label: Text(l10n.screensLegalConsentWithdraw),
+                    ),
+                  ],
+                  if (_healthConnected) ...[
+                    const SizedBox(height: 16),
+                    Text(l10n.screensLegalHealthConnected),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: _disconnectHealth,
+                      icon: const Icon(AppIcons.block),
+                      label: Text(l10n.screensLegalHealthDisconnect),
                     ),
                   ],
                 ],

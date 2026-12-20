@@ -41,6 +41,7 @@ PlatePal Tracker is a free, open-source app (GPL-2.0). The developer does not ru
 | L | Dish sharing by e-mail | Recipient e-mail address and the shared dish | Letting you share a dish with a person you choose | Art. 6(1)(b) GDPR | Our server, then the recipient | Until you unshare or delete the account |
 | M | Optional PlatePal connection and inbox | A pseudonymous reference to your PlatePal account (HMAC of the account ID; no name, e-mail or profile), the date of the connection; plates you send from PlatePal to your inbox (name, description, ingredient names, role and date of the plate) | Letting you bring plates over from PlatePal into your diary | Art. 6(1)(a) GDPR (you connect voluntarily and can disconnect at any time) | Our server (VPS); PlatePal (separate service, see its own privacy policy) confirms the connection | Connection until you disconnect or delete the account; inbox items 30 days or until you add or remove them |
 | N | AI nutrition estimate for an imported dish | Only when you tap "Fill in nutrition with AI": dish name, description, ingredient names, number of servings | Estimating calories and macros for a dish that came without nutrition values | Art. 6(1)(a) GDPR (AI consent, section 8) | Managed AI: as in row C; with your own key: directly to your provider | As in row C; nothing is sent unless you tap |
+| O | Play Integrity check (Android, only while we have switched it on) | When you sign in, register or use PlatePal AI: a token that Google Play services creates on your device and that is bound to a hash of the request; our server sends it to Google to be decoded and reads only the verdicts (genuine app, certified device). The verdicts and the token are not stored | Protecting the service and its free AI quota against abuse by modified apps and bots | Art. 6(1)(f) GDPR (security and abuse prevention) | Google (Google Play services, Play Integrity API) | Not stored by us |
 
 Data that is never processed by us: payment data (there are no payments), location, contacts, advertising identifiers, and any data for profiling.
 
@@ -66,6 +67,7 @@ We use the following recipients. Where data leaves the EU/EEA, we rely on the sa
 | Model providers, e.g. Google (Gemini), selected by OpenRouter for each request | AI processing of your request | The same request content as sent to OpenRouter | Depends on the provider and route; may include the USA | Their terms and data processing terms; for US providers such as Google LLC the EU-US Data Privacy Framework (Commission adequacy decision of 10 July 2023) or EU Standard Contractual Clauses |
 | Open Food Facts (non-profit association, France) | Product database | Search text, barcode, filters, IP address | EU (France) | Their privacy policy; no transfer outside the EU/EEA |
 | GitHub, Inc. (USA) | Avatar images on the Contributors screen | Your IP address and request metadata | USA | EU-US Data Privacy Framework or EU Standard Contractual Clauses |
+| Google LLC / Google Ireland Ltd. (Play Integrity API) | Checks that sign-in and managed AI requests come from the genuine app on a genuine device (Android, only while switched on) | The integrity token created on your device (with a hash of the request); Google sees the request from the device and our server's check | USA and EU | EU-US Data Privacy Framework or EU Standard Contractual Clauses; Google's terms for the Play Integrity API |
 | Health Connect (Google) / Apple Health | Platform health stores on your device | Only the data you permitted; the app does not transfer data to them except writing meal nutrition on your device | On device | Platform's own terms |
 
 We do not sell personal data, share it for advertising, or use it for profiling.
@@ -74,11 +76,11 @@ We do not sell personal data, share it for advertising, or use it for profiling.
 
 ## 6. Third-country transfers
 
-Some recipients (OpenRouter, model providers, GitHub, Hostinger support locations, United Domains where applicable) may process data in the USA or other countries outside the EU/EEA. Transfers rely on the mechanisms listed in section 5, such as the EU Standard Contractual Clauses. You can ask us for a copy of the relevant safeguard or for more detail.
+Some recipients (OpenRouter, model providers, Google (Play Integrity), GitHub, Hostinger support locations, United Domains where applicable) may process data in the USA or other countries outside the EU/EEA. Transfers rely on the mechanisms listed in section 5, such as the EU Standard Contractual Clauses. You can ask us for a copy of the relevant safeguard or for more detail.
 
 ## 7. Health data and Health Connect / Apple Health
 
-- The app reads only the calorie data listed in section 3 (G), and only after you grant permission in Health Connect or Apple Health and enable the feature in the app. You can revoke permission at any time in the system settings.
+- The app reads only the calorie data listed in section 3 (G), and only after you grant permission in Health Connect or Apple Health and enable the feature in the app. You can revoke permission at any time in the system settings. You can also switch it off in the app (Health settings, or Legal and privacy under "Disconnect health data"): the app then stops all reads and writes, deletes its cached readings and, on Android, withdraws the Health Connect permission. On iOS you remove access in the Health app.
 - Health readings are cached on your device to calculate energy and goal values. They are not sent to our servers, not included in AI requests, and not sold, shared for advertising, or used for credit, insurance or employment decisions.
 - The app's use of Health Connect data complies with the Google Health Connect permissions policy and the Limited Use requirements: we use it only to provide the health and nutrition features you asked for.
 - Writing meal nutrition to Health Connect or Apple Health happens only for meals you log, and only if you turn it on.

@@ -1374,7 +1374,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyAiBody =>
-      'AI is optional and asks for your consent before first use, separately for each mode. With PlatePal AI, your messages, meal photos you attach and the profile and meal context needed to answer go to the PlatePal server (hosted by Hostinger in Frankfurt, Germany), then to OpenRouter and a model provider such as Google, which may process them outside the EU. We ask OpenRouter to use only providers that do not store prompts or train on them (data_collection=deny); we store your account email, monthly usage cost and request metadata, not your chat content. With your own API key, your key stays in platform secure storage and your data goes directly from your phone to the provider you chose, under that provider\'s terms; we do not receive those requests. AI answers are generated automatically and may be wrong; they are not medical advice. You can report an answer in the app, and you can withdraw your consent under Legal & privacy at any time.';
+      'AI is optional and asks for your consent before first use, separately for each mode. With PlatePal AI, your messages, meal photos you attach and the profile and meal context needed to answer go to the PlatePal server (hosted by Hostinger in Frankfurt, Germany), then to OpenRouter and a model provider such as Google, which may process them outside the EU. We ask OpenRouter to use only providers that do not store prompts or train on them (data_collection=deny); we store your account email, monthly usage cost and request metadata, not your chat content. With your own API key, your key stays in platform secure storage and your data goes directly from your phone to the provider you chose, under that provider\'s terms; we do not receive those requests. AI answers are generated automatically and may be wrong; they are not medical advice. You can report an answer in the app, and you can withdraw your consent under Legal & privacy at any time. Fill in nutrition with AI sends the dish name, description, ingredient names and servings only when you tap it, and only after you agreed.';
 
   @override
   String get screensPrivacyAccountTitle =>
@@ -1382,7 +1382,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can change your password, request an email reset when email delivery is configured, or delete your account in the app. Account deletion removes the account, online dishes, shares and AI usage history.';
+      'Using PlatePal AI requires a PlatePal account with your email and password; optional online dishes use the same email across PlatePal apps. On our backend we store your email, a password hash, session tokens and monthly AI usage cost; cloud dish contents are encrypted at rest with AES-256-GCM. Passwords are hashed, never stored in plain text. Your own API key is never sent to or stored on our server. Dishes are uploaded only when you turn on online sync for your account; turning it off removes your online dishes and shares from the server. Sharing a dish sends it to the account with the email you enter. You can change your password, request an email reset when email delivery is configured, or delete your account in the app. Account deletion removes the account, online dishes, shares and AI usage history. If you connect a PlatePal account, our server keeps a pseudonymous reference to it (no name or email) and the plates you send to your inbox for 30 days or until you add or remove them; disconnecting deletes both. On Android, Google Play Integrity may check on sign-in and PlatePal AI that the request comes from the genuine app: Google Play services creates a token on your device, our server sends it to Google to be checked and does not store the result.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1396,7 +1396,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensPrivacyHealthBody =>
-      'With your permission, the app reads calories burned (total and active on Android, active and basal on iOS) from Health Connect or Apple Health and writes nutrition for meals you log to that service. Readings are cached on this device and used for in-app energy and goal calculations; the app does not include Health readings in AI requests or send them to a developer server. Health Connect and Apple Health control their own stored records.';
+      'With your permission, the app reads calories burned (total and active on Android, active and basal on iOS) from Health Connect or Apple Health and writes nutrition for meals you log to that service. Readings are cached on this device and used for in-app energy and goal calculations; the app does not include Health readings in AI requests or send them to a developer server. Health Connect and Apple Health control their own stored records. Disconnect health data in Health settings or under Legal and privacy: the app then stops all reads and writes, deletes its cached readings and withdraws the permission (on iOS you remove access in the Health app).';
 
   @override
   String get screensPrivacyExternalTitle => 'External links and images';
@@ -2711,7 +2711,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsHealthSettingsDisconnectMessage =>
-      'This will stop syncing calories burned from Health Connect and stop writing meal data. Your existing data will be preserved.';
+      'This stops reading calories burned and writing meals, deletes PlatePal\'s cached copy of your calories burned and withdraws the permission. Data already in Health Connect or Apple Health is not deleted.';
 
   @override
   String get screensSettingsHealthSettingsDisconnect => 'Disconnect';
@@ -3889,14 +3889,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'PlatePal AI is not available right now. You can still use your own API key below.';
 
   @override
-  String get screensSettingsManagedAiUpgrade =>
-      'Unlock more usage — coming soon';
-
-  @override
-  String get screensSettingsManagedAiUpgradeNote =>
-      'More usage will be available as a monthly plan soon.';
-
-  @override
   String get componentsChatMessageBubbleErrorBudget =>
       'This month\'s free PlatePal AI usage is used up. Add your own API key in settings or try again next month.';
 
@@ -4864,4 +4856,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'PlatePal\'s photo is not transferred. You can add your own below.';
+
+  @override
+  String get screensLegalHealthConnected =>
+      'Health access (Health Connect or Apple Health) is switched on.';
+
+  @override
+  String get screensLegalHealthDisconnect => 'Disconnect health data';
+
+  @override
+  String get screensLegalHealthDisconnected =>
+      'Health access switched off. Nothing is read or written anymore.';
 }

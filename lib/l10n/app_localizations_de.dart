@@ -1407,7 +1407,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyAiBody =>
-      'KI ist optional und fragt vor der ersten Nutzung getrennt für jeden Modus nach deiner Einwilligung. Bei PlatePal AI gehen deine Nachrichten, angehängte Mahlzeitenfotos sowie Profil- und Mahlzeitenkontext, den die Antwort braucht, an den PlatePal-Server (bei Hostinger in Frankfurt, Deutschland gehostet) und von dort an OpenRouter und einen Modellanbieter wie Google, der sie auch außerhalb der EU verarbeiten kann. Wir bitten OpenRouter, nur Anbieter zu nutzen, die Eingaben nicht speichern und nicht zum Training verwenden (data_collection=deny); wir speichern deine Konto-E-Mail, monatliche Nutzungskosten und Anfrage-Metadaten, aber keine Chat-Inhalte. Mit eigenem API-Schlüssel bleibt der Schlüssel im sicheren Plattformspeicher und deine Daten gehen direkt von deinem Handy an den gewählten Anbieter, es gelten dessen Bedingungen; wir erhalten diese Anfragen nicht. KI-Antworten werden automatisch erzeugt und können falsch sein; sie sind keine medizinische Beratung. Du kannst eine Antwort in der App melden und deine Einwilligung jederzeit unter Rechtliches & Datenschutz widerrufen.';
+      'KI ist optional und fragt vor der ersten Nutzung getrennt für jeden Modus nach deiner Einwilligung. Bei PlatePal AI gehen deine Nachrichten, angehängte Mahlzeitenfotos sowie Profil- und Mahlzeitenkontext, den die Antwort braucht, an den PlatePal-Server (bei Hostinger in Frankfurt, Deutschland gehostet) und von dort an OpenRouter und einen Modellanbieter wie Google, der sie auch außerhalb der EU verarbeiten kann. Wir bitten OpenRouter, nur Anbieter zu nutzen, die Eingaben nicht speichern und nicht zum Training verwenden (data_collection=deny); wir speichern deine Konto-E-Mail, monatliche Nutzungskosten und Anfrage-Metadaten, aber keine Chat-Inhalte. Mit eigenem API-Schlüssel bleibt der Schlüssel im sicheren Plattformspeicher und deine Daten gehen direkt von deinem Handy an den gewählten Anbieter, es gelten dessen Bedingungen; wir erhalten diese Anfragen nicht. KI-Antworten werden automatisch erzeugt und können falsch sein; sie sind keine medizinische Beratung. Du kannst eine Antwort in der App melden und deine Einwilligung jederzeit unter Rechtliches & Datenschutz widerrufen. „Nährwerte mit KI ergänzen“ sendet Name, Beschreibung, Zutatennamen und Portionen des Gerichts nur, wenn du darauf tippst und zugestimmt hast.';
 
   @override
   String get screensPrivacyAccountTitle =>
@@ -1415,7 +1415,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyAccountBody =>
-      'Für PlatePal AI brauchst du ein PlatePal-Konto mit E-Mail und Passwort; optionale Online-Gerichte nutzen dieselbe E-Mail in den PlatePal-Apps. Auf unserem Backend speichern wir E-Mail, Passwort-Hash, Sitzungstoken und monatliche KI-Nutzungskosten; Online-Gerichte werden im Ruhezustand mit AES-256-GCM verschlüsselt. Passwörter werden gehasht und nie im Klartext gespeichert. Dein eigener API-Schlüssel wird nie an unseren Server gesendet oder dort gespeichert. Gerichte werden nur hochgeladen, wenn du die Online-Synchronisierung für dein Konto einschaltest; beim Ausschalten werden deine Online-Gerichte und Freigaben vom Server entfernt. Beim Teilen geht das Gericht an das Konto mit der eingegebenen E-Mail. Du kannst dein Passwort ändern, per E-Mail zurücksetzen (wenn E-Mail-Versand konfiguriert ist) oder dein Konto in der App löschen. Das Löschen entfernt Konto, Online-Gerichte, Freigaben und KI-Nutzungshistorie.';
+      'Für PlatePal AI brauchst du ein PlatePal-Konto mit E-Mail und Passwort; optionale Online-Gerichte nutzen dieselbe E-Mail in den PlatePal-Apps. Auf unserem Backend speichern wir E-Mail, Passwort-Hash, Sitzungstoken und monatliche KI-Nutzungskosten; Online-Gerichte werden im Ruhezustand mit AES-256-GCM verschlüsselt. Passwörter werden gehasht und nie im Klartext gespeichert. Dein eigener API-Schlüssel wird nie an unseren Server gesendet oder dort gespeichert. Gerichte werden nur hochgeladen, wenn du die Online-Synchronisierung für dein Konto einschaltest; beim Ausschalten werden deine Online-Gerichte und Freigaben vom Server entfernt. Beim Teilen geht das Gericht an das Konto mit der eingegebenen E-Mail. Du kannst dein Passwort ändern, per E-Mail zurücksetzen (wenn E-Mail-Versand konfiguriert ist) oder dein Konto in der App löschen. Das Löschen entfernt Konto, Online-Gerichte, Freigaben und KI-Nutzungshistorie. Wenn du ein PlatePal-Konto verbindest, speichert unser Server einen pseudonymen Verweis darauf (ohne Name und E-Mail) sowie die Teller, die du in deinen Eingang schickst, 30 Tage oder bis du sie hinzufügst oder entfernst; beim Trennen wird beides gelöscht. Unter Android kann Google Play Integrity bei Anmeldung und PlatePal-KI prüfen, ob die Anfrage von der echten App kommt: Google Play Services erzeugt auf deinem Gerät ein Token, unser Server schickt es zur Prüfung an Google und speichert das Ergebnis nicht.';
 
   @override
   String get screensPrivacyFoodFactsTitle => 'Open Food Facts';
@@ -1429,7 +1429,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensPrivacyHealthBody =>
-      'Mit deiner Erlaubnis liest die App verbrannte Kalorien (Gesamt- und Aktivkalorien unter Android, Aktiv- und Grundumsatzkalorien unter iOS) aus Health Connect oder Apple Health und schreibt die Nährwerte deiner protokollierten Mahlzeiten dorthin. Die gelesenen Werte werden auf diesem Gerät zwischengespeichert und für Berechnungen zu Energieverbrauch und Zielen in der App genutzt; sie werden weder in KI-Anfragen eingefügt noch an einen Entwickler-Server gesendet. Health Connect und Apple Health verwalten ihre gespeicherten Einträge selbst.';
+      'Mit deiner Erlaubnis liest die App verbrannte Kalorien (Gesamt- und Aktivkalorien unter Android, Aktiv- und Grundumsatzkalorien unter iOS) aus Health Connect oder Apple Health und schreibt die Nährwerte deiner protokollierten Mahlzeiten dorthin. Die gelesenen Werte werden auf diesem Gerät zwischengespeichert und für Berechnungen zu Energieverbrauch und Zielen in der App genutzt; sie werden weder in KI-Anfragen eingefügt noch an einen Entwickler-Server gesendet. Health Connect und Apple Health verwalten ihre gespeicherten Einträge selbst. Du kannst Gesundheitsdaten in den Gesundheitseinstellungen oder unter Rechtliches und Datenschutz trennen: Die App liest und schreibt dann nichts mehr, löscht ihre zwischengespeicherten Werte und zieht die Berechtigung zurück (unter iOS entziehst du den Zugriff in der Health-App).';
 
   @override
   String get screensPrivacyExternalTitle => 'Externe Links und Bilder';
@@ -2777,7 +2777,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsHealthSettingsDisconnectMessage =>
-      'Dadurch wird die Synchronisierung der verbrannten Kalorien von Health Connect beendet und keine Mahlzeitdaten mehr geschrieben. Deine bestehenden Daten bleiben erhalten.';
+      'Damit werden verbrauchte Kalorien nicht mehr gelesen und Mahlzeiten nicht mehr geschrieben, die zwischengespeicherten Kalorien in PlatePal gelöscht und die Berechtigung zurückgezogen. Daten, die schon in Health Connect oder Apple Health liegen, bleiben bestehen.';
 
   @override
   String get screensSettingsHealthSettingsDisconnect => 'Trennen';
@@ -3966,14 +3966,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'PlatePal AI ist gerade nicht verfügbar. Du kannst unten weiterhin deinen eigenen API-Schlüssel nutzen.';
 
   @override
-  String get screensSettingsManagedAiUpgrade =>
-      'Mehr Nutzung freischalten – bald verfügbar';
-
-  @override
-  String get screensSettingsManagedAiUpgradeNote =>
-      'Mehr Nutzung wird bald als Monatsabo verfügbar sein.';
-
-  @override
   String get componentsChatMessageBubbleErrorBudget =>
       'Das gratis PlatePal AI-Kontingent für diesen Monat ist aufgebraucht. Hinterlege in den Einstellungen deinen eigenen API-Schlüssel oder versuche es nächsten Monat erneut.';
 
@@ -4965,4 +4957,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'Das Foto aus PlatePal wird nicht übernommen. Du kannst unten ein eigenes hinzufügen.';
+
+  @override
+  String get screensLegalHealthConnected =>
+      'Der Zugriff auf Gesundheitsdaten (Health Connect oder Apple Health) ist eingeschaltet.';
+
+  @override
+  String get screensLegalHealthDisconnect => 'Gesundheitsdaten trennen';
+
+  @override
+  String get screensLegalHealthDisconnected =>
+      'Gesundheitszugriff ausgeschaltet. Es wird nichts mehr gelesen oder geschrieben.';
 }

@@ -90,4 +90,6 @@ flutter {
 dependencies {
     // enableEdgeToEdge() in MainActivity (Android 15 edge-to-edge).
     implementation("androidx.activity:activity:1.9.3")
+    // Play Integrity (standard requests), see MainActivity.kt and ai_backend/README.md.
+    implementation("com.google.android.play:integrity:1.4.0")
 }
