@@ -104,6 +104,7 @@ jobs:
         with:
           name: store-screens-${{ matrix.locale }}
           path: rendered/${{ matrix.locale }}/*.png
+          retention-days: 5
           if-no-files-found: error
 
       - name: Upload raw captures
@@ -112,6 +113,7 @@ jobs:
         with:
           name: store-raw-${{ matrix.locale }}
           path: shots/${{ matrix.locale }}/*.png
+          retention-days: 5
           if-no-files-found: warn
 
   commit:
