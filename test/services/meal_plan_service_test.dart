@@ -186,6 +186,28 @@ void main() {
     );
   });
 
+  test('values entered when logging complete a free-text item', () async {
+    final item = await plans.addFreeText(
+      name: 'Something',
+      date: week,
+      mealType: 'lunch',
+      servings: 2,
+    );
+    await plans.logItem(
+      item,
+      now: DateTime(2026, 12, 14, 13),
+      nutritionPerServing: const NutritionInfo(
+        calories: 250,
+        protein: 10,
+        carbs: 30,
+        fat: 8,
+      ),
+    );
+    final log = (await dishes.getDishLogsForDate(week)).single;
+    expect(log.calories, 500);
+    expect(log.protein, 20);
+  });
+
   test('a deleted dish is logged from the snapshot', () async {
     final oats = await dishes.saveDish(_dish());
     final item = await plans.addDish(

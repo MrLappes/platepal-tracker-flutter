@@ -11,6 +11,7 @@ import 'screens/dish_create_screen.dart';
 import 'screens/menu_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/meal_plan_screen.dart';
 import 'screens/settings/about_screen.dart';
 import 'screens/settings/api_key_settings_screen.dart';
 import 'screens/settings/macro_customization_screen.dart';
@@ -144,6 +145,10 @@ final GoRouter _router = GoRouter(
       ],
     ),
     GoRoute(path: '/meals', builder: (context, state) => const MealsScreen()),
+    GoRoute(
+      path: '/meal-plan',
+      builder: (context, state) => const MealPlanScreen(),
+    ),
     GoRoute(
       path: '/dishes/create',
       builder: (context, state) => const DishCreateScreenAdvanced(),

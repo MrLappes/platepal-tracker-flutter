@@ -341,8 +341,13 @@ class MealPlanService {
   /// Turns [item] into a diary entry for its day through [DishService], so
   /// it gets the usual snapshot and Health Connect behaviour. A dish that
   /// was deleted is logged from the item's snapshot. Throws
-  /// [MealPlanLogException]. Returns the updated item.
-  Future<MealPlanItem> logItem(MealPlanItem item, {DateTime? now}) async {
+  /// [MealPlanLogException]. [nutritionPerServing] fills in values for a
+  /// free-text item that has none. Returns the updated item.
+  Future<MealPlanItem> logItem(
+    MealPlanItem item, {
+    DateTime? now,
+    NutritionInfo? nutritionPerServing,
+  }) async {
     final loggedAt = logTimeFor(item, now ?? DateTime.now());
     final dishId = item.dishId;
     String? logId;
@@ -354,7 +359,7 @@ class MealPlanService {
         servingSize: item.servings,
       );
     } else {
-      final perServing = item.nutritionPerServing;
+      final perServing = item.nutritionPerServing ?? nutritionPerServing;
       if (perServing == null) {
         throw MealPlanLogException(
           dishId == null

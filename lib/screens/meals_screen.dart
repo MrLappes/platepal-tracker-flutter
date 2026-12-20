@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../components/ui/empty_state_widget.dart';
 import '../components/ui/loading_widget.dart';
@@ -119,6 +120,13 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
         title: Text(
           '${localizations.componentsUiCustomTabBarMeals.toUpperCase()} //',
         ),
+        actions: [
+          IconButton(
+            tooltip: localizations.screensMealPlanOpen,
+            onPressed: () => context.push('/meal-plan'),
+            icon: const Icon(AppIcons.calendarCheck),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _loadDishes,
