@@ -195,6 +195,11 @@ class _ContributorsScreenState extends State<ContributorsScreen>
             ),
             const SizedBox(height: 16),
             ...contributorsList.map((c) => _buildContributorCard(c, context)),
+            Text(
+              l10n.screensSettingsContributorsContributorsThankYou,
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 32),
 
             Container(
@@ -234,6 +239,40 @@ class _ContributorsScreenState extends State<ContributorsScreen>
                             'platepal-tracker-flutter',
                           ),
                       child: Text(l10n.screensSettingsIndustrialSourceCode),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: colorScheme.outline.withValues(alpha: 0.5),
+                ),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    l10n.screensSettingsContributorsSupportDevelopment,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.screensSettingsContributorsSupportMessage,
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () => LinkHandler.openBuyMeCreatine(context),
+                      child: Text(l10n.screensSettingsContributorsBuyMeCreatine),
                     ),
                   ),
                 ],

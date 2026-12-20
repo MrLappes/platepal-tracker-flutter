@@ -592,10 +592,6 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
         title = AppLocalizations.of(context).screensSettingsExportDataAllData;
         subtitle = AppLocalizations.of(context).screensSettingsImportDataAllDataDescription;
         break;
-      case DataType.supplements:
-        title = AppLocalizations.of(context).screensSettingsExportDataSupplements;
-        subtitle = AppLocalizations.of(context).screensSettingsExportDataSupplementsDescription;
-        break;
       case DataType.fitnessGoals:
         title = AppLocalizations.of(context).screensSettingsExportDataNutritionGoalsData;
         subtitle = AppLocalizations.of(context).screensSettingsExportDataFitnessGoalsDescription;
@@ -687,6 +683,20 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                     value: DuplicateHandling.overwrite,
                     secondary: const Icon(AppIcons.refresh, color: Colors.orange),
                   ),
+                  RadioListTile<DuplicateHandling>(
+                    title: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).screensSettingsImportDataMergeDuplicates,
+                    ),
+                    subtitle: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).screensSettingsImportDataMergeDescription,
+                    ),
+                    value: DuplicateHandling.merge,
+                    secondary: const Icon(AppIcons.merge, color: Colors.green),
+                  ),
                 ],
               ),
             ),
@@ -731,19 +741,23 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
             ),
             if (_showAdvancedOptions) ...[
               const SizedBox(height: 16),
-              SwitchListTile(
-                title: Text(AppLocalizations.of(context).screensSettingsImportDataValidateBeforeImport),
-                subtitle: Text(AppLocalizations.of(context).screensSettingsImportDataValidateDescription),
-                value: true,
-                onChanged: null, // Always enabled for now
-                secondary: const Icon(AppIcons.verified, color: Colors.green),
-              ),
-              SwitchListTile(
-                title: Text(AppLocalizations.of(context).screensSettingsImportDataBackupBeforeImport),
-                subtitle: Text(AppLocalizations.of(context).screensSettingsImportDataBackupDescription),
-                value: true,
-                onChanged: null, // Always enabled for now
-                secondary: const Icon(AppIcons.cloudUpload, color: Colors.blue),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    AppIcons.verified,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).screensSettingsImportDataChecksAlwaysDone,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
               ),
             ],
           ],
@@ -890,9 +904,14 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
       context,
       sectionNames: dataTypes.map((type) => _dataTypeName(type)).toList(),
       duplicateHandlingLabel:
-          duplicateHandling == DuplicateHandling.skip
-              ? localizations.screensSettingsImportDataSkipDuplicates
-              : localizations.screensSettingsImportDataOverwriteDuplicates,
+          switch (duplicateHandling) {
+            DuplicateHandling.skip =>
+              localizations.screensSettingsImportDataSkipDuplicates,
+            DuplicateHandling.overwrite =>
+              localizations.screensSettingsImportDataOverwriteDuplicates,
+            DuplicateHandling.merge =>
+              localizations.screensSettingsImportDataMergeDuplicates,
+          },
     );
     if (!mounted || !confirmed) return;
 
@@ -1001,8 +1020,6 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
         return localizations.componentsChatMessageBubbleIngredients;
       case DataType.allData:
         return localizations.screensSettingsExportDataAllData;
-      case DataType.supplements:
-        return localizations.screensSettingsExportDataSupplements;
       case DataType.fitnessGoals:
         return localizations.screensSettingsExportDataNutritionGoalsData;
     }

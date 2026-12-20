@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -764,8 +765,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   context.push('/settings/profile');
                 },
               ),
-              const SizedBox(height: 16),
-              // Test data generation button
+              // Fake chart data is for development builds only.
+              if (kDebugMode) ...[
+                const SizedBox(height: 16),
               OutlinedButton.icon(
                 icon: const Icon(AppIcons.flask),
                 label: Text(l10n.screensSettingsStatisticsGenerateTestData),
@@ -779,6 +781,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
                 textAlign: TextAlign.center,
               ),
+              ],
             ],
           ),
         ),

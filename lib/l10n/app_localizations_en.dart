@@ -266,12 +266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get componentsChatDishSuggestionCardFat => 'Fat';
 
   @override
-  String get componentsChatDishSuggestionCardCalories => 'Calories';
-
-  @override
-  String get componentsChatDishSuggestionCardInspect => 'Details';
-
-  @override
   String get componentsChatMessageBubbleYou => 'You';
 
   @override
@@ -843,23 +837,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get componentsScannerBarcodeScannerTorchOff => 'Turn flashlight off';
 
   @override
-  String get componentsScannerProductSearchLoadMore => 'Loard more';
-
-  @override
-  String get componentsScannerProductSearchLocalDishes => 'Local Dishes';
-
-  @override
-  String get componentsScannerProductSearchLocalIngredients =>
-      'Local ingredients';
-
-  @override
-  String get componentsScannerProductSearchNoProductsFound =>
-      'No products found';
-
-  @override
-  String get componentsScannerProductSearchProductSearch => 'Product Search';
-
-  @override
   String get componentsScannerProductSearchSearchProducts =>
       'Search products...';
 
@@ -1189,9 +1166,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensMealsAddedToFavorites => 'Added to favorites';
 
   @override
-  String get screensMealsAddMeal => 'Add Meal';
-
-  @override
   String get screensMealsAddToFavorites => 'Add to Favorites';
 
   @override
@@ -1462,15 +1436,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsAboutAboutDescription =>
-      'PlatePal Tracker was created to provide a privacy-focused, open-source alternative to expensive nutrition tracking apps. We believe in putting control in your hands with no subscriptions, no ads, and no data collection.';
+      'PlatePal Tracker was created to provide a privacy-focused, open-source alternative to expensive nutrition tracking apps. We believe in putting control in your hands: no subscriptions, no ads, and your data stays on your device unless you choose an online feature.';
 
   @override
   String get screensSettingsAboutAppMotto =>
       'Made by gym guys for gym guys that hate paid apps';
-
-  @override
-  String get screensSettingsAboutCodersMessage =>
-      'Coders shouldn\'t have to pay';
 
   @override
   String get screensSettingsAboutDataStaysOnDevice =>
@@ -1481,7 +1451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsAboutGithubRepository =>
-      'github.com/MrLappes/platepal-tracker';
+      'github.com/MrLappes/platepal-tracker-flutter';
 
   @override
   String get screensSettingsAboutUseOwnAiKey =>
@@ -1715,19 +1685,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensSettingsContributorsBuyMeCreatine => 'Buy Me Creatine';
 
   @override
-  String get screensSettingsContributorsCheckGitHub =>
-      'Check Out Our GitHub Repository';
-
-  @override
   String screensSettingsContributorsOpenGitHubProfile(String name) {
     return 'Open $name on GitHub';
   }
-
-  @override
-  String get screensSettingsContributorsContributorPlural => 'Contributors';
-
-  @override
-  String get screensSettingsContributorsContributorSingular => 'Contributor';
 
   @override
   String get screensSettingsContributorsContributorsThankYou =>
@@ -1744,10 +1704,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screensSettingsContributorsSupportMessage =>
       'You want to buy me my creatine? Your support is greatly appreciated but not at all mandatory.';
-
-  @override
-  String get screensSettingsContributorsWantToContribute =>
-      'Want to Contribute?';
 
   @override
   String get screensSettingsExportDataAllData => 'All Data';
@@ -1778,9 +1734,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screensSettingsExportDataSelectDataToExport =>
       'Select data to export';
-
-  @override
-  String get screensSettingsExportDataSupplements => 'Supplements';
 
   @override
   String get screensSettingsExportDataUserProfiles => 'User Profiles';
@@ -1862,10 +1815,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ingredient database';
 
   @override
-  String get screensSettingsExportDataSupplementsDescription =>
-      'Supplement tracking data';
-
-  @override
   String get screensSettingsExportDataFitnessGoalsDescription =>
       'Fitness and nutrition goals';
 
@@ -1882,7 +1831,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsExportDataCsvDescription =>
-      'Spreadsheet format, good for analysis';
+      'ZIP of spreadsheet files (CSV) for Excel, Numbers or Sheets, one per kind of data';
 
   @override
   String get screensSettingsExportDataError => 'Export error';
@@ -1997,22 +1946,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsImportDataAdvancedOptions => 'Advanced options';
-
-  @override
-  String get screensSettingsImportDataValidateBeforeImport =>
-      'Validate data before import';
-
-  @override
-  String get screensSettingsImportDataValidateDescription =>
-      'Check data integrity and show warnings';
-
-  @override
-  String get screensSettingsImportDataBackupBeforeImport =>
-      'Create backup before import';
-
-  @override
-  String get screensSettingsImportDataBackupDescription =>
-      'Automatically back up existing data';
 
   @override
   String get screensSettingsImportDataIssues => 'Import issues';
@@ -2355,10 +2288,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screensSettingsProfileSettingsDangerZone => 'Danger Zone';
 
   @override
-  String get screensSettingsProfileSettingsDebugHealthData =>
-      'Debug Health Data';
-
-  @override
   String get screensSettingsProfileSettingsDisconnectHealth =>
       'Disconnect Health';
 
@@ -2627,9 +2556,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The graph shows median weekly weight to account for daily fluctuations due to water weight.';
 
   @override
-  String get utilsLinkHandlerAvailable => 'Available';
-
-  @override
   String utilsLinkHandlerCouldNotOpenUrl(String url) {
     return 'Could not open $url';
   }
@@ -2645,9 +2571,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsIndustrialProjectSchematics => 'PROJECT SCHEMATICS';
-
-  @override
-  String get screensSettingsIndustrialCoreDirectives => 'CORE_DIRECTIVES';
 
   @override
   String get screensSettingsIndustrialNetworkLinks => 'NETWORK_LINKS';
@@ -3000,10 +2923,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensSettingsProfileSettingsPhysicalStats => 'Physical Stats';
-
-  @override
-  String get screensSettingsProfileSettingsBodyFatOptional =>
-      'Body Fat % (optional)';
 
   @override
   String get screensSettingsProfileSettingsOptional => 'Optional';
@@ -4864,4 +4783,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'PlatePal\'s photo is not transferred. You can add your own below.';
+
+  @override
+  String get screensSettingsImportDataMergeDescription =>
+      'Keep what you have, fill gaps from the file and add missing ingredients';
+
+  @override
+  String get screensSettingsImportDataChecksAlwaysDone =>
+      'Every import checks the file first and saves a backup of your current data, so you can undo the last import.';
+
+  @override
+  String get componentsUiOfflineBanner =>
+      'No connection. Your entries are safe on this device.';
 }

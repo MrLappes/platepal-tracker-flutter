@@ -274,12 +274,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentsChatDishSuggestionCardFat => 'Grasa';
 
   @override
-  String get componentsChatDishSuggestionCardCalories => 'Calorías';
-
-  @override
-  String get componentsChatDishSuggestionCardInspect => 'Detalles';
-
-  @override
   String get componentsChatMessageBubbleYou => 'Tú';
 
   @override
@@ -861,24 +855,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentsScannerBarcodeScannerTorchOff => 'Apagar la linterna';
 
   @override
-  String get componentsScannerProductSearchLoadMore => 'Cargar más';
-
-  @override
-  String get componentsScannerProductSearchLocalDishes => 'Platos locales';
-
-  @override
-  String get componentsScannerProductSearchLocalIngredients =>
-      'Ingredientes locales';
-
-  @override
-  String get componentsScannerProductSearchNoProductsFound =>
-      'No se encontraron productos';
-
-  @override
-  String get componentsScannerProductSearchProductSearch =>
-      'Búsqueda de producto';
-
-  @override
   String get componentsScannerProductSearchSearchProducts => 'Buscar productos';
 
   @override
@@ -1216,9 +1192,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screensMealsAddedToFavorites => 'Agregado a favoritos';
 
   @override
-  String get screensMealsAddMeal => 'Agregar Comida';
-
-  @override
   String get screensMealsAddToFavorites => 'Agregar a Favoritos';
 
   @override
@@ -1492,15 +1465,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensSettingsAboutAboutDescription =>
-      'PlatePal Tracker fue creado para proporcionar una alternativa de código abierto y centrada en la privacidad a las costosas aplicaciones de seguimiento nutricional. Creemos en poner el control en tus manos sin suscripciones, sin anuncios y sin recopilación de datos.';
+      'PlatePal Tracker fue creado para ofrecer una alternativa de código abierto y centrada en la privacidad a las costosas aplicaciones de seguimiento nutricional. Creemos en poner el control en tus manos: sin suscripciones, sin anuncios, y tus datos se quedan en tu dispositivo salvo que elijas una función en línea.';
 
   @override
   String get screensSettingsAboutAppMotto =>
       'Hecho por deportistas para deportistas que odian las aplicaciones de pago';
-
-  @override
-  String get screensSettingsAboutCodersMessage =>
-      'Los programadores no deberían tener que pagar';
 
   @override
   String get screensSettingsAboutDataStaysOnDevice =>
@@ -1512,7 +1481,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensSettingsAboutGithubRepository =>
-      'github.com/MrLappes/platepal-tracker';
+      'github.com/MrLappes/platepal-tracker-flutter';
 
   @override
   String get screensSettingsAboutUseOwnAiKey =>
@@ -1748,19 +1717,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screensSettingsContributorsBuyMeCreatine => 'Cómprame creatina';
 
   @override
-  String get screensSettingsContributorsCheckGitHub =>
-      'Echa un vistazo a nuestro repositorio de GitHub';
-
-  @override
   String screensSettingsContributorsOpenGitHubProfile(String name) {
     return 'Abrir el perfil de $name en GitHub';
   }
-
-  @override
-  String get screensSettingsContributorsContributorPlural => 'Contribuidores';
-
-  @override
-  String get screensSettingsContributorsContributorSingular => 'Contribuidor';
 
   @override
   String get screensSettingsContributorsContributorsThankYou =>
@@ -1777,10 +1736,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get screensSettingsContributorsSupportMessage =>
       '¿Quieres comprarme mi creatina? Tu apoyo es muy apreciado pero no es para nada obligatorio.';
-
-  @override
-  String get screensSettingsContributorsWantToContribute =>
-      '¿Quieres contribuir?';
 
   @override
   String get screensSettingsExportDataAllData => 'Todos los Datos';
@@ -1812,9 +1767,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get screensSettingsExportDataSelectDataToExport =>
       'Seleccionar datos para exportar';
-
-  @override
-  String get screensSettingsExportDataSupplements => 'Suplementos';
 
   @override
   String get screensSettingsExportDataUserProfiles => 'Perfiles de Usuario';
@@ -1898,10 +1850,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Base de datos de ingredientes';
 
   @override
-  String get screensSettingsExportDataSupplementsDescription =>
-      'Datos de seguimiento de suplementos';
-
-  @override
   String get screensSettingsExportDataFitnessGoalsDescription =>
       'Objetivos de ejercicio y nutrición';
 
@@ -1918,7 +1866,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensSettingsExportDataCsvDescription =>
-      'Formato de hoja de cálculo, útil para análisis';
+      'ZIP con archivos de hoja de cálculo (CSV) para Excel, Numbers o Sheets, uno por tipo de dato';
 
   @override
   String get screensSettingsExportDataError => 'Error de exportación';
@@ -2039,22 +1987,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensSettingsImportDataAdvancedOptions => 'Opciones avanzadas';
-
-  @override
-  String get screensSettingsImportDataValidateBeforeImport =>
-      'Validar los datos antes de importar';
-
-  @override
-  String get screensSettingsImportDataValidateDescription =>
-      'Comprobar la integridad de los datos y mostrar advertencias';
-
-  @override
-  String get screensSettingsImportDataBackupBeforeImport =>
-      'Crear una copia de seguridad antes de importar';
-
-  @override
-  String get screensSettingsImportDataBackupDescription =>
-      'Guardar automáticamente los datos existentes';
 
   @override
   String get screensSettingsImportDataIssues => 'Problemas de importación';
@@ -2405,10 +2337,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screensSettingsProfileSettingsDangerZone => 'Zona de Peligro';
 
   @override
-  String get screensSettingsProfileSettingsDebugHealthData =>
-      'Depurar Datos de Salud';
-
-  @override
   String get screensSettingsProfileSettingsDisconnectHealth =>
       'Desconectar Salud';
 
@@ -2685,9 +2613,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El gráfico muestra el peso promedio semanal para tener en cuenta las fluctuaciones diarias debido al peso del agua.';
 
   @override
-  String get utilsLinkHandlerAvailable => 'Disponible';
-
-  @override
   String utilsLinkHandlerCouldNotOpenUrl(String url) {
     return 'No se pudo abrir $url';
   }
@@ -2706,9 +2631,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get screensSettingsIndustrialProjectSchematics =>
       'ESQUEMÁTICOS DEL PROYECTO';
-
-  @override
-  String get screensSettingsIndustrialCoreDirectives => 'DIRECTIVAS_NUCLEARES';
 
   @override
   String get screensSettingsIndustrialNetworkLinks => 'ENLACES_DE_RED';
@@ -3071,10 +2993,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensSettingsProfileSettingsPhysicalStats => 'Datos físicos';
-
-  @override
-  String get screensSettingsProfileSettingsBodyFatOptional =>
-      'Grasa corporal % (opcional)';
 
   @override
   String get screensSettingsProfileSettingsOptional => 'Opcional';
@@ -4971,4 +4889,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'La foto de PlatePal no se transfiere. Puedes añadir una propia abajo.';
+
+  @override
+  String get screensSettingsImportDataMergeDescription =>
+      'Conserva lo que tienes, completa los huecos con el archivo y añade los ingredientes que falten';
+
+  @override
+  String get screensSettingsImportDataChecksAlwaysDone =>
+      'Cada importación revisa primero el archivo y guarda una copia de tus datos actuales, para que puedas deshacer la última importación.';
+
+  @override
+  String get componentsUiOfflineBanner =>
+      'Sin conexión. Tus entradas están a salvo en el dispositivo.';
 }

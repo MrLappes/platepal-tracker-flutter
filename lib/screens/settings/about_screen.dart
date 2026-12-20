@@ -117,9 +117,24 @@ class _AboutScreenState extends State<AboutScreen>
               ),
               
               const SizedBox(height: 24),
-              
+
               Text(
-                localizations.screensSettingsIndustrialCoreDirectives,
+                localizations.screensSettingsAboutAboutAppTitle,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                localizations.screensSettingsAboutAboutDescription,
+                style: theme.textTheme.bodyMedium,
+              ),
+
+              const SizedBox(height: 24),
+
+              Text(
+                localizations.screensSettingsAboutWhyPlatePal,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.primary,
                   fontWeight: FontWeight.w900,
@@ -144,14 +159,16 @@ class _AboutScreenState extends State<AboutScreen>
                 context, 
                 AppIcons.code, 
                 localizations.screensSettingsIndustrialSourceRepository, 
-                () => LinkHandler.openGitHubRepo(context, 'MrLappes', 'platepal-tracker-flutter')
+                () => LinkHandler.openGitHubRepo(context, 'MrLappes', 'platepal-tracker-flutter'),
+                subtitle: localizations.screensSettingsAboutGithubRepository,
               ),
               const SizedBox(height: 12),
               _buildLinkCard(
                 context, 
                 AppIcons.globe, 
                 localizations.screensSettingsIndustrialOfficialDomain, 
-                () => LinkHandler.openPlatePalWebsite(context)
+                () => LinkHandler.openPlatePalWebsite(context),
+                subtitle: localizations.screensSettingsAboutWebsite,
               ),
               const SizedBox(height: 12),
               _buildLinkCard(
@@ -198,7 +215,13 @@ class _AboutScreenState extends State<AboutScreen>
     );
   }
 
-  Widget _buildLinkCard(BuildContext context, IconData icon, String label, VoidCallback onTap) {
+  Widget _buildLinkCard(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback onTap, {
+    String? subtitle,
+  }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return InkWell(
@@ -214,14 +237,27 @@ class _AboutScreenState extends State<AboutScreen>
           children: [
             Icon(icon, size: 18, color: colorScheme.primary),
             const SizedBox(width: 16),
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w900,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ),
+                ],
               ),
             ),
-            const Spacer(),
             Icon(AppIcons.openExternal, size: 14, color: colorScheme.primary.withValues(alpha: 0.5)),
           ],
         ),
