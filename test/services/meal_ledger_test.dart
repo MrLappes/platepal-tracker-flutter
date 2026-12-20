@@ -328,7 +328,7 @@ void main() {
         path: path,
       );
       final db = await DatabaseService.instance.database;
-      expect(await db.getVersion(), 5);
+      expect(await db.getVersion(), 6);
 
       final logs = {
         for (final row in await db.query('dish_logs')) row['id'] as String: row,
@@ -420,7 +420,7 @@ void main() {
           path: path,
         );
         final db = await DatabaseService.instance.database;
-        expect(await db.getVersion(), 5);
+        expect(await db.getVersion(), 6);
         final ledger = await db.query('dish_logs');
         expect(ledger.single['calories'], 400);
         expect(ledger.single['dish_name'], 'Oats');
@@ -441,6 +441,8 @@ void main() {
       final fresh = await DatabaseService.instance.database;
       final freshSchema = await _schema(fresh);
       await fresh.execute('ALTER TABLE dishes DROP COLUMN servings');
+      // Back to the v4 shape: no meal plans either (v6).
+      await fresh.execute('DROP TABLE meal_plan_items');
       await fresh.insert('dishes', {
         'id': 'oats',
         'name': 'Oats',
@@ -463,7 +465,7 @@ void main() {
       );
 
       final db = await DatabaseService.instance.database;
-      expect(await db.getVersion(), 5);
+      expect(await db.getVersion(), 6);
       expect(await _schema(db), freshSchema);
       final dish = await DishService().getDishById('oats');
       expect(dish!.servings, 1);
