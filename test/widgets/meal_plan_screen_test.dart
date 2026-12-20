@@ -10,7 +10,6 @@ import 'package:platepal_tracker/services/health_service.dart';
 import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
 import 'package:platepal_tracker/services/storage/meal_plan_service.dart';
-import 'package:platepal_tracker/themes/app_icons.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
