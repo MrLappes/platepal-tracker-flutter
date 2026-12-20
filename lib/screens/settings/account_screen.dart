@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../services/account/platepal_account_service.dart';
 import '../../utils/legal_links.dart';
 import '../../utils/link_handler.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key, this.accountService});
@@ -292,7 +293,7 @@ class _AccountScreenState extends State<AccountScreen> {
           Row(
             children: [
               Icon(
-                Icons.mark_email_unread_outlined,
+                AppIcons.mailUnread,
                 color: theme.colorScheme.onTertiaryContainer,
               ),
               const SizedBox(width: 8),
@@ -320,12 +321,12 @@ class _AccountScreenState extends State<AccountScreen> {
             children: [
               TextButton.icon(
                 onPressed: _resendingEmail ? null : _resendVerificationEmail,
-                icon: const Icon(Icons.send_outlined, size: 18),
+                icon: const Icon(AppIcons.send, size: 18),
                 label: Text(l10n.screensAccountVerifyResend),
               ),
               FilledButton.icon(
                 onPressed: _enterVerificationCode,
-                icon: const Icon(Icons.pin_outlined, size: 18),
+                icon: const Icon(AppIcons.password, size: 18),
                 label: Text(l10n.screensAccountVerifyEnterCode),
               ),
             ],
@@ -924,7 +925,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 validator: _validateEmail,
                 decoration: InputDecoration(
                   labelText: l10n.screensAccountEmail,
-                  prefixIcon: const Icon(Icons.email_outlined),
+                  prefixIcon: const Icon(AppIcons.mail),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -941,7 +942,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: l10n.screensAccountPassword,
-                  prefixIcon: const Icon(Icons.lock_outline),
+                  prefixIcon: const Icon(AppIcons.lock),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     tooltip:
@@ -950,8 +951,8 @@ class _AccountScreenState extends State<AccountScreen> {
                             : l10n.screensSettingsApiKeySettingsHideKey,
                     icon: Icon(
                       _obscurePassword
-                          ? Icons.visibility
-                          : Icons.visibility_off,
+                          ? AppIcons.eye
+                          : AppIcons.eyeOff,
                     ),
                     onPressed:
                         () => setState(
@@ -1064,7 +1065,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 Row(
                   children: [
                     Icon(
-                      Icons.account_circle,
+                      AppIcons.personCircle,
                       color: theme.colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
@@ -1078,7 +1079,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     ),
                     IconButton(
                       tooltip: l10n.screensAccountLogout,
-                      icon: const Icon(Icons.logout),
+                      icon: const Icon(AppIcons.logout),
                       onPressed: _logout,
                     ),
                   ],
@@ -1091,7 +1092,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.verified_outlined,
+                          AppIcons.verified,
                           size: 18,
                           color: theme.colorScheme.primary,
                         ),
@@ -1155,7 +1156,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     onPressed: _loading ? null : _load,
-                    icon: const Icon(Icons.refresh, size: 18),
+                    icon: const Icon(AppIcons.refresh, size: 18),
                     label: Text(l10n.screensAccountRefresh),
                   ),
                 ),
@@ -1166,10 +1167,10 @@ class _AccountScreenState extends State<AccountScreen> {
         const SizedBox(height: 12),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.cloud_outlined),
+            leading: const Icon(AppIcons.cloud),
             title: Text(l10n.screensAccountCloudDishes),
             subtitle: Text(l10n.screensAccountCloudDishesSubtitle),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(AppIcons.chevronRight),
             onTap: () async {
               await context.push('/settings/cloud-dishes');
               if (mounted) await _load();
@@ -1181,15 +1182,15 @@ class _AccountScreenState extends State<AccountScreen> {
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.password),
+                leading: const Icon(AppIcons.password),
                 title: Text(l10n.screensAccountChangePassword),
                 subtitle: Text(l10n.screensAccountChangePasswordSubtitle),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(AppIcons.chevronRight),
                 onTap: _changePassword,
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.download_outlined),
+                leading: const Icon(AppIcons.download),
                 title: Text(l10n.screensAccountExport),
                 subtitle: Text(l10n.screensAccountExportSubtitle),
                 trailing:
@@ -1199,13 +1200,13 @@ class _AccountScreenState extends State<AccountScreen> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                        : const Icon(Icons.chevron_right),
+                        : const Icon(AppIcons.chevronRight),
                 onTap: _exportAccountData,
               ),
               const Divider(height: 1),
               ListTile(
                 leading: Icon(
-                  Icons.delete_forever_outlined,
+                  AppIcons.trashForever,
                   color: theme.colorScheme.error,
                 ),
                 title: Text(
@@ -1213,12 +1214,12 @@ class _AccountScreenState extends State<AccountScreen> {
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
                 subtitle: Text(l10n.screensAccountDeleteSubtitle),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(AppIcons.chevronRight),
                 onTap: _deleteAccount,
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.open_in_new),
+                leading: const Icon(AppIcons.openExternal),
                 title: Text(l10n.screensAccountDeleteWeb),
                 subtitle: Text(l10n.screensAccountDeleteWebSubtitle),
                 onTap:

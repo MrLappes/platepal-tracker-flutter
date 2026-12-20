@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ChatWelcome extends StatelessWidget {
   final Function(String) onActionTap;
@@ -106,7 +107,7 @@ class ChatWelcome extends StatelessWidget {
               ],
             ),
             child: Icon(
-              Icons.restaurant_menu,
+              AppIcons.plate,
               size: 32,
               color: theme.colorScheme.onPrimary,
             ),
@@ -173,7 +174,7 @@ class ChatWelcome extends StatelessWidget {
   ) {
     final quickActions = [
       _QuickActionOption(
-        icon: Icons.restaurant_menu,
+        icon: AppIcons.plate,
         title: localizations.componentsChatChatWelcomeSuggestMeal,
         subtitle: localizations.componentsChatChatWelcomeSuggestMealSubtitle,
         message: localizations.componentsChatChatWelcomeSuggestMealMessage,
@@ -187,7 +188,7 @@ class ChatWelcome extends StatelessWidget {
         ),
       ),
       _QuickActionOption(
-        icon: Icons.analytics,
+        icon: AppIcons.chartBars,
         title: localizations.componentsChatChatWelcomeAnalyzeNutrition,
         subtitle:
             localizations.componentsChatChatWelcomeAnalyzeNutritionSubtitle,
@@ -202,7 +203,7 @@ class ChatWelcome extends StatelessWidget {
         ),
       ),
       _QuickActionOption(
-        icon: Icons.swap_horiz,
+        icon: AppIcons.swap,
         title: localizations.componentsChatChatWelcomeFindAlternatives,
         subtitle:
             localizations.componentsChatChatWelcomeFindAlternativesSubtitle,
@@ -217,7 +218,7 @@ class ChatWelcome extends StatelessWidget {
         ),
       ),
       _QuickActionOption(
-        icon: Icons.calculate,
+        icon: AppIcons.calculator,
         title: localizations.componentsChatChatWelcomeCalculateMacros,
         subtitle:
             localizations.componentsChatChatWelcomeCalculateMacrosSubtitle,
@@ -232,7 +233,7 @@ class ChatWelcome extends StatelessWidget {
         ),
       ),
       _QuickActionOption(
-        icon: Icons.calendar_today,
+        icon: AppIcons.calendar,
         title: localizations.componentsChatChatWelcomeMealPlan,
         subtitle: localizations.componentsChatChatWelcomeMealPlanSubtitle,
         message: localizations.componentsChatChatWelcomeMealPlanMessage,
@@ -246,7 +247,7 @@ class ChatWelcome extends StatelessWidget {
         ),
       ),
       _QuickActionOption(
-        icon: Icons.info_outline,
+        icon: AppIcons.info,
         title: localizations.componentsChatChatWelcomeIngredientInfo,
         subtitle: localizations.componentsChatChatWelcomeIngredientInfoSubtitle,
         message: localizations.componentsChatChatWelcomeIngredientInfoMessage,
@@ -368,7 +369,7 @@ class ChatWelcome extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.arrow_forward,
+                      AppIcons.arrowForward,
                       size: 18,
                       color: theme.colorScheme.primary,
                     ),

@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../models/product.dart';
 import '../../services/open_food_facts_service.dart';
 import 'product_search_screen.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 enum BarcodeNotFoundAction { searchByName, enterManually, scanAgain }
 
@@ -37,7 +38,7 @@ Future<BarcodeNotFoundAction?> showBarcodeNotFoundSheet(
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.search),
+                leading: const Icon(AppIcons.search),
                 title: Text(l10n.componentsScannerBarcodeScannerSearchByName),
                 onTap:
                     () => Navigator.of(
@@ -46,7 +47,7 @@ Future<BarcodeNotFoundAction?> showBarcodeNotFoundSheet(
               ),
               if (canEnterManually)
                 ListTile(
-                  leading: const Icon(Icons.edit_note),
+                  leading: const Icon(AppIcons.edit),
                   title: Text(
                     l10n.componentsScannerBarcodeScannerEnterManually,
                   ),
@@ -56,7 +57,7 @@ Future<BarcodeNotFoundAction?> showBarcodeNotFoundSheet(
                       ).pop(BarcodeNotFoundAction.enterManually),
                 ),
               ListTile(
-                leading: const Icon(Icons.qr_code_scanner),
+                leading: const Icon(AppIcons.barcodeScan),
                 title: Text(l10n.componentsScannerBarcodeScannerScanAgain),
                 onTap:
                     () => Navigator.of(
@@ -256,7 +257,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(AppIcons.close),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           onPressed: () {
             widget.onCancel?.call();
@@ -269,7 +270,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
             builder: (context, value, child) {
               final isOn = value.torchState == TorchState.on;
               return IconButton(
-                icon: Icon(isOn ? Icons.flash_on : Icons.flash_off),
+                icon: Icon(isOn ? AppIcons.bolt : AppIcons.boltOff),
                 tooltip:
                     isOn
                         ? localizations.componentsScannerBarcodeScannerTorchOff
@@ -292,7 +293,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.error, color: Colors.red, size: 64),
+                    Icon(AppIcons.errorCircle, color: Colors.red, size: 64),
                     const SizedBox(height: 16),
                     Text(
                       localizations.componentsScannerBarcodeScannerScannerError(
@@ -355,7 +356,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                       textAlign: TextAlign.center,
                     ),
                   ] else if (_errorMessage != null) ...[
-                    Icon(Icons.error, color: Colors.red, size: 32),
+                    Icon(AppIcons.errorCircle, color: Colors.red, size: 32),
                     const SizedBox(height: 8),
                     Text(
                       _errorMessage!,
@@ -363,7 +364,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                       textAlign: TextAlign.center,
                     ),
                   ] else ...[
-                    Icon(Icons.qr_code_scanner, color: Colors.white, size: 32),
+                    Icon(AppIcons.barcodeScan, color: Colors.white, size: 32),
                     const SizedBox(height: 8),
                     Text(
                       localizations

@@ -7,6 +7,7 @@ import '../../screens/dish_create_screen.dart';
 import '../../services/storage/dish_service.dart';
 import 'dish_log_modal.dart';
 import 'quick_add_modal.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Ways to log something besides picking a saved dish.
 enum LogFoodAction { quickAdd, scanBarcode, searchProducts, createDish }
@@ -274,7 +275,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                                 context,
                               ).closeButtonTooltip,
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(AppIcons.close),
                         ),
                       ],
                     ),
@@ -284,7 +285,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                     child: TextField(
                       decoration: InputDecoration(
                         labelText: l10n.screensMealsSearchDishes,
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: const Icon(AppIcons.search),
                       ),
                       onChanged:
                           (value) => setState(() {
@@ -299,7 +300,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                       spacing: 8,
                       children: [
                         ActionChip(
-                          avatar: const Icon(Icons.bolt),
+                          avatar: const Icon(AppIcons.bolt),
                           label: Text(l10n.componentsModalsLogFoodQuickAdd),
                           onPressed:
                               () => _choose(
@@ -309,7 +310,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                               ),
                         ),
                         ActionChip(
-                          avatar: const Icon(Icons.qr_code_scanner),
+                          avatar: const Icon(AppIcons.barcodeScan),
                           label: Text(l10n.screensMealsScanBarcode),
                           onPressed:
                               () => _choose(
@@ -319,7 +320,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                               ),
                         ),
                         ActionChip(
-                          avatar: const Icon(Icons.travel_explore),
+                          avatar: const Icon(AppIcons.globe),
                           label: Text(
                             l10n.componentsModalsLogFoodSearchOpenFoodFacts,
                           ),
@@ -374,7 +375,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                     const LogFoodActionChoice(LogFoodAction.createDish),
                   ),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              icon: const Icon(Icons.add),
+              icon: const Icon(AppIcons.add),
               label: Text(l10n.screensDishCreateCreateDish),
             ),
           ],
@@ -429,7 +430,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
     final colors = Theme.of(context).colorScheme;
     return ListTile(
       leading: Icon(
-        dish.isFavorite ? Icons.star : Icons.restaurant_outlined,
+        dish.isFavorite ? AppIcons.starFilled : AppIcons.cutlery,
         color: colors.primary,
       ),
       title: Text(dish.name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -438,7 +439,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
           dish.nutritionPerServing.calories.round(),
         ),
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(AppIcons.chevronRight),
       onTap: () => _choose(LogFoodDishChoice(dish)),
     );
   }

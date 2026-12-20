@@ -13,6 +13,7 @@ import '../../services/storage/dish_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/number_parsing.dart';
 import '../../utils/product_converter.dart';
+import '../../themes/app_icons.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Nutri-Score colour helpers
@@ -429,7 +430,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
           '${localizations.componentsChatChatInputSearchProduct.toUpperCase()} //',
         ),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(AppIcons.close),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           onPressed: () {
             widget.onCancel?.call();
@@ -439,7 +440,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
         actions: [
           IconButton(
             icon: Icon(
-              Icons.tune,
+              AppIcons.tune,
               color:
                   (_selectedNutriScore != null ||
                           _sortBy != OFFSortBy.popularity)
@@ -464,7 +465,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                     localizations.componentsScannerProductSearchSearchProducts
                         .toUpperCase(),
                 prefixIcon: Icon(
-                  Icons.search,
+                  AppIcons.search,
                   size: 18,
                   color: colorScheme.primary,
                 ),
@@ -478,7 +479,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                 suffixIcon:
                     _searchController.text.isNotEmpty
                         ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
+                          icon: const Icon(AppIcons.close, size: 18),
                           tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                           onPressed: _searchController.clear,
                         )
@@ -893,7 +894,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              q.isEmpty ? Icons.category_outlined : Icons.search_off,
+              q.isEmpty ? AppIcons.shapes : AppIcons.searchOff,
               size: 48,
               color: colorScheme.onSurface.withValues(alpha: 0.2),
             ),
@@ -934,18 +935,18 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
     final l10n = AppLocalizations.of(context);
     final (icon, message) = switch (_loadError) {
       OffErrorKind.offline => (
-        Icons.wifi_off,
+        AppIcons.wifiOff,
         l10n.componentsScannerProductSearchErrorOffline,
       ),
       OffErrorKind.timeout => (
-        Icons.hourglass_empty,
+        AppIcons.hourglass,
         l10n.componentsScannerProductSearchErrorTimeout,
       ),
       OffErrorKind.server => (
-        Icons.cloud_off,
+        AppIcons.cloudOff,
         l10n.componentsScannerProductSearchErrorServer,
       ),
-      _ => (Icons.cloud_off, l10n.componentsScannerProductSearchBrowseUnavailable),
+      _ => (AppIcons.cloudOff, l10n.componentsScannerProductSearchBrowseUnavailable),
     };
     return Center(
       child: Padding(
@@ -963,7 +964,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _retry,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(AppIcons.refresh),
               label: Text(l10n.componentsSharedErrorDisplayRetry),
             ),
           ],
@@ -1003,12 +1004,12 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                     memCacheHeight: thumbnailPixels,
                     errorWidget:
                         (_, __, ___) => Icon(
-                          Icons.fastfood,
+                          AppIcons.bowl,
                           size: 22,
                           color: colorScheme.primary,
                         ),
                   )
-                  : Icon(Icons.fastfood, size: 22, color: colorScheme.primary),
+                  : Icon(AppIcons.bowl, size: 22, color: colorScheme.primary),
         ),
       topRight:
           rawGrade != null
@@ -1097,7 +1098,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
           ),
         );
       },
-      icon: Icon(Icons.inventory_2, size: 22, color: colorScheme.primary),
+      icon: Icon(AppIcons.box, size: 22, color: colorScheme.primary),
       title: ing.name.toUpperCase(),
       subtitle:
           '${formatDecimal(ing.amount, locale, fractionDigits: 0)}${ing.unit} — ${AppLocalizations.of(context).componentsScannerProductSearchIngredient.toUpperCase()}',
@@ -1129,7 +1130,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
           ProductToIngredientConverter.productFromDish(dish),
         );
       },
-      icon: Icon(Icons.restaurant, size: 22, color: colorScheme.primary),
+      icon: Icon(AppIcons.cutlery, size: 22, color: colorScheme.primary),
       title: dish.name.toUpperCase(),
       subtitle:
           AppLocalizations.of(context)
@@ -1237,7 +1238,7 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(Icons.chevron_right, color: colorScheme.primary, size: 18),
+              Icon(AppIcons.chevronRight, color: colorScheme.primary, size: 18),
             ],
           ),
         ),

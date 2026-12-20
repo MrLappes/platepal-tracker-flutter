@@ -4,6 +4,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../utils/legal_links.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -125,7 +126,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   );
                 }
               },
-              icon: const Icon(Icons.open_in_new),
+              icon: const Icon(AppIcons.openExternal),
               label: Text(localizations.screensPrivacyViewOnline),
             ),
             const SizedBox(height: 20),

@@ -8,6 +8,7 @@ import 'package:platepal_tracker/services/storage/dish_service.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 Dish _soup({List<Ingredient> ingredients = const []}) {
   final now = DateTime(2026, 1, 1);
@@ -347,9 +348,9 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.calendar_today), findsOneWidget);
-    expect(find.byIcon(Icons.access_time), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.access_time));
+    expect(find.byIcon(AppIcons.calendar), findsOneWidget);
+    expect(find.byIcon(AppIcons.clock), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.clock));
     await tester.pumpAndSettle();
     expect(find.byType(TimePickerDialog), findsOneWidget);
   });
@@ -464,7 +465,7 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.wb_sunny_outlined)).color,
+        tester.widget<Icon>(find.byIcon(AppIcons.sun)).color,
         theme.colorScheme.onSurfaceVariant,
       );
       expect(

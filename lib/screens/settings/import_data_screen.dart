@@ -7,6 +7,7 @@ import '../../models/dish.dart';
 import '../../services/data/import_export_service.dart';
 import '../../services/storage/dish_service.dart';
 import '../../utils/number_parsing.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 String _importErrorMessage(AppLocalizations localizations, ImportExportResult result) {
   switch (result.errorCode) {
@@ -240,7 +241,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.link, color: Theme.of(context).primaryColor),
+                Icon(AppIcons.link, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 8),
                 Text(
                   'Import from PlatePal Link',
@@ -267,7 +268,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                 labelText: 'Recipe link',
                 hintText: 'https://plate-pal.de/wiki/recipes/…',
                 border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.public),
+                prefixIcon: const Icon(AppIcons.globe),
                 errorText: _urlError,
               ),
               onChanged: (_) {
@@ -280,12 +281,12 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                 ButtonSegment<String>(
                   value: 'serving',
                   label: Text(AppLocalizations.of(context).screensSettingsImportUrlPerServing),
-                  icon: Icon(Icons.restaurant),
+                  icon: Icon(AppIcons.cutlery),
                 ),
                 ButtonSegment<String>(
                   value: 'whole',
                   label: Text(AppLocalizations.of(context).screensSettingsImportUrlWholeRecipe),
-                  icon: Icon(Icons.dinner_dining),
+                  icon: Icon(AppIcons.plate),
                 ),
               ],
               selected: {_urlPortion},
@@ -307,7 +308,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                        : const Icon(Icons.cloud_download),
+                        : const Icon(AppIcons.cloudDownload),
                 label: Text(_isImportingUrl ? 'Importing…' : 'Import from Link'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 12),
@@ -427,7 +428,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.file_upload, color: Theme.of(context).primaryColor),
+                Icon(AppIcons.upload, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(context).screensSettingsImportDataFileSelection,
@@ -448,7 +449,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.description,
+                      AppIcons.document,
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
                     const SizedBox(width: 8),
@@ -467,7 +468,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                       tooltip:
                           AppLocalizations.of(context).screensSettingsImportDataRemoveFile,
                       icon: Icon(
-                        Icons.close,
+                        AppIcons.close,
                         color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
@@ -480,7 +481,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _selectFile,
-                icon: const Icon(Icons.folder_open),
+                icon: const Icon(AppIcons.folder),
                 label: Text(
                   _selectedFilePath != null
                       ? AppLocalizations.of(context).screensSettingsImportDataChangeFile
@@ -516,7 +517,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.checklist, color: Theme.of(context).primaryColor),
+                Icon(AppIcons.checklist, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -533,28 +534,28 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
             const SizedBox(height: 16),
             _buildDataTypeCheckbox(
               DataType.dishes,
-              Icons.restaurant,
+              AppIcons.cutlery,
               Colors.orange,
             ),
             _buildDataTypeCheckbox(
               DataType.mealLogs,
-              Icons.history,
+              AppIcons.history,
               Colors.green,
             ),
             _buildDataTypeCheckbox(
               DataType.userProfiles,
-              Icons.person,
+              AppIcons.person,
               Colors.blue,
             ),
             _buildDataTypeCheckbox(
               DataType.ingredients,
-              Icons.food_bank,
+              AppIcons.plate,
               Colors.purple,
             ),
             const Divider(height: 24),
             _buildDataTypeCheckbox(
               DataType.allData,
-              Icons.select_all,
+              AppIcons.selectAll,
               Colors.red,
             ),
           ],
@@ -639,7 +640,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.merge_type, color: Theme.of(context).primaryColor),
+                Icon(AppIcons.merge, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -671,7 +672,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                       AppLocalizations.of(context).screensSettingsImportDataSkipDescription,
                     ),
                     value: DuplicateHandling.skip,
-                    secondary: const Icon(Icons.skip_next, color: Colors.blue),
+                    secondary: const Icon(AppIcons.skip, color: Colors.blue),
                   ),
                   RadioListTile<DuplicateHandling>(
                     title: Text(
@@ -683,7 +684,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                       AppLocalizations.of(context).screensSettingsImportDataOverwriteDescription,
                     ),
                     value: DuplicateHandling.overwrite,
-                    secondary: const Icon(Icons.update, color: Colors.orange),
+                    secondary: const Icon(AppIcons.refresh, color: Colors.orange),
                   ),
                 ],
               ),
@@ -709,7 +710,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                   ),
               child: Row(
                 children: [
-                  Icon(Icons.settings, color: Theme.of(context).primaryColor),
+                  Icon(AppIcons.settings, color: Theme.of(context).primaryColor),
                   const SizedBox(width: 8),
                   Text(
                     AppLocalizations.of(context).screensSettingsImportDataAdvancedOptions,
@@ -720,8 +721,8 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                   const Spacer(),
                   Icon(
                     _showAdvancedOptions
-                        ? Icons.expand_less
-                        : Icons.expand_more,
+                        ? AppIcons.chevronUp
+                        : AppIcons.chevronDown,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
@@ -734,14 +735,14 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
                 subtitle: Text(AppLocalizations.of(context).screensSettingsImportDataValidateDescription),
                 value: true,
                 onChanged: null, // Always enabled for now
-                secondary: const Icon(Icons.verified, color: Colors.green),
+                secondary: const Icon(AppIcons.verified, color: Colors.green),
               ),
               SwitchListTile(
                 title: Text(AppLocalizations.of(context).screensSettingsImportDataBackupBeforeImport),
                 subtitle: Text(AppLocalizations.of(context).screensSettingsImportDataBackupDescription),
                 value: true,
                 onChanged: null, // Always enabled for now
-                secondary: const Icon(Icons.backup, color: Colors.blue),
+                secondary: const Icon(AppIcons.cloudUpload, color: Colors.blue),
               ),
             ],
           ],
@@ -762,7 +763,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
             Row(
               children: [
                 Icon(
-                  Icons.error,
+                  AppIcons.errorCircle,
                   color: Theme.of(context).colorScheme.onErrorContainer,
                 ),
                 const SizedBox(width: 8),
@@ -835,7 +836,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
       width: double.infinity,
       child: ElevatedButton.icon(
         onPressed: canImport ? _performImport : null,
-        icon: const Icon(Icons.file_download),
+        icon: const Icon(AppIcons.download),
         label: Text(
           AppLocalizations.of(context).screensSettingsImportDataImportFromFile,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -1026,7 +1027,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
             Row(
               children: [
                 Icon(
-                  Icons.restore,
+                  AppIcons.history,
                   color: Theme.of(context).colorScheme.onSecondaryContainer,
                 ),
                 const SizedBox(width: 8),
@@ -1051,7 +1052,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.access_time, size: 16, color: Theme.of(context).colorScheme.onSecondaryContainer),
+                Icon(AppIcons.clock, size: 16, color: Theme.of(context).colorScheme.onSecondaryContainer),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -1064,7 +1065,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
             const SizedBox(height: 4),
             Row(
               children: [
-                Icon(Icons.storage, size: 16, color: Theme.of(context).colorScheme.onSecondaryContainer),
+                Icon(AppIcons.database, size: 16, color: Theme.of(context).colorScheme.onSecondaryContainer),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -1079,7 +1080,7 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _performRestore,
-                icon: const Icon(Icons.undo),
+                icon: const Icon(AppIcons.undo),
                 label: Text(
                   AppLocalizations.of(context).screensSettingsImportDataUndoLastImport,
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -1229,7 +1230,7 @@ class ImportResultsCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  isPartial ? Icons.warning_amber_rounded : Icons.check_circle,
+                  isPartial ? AppIcons.warning : AppIcons.checkCircleFilled,
                   color: foregroundColor,
                 ),
                 const SizedBox(width: 8),

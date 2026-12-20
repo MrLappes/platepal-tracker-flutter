@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../utils/link_handler.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class Contributor {
   final String name;
@@ -109,7 +110,7 @@ class _ContributorsScreenState extends State<ContributorsScreen>
                               fit: BoxFit.cover,
                             ),
                           )
-                          : Icon(Icons.person, color: colorScheme.primary),
+                          : Icon(AppIcons.person, color: colorScheme.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -142,7 +143,7 @@ class _ContributorsScreenState extends State<ContributorsScreen>
                           context,
                           contributor.github!,
                         ),
-                    icon: const Icon(Icons.terminal, size: 18),
+                    icon: const Icon(AppIcons.code, size: 18),
                     color: colorScheme.primary,
                   ),
               ],
@@ -174,7 +175,7 @@ class _ContributorsScreenState extends State<ContributorsScreen>
       appBar: AppBar(
         title: Text('${l10n.screensMenuContributors.toUpperCase()} //'),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(AppIcons.arrowBack),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: () => Navigator.of(context).pop(),

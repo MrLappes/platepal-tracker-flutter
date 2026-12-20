@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import '../../utils/number_parsing.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class MacroSummary extends StatefulWidget {
   final double calories;
@@ -305,7 +306,7 @@ class _MacroSummaryState extends State<MacroSummary> {
                 onPressed: () => _showHealthDataInfo(context),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.info_outline,
+                  AppIcons.info,
                   size: 16,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -339,7 +340,7 @@ class _MacroSummaryState extends State<MacroSummary> {
           children: [
             // Burned calories
             Icon(
-              Icons.local_fire_department,
+              AppIcons.flame,
               size: 14,
               color: MacroColors.of(context).calories,
             ),
@@ -372,7 +373,7 @@ class _MacroSummaryState extends State<MacroSummary> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    isDeficit ? Icons.trending_down : Icons.trending_up,
+                    isDeficit ? AppIcons.trendDown : AppIcons.trendUp,
                     size: 12,
                     color:
                         isDeficit
@@ -408,7 +409,7 @@ class _MacroSummaryState extends State<MacroSummary> {
         child: Row(
           children: [
             Icon(
-              Icons.local_fire_department,
+              AppIcons.flame,
               size: 14,
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
             ),
@@ -466,8 +467,8 @@ class _MacroSummaryState extends State<MacroSummary> {
               children: [
                 Icon(
                   widget.isCaloriesBurnedEstimated
-                      ? Icons.calculate
-                      : Icons.health_and_safety,
+                      ? AppIcons.calculator
+                      : AppIcons.shieldHeart,
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
@@ -538,7 +539,7 @@ class _MacroSummaryState extends State<MacroSummary> {
                     final useIconOnly = tipText.width + 40 > tipWidth;
                     return Row(
                       children: [
-                        Icon(Icons.bar_chart, color: colorScheme.primary),
+                        Icon(AppIcons.chartBars, color: colorScheme.primary),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -586,7 +587,7 @@ class _MacroSummaryState extends State<MacroSummary> {
                                           strokeWidth: 2,
                                         ),
                                       )
-                                      : const Icon(Icons.auto_awesome),
+                                      : const Icon(AppIcons.sparkles),
                             )
                           else
                             ConstrainedBox(
@@ -612,7 +613,7 @@ class _MacroSummaryState extends State<MacroSummary> {
                                           ),
                                         )
                                         : const Icon(
-                                          Icons.auto_awesome,
+                                          AppIcons.sparkles,
                                           size: 16,
                                         ),
                                 label: Text(
@@ -625,8 +626,8 @@ class _MacroSummaryState extends State<MacroSummary> {
                         ],
                         Icon(
                           _isExpanded
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
+                              ? AppIcons.chevronUp
+                              : AppIcons.chevronDown,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ],
@@ -798,7 +799,7 @@ class _MacroSummaryState extends State<MacroSummary> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.auto_awesome,
+                        AppIcons.sparkles,
                         size: 14,
                         color: colorScheme.onPrimaryContainer,
                       ),

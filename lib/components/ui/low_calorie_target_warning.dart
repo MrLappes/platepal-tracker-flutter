@@ -3,6 +3,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 
 import '../../utils/number_parsing.dart';
 import '../../utils/nutrition_calculator.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Non-blocking warning for a daily calorie target below
 /// [lowCalorieWarningThreshold]; renders nothing otherwise.
@@ -41,7 +42,7 @@ class LowCalorieTargetWarning extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.warning_amber_rounded,
+                AppIcons.warning,
                 color: colorScheme.onErrorContainer,
               ),
               const SizedBox(width: 12),

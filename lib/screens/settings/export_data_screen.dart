@@ -3,6 +3,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 import 'dart:io';
 import '../../services/data/import_export_service.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ExportDataScreen extends StatefulWidget {
   const ExportDataScreen({super.key});
@@ -101,7 +102,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.preview, color: Theme.of(context).primaryColor),
+                Icon(AppIcons.eye, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(context).screensSettingsExportDataPreview,
@@ -124,7 +125,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.description,
+                        AppIcons.document,
                         size: 16,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -143,7 +144,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.folder,
+                        AppIcons.folder,
                         size: 16,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -162,7 +163,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.access_time,
+                        AppIcons.clock,
                         size: 16,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -194,7 +195,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.checklist, color: Theme.of(context).primaryColor),
+                Icon(AppIcons.checklist, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(
@@ -209,38 +210,38 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
             const SizedBox(height: 16),
             _buildDataTypeCheckbox(
               DataType.dishes,
-              Icons.restaurant,
+              AppIcons.cutlery,
               Colors.orange,
             ),
             _buildDataTypeCheckbox(
               DataType.mealLogs,
-              Icons.history,
+              AppIcons.history,
               Colors.green,
             ),
             _buildDataTypeCheckbox(
               DataType.userProfiles,
-              Icons.person,
+              AppIcons.person,
               Colors.blue,
             ),
             _buildDataTypeCheckbox(
               DataType.ingredients,
-              Icons.food_bank,
+              AppIcons.plate,
               Colors.purple,
             ),
             _buildDataTypeCheckbox(
               DataType.supplements,
-              Icons.medication,
+              AppIcons.pill,
               Colors.teal,
             ),
             _buildDataTypeCheckbox(
               DataType.fitnessGoals,
-              Icons.fitness_center,
+              AppIcons.dumbbell,
               Colors.red,
             ),
             const Divider(height: 24),
             _buildDataTypeCheckbox(
               DataType.allData,
-              Icons.select_all,
+              AppIcons.selectAll,
               Colors.deepPurple,
             ),
           ],
@@ -329,7 +330,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.description, color: Theme.of(context).primaryColor),
+                Icon(AppIcons.document, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(context).screensSettingsExportDataFormatTitle,
@@ -357,7 +358,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                       AppLocalizations.of(context).screensSettingsExportDataJsonDescription,
                     ),
                     value: ExportFormat.json,
-                    secondary: const Icon(Icons.code, color: Colors.blue),
+                    secondary: const Icon(AppIcons.code, color: Colors.blue),
                   ),
                   RadioListTile<ExportFormat>(
                     title: Text(
@@ -370,7 +371,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                     ),
                     value: ExportFormat.csv,
                     secondary: const Icon(
-                      Icons.table_chart,
+                      AppIcons.table,
                       color: Colors.green,
                     ),
                   ),
@@ -387,7 +388,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                     ),
                     value: ExportFormat.zip,
                     secondary: const Icon(
-                      Icons.folder_zip_outlined,
+                      AppIcons.archive,
                       color: Colors.deepPurple,
                     ),
                   ),
@@ -412,7 +413,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
             Row(
               children: [
                 Icon(
-                  Icons.error,
+                  AppIcons.errorCircle,
                   color: Theme.of(context).colorScheme.onErrorContainer,
                 ),
                 const SizedBox(width: 8),
@@ -453,7 +454,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
             Row(
               children: [
                 Icon(
-                  Icons.check_circle,
+                  AppIcons.checkCircleFilled,
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
                 const SizedBox(width: 8),
@@ -471,7 +472,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
               Row(
                 children: [
                   Icon(
-                    Icons.description,
+                    AppIcons.document,
                     size: 16,
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                   ),
@@ -495,7 +496,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
               Row(
                 children: [
                   Icon(
-                    Icons.folder,
+                    AppIcons.folder,
                     size: 16,
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                   ),
@@ -543,7 +544,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _shareExportedFile(),
-                    icon: const Icon(Icons.share),
+                    icon: const Icon(AppIcons.share),
                     label: Text(
                       AppLocalizations.of(context).screensSettingsExportDataShare,
                     ),
@@ -560,7 +561,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _showExportLocationDialog(),
-                    icon: const Icon(Icons.folder_open),
+                    icon: const Icon(AppIcons.folder),
                     label: Text(
                       AppLocalizations.of(
                         context,
@@ -590,7 +591,7 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
       width: double.infinity,
       child: ElevatedButton.icon(
         onPressed: canExport ? _exportData : null,
-        icon: const Icon(Icons.file_upload),
+        icon: const Icon(AppIcons.upload),
         label: Text(
           AppLocalizations.of(context).screensMenuExportData,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),

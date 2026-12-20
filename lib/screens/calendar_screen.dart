@@ -19,6 +19,7 @@ import '../components/calendar/macro_summary.dart';
 import '../components/modals/dish_log_modal.dart';
 import '../components/modals/log_food_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -397,7 +398,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.info_outline,
+                        AppIcons.info,
                         size: 16,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -593,7 +594,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             title: Row(
               children: [
                 Icon(
-                  Icons.auto_awesome,
+                  AppIcons.sparkles,
                   color: Theme.of(context).colorScheme.primary,
                   size: 24,
                 ),
@@ -615,7 +616,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: const Icon(Icons.flag_outlined),
+                    icon: const Icon(AppIcons.flag),
                     onPressed:
                         () => showReportAiSheet(
                           context,
@@ -903,12 +904,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
           IconButton(
             tooltip: l10n.screensCalendarCopyFromPreviousDay(mealName),
             onPressed: () => _copyMealFromPreviousDay(type),
-            icon: Icon(Icons.copy_all, color: colorScheme.onSurfaceVariant),
+            icon: Icon(AppIcons.copy, color: colorScheme.onSurfaceVariant),
           ),
           IconButton(
             tooltip: l10n.screensCalendarAddToMeal(mealName),
             onPressed: () => _openLogFood(mealType: type.toJsonValue()),
-            icon: Icon(Icons.add, color: colorScheme.primary),
+            icon: Icon(AppIcons.add, color: colorScheme.primary),
           ),
         ],
       ),
@@ -1004,7 +1005,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               PopupMenuButton<String>(
                 tooltip: l10n.screensCalendarEntryActions,
                 icon: Icon(
-                  Icons.more_vert,
+                  AppIcons.moreVert,
                   size: 18,
                   color: colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
@@ -1039,7 +1040,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 tooltip: l10n.screensCalendarDeleteLog,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.close,
+                  AppIcons.close,
                   size: 18,
                   color: colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
@@ -1060,7 +1061,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         heroTag: 'calendar_log_meal',
         onPressed: _openLogFood,
         tooltip: AppLocalizations.of(context).componentsModalsLogFoodTitle,
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcons.add),
         label: Text(AppLocalizations.of(context).componentsModalsLogFoodTitle),
       ),
       body: SafeArea(
@@ -1109,7 +1110,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).previousMonthTooltip,
-                              icon: const Icon(Icons.chevron_left),
+                              icon: const Icon(AppIcons.chevronLeft),
                             ),
                             Text(
                               _getMonthYearText(),
@@ -1124,7 +1125,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).nextMonthTooltip,
-                              icon: const Icon(Icons.chevron_right),
+                              icon: const Icon(AppIcons.chevronRight),
                             ),
                           ],
                         ),
@@ -1146,7 +1147,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).previousPageTooltip,
-                              icon: const Icon(Icons.keyboard_arrow_left),
+                              icon: const Icon(AppIcons.chevronLeft),
                             ),
                             Semantics(
                               button: true,
@@ -1172,7 +1173,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
-                                            Icons.calendar_today,
+                                            AppIcons.calendar,
                                             size: 16,
                                             color: colorScheme.onSurfaceVariant,
                                           ),
@@ -1198,7 +1199,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   MaterialLocalizations.of(
                                     context,
                                   ).nextPageTooltip,
-                              icon: const Icon(Icons.keyboard_arrow_right),
+                              icon: const Icon(AppIcons.chevronRight),
                             ),
                           ],
                         ),

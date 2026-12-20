@@ -3,6 +3,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../models/dish.dart';
 import '../../models/meal_type.dart';
 import '../../services/storage/dish_service.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class CalendarDayDetail extends StatefulWidget {
   final DateTime date;
@@ -134,7 +135,7 @@ class _CalendarDayDetailState extends State<CalendarDayDetail> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, color: colorScheme.error),
+              Icon(AppIcons.errorCircle, color: colorScheme.error),
               const SizedBox(height: 8),
               Text(
                 l10n.componentsCalendarCalendarDayDetailErrorLoadingMeals,

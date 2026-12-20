@@ -16,6 +16,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -217,7 +218,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.refresh), findsOneWidget);
+    expect(find.byIcon(AppIcons.refresh), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
   });
 }

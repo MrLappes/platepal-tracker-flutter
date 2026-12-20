@@ -7,6 +7,7 @@ import '../../../models/product.dart';
 import '../../../utils/number_parsing.dart';
 import '../../scanner/barcode_scanner_screen.dart';
 import '../../scanner/product_search_screen.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class IngredientFormModal extends StatefulWidget {
   final Ingredient? ingredient;
@@ -226,7 +227,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    Icons.restaurant,
+                    AppIcons.cutlery,
                     color: colorScheme.onPrimaryContainer,
                     size: 24,
                   ),
@@ -247,7 +248,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(AppIcons.close),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   style: IconButton.styleFrom(
                     backgroundColor: colorScheme.surfaceContainerHighest,
@@ -268,7 +269,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
               children: [
                 Expanded(
                   child: _buildQuickActionButton(
-                    icon: Icons.qr_code_scanner,
+                    icon: AppIcons.barcodeScan,
                     label: l10n.componentsChatChatInputScanBarcode,
                     onTap: _openBarcodeScanner,
                   ),
@@ -276,7 +277,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildQuickActionButton(
-                    icon: Icons.search,
+                    icon: AppIcons.search,
                     label: l10n.componentsChatChatInputSearchProduct,
                     onTap: _openProductSearch,
                   ),
@@ -291,7 +292,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.qr_code,
+                    AppIcons.barcode,
                     size: 16,
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -326,7 +327,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                           l10n.componentsDishesDishFormIngredientFormModalIngredientName,
                       hint:
                           l10n.componentsDishesDishFormIngredientFormModalIngredientNamePlaceholder,
-                      icon: Icons.food_bank_outlined,
+                      icon: AppIcons.plate,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return l10n
@@ -414,7 +415,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                             label: l10n.componentsCalendarMacroSummaryCalories,
                             suffix:
                                 l10n.componentsDishesDishFormIngredientFormModalKcal,
-                            icon: Icons.local_fire_department_outlined,
+                            icon: AppIcons.flame,
                             color: macroColors.calories,
                           ),
                         ),
@@ -425,7 +426,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                             label: l10n.componentsCalendarMacroSummaryFiber,
                             suffix:
                                 l10n.componentsDishesDishFormIngredientFormModalGrams,
-                            icon: Icons.grass_outlined,
+                            icon: AppIcons.sprout,
                             color: macroColors.fiber,
                           ),
                         ),
@@ -451,7 +452,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                                           l10n.componentsCalendarMacroSummaryProtein,
                                       suffix:
                                           l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                      icon: Icons.fitness_center_outlined,
+                                      icon: AppIcons.dumbbell,
                                       color: macroColors.protein,
                                     ),
                                   ),
@@ -463,7 +464,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                                           l10n.componentsCalendarMacroSummaryCarbs,
                                       suffix:
                                           l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                      icon: Icons.grain_outlined,
+                                      icon: AppIcons.wheat,
                                       color: macroColors.carbs,
                                     ),
                                   ),
@@ -479,7 +480,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                                           l10n.componentsCalendarMacroSummaryFat,
                                       suffix:
                                           l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                      icon: Icons.water_drop_outlined,
+                                      icon: AppIcons.drop,
                                       color: macroColors.fat,
                                     ),
                                   ),
@@ -501,7 +502,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                                       l10n.componentsCalendarMacroSummaryProtein,
                                   suffix:
                                       l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                  icon: Icons.fitness_center_outlined,
+                                  icon: AppIcons.dumbbell,
                                   color: macroColors.protein,
                                 ),
                               ),
@@ -513,7 +514,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                                       l10n.componentsCalendarMacroSummaryCarbs,
                                   suffix:
                                       l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                  icon: Icons.grain_outlined,
+                                  icon: AppIcons.wheat,
                                   color: macroColors.carbs,
                                 ),
                               ),
@@ -524,7 +525,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                                   label: l10n.componentsCalendarMacroSummaryFat,
                                   suffix:
                                       l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                  icon: Icons.water_drop_outlined,
+                                  icon: AppIcons.drop,
                                   color: macroColors.fat,
                                 ),
                               ),
@@ -591,7 +592,7 @@ class _IngredientFormModalState extends State<IngredientFormModal> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.save, size: 20),
+                          const Icon(AppIcons.save, size: 20),
                           const SizedBox(width: 8),
                           Text(
                             l10n.componentsChatBotProfileCustomizationDialogSave,

@@ -11,6 +11,7 @@ import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class _FakeProfiles extends UserProfileService {
   final saved = <UserProfile>[];
@@ -225,7 +226,7 @@ void main() {
       fakeProfiles: profiles,
     );
 
-    await tester.tap(find.byIcon(Icons.push_pin_outlined).at(1));
+    await tester.tap(find.byIcon(AppIcons.pushpin).at(1));
     await tester.pump();
     tester.widget<Slider>(find.byType(Slider).first).onChanged!(50);
     await tester.pump();
@@ -329,7 +330,7 @@ void main() {
       'Tester 2',
     );
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     expect(profiles.saved, hasLength(1));
@@ -364,7 +365,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(3), '72');
     await tester.enterText(find.byType(TextFormField).at(5), '80');
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     expect(profiles.saved, hasLength(1));
@@ -440,7 +441,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(2), '170,6');
     await tester.enterText(find.byType(TextFormField).at(3), '70,4');
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     expect(profiles.saved, hasLength(1));
@@ -463,7 +464,7 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, 'New name');
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     expect(profiles.saved.single.height, 170.6);
@@ -478,7 +479,7 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).at(4), '22,5');
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     expect(profiles.savedBodyFat, 22.5);

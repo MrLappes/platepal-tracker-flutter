@@ -7,6 +7,7 @@ import '../../services/chat/meal_log_proposal.dart';
 import '../../services/storage/dish_service.dart';
 import '../../utils/number_parsing.dart';
 import 'dish_log_modal.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Logs calories (and optional macros) without creating a catalog dish.
 class QuickAddModal extends StatefulWidget {
@@ -239,7 +240,7 @@ class _QuickAddModalState extends State<QuickAddModal> {
                       IconButton(
                         tooltip: materialL10n.closeButtonTooltip,
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(AppIcons.close),
                       ),
                     ],
                   ),
@@ -326,7 +327,7 @@ class _QuickAddModalState extends State<QuickAddModal> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(48, 48),
                           ),
-                          icon: const Icon(Icons.calendar_today),
+                          icon: const Icon(AppIcons.calendar),
                           label: Text(
                             materialL10n.formatCompactDate(_loggedAt),
                             overflow: TextOverflow.ellipsis,
@@ -340,7 +341,7 @@ class _QuickAddModalState extends State<QuickAddModal> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(48, 48),
                           ),
-                          icon: const Icon(Icons.access_time),
+                          icon: const Icon(AppIcons.clock),
                           label: Text(
                             TimeOfDay.fromDateTime(_loggedAt).format(context),
                             overflow: TextOverflow.ellipsis,

@@ -9,6 +9,7 @@ import '../../services/storage/dish_service.dart';
 import '../../services/health_service.dart';
 import '../../utils/number_parsing.dart';
 import '../../utils/unit_conversion.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Combines a local calendar date with a selected meal time.
 DateTime combineMealDateAndTime(DateTime date, TimeOfDay time) {
@@ -121,10 +122,10 @@ class _DishLogModalState extends State<DishLogModal> {
   bool _isLoading = false;
 
   final List<Map<String, dynamic>> _mealTypes = [
-    {'type': 'breakfast', 'icon': Icons.wb_sunny, 'color': Colors.orange},
-    {'type': 'lunch', 'icon': Icons.wb_sunny_outlined, 'color': Colors.blue},
-    {'type': 'dinner', 'icon': Icons.nightlight_round, 'color': Colors.purple},
-    {'type': 'snack', 'icon': Icons.local_cafe, 'color': Colors.green},
+    {'type': 'breakfast', 'icon': AppIcons.sunrise, 'color': Colors.orange},
+    {'type': 'lunch', 'icon': AppIcons.sun, 'color': Colors.blue},
+    {'type': 'dinner', 'icon': AppIcons.moon, 'color': Colors.purple},
+    {'type': 'snack', 'icon': AppIcons.cup, 'color': Colors.green},
   ];
 
   @override
@@ -320,7 +321,7 @@ class _DishLogModalState extends State<DishLogModal> {
               if (existingLog == null && _healthService.isConnected)
                 const Padding(
                   padding: EdgeInsets.only(left: 8),
-                  child: Icon(Icons.sync, color: Colors.white, size: 16),
+                  child: Icon(AppIcons.sync, color: Colors.white, size: 16),
                 ),
             ],
           ),
@@ -410,7 +411,7 @@ class _DishLogModalState extends State<DishLogModal> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.restaurant, color: theme.colorScheme.onPrimary),
+                    Icon(AppIcons.cutlery, color: theme.colorScheme.onPrimary),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -440,7 +441,7 @@ class _DishLogModalState extends State<DishLogModal> {
                     ),
                     IconButton(
                       icon: Icon(
-                        Icons.close,
+                        AppIcons.close,
                         color: theme.colorScheme.onPrimary,
                       ),
                       tooltip:
@@ -488,7 +489,7 @@ class _DishLogModalState extends State<DishLogModal> {
                                       child: Row(
                                         children: [
                                           Icon(
-                                            Icons.calendar_today,
+                                            AppIcons.calendar,
                                             color: theme.colorScheme.primary,
                                           ),
                                           const SizedBox(width: 8),
@@ -536,7 +537,7 @@ class _DishLogModalState extends State<DishLogModal> {
                                       child: Row(
                                         children: [
                                           Icon(
-                                            Icons.access_time,
+                                            AppIcons.clock,
                                             color: theme.colorScheme.primary,
                                           ),
                                           const SizedBox(width: 8),
@@ -881,7 +882,7 @@ class _DishLogModalState extends State<DishLogModal> {
                 tooltip: localizations.componentsModalsDishLogModalFewerServings,
                 onPressed:
                     _portionSize > servingStep ? () => _stepPortion(-1) : null,
-                icon: const Icon(Icons.remove),
+                icon: const Icon(AppIcons.remove),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -908,7 +909,7 @@ class _DishLogModalState extends State<DishLogModal> {
                 tooltip: localizations.componentsModalsDishLogModalMoreServings,
                 onPressed:
                     _portionSize < maxServings ? () => _stepPortion(1) : null,
-                icon: const Icon(Icons.add),
+                icon: const Icon(AppIcons.add),
               ),
             ],
           ),

@@ -5,6 +5,7 @@ import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/screens/meals_screen.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class _StubDishService extends DishService {
   _StubDishService(this.dishes);
@@ -82,7 +83,7 @@ void main() {
     expect(find.text('No dishes created yet'), findsOneWidget);
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(appBar.actions, anyOf(isNull, isEmpty));
-    expect(find.byIcon(Icons.refresh), findsNothing);
+    expect(find.byIcon(AppIcons.refresh), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Create Dish'), findsWidgets);
 
@@ -127,7 +128,7 @@ void main() {
       for (final label in labels) {
         expect(find.text(label), findsWidgets);
       }
-      expect(find.byIcon(Icons.qr_code_scanner), findsOneWidget);
+      expect(find.byIcon(AppIcons.barcodeScan), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });

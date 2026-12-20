@@ -5,6 +5,7 @@ import '../../models/dish_models.dart';
 import '../../models/dish.dart';
 import '../../services/storage/dish_service.dart';
 import '../../screens/dish_create_screen.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Nutrition profile types for dish analysis
 enum NutritionProfile {
@@ -32,15 +33,15 @@ enum NutritionProfile {
   IconData get icon {
     switch (this) {
       case NutritionProfile.highProtein:
-        return Icons.fitness_center;
+        return AppIcons.dumbbell;
       case NutritionProfile.highCarb:
-        return Icons.grain;
+        return AppIcons.wheat;
       case NutritionProfile.highFat:
-        return Icons.warning_rounded;
+        return AppIcons.warning;
       case NutritionProfile.balanced:
-        return Icons.balance;
+        return AppIcons.balance;
       case NutritionProfile.unbalanced:
-        return Icons.help_outline;
+        return AppIcons.help;
     }
   }
 
@@ -530,22 +531,22 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
   /// Get contextual button icon based on dish state
   IconData _getButtonIcon(bool isSpecialProfile) {
     if (isSpecialProfile) {
-      return Icons.analytics;
+      return AppIcons.chartBars;
     }
 
     if (widget.isReferenced) {
       // For referenced dishes
       if (_dishExists) {
-        return Icons.edit;
+        return AppIcons.edit;
       } else {
-        return Icons.add_circle_outline;
+        return AppIcons.addCircle;
       }
     } else {
       // For new dishes
       if (_dishExists) {
-        return Icons.edit;
+        return AppIcons.edit;
       } else {
-        return Icons.add;
+        return AppIcons.add;
       }
     }
   }
@@ -746,7 +747,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                               children: [
                                 if (isSpecialProfile) ...[
                                   Icon(
-                                    Icons.local_fire_department,
+                                    AppIcons.flame,
                                     size: 12,
                                     color: macroColors.calories,
                                   ),
@@ -797,7 +798,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                                   height: 48,
                                   child: OutlinedButton.icon(
                                     onPressed: _checkDishExists,
-                                    icon: const Icon(Icons.refresh),
+                                    icon: const Icon(AppIcons.refresh),
                                     label: Text(
                                       l10n.componentsSharedErrorDisplayRetry,
                                     ),
@@ -821,7 +822,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                         Row(
                           children: [
                             Icon(
-                              Icons.warning_amber_rounded,
+                              AppIcons.warning,
                               size: 14,
                               color: Colors.orange,
                             ),
@@ -842,7 +843,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                         Row(
                           children: [
                             Icon(
-                              Icons.info_outline,
+                              AppIcons.info,
                               size: 14,
                               color: Colors.blue,
                             ),
@@ -955,7 +956,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                isSpecialProfile ? Icons.add_circle : Icons.add,
+                isSpecialProfile ? AppIcons.addCircle : AppIcons.add,
                 size: 18,
                 color: colorScheme.onPrimary,
               ),

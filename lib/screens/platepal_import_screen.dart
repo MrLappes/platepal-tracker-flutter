@@ -4,6 +4,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 
 import '../services/data/platepal_dish_import.dart';
 import 'dish_create_screen.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Target of `platepaltracker://import-dish?d=...`: the dish form prefilled
 /// with the shared dish, or an error for an invalid link.
@@ -41,7 +42,7 @@ class _ImportErrorScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.link_off, size: 48, color: theme.colorScheme.error),
+              Icon(AppIcons.linkOff, size: 48, color: theme.colorScheme.error),
               const SizedBox(height: 16),
               Text(
                 error == PlatePalImportError.unsupportedVersion

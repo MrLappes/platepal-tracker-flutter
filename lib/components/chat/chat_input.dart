@@ -10,6 +10,7 @@ import '../scanner/barcode_scanner_screen.dart';
 import '../scanner/product_search_screen.dart';
 import '../dishes/dish_form/ingredient_form_modal.dart';
 import '../../utils/product_converter.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ChatInput extends StatefulWidget {
   final Function(
@@ -133,7 +134,7 @@ class _ChatInputState extends State<ChatInput>
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         children: [
                           _buildMenuOption(
-                            icon: Icons.camera_alt,
+                            icon: AppIcons.camera,
                             label:
                                 localizations
                                     .componentsChatBotProfileCustomizationDialogTakePhoto,
@@ -144,7 +145,7 @@ class _ChatInputState extends State<ChatInput>
                             theme: theme,
                           ),
                           _buildMenuOption(
-                            icon: Icons.photo_library,
+                            icon: AppIcons.images,
                             label:
                                 localizations
                                     .componentsChatBotProfileCustomizationDialogChooseFromGallery,
@@ -155,7 +156,7 @@ class _ChatInputState extends State<ChatInput>
                             theme: theme,
                           ),
                           _buildMenuOption(
-                            icon: Icons.barcode_reader,
+                            icon: AppIcons.barcodeScan,
                             label:
                                 localizations
                                     .componentsChatChatInputScanBarcode,
@@ -166,7 +167,7 @@ class _ChatInputState extends State<ChatInput>
                             theme: theme,
                           ),
                           _buildMenuOption(
-                            icon: Icons.search,
+                            icon: AppIcons.search,
                             label:
                                 localizations
                                     .componentsChatChatInputSearchProduct,
@@ -233,7 +234,7 @@ class _ChatInputState extends State<ChatInput>
                               icon: Transform.rotate(
                                 angle: _animationController.value * 0.785,
                                 child: Icon(
-                                  Icons.add,
+                                  AppIcons.add,
                                   size: 24,
                                   color:
                                       _showMenu
@@ -305,7 +306,7 @@ class _ChatInputState extends State<ChatInput>
                                     ),
                                   )
                                   : Icon(
-                                    Icons.send,
+                                    AppIcons.send,
                                     size: 20,
                                     color:
                                         (_hasText || _selectedImage != null)
@@ -454,7 +455,7 @@ class _ChatInputState extends State<ChatInput>
                     backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.9),
                     foregroundColor: theme.colorScheme.error,
                   ),
-                  icon: const Icon(Icons.close, size: 16),
+                  icon: const Icon(AppIcons.close, size: 16),
                 ),
               ),
             ],
@@ -506,7 +507,7 @@ class _ChatInputState extends State<ChatInput>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.restaurant,
+                          AppIcons.cutlery,
                           size: 16,
                           color: theme.colorScheme.primary,
                         ),
@@ -525,7 +526,7 @@ class _ChatInputState extends State<ChatInput>
                           tooltip: localizations.componentsChatChatInputRemoveIngredient(ingredient.name),
                           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                           onPressed: () => _removeIngredient(index),
-                          icon: Icon(Icons.close, size: 16, color: theme.colorScheme.primary),
+                          icon: Icon(AppIcons.close, size: 16, color: theme.colorScheme.primary),
                         ),
                       ],
                     ),

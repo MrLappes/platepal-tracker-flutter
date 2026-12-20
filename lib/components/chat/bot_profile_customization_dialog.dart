@@ -4,6 +4,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'dart:io';
 import '../../models/chat_profile.dart';
 import '../../services/storage/chat_profile_service.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class BotProfileCustomizationDialog extends StatefulWidget {
   final ChatBotProfile initialProfile;
@@ -54,14 +55,14 @@ class _BotProfileCustomizationDialogState
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.camera_alt),
+                leading: const Icon(AppIcons.camera),
                 title: Text(
                   l10n.componentsChatBotProfileCustomizationDialogTakePhoto,
                 ),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library),
+                leading: const Icon(AppIcons.images),
                 title: Text(
                   l10n.componentsChatBotProfileCustomizationDialogChooseFromGallery,
                 ),
@@ -207,7 +208,7 @@ class _BotProfileCustomizationDialogState
           children: [
             TextButton.icon(
               onPressed: _pickImage,
-              icon: const Icon(Icons.camera_alt, size: 18),
+              icon: const Icon(AppIcons.camera, size: 18),
               label: Text(
                 l10n.componentsChatBotProfileCustomizationDialogChangeAvatar,
               ),
@@ -216,7 +217,7 @@ class _BotProfileCustomizationDialogState
               const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: _removeAvatar,
-                icon: const Icon(Icons.delete, size: 18),
+                icon: const Icon(AppIcons.trash, size: 18),
                 label: Text(
                   l10n.componentsChatBotProfileCustomizationDialogRemoveAvatar,
                 ),
@@ -233,7 +234,7 @@ class _BotProfileCustomizationDialogState
 
   Widget _buildDefaultAvatar() {
     return Icon(
-      Icons.smart_toy,
+      AppIcons.robot,
       size: 40,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
@@ -280,7 +281,7 @@ class _BotProfileCustomizationDialogState
                 labelText:
                     l10n.componentsChatBotProfileCustomizationDialogBotName,
                 border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.smart_toy),
+                prefixIcon: const Icon(AppIcons.robot),
               ),
               textInputAction: TextInputAction.next,
             ),
@@ -291,7 +292,7 @@ class _BotProfileCustomizationDialogState
                 labelText:
                     l10n.componentsChatBotProfileCustomizationDialogPersonality,
                 border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.psychology),
+                prefixIcon: const Icon(AppIcons.thought),
               ),
               items:
                   BotPersonalityType.values.map((personality) {

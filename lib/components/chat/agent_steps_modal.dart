@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'dart:convert';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class AgentStepsModal extends StatelessWidget {
   final Map<String, dynamic> metadata;
@@ -27,7 +28,7 @@ class AgentStepsModal extends StatelessWidget {
             backgroundColor: theme.colorScheme.surface,
             foregroundColor: theme.colorScheme.onSurface,
             leading: IconButton(
-              icon: const Icon(Icons.close),
+              icon: const Icon(AppIcons.close),
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -70,7 +71,7 @@ class AgentStepsModal extends StatelessWidget {
                                       context,
                                       thinkingSteps.join('\n'),
                                     ),
-                                icon: const Icon(Icons.copy, size: 16),
+                                icon: const Icon(AppIcons.copy, size: 16),
                                 label: Text(
                                   AppLocalizations.of(
                                     context,
@@ -201,7 +202,7 @@ class AgentStepsModal extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.analytics, color: theme.colorScheme.primary),
+                Icon(AppIcons.chartBars, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -214,7 +215,7 @@ class AgentStepsModal extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.copy, size: 20),
+                  icon: const Icon(AppIcons.copy, size: 20),
                   onPressed:
                       () => _copyToClipboard(
                         context,
@@ -519,24 +520,24 @@ class AgentStepsModal extends StatelessWidget {
 
     if (isSkipped) {
       statusColor = Colors.orange;
-      statusIcon = Icons.skip_next;
+      statusIcon = AppIcons.skip;
       statusText = l10n.componentsChatAgentStepsModalStatusSkipped;
     } else if (isErrorHandlingStep) {
       // Error handling steps should be shown as warning/error even if they succeeded
       statusColor = Colors.red;
-      statusIcon = Icons.error_outline;
+      statusIcon = AppIcons.errorCircle;
       statusText =
           success
               ? l10n.componentsChatAgentStepsModalStatusErrorRecovered
               : l10n.componentsChatAgentStepsModalStatusErrorHandlingFailed;
     } else if (success) {
       statusColor = Colors.green;
-      statusIcon = Icons.check_circle;
+      statusIcon = AppIcons.checkCircleFilled;
       statusText =
           l10n.componentsChatAgentStepsModalStatusCompletedSuccessfully;
     } else {
       statusColor = Colors.red;
-      statusIcon = Icons.error;
+      statusIcon = AppIcons.errorCircle;
       statusText = l10n.componentsChatAgentStepsModalFailed;
     }
 
@@ -548,7 +549,7 @@ class AgentStepsModal extends StatelessWidget {
           backgroundColor: statusColor,
           child:
               isSkipped
-                  ? Icon(Icons.skip_next, color: Colors.white, size: 16)
+                  ? Icon(AppIcons.skip, color: Colors.white, size: 16)
                   : Text(
                     '$stepNumber',
                     style: const TextStyle(
@@ -748,7 +749,7 @@ class AgentStepsModal extends StatelessWidget {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.copy, size: 18),
+              icon: const Icon(AppIcons.copy, size: 18),
               onPressed: () => _copyToClipboard(context, jsonString),
               tooltip:
                   AppLocalizations.of(context).componentsCommonCopyToClipboard,
@@ -784,7 +785,7 @@ class AgentStepsModal extends StatelessWidget {
                   TextButton.icon(
                     onPressed:
                         () => _showFullDataDialog(context, title, jsonString),
-                    icon: const Icon(Icons.visibility, size: 16),
+                    icon: const Icon(AppIcons.eye, size: 16),
                     label: Text(
                       AppLocalizations.of(
                         context,
@@ -866,7 +867,7 @@ class AgentStepsModal extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.copy, size: 18),
+                icon: const Icon(AppIcons.copy, size: 18),
                 onPressed:
                     () => _copyToClipboard(
                       context,
@@ -1026,7 +1027,7 @@ class AgentStepsModal extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.copy, size: 18),
+                icon: const Icon(AppIcons.copy, size: 18),
                 onPressed:
                     () => _copyToClipboard(context, enhancedSystemPrompt),
                 tooltip:
@@ -1080,7 +1081,7 @@ class AgentStepsModal extends StatelessWidget {
                           ).componentsChatAgentStepsModalEnhancedSystemPrompt,
                           enhancedSystemPrompt,
                         ),
-                    icon: const Icon(Icons.visibility, size: 16),
+                    icon: const Icon(AppIcons.eye, size: 16),
                     label: Text(
                       AppLocalizations.of(
                         context,
@@ -1223,7 +1224,7 @@ class AgentStepsModal extends StatelessWidget {
                 title: Text(title),
                 actions: [
                   IconButton(
-                    icon: const Icon(Icons.copy),
+                    icon: const Icon(AppIcons.copy),
                     onPressed: () => _copyToClipboard(context, content),
                     tooltip:
                         AppLocalizations.of(
@@ -1300,7 +1301,7 @@ class AgentStepsModal extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.green, size: 24),
+              Icon(AppIcons.checkCircleFilled, color: Colors.green, size: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -1357,7 +1358,7 @@ class AgentStepsModal extends StatelessWidget {
                       context,
                       const JsonEncoder.withIndent('  ').convert(modifications),
                     ),
-                icon: const Icon(Icons.copy, size: 16),
+                icon: const Icon(AppIcons.copy, size: 16),
                 label: Text(
                   AppLocalizations.of(context).componentsCommonCopyToClipboard,
                 ),
@@ -1513,7 +1514,7 @@ class AgentStepsModal extends StatelessWidget {
             ),
             if (!wasSuccessful) ...[
               const SizedBox(width: 8),
-              const Icon(Icons.error, size: 14, color: Colors.red),
+              const Icon(AppIcons.errorCircle, size: 14, color: Colors.red),
               const SizedBox(width: 4),
               Text(
                 l10n.componentsChatAgentStepsModalFailed.toUpperCase(),

@@ -17,6 +17,7 @@ import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// A day other than today in the week the calendar opens on. The English
 /// calendar starts its week on Sunday, so on a Sunday yesterday is in the
@@ -652,7 +653,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (var month = 0; month < monthsAhead; month++) {
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(AppIcons.chevronRight).first);
       await tester.pumpAndSettle();
     }
 
@@ -692,7 +693,7 @@ void main() {
       ),
     );
 
-    final infoButton = find.byIcon(Icons.info_outline);
+    final infoButton = find.byIcon(AppIcons.info);
     expect(tester.getSize(infoButton).width, 16);
     expect(
       tester
