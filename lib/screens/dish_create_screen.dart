@@ -10,6 +10,10 @@ import 'package:uuid/uuid.dart';
 import '../models/dish.dart';
 import '../models/product.dart';
 import '../services/storage/dish_service.dart';
+import '../services/ai/ai_consent_service.dart';
+import '../services/ai/dish_nutrition_estimator.dart';
+import '../components/ai/ai_consent_sheet.dart';
+import '../components/ai/ai_notice.dart';
 import '../services/data/platepal_dish_import.dart';
 import '../themes/app_theme.dart';
 import '../utils/number_parsing.dart';
@@ -83,6 +87,9 @@ class DishCreateScreenAdvanced extends StatefulWidget {
   /// A dish shared from PlatePal; prefills a new, unsaved dish.
   final PlatePalDishDraft? importedDraft;
 
+  /// Estimates nutrition for an imported dish when the user taps the button.
+  final DishNutritionEstimator? nutritionEstimator;
+
   const DishCreateScreenAdvanced({
     super.key,
     this.dish,
@@ -92,6 +99,7 @@ class DishCreateScreenAdvanced extends StatefulWidget {
     this.dishService,
     this.entry,
     this.importedDraft,
+    this.nutritionEstimator,
   });
 
   @override
@@ -102,6 +110,10 @@ class DishCreateScreenAdvanced extends StatefulWidget {
 class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     with TickerProviderStateMixin {
   late final DishService _dishService = widget.dishService ?? DishService();
+  late final DishNutritionEstimator _estimator =
+      widget.nutritionEstimator ?? DishNutritionEstimator();
+  bool _estimating = false;
+  bool _aiFilled = false;
   final ImagePicker _imagePicker = ImagePicker(); // Form controllers
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -202,12 +214,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       _descriptionController.text = draft.description ?? '';
       _ingredients = [
         for (final name in draft.ingredients)
-          Ingredient(
-            id: const Uuid().v4(),
-            name: name,
-            amount: 0,
-            unit: 'g',
-          ),
+          Ingredient(id: const Uuid().v4(), name: name, amount: 0, unit: 'g'),
       ];
       _incompleteIngredientIds.addAll(_ingredients.map((i) => i.id));
       // Never saved without the user: leaving asks to discard.
@@ -780,8 +787,67 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     );
   }
 
+  /// "Fill in nutrition with AI": only on the user's tap, behind the AI
+  /// consent. The values land in the normal fields to review and edit.
+  Future<void> _fillNutritionWithAi() async {
+    if (_estimating) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final name = _nameController.text.trim();
+    if (name.isEmpty) return;
+    setState(() => _estimating = true);
+    try {
+      if (!await _estimator.isConfigured()) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.screensDishCreateAiFillNotConfigured)),
+        );
+        return;
+      }
+      if (!await _estimator.hasConsent()) {
+        final mode = await _estimator.mode();
+        if (!mounted) return;
+        final accepted = await showAiConsentSheet(context, mode: mode);
+        if (!accepted || !mounted) return;
+      }
+      final estimate = await _estimator.estimate(
+        name: name,
+        description: _descriptionController.text.trim(),
+        ingredients: [for (final i in _ingredients) i.name],
+        servings: _servings,
+      );
+      if (!mounted) return;
+      final locale = Localizations.localeOf(context).toString();
+      setState(() {
+        _caloriesController.text = formatDecimal(estimate.calories, locale);
+        _proteinController.text = formatDecimal(estimate.protein, locale);
+        _carbsController.text = formatDecimal(estimate.carbs, locale);
+        _fatController.text = formatDecimal(estimate.fat, locale);
+        _fiberController.text = formatDecimal(estimate.fiber, locale);
+        _aiFilled = true;
+        _isDirty = true;
+      });
+    } on AiConsentRequiredException {
+      // Consent was withdrawn between the check and the call.
+    } on DishNutritionException catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            e.failure == DishNutritionFailure.notConfigured
+                ? l10n.screensDishCreateAiFillNotConfigured
+                : l10n.screensDishCreateAiFillFailed,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _estimating = false);
+    }
+  }
+
   Widget _buildImportBanner() {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final onColor = colorScheme.onSecondaryContainer;
     return Container(
       key: const ValueKey('platepal-import-banner'),
       width: double.infinity,
@@ -790,16 +856,53 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         color: colorScheme.secondaryContainer,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.download_done, color: colorScheme.onSecondaryContainer),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context).screensDishCreateImportedBanner,
-              style: TextStyle(color: colorScheme.onSecondaryContainer),
+          Row(
+            children: [
+              Icon(Icons.download_done, color: onColor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.screensDishCreateImportedBanner,
+                  style: TextStyle(color: onColor),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.screensDishCreateImportedPhotoHint,
+            style: TextStyle(color: onColor),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const ValueKey('platepal-ai-fill'),
+            onPressed: _estimating ? null : _fillNutritionWithAi,
+            icon:
+                _estimating
+                    ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : const Icon(Icons.auto_awesome),
+            label: Text(
+              _estimating
+                  ? l10n.screensDishCreateAiFillBusy
+                  : l10n.screensDishCreateAiFill,
             ),
           ),
+          if (_aiFilled) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.screensDishCreateAiFillDone,
+              key: const ValueKey('platepal-ai-fill-note'),
+              style: TextStyle(color: onColor),
+            ),
+            const AiGeneratedLabel(),
+          ],
         ],
       ),
     );
