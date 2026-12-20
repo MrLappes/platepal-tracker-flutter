@@ -107,7 +107,9 @@ Setup (one time):
    in the unit (the server reads `$CREDENTIALS_DIRECTORY/play_integrity_sa.json`;
    alternatively set `PLATEPAL_TRACKER_PLAY_INTEGRITY_CREDENTIALS=/path/to/file`).
 5. App build: pass the project number, e.g. `--dart-define=PLATEPAL_CLOUD_PROJECT_NUMBER=1234567890`
-   (set it in the release workflow). Without it the app sends no token.
+   or, for the release workflow, create the repository variable
+   `PLATEPAL_CLOUD_PROJECT_NUMBER` (GitHub: Settings > Secrets and variables >
+   Actions > Variables; it is not a secret). Without it the app sends no token.
 6. Ship an app version with this client first, then set
    `PLATEPAL_TRACKER_PLAY_INTEGRITY=1` in `.env` and restart. Older app versions
    send no token and will get 403 on sign-in and managed AI, so roll out the
