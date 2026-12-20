@@ -10,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 /// and `dish_logs` is a self-contained ledger that must outlive its dish.
 class DatabaseService {
   static const String _databaseName = 'platepal.db';
-  static const int _databaseVersion = 6;
+  static const int _databaseVersion = 7;
 
   // Private constructor for singleton pattern
   DatabaseService._();
@@ -248,6 +248,7 @@ class DatabaseService {
     );
 
     await _createHabitTables(db);
+    await _createMealPlanItems(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -301,11 +302,15 @@ class DatabaseService {
     if (oldVersion < 6) {
       await _createHabitTables(db);
     }
+
+    if (oldVersion < 7) {
+      await _createMealPlanItems(db);
+    }
   }
 
   /// v6: water log (ml, local time) and the days the user marked as rest
   /// days for the logging streak (`yyyy-MM-dd`).
-  static Future<void> _createHabitTables(Database db) async {
+  static Future<void> _createHabitTables(DatabaseExecutor db) async {
     await db.execute('''
       CREATE TABLE water_logs (
         id TEXT PRIMARY KEY,
@@ -318,6 +323,36 @@ class DatabaseService {
       'CREATE INDEX idx_water_logs_logged_at ON water_logs (logged_at)',
     );
     await db.execute('CREATE TABLE rest_days (day TEXT PRIMARY KEY)');
+  }
+
+  /// v7 weekly meal plans: one row per planned item on a local day and meal.
+  /// Like `dish_logs`, items keep a name/nutrition snapshot and have no FK,
+  /// so a plan survives editing or deleting the dish it points to.
+  static Future<void> _createMealPlanItems(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE meal_plan_items (
+        id TEXT PRIMARY KEY,
+        plan_date TEXT NOT NULL,
+        meal_type TEXT NOT NULL,
+        position INTEGER NOT NULL DEFAULT 0,
+        dish_id TEXT,
+        name TEXT NOT NULL,
+        servings REAL NOT NULL DEFAULT 1,
+        calories REAL,
+        protein REAL,
+        carbs REAL,
+        fat REAL,
+        fiber REAL,
+        notes TEXT,
+        source TEXT NOT NULL DEFAULT 'user',
+        logged_log_id TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX idx_meal_plan_items_date ON meal_plan_items (plan_date)',
+    );
   }
 
   /// v4 dish_logs: name/notes snapshot and no FK to dishes, so a log keeps

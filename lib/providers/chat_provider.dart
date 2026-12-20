@@ -727,12 +727,14 @@ class ChatProvider extends ChangeNotifier {
       // Return both response and metadata, including recommendation
       final notes = responseNotes(response.metadata);
       final proposals = mealLogProposals(response.metadata);
+      final planProposals = mealPlanProposals(response.metadata);
       final combinedMetadata = {
         ...?response.metadata,
         if (response.recommendation != null)
           'recommendation': response.recommendation,
         if (notes.isNotEmpty) 'responseNotes': notes,
         if (proposals.isNotEmpty) 'mealLogProposals': proposals,
+        if (planProposals.isNotEmpty) 'mealPlanProposals': planProposals,
       };
       return {'response': response.replyText, 'metadata': combinedMetadata};
     } catch (e) {
@@ -787,6 +789,17 @@ class ChatProvider extends ChangeNotifier {
   @visibleForTesting
   static List<Map<String, dynamic>> mealLogProposals(
     Map<String, dynamic>? metadata,
+  ) => _responseProposals(metadata, 'mealLogProposals');
+
+  /// `propose_meal_plan` proposals of the final response.
+  @visibleForTesting
+  static List<Map<String, dynamic>> mealPlanProposals(
+    Map<String, dynamic>? metadata,
+  ) => _responseProposals(metadata, 'mealPlanProposals');
+
+  static List<Map<String, dynamic>> _responseProposals(
+    Map<String, dynamic>? metadata,
+    String key,
   ) {
     final steps = metadata?['stepResults'];
     if (steps is! List) return const [];
@@ -795,7 +808,7 @@ class ChatProvider extends ChangeNotifier {
             .whereType<Map>()
             .where((step) => step['stepName'] == 'response_generation')
             .lastOrNull?['data'];
-    final proposals = data is Map ? data['mealLogProposals'] : null;
+    final proposals = data is Map ? data[key] : null;
     if (proposals is! List) return const [];
     return [
       for (final proposal in proposals)
@@ -818,6 +831,26 @@ class ChatProvider extends ChangeNotifier {
     )..['$index'] = status;
     _messages[position] = message.copyWith(
       metadata: {...?message.metadata, 'mealLogProposalStatus': statuses},
+    );
+    notifyListeners();
+    await _saveMessages();
+  }
+
+  /// Remembers that the user saved or dismissed plan proposal [index] of
+  /// [messageId].
+  Future<void> setMealPlanProposalStatus(
+    String messageId,
+    int index,
+    String status,
+  ) async {
+    final position = _messages.indexWhere((m) => m.id == messageId);
+    if (position == -1) return;
+    final message = _messages[position];
+    final statuses = Map<String, dynamic>.from(
+      message.metadata?['mealPlanProposalStatus'] as Map? ?? const {},
+    )..['$index'] = status;
+    _messages[position] = message.copyWith(
+      metadata: {...?message.metadata, 'mealPlanProposalStatus': statuses},
     );
     notifyListeners();
     await _saveMessages();

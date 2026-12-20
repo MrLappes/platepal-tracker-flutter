@@ -36,7 +36,10 @@ import 'package:platepal_tracker/themes/app_icons.dart';
 import '../components/ui/offline_banner.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+  const CalendarScreen({super.key, this.openLogFoodOnStart = false});
+
+  /// Opens the log food sheet once the calendar has loaded.
+  final bool openLogFoodOnStart;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -73,6 +76,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Set<DateTime> _datesWithLogs = {};
   int? _firstDayOfWeekIndex;
   int _markerRequestId = 0;
+  bool _openedLogFoodOnStart = false;
 
   @override
   void initState() {
@@ -100,6 +104,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
       await _initializeServices();
       if (!mounted) return;
       await _fetchCalendarData();
+      if (widget.openLogFoodOnStart && !_openedLogFoodOnStart && mounted) {
+        _openedLogFoodOnStart = true;
+        _openLogFood();
+      }
     } catch (error) {
       debugPrint('Error initializing calendar: ${error.runtimeType}');
       if (mounted) {

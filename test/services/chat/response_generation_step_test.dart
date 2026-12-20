@@ -476,4 +476,50 @@ void main() {
     expect(proposals.first, containsPair('mealType', 'lunch'));
     expect(proposals.last, {'error': 'missingFood'});
   });
+
+  test('propose_meal_plan tool calls become a reviewable proposal', () async {
+    final openai = _FakeOpenAIService(
+      finishReason: 'tool_calls',
+      reply: {
+        'role': 'assistant',
+        'content': null,
+        'tool_calls': [
+          {
+            'id': 'call_1',
+            'type': 'function',
+            'function': {
+              'name': 'propose_meal_plan',
+              'arguments': jsonEncode({
+                'reply_text': 'Here is a plan. Review it on the card.',
+                'items': [
+                  {
+                    'day': 1,
+                    'meal_type': 'breakfast',
+                    'name': 'Oats',
+                    'calories': 350,
+                  },
+                  {'day': 9, 'meal_type': 'lunch', 'name': 'Out of range'},
+                ],
+              }),
+            },
+          },
+        ],
+      },
+    );
+
+    final result = await ResponseGenerationStep(
+      openaiService: openai,
+    ).execute(const ChatStepInput(userMessage: 'Plan my week'));
+
+    expect(result.success, isTrue);
+    final response = ChatResponse.fromJson(
+      result.data['chatResponse'] as Map<String, dynamic>,
+    );
+    expect(response.replyText, 'Here is a plan. Review it on the card.');
+    final proposals = result.data['mealPlanProposals'] as List;
+    final entries = (proposals.single as Map)['entries'] as List;
+    expect(entries.single, containsPair('name', 'Oats'));
+    expect(entries.single, containsPair('day', 1));
+    expect(result.data.containsKey('mealLogProposals'), isFalse);
+  });
 }

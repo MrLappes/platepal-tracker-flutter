@@ -223,6 +223,16 @@ class MenuScreen extends StatelessWidget {
             children: [
               _buildSettingsTile(
                 context,
+                title: AppLocalizations.of(context).screensMenuReplayOnboarding,
+                subtitle:
+                    AppLocalizations.of(
+                      context,
+                    ).screensMenuReplayOnboardingSubtitle,
+                icon: AppIcons.sparkles,
+                onTap: () => context.push('/onboarding'),
+              ),
+              _buildSettingsTile(
+                context,
                 title: AppLocalizations.of(context).screensMenuAbout,
                 subtitle:
                     AppLocalizations.of(context).screensMenuLearnMorePlatePal,

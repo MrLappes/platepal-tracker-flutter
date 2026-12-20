@@ -10,6 +10,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../storage/dish_service.dart';
 import '../storage/database_service.dart';
+import '../storage/meal_plan_service.dart';
 import '../storage/user_profile_service.dart';
 import '../habits/streak_service.dart';
 import '../habits/water_service.dart';
@@ -28,6 +29,9 @@ enum DataType {
   fitnessGoals,
   waterLogs,
   restDays,
+
+  /// Weekly meal plans (`meal_plan_items`).
+  mealPlans,
   allData,
 }
 
@@ -99,6 +103,7 @@ class ImportExportService {
     'fitnessGoals',
     'waterLogs',
     'restDays',
+    'mealPlans',
     'dishLogs',
     'dish_logs',
     'user_profile',
@@ -113,6 +118,7 @@ class ImportExportService {
     DataType.mealLogs,
     DataType.waterLogs,
     DataType.restDays,
+    DataType.mealPlans,
   ];
 
   Future<ImportExportResult> exportData({
@@ -1099,6 +1105,13 @@ class ImportExportService {
           } catch (e) {
             throw Exception('Failed to retrieve rest days: $e');
           }
+        case DataType.mealPlans:
+          try {
+            final items = await MealPlanService().allItems();
+            return items.map((item) => item.toJson()).toList();
+          } catch (e) {
+            throw Exception('Failed to retrieve meal plans: $e');
+          }
         case DataType.allData:
           final allData = <String, dynamic>{};
           final failed = <String>[];
@@ -1253,6 +1266,13 @@ class ImportExportService {
       }
       if (type == DataType.waterLogs) {
         return await _processWaterLogs(
+          data,
+          duplicateHandling,
+          detailedResults,
+        );
+      }
+      if (type == DataType.mealPlans) {
+        return await _processMealPlans(
           data,
           duplicateHandling,
           detailedResults,
@@ -1974,6 +1994,7 @@ class ImportExportService {
       case DataType.mealLogs:
       case DataType.waterLogs:
       case DataType.restDays:
+      case DataType.mealPlans:
       case DataType.allData:
         return false;
     }
@@ -2028,6 +2049,10 @@ class ImportExportService {
       case DataType.waterLogs:
       case DataType.restDays:
         throw Exception('${type.name} are processed as a whole section');
+      case DataType.mealPlans:
+        throw Exception(
+          'Meal plans should be processed through _processMealPlans',
+        );
       case DataType.allData:
         throw Exception('allData should not be processed as individual items');
     }
@@ -2810,6 +2835,37 @@ class ImportExportService {
     }
   }
 
+  /// Imports the `mealPlans` section. Items are validated one by one; an
+  /// existing id is skipped unless [duplicateHandling] overwrites.
+  Future<ImportExportResult> _processMealPlans(
+    Map<String, dynamic> data,
+    DuplicateHandling duplicateHandling,
+    ImportDetailedResults detailedResults,
+  ) async {
+    final raw = data[DataType.mealPlans.name];
+    final items = raw is List ? raw : const [];
+    final result = await MealPlanService().importItems(
+      items,
+      overwrite: duplicateHandling != DuplicateHandling.skip,
+    );
+    final skipped = result.invalid;
+    detailedResults.summary[DataType.mealPlans.name] = TypeSummary(
+      total: items.length,
+      processed: result.imported,
+      duplicates:
+          duplicateHandling == DuplicateHandling.skip ? result.duplicates : 0,
+      skipped: skipped,
+      errors: 0,
+    );
+    return ImportExportResult(
+      success: true,
+      message: 'Processed ${result.imported} mealPlans items',
+      itemsProcessed: result.imported,
+      duplicatesFound: result.duplicates,
+      errors: const [],
+    );
+  }
+
   /// Clear all data from database (for restore functionality)
   Future<void> _clearAllData() async {
     final db = await DatabaseService.instance.database;
@@ -2819,6 +2875,7 @@ class ImportExportService {
       await txn.delete('meal_logs');
       await txn.delete('water_logs');
       await txn.delete('rest_days');
+      await txn.delete(MealPlanService.table);
       await txn.delete('dish_ingredients');
       await txn.delete('dish_nutrition');
       await txn.delete('ingredient_nutrition');

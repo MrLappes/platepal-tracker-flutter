@@ -19,6 +19,7 @@ import '../modals/dish_log_modal.dart';
 import 'agent_steps_modal.dart';
 import 'dish_suggestion_card.dart';
 import 'meal_log_proposal_card.dart';
+import 'meal_plan_proposal_card.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 
 class MessageBubble extends StatelessWidget {
@@ -29,6 +30,8 @@ class MessageBubble extends StatelessWidget {
 
   /// Persists that the user logged or dismissed a proposal card.
   final void Function(int index, String status)? onMealLogProposalStatusChanged;
+  final void Function(int index, String status)?
+  onMealPlanProposalStatusChanged;
 
   const MessageBubble({
     super.key,
@@ -37,6 +40,7 @@ class MessageBubble extends StatelessWidget {
     this.userProfile,
     this.botProfile,
     this.onMealLogProposalStatusChanged,
+    this.onMealPlanProposalStatusChanged,
   });
 
   @override
@@ -274,6 +278,21 @@ class MessageBubble extends StatelessWidget {
                   onStatusChanged:
                       (status) =>
                           onMealLogProposalStatusChanged?.call(index, status),
+                ),
+              ],
+            if (!isUser)
+              for (final (index, proposal) in _proposals(
+                'mealPlanProposals',
+              ).indexed) ...[
+                const SizedBox(height: 12),
+                MealPlanProposalCard(
+                  key: ValueKey('${message.id}-plan-$index'),
+                  proposal: proposal,
+                  status: _proposalStatus('mealPlanProposalStatus', index),
+                  onStatusChanged:
+                      (status) =>
+                          onMealPlanProposalStatusChanged?.call(index, status),
+                  onOpenPlan: () => context.push('/meal-plan'),
                 ),
               ],
             if (!isUser && _hasRecommendation()) ...[
@@ -648,6 +667,20 @@ class MessageBubble extends StatelessWidget {
       for (final proposal in proposals)
         if (proposal is Map) Map<String, dynamic>.from(proposal),
     ];
+  }
+
+  List<Map<String, dynamic>> _proposals(String key) {
+    final proposals = message.metadata?[key];
+    if (proposals is! List) return const [];
+    return [
+      for (final proposal in proposals)
+        if (proposal is Map) Map<String, dynamic>.from(proposal),
+    ];
+  }
+
+  String? _proposalStatus(String key, int index) {
+    final statuses = message.metadata?[key];
+    return statuses is Map ? statuses['$index'] as String? : null;
   }
 
   String? _mealLogProposalStatus(int index) {

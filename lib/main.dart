@@ -6,11 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'services/diagnostic_log_service.dart';
 import 'services/health_service.dart';
 import 'screens/main_navigation_screen.dart';
+import 'screens/onboarding/onboarding_gate.dart';
+import 'services/onboarding_service.dart';
 import 'screens/meals_screen.dart';
 import 'screens/dish_create_screen.dart';
 import 'screens/menu_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/meal_plan_screen.dart';
 import 'screens/settings/about_screen.dart';
 import 'screens/settings/api_key_settings_screen.dart';
 import 'screens/settings/macro_customization_screen.dart';
@@ -125,7 +128,18 @@ class PlatePalApp extends StatelessWidget {
   }
 }
 
-final GoRouter _router = GoRouter(
+final GoRouter _router = createAppRouter();
+
+/// The app's routes. `/` is the onboarding gate around the main navigation,
+/// so deep links pushed on top of it (PlatePal import) still work on a
+/// first launch.
+@visibleForTesting
+GoRouter createAppRouter({
+  String? initialLocation,
+  OnboardingService? onboarding,
+  bool? showHealthStep,
+}) => GoRouter(
+  initialLocation: initialLocation,
   // platepaltracker://import-dish?d=... arrives as a location with that
   // scheme and host; send it to the import route on top of home.
   redirect:
@@ -135,7 +149,17 @@ final GoRouter _router = GoRouter(
   routes: [
     GoRoute(
       path: '/',
-      builder: (context, state) => const MainNavigationScreen(),
+      builder:
+          (context, state) => OnboardingGate(
+            service: onboarding,
+            showHealthStep: showHealthStep,
+            home:
+                (context, {required bool logFirstMeal}) =>
+                    MainNavigationScreen(
+                      initialIndex: logFirstMeal ? 1 : 0,
+                      openLogFoodOnStart: logFirstMeal,
+                    ),
+          ),
       routes: [
         GoRoute(
           path: platePalImportRoute.substring(1),
@@ -147,10 +171,18 @@ final GoRouter _router = GoRouter(
     ),
     GoRoute(path: '/meals', builder: (context, state) => const MealsScreen()),
     GoRoute(
+      path: '/meal-plan',
+      builder: (context, state) => const MealPlanScreen(),
+    ),
+    GoRoute(
       path: '/dishes/create',
       builder: (context, state) => const DishCreateScreenAdvanced(),
     ),
     GoRoute(path: '/menu', builder: (context, state) => const MenuScreen()),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingReplayScreen(),
+    ),
     GoRoute(
       path: '/privacy',
       builder: (context, state) => const PrivacyPolicyScreen(),

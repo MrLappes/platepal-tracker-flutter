@@ -82,7 +82,10 @@ void main() {
 
     expect(find.text('No dishes yet'), findsOneWidget);
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
-    expect(appBar.actions, anyOf(isNull, isEmpty));
+    // The only app bar action is the link to the weekly plan; creating
+    // stays the single primary action in the body.
+    expect(appBar.actions, hasLength(1));
+    expect(find.byTooltip('Weekly meal plan'), findsOneWidget);
     expect(find.byIcon(AppIcons.refresh), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Create Dish'), findsWidgets);

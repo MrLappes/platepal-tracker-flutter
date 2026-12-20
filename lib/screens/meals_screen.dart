@@ -161,6 +161,13 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
         title: Text(
           '${localizations.componentsUiCustomTabBarMeals.toUpperCase()} //',
         ),
+        actions: [
+          IconButton(
+            tooltip: localizations.screensMealPlanOpen,
+            onPressed: () => context.push('/meal-plan'),
+            icon: const Icon(AppIcons.calendarCheck),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {

@@ -8,7 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Re-creates the schema of every released database version, fills it with
 /// sample rows, lets [DatabaseService] upgrade it and checks nothing is lost.
 
-const _latestVersion = 6;
+const _latestVersion = 7;
 
 Future<void> _createBase(Database db, int version) async {
   await db.execute('''
@@ -98,6 +98,16 @@ Future<void> _createBase(Database db, int version) async {
         meal_type TEXT NOT NULL, serving_size REAL NOT NULL,
         calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
         fat REAL NOT NULL, fiber REAL NOT NULL DEFAULT 0)''');
+  }
+  if (version >= 7) {
+    await db.execute('''
+      CREATE TABLE meal_plan_items (
+        id TEXT PRIMARY KEY, plan_date TEXT NOT NULL, meal_type TEXT NOT NULL,
+        position INTEGER NOT NULL DEFAULT 0, dish_id TEXT, name TEXT NOT NULL,
+        servings REAL NOT NULL DEFAULT 1, calories REAL, protein REAL,
+        carbs REAL, fat REAL, fiber REAL, notes TEXT,
+        source TEXT NOT NULL DEFAULT 'user', logged_log_id TEXT,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL)''');
   }
 }
 
@@ -208,6 +218,17 @@ Future<void> _seed(Database db, int version) async {
     });
     await db.insert('rest_days', {'day': '2026-01-04'});
   }
+  if (version >= 7) {
+    await db.insert('meal_plan_items', {
+      'id': 'plan1',
+      'plan_date': '2026-01-05',
+      'meal_type': 'dinner',
+      'dish_id': 'd1',
+      'name': 'Pasta',
+      'created_at': now,
+      'updated_at': now,
+    });
+  }
 }
 
 void main() {
@@ -306,6 +327,20 @@ void main() {
           expect(water, isEmpty);
           expect(restDays, isEmpty);
         }
+        // v7 adds the meal plan table; planned items survive later upgrades.
+        final planned = await db.query('meal_plan_items');
+        if (from >= 7) {
+          expect(planned.single['name'], 'Pasta');
+        } else {
+          expect(planned, isEmpty);
+        }
+        final planColumns = await db.rawQuery(
+          'PRAGMA table_info(meal_plan_items)',
+        );
+        expect(
+          planColumns.map((c) => c['name']),
+          containsAll(<String>['plan_date', 'meal_type', 'dish_id', 'source']),
+        );
       },
     );
   }
@@ -325,5 +360,6 @@ void main() {
       containsAll(['id', 'amount_ml', 'logged_at', 'updated_at']),
     );
     expect(await db.query('rest_days'), isEmpty);
+    expect(await db.query('meal_plan_items'), isEmpty);
   });
 }
