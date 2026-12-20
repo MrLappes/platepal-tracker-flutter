@@ -54,9 +54,11 @@ sleep 5
 
 # (a) cold start: process stopped, link launches it.
 adb shell am force-stop "$package"
+adb logcat -c
 launch "$import_uri"
 check a_cold_import "Imported from PlatePal|$dish_name"
 check a_cold_import_name "$dish_name"
+adb logcat -d | grep -iE 'flutter|DeepLink|platepaltracker|route|ActivityTaskManager.*START' | tail -150 >"$out/a_cold_import.log" || true
 
 # (b) warm start: app running on another screen, link arrives in the live app.
 adb shell am force-stop "$package"
