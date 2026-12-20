@@ -176,13 +176,13 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('1060 kcal under your target of 2000 kcal'),
+      find.text('1,060 kcal under your target of 2,000 kcal'),
       findsOneWidget,
     );
     expect(find.text('1 item has no nutrition values.'), findsOneWidget);
     // Sunday: 2 x 700.
     expect(
-      find.text('600 kcal under your target of 2000 kcal'),
+      find.text('600 kcal under your target of 2,000 kcal'),
       findsOneWidget,
     );
     await takeScreenshot(

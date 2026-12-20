@@ -337,7 +337,7 @@ class _MealPlanProposalCardState extends State<MealPlanProposalCard> {
         l10n.screensMealPlanServings(formatAmount(entry.servings, locale)),
       if (kcal != null)
         l10n.screensMealPlanItemKcal(
-          formatDecimal(kcal * entry.servings, locale, fractionDigits: 0),
+          formatCount(kcal * entry.servings, locale),
         ),
     ].join(' · ');
     return Row(

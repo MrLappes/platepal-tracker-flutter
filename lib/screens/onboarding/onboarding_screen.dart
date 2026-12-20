@@ -830,7 +830,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final locale = Localizations.localeOf(context).toString();
     final goals = _saved?.goals;
     final low = goals != null && isLowCalorieTarget(goals.targetCalories);
-    String n(double v) => formatDecimal(v, locale, fractionDigits: 0);
+    String n(double v) => formatCount(v, locale);
     Widget tile(IconData icon, String label, String value) => Expanded(
       child: Semantics(
         label: '$label $value',

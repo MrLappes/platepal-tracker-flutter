@@ -188,7 +188,7 @@ void main() {
     await tapButton(tester, 'NEXT');
 
     expect(find.text('Your targets are set.'), findsOneWidget);
-    expect(find.text('2172 kcal'), findsOneWidget);
+    expect(find.text('2,172 kcal'), findsOneWidget);
     expect(find.byType(Tilli), findsOneWidget);
     await snap(tester, '8_finish');
     await tapButton(tester, 'LOG YOUR FIRST MEAL');

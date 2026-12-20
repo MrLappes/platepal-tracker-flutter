@@ -262,10 +262,9 @@ class _MealPlanAddSheetState extends State<MealPlanAddSheet> {
                           title: Text(dish.name),
                           subtitle: Text(
                             l10n.screensMealPlanItemKcal(
-                              formatDecimal(
+                              formatCount(
                                 dish.nutritionPerServing.calories,
                                 locale,
-                                fractionDigits: 0,
                               ),
                             ),
                           ),

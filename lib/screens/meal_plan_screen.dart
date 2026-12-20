@@ -568,7 +568,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   ) {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();
-    String g(double v) => formatDecimal(v, locale, fractionDigits: 0);
+    String g(double v) => formatCount(v, locale);
     final n = totals.nutrition;
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -658,11 +658,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
       perServing == null
           ? l10n.screensMealPlanNoValues
           : l10n.screensMealPlanItemKcal(
-            formatDecimal(
-              perServing.calories * item.servings,
-              locale,
-              fractionDigits: 0,
-            ),
+            formatCount(perServing.calories * item.servings, locale),
           ),
       if (item.dishId != null && dish == null) l10n.screensMealPlanDishDeleted,
     ].join(' · ');
