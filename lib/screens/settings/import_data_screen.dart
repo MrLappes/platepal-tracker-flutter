@@ -8,6 +8,7 @@ import '../../services/data/import_export_service.dart';
 import '../../services/storage/dish_service.dart';
 import '../../utils/number_parsing.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
 
 String _importErrorMessage(AppLocalizations localizations, ImportExportResult result) {
   switch (result.errorCode) {
@@ -941,23 +942,24 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
           // Refresh backup availability after successful import
           await _checkBackupAvailability();
           if (mounted) {
+            final importedMessage = result.isPartial
+                ? AppLocalizations.of(context).screensSettingsImportDataImportedSkipped(
+                  result.itemsProcessed,
+                  result.itemsSkipped,
+                )
+                : AppLocalizations.of(
+                  context,
+                ).screensSettingsImportDataImportedItemsCount(
+                  result.itemsProcessed,
+                );
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  result.isPartial
-                      ? AppLocalizations.of(context).screensSettingsImportDataImportedSkipped(
-                        result.itemsProcessed,
-                        result.itemsSkipped,
-                      )
-                      : AppLocalizations.of(
-                        context,
-                      ).screensSettingsImportDataImportedItemsCount(
-                        result.itemsProcessed,
-                      ),
-                ),
-                backgroundColor: result.isPartial ? Colors.orange : Colors.green,
-                behavior: SnackBarBehavior.floating,
-              ),
+              result.isPartial
+                  ? SnackBar(
+                    content: Text(importedMessage),
+                    backgroundColor: Colors.orange,
+                    behavior: SnackBarBehavior.floating,
+                  )
+                  : tilliSnackBar(importedMessage),
             );
           }
 
@@ -1161,10 +1163,8 @@ class _ImportDataScreenState extends State<ImportDataScreen> {
           await _checkBackupAvailability();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(AppLocalizations.of(context).screensSettingsImportDataRestoreSuccess),
-                backgroundColor: Colors.green,
-                behavior: SnackBarBehavior.floating,
+              tilliSnackBar(
+                AppLocalizations.of(context).screensSettingsImportDataRestoreSuccess,
               ),
             );
           }

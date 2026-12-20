@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'dart:io';
 import '../../services/data/import_export_service.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
 
 class ExportDataScreen extends StatefulWidget {
   const ExportDataScreen({super.key});
@@ -725,16 +726,12 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
             _lastExportPath = result.filePath;
 
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  AppLocalizations.of(
-                    context,
-                  ).screensSettingsExportDataExportedItemsCount(
-                    result.itemsProcessed,
-                  ),
+              tilliSnackBar(
+                AppLocalizations.of(
+                  context,
+                ).screensSettingsExportDataExportedItemsCount(
+                  result.itemsProcessed,
                 ),
-                backgroundColor: Colors.green,
-                behavior: SnackBarBehavior.floating,
               ),
             );
           } else {

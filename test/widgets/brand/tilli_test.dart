@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:platepal_tracker/components/chat/chat_welcome.dart';
 import 'package:platepal_tracker/components/ui/empty_state_widget.dart';
+import 'package:platepal_tracker/l10n/app_localizations.dart';
+import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import 'package:platepal_tracker/widgets/brand/tilli.dart';
@@ -25,7 +28,12 @@ Future<void> _loadFonts() async {
   }
 }
 
-Widget _app(AppTheme theme, Widget child, {bool reduceMotion = false}) {
+Widget _app(
+  AppTheme theme,
+  Widget child, {
+  bool reduceMotion = false,
+  String locale = 'en',
+}) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: theme.materialTheme.copyWith(
@@ -34,10 +42,13 @@ Widget _app(AppTheme theme, Widget child, {bool reduceMotion = false}) {
       // given explicitly or the label renders as Ahem boxes.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: theme.materialTheme.elevatedButtonTheme.style?.copyWith(
-          textStyle: const WidgetStatePropertyAll<TextStyle>(TextStyle(
+          textStyle: const WidgetStatePropertyAll<TextStyle>(
+            TextStyle(
               fontFamily: 'Roboto',
               fontWeight: FontWeight.w900,
-              letterSpacing: 0.5)),
+              letterSpacing: 0.5,
+            ),
+          ),
         ),
       ),
     ),
@@ -48,6 +59,9 @@ Widget _app(AppTheme theme, Widget child, {bool reduceMotion = false}) {
           ).copyWith(disableAnimations: reduceMotion),
           child: c!,
         ),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: Locale(locale),
     home: Scaffold(body: child),
   );
 }
@@ -179,6 +193,47 @@ void main() {
         matchesGoldenFile('goldens/meals_empty_$mode.png'),
       );
       _copyShot('meals_empty_$mode.png');
+    });
+
+    testWidgets('chat welcome $mode', (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(360 * 2, 700 * 2);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(theme, ChatWelcome(onActionTap: (_) {})));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/chat_welcome_$mode.png'),
+      );
+      _copyShot('chat_welcome_$mode.png');
+    });
+
+    testWidgets('snack bar $mode', (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(360 * 2, 200 * 2);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          theme,
+          Builder(
+            builder:
+                (BuildContext context) => TextButton(
+                  onPressed:
+                      () => ScaffoldMessenger.of(context).showSnackBar(
+                        tilliSnackBar('Import fertig: 12 Einträge übernommen.'),
+                      ),
+                  child: const Text('go'),
+                ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/snack_bar_$mode.png'),
+      );
+      _copyShot('snack_bar_$mode.png');
     });
 
     testWidgets('pose sheet $mode', (WidgetTester tester) async {

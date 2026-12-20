@@ -8,6 +8,8 @@ import '../../services/health_service.dart';
 import '../../services/calorie_expenditure_service.dart';
 import '../../utils/number_parsing.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class HealthSettingsScreen extends StatefulWidget {
   const HealthSettingsScreen({super.key});
@@ -126,13 +128,11 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
 
       if (result.success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(
-                context,
-              ).screensSettingsProfileSettingsHealthSyncSuccess,
-            ),
-            backgroundColor: Colors.green,
+          tilliSnackBar(
+            AppLocalizations.of(
+              context,
+            ).screensSettingsProfileSettingsHealthSyncSuccess,
+            pose: TilliPose.stretch,
           ),
         );
         await _syncHealthData();

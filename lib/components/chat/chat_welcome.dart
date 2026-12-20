@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class ChatWelcome extends StatelessWidget {
   final Function(String) onActionTap;
@@ -88,30 +89,7 @@ class ChatWelcome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // App Logo or Icon
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Icon(
-              AppIcons.plate,
-              size: 32,
-              color: theme.colorScheme.onPrimary,
-            ),
-          ),
+          const Tilli(pose: TilliPose.think, size: 96),
 
           const SizedBox(height: 20),
 
