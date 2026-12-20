@@ -128,7 +128,11 @@ class PlatePalApp extends StatelessWidget {
   }
 }
 
-final GoRouter _router = createAppRouter();
+final GoRouter _router = createAppRouter(
+  initialLocation: platePalInitialLocation(
+    WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+  ),
+);
 
 /// The app's routes. `/` is the onboarding gate around the main navigation,
 /// so deep links pushed on top of it (PlatePal import) still work on a

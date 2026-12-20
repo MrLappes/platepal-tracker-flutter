@@ -91,6 +91,17 @@ String? platePalConnectRedirect(Uri uri) =>
         ? '/settings/platepal'
         : null;
 
+/// The in-app location for the route the platform started the app with.
+///
+/// On a cold start Android hands the app the link as its default route name.
+/// go_router would keep only the query of a link without a path and lose the
+/// host, so the PlatePal links are resolved here instead.
+String? platePalInitialLocation(String defaultRouteName) {
+  final uri = Uri.tryParse(defaultRouteName);
+  if (uri == null) return null;
+  return platePalImportRedirect(uri) ?? platePalConnectRedirect(uri);
+}
+
 /// Decodes and strictly validates the `d` parameter of an import link.
 /// Throws [PlatePalImportException].
 PlatePalDishDraft decodePlatePalDish(String? link) {
