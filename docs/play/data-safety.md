@@ -12,7 +12,7 @@ Play's definitions: "collected" means data transmitted off the device to the dev
 | Is all user data encrypted in transit? | Yes. All server calls use HTTPS/TLS. |
 | Can users request that their data is deleted? | Yes. In-app (account settings) and a web link (https://plate-pal.de/tracker/delete-account) |
 | Do you provide a way to delete data without an account? | Local data: Reset App on the device or uninstall. Account data: web link. |
-| Is data collected for advertising, analytics or fraud prevention? | Fraud/abuse prevention only (usage limits and rate limits). No advertising, no analytics. |
+| Is data collected for advertising, analytics or fraud prevention? | Fraud/abuse prevention only (usage limits, rate limits and, when switched on, the Play Integrity check). No advertising, no analytics. |
 | Does the app have an account? | Yes, optional. The local app works without one. |
 
 ## 2. Data types
@@ -32,6 +32,7 @@ Columns: Collected (C) / Shared (S), Required or Optional, Purpose, Notes.
 | App info and performance → Crash logs / Diagnostics | Not collected automatically | — | — | The diagnostic log stays on device and is sent only when the user chooses to share it with an app. Declare only if it is sent off-device by the user; not required otherwise. |
 | Search and product lookup (Open Food Facts) | S (to Open Food Facts) | Optional (user searches or scans) | App functionality | Search text and barcode are sent to Open Food Facts. Declare as App activity → Other user-generated content, shared. Conservative choice: declare as shared. |
 | Device or other IDs | Not collected | — | — | No advertising ID. |
+| Play Integrity API (Android, only while PLATEPAL_TRACKER_PLAY_INTEGRITY=1 on the server) | Processed by Google; verdicts not stored by us | Required for sign-in and managed AI while switched on | Fraud prevention, security, and compliance | Google Play services creates a token on the device, our server has Google decode it and stores neither token nor verdict. Check the Play Console form wording for the Play Integrity API when enabling it (Google documents the API as its own processing); declare Security/fraud prevention as a purpose if the form asks. |
 | Location, contacts, financial info, calendar, files and docs | Not collected | — | — | No such access. |
 
 Not declared: IP addresses in server logs are processed for security (Art. 6(1)(f) GDPR) and are not separate Play categories when not used for profiling. The backend stores only a salted hash of the IP address for rate limiting and keeps logs 14 days; no declaration needed beyond the categories above.
@@ -54,6 +55,7 @@ The app uses Health Connect (Android) and Apple Health (iOS). Answer "Yes" to th
 - Writes: nutrition values for meals the user logs, only if the user turns this on.
 - No sale, no advertising, no use for credit, insurance or employment decisions.
 - Health data is not sent to developer servers or AI providers.
+- Withdrawal: Health settings and Legal and privacy offer "Disconnect health data": all reads and writes stop, cached readings are deleted and the Health Connect permission is revoked (Android).
 - Limited-use statement: the Health Connect policy page we fetched (2026-12-19) does not contain a separate limited-use statement, but the Google Health API policy requires one for Health API data. Including the statement in the privacy policy (section 7) is the conservative choice.
 
 Google Play's Health Connect permissions policy (support.google.com/googleplay/android-developer/answer/12991134) lists the approved use cases (fitness and wellness, among others). Our use is fitness and wellness (calorie targets). Request only the permissions the app actually uses.
