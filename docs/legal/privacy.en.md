@@ -39,6 +39,8 @@ PlatePal Tracker is a free, open-source app (GPL-2.0). The developer does not ru
 | J | Feedback e-mail | The content you write and your e-mail address | Answering your feedback | Art. 6(1)(b) and (f) GDPR | Your own e-mail app and our mailbox | Until the matter is resolved, then deleted; see section 9 |
 | K | Server operation | IP address, timestamps, request metadata in server logs, error information | Security, availability and error analysis | Art. 6(1)(f) GDPR; Art. 32 GDPR | Our server (VPS) | 14 days. The server software does not log plain IP addresses, only a salted hash |
 | L | Dish sharing by e-mail | Recipient e-mail address and the shared dish | Letting you share a dish with a person you choose | Art. 6(1)(b) GDPR | Our server, then the recipient | Until you unshare or delete the account |
+| M | Optional PlatePal connection and inbox | A pseudonymous reference to your PlatePal account (HMAC of the account ID; no name, e-mail or profile), the date of the connection; plates you send from PlatePal to your inbox (name, description, ingredient names, role and date of the plate) | Letting you bring plates over from PlatePal into your diary | Art. 6(1)(a) GDPR (you connect voluntarily and can disconnect at any time) | Our server (VPS); PlatePal (separate service, see its own privacy policy) confirms the connection | Connection until you disconnect or delete the account; inbox items 30 days or until you add or remove them |
+| N | AI nutrition estimate for an imported dish | Only when you tap "Fill in nutrition with AI": dish name, description, ingredient names, number of servings | Estimating calories and macros for a dish that came without nutrition values | Art. 6(1)(a) GDPR (AI consent, section 8) | Managed AI: as in row C; with your own key: directly to your provider | As in row C; nothing is sent unless you tap |
 
 Data that is never processed by us: payment data (there are no payments), location, contacts, advertising identifiers, and any data for profiling.
 
@@ -58,7 +60,7 @@ We use the following recipients. Where data leaves the EU/EEA, we rely on the sa
 
 | Recipient | Role | What it receives | Location | Safeguard |
 |---|---|---|---|---|
-| Hostinger International Ltd. (Cyprus), Hostinger UK Ltd. or Hostinger Global S.à r.l., depending on contract entity | Hosting provider of our server (VPS) | All server-side data in section 3 (B–E, K, L) | Germany (Frankfurt am Main data centre) | Data Processing Agreement (Art. 28 GDPR) at https://www.hostinger.com/legal/dpa (last revised 2026-11-27); EU Standard Contractual Clauses (Commission Decision 2021/914, Modules 2 and 3) for transfers outside the EEA |
+| Hostinger International Ltd. (Cyprus), Hostinger UK Ltd. or Hostinger Global S.à r.l., depending on contract entity | Hosting provider of our server (VPS) | All server-side data in section 3 (B–E, K–M) | Germany (Frankfurt am Main data centre) | Data Processing Agreement (Art. 28 GDPR) at https://www.hostinger.com/legal/dpa (last revised 2026-11-27); EU Standard Contractual Clauses (Commission Decision 2021/914, Modules 2 and 3) for transfers outside the EEA |
 | united-domains GmbH, Starnberg (e-mail/SMTP) | Sends account and transactional e-mails (verification, password reset, account deletion) | E-mail address, message content of the transactional mail | Germany | Data processing agreement under Art. 28 GDPR |
 | OpenRouter, Inc. (USA) | Routing layer for managed AI requests | Request content (messages, photos, context), usage metadata | USA | EU Standard Contractual Clauses (Art. 46 GDPR) as stated in OpenRouter's privacy policy (last updated 2026-12-02); DPA available at https://openrouter.ai/assets/data-processing-agreement.pdf. OpenRouter does not use our inputs or outputs for its own model training (per its policy). Requests are sent with the provider setting data_collection=deny, so only providers that do not collect data for training are selected |
 | Model providers, e.g. Google (Gemini), selected by OpenRouter for each request | AI processing of your request | The same request content as sent to OpenRouter | Depends on the provider and route; may include the USA | Their terms and data processing terms; for US providers such as Google LLC the EU-US Data Privacy Framework (Commission adequacy decision of 10 July 2023) or EU Standard Contractual Clauses |
@@ -88,6 +90,7 @@ Some recipients (OpenRouter, model providers, GitHub, Hostinger support location
 - In managed mode, the content you send (messages, photos, selected profile and meal context) is processed by OpenRouter and a model provider as described in section 5. In own-key mode it goes directly to the provider you chose.
 - We do not use your data to train our own AI models. Providers are contractually restricted as described in section 5.
 - You can report an incorrect, harmful or offensive AI answer in the app. A report contains the information you choose to include (see section 3, E). Reports contain no images.
+- "Fill in nutrition with AI" on an imported dish sends the dish name, description, ingredient names and servings to the AI only when you tap it, and only after AI consent. The result is marked as AI-generated, is only an estimate, and is put into the form for you to check and change before saving. Nothing is filled in automatically. The photo from PlatePal is never transferred; an own photo stays on your device.
 - No automated decision with legal or similarly significant effects is made about you (Art. 22 GDPR). Calorie and macro targets are calculated by a formula that you can see and change; they are not decisions about you.
 - Under Art. 50 of Regulation (EU) 2024/1689 (AI Act), you are told when you interact with an AI system and when content is AI-generated. The app shows this in the chat screen and consent dialog.
 
@@ -97,6 +100,8 @@ Some recipients (OpenRouter, model providers, GitHub, Hostinger support location
 |---|---|
 | Local data on your device | Until you use Reset App, clear the data, or uninstall |
 | Account data (e-mail, password hash, sessions, cloud dishes, share records) | Until you delete your account. Account deletion removes the account and its server-side data (see the deletion page) |
+| PlatePal connection (pseudonymous reference, date) | Until you disconnect (in the app) or delete the account |
+| PlatePal inbox items | 30 days, or until you add or remove them; deleted when you disconnect or delete the account |
 | Verification and deletion tokens | 24 hours, single use |
 | Usage ledger (quota and cost totals) | 13 months; a deleted account keeps only the pseudonymised usage record needed for accounting for that period, for up to 13 months |
 | AI malfunction reports | 6 months |

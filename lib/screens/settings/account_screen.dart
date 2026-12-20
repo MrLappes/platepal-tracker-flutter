@@ -1166,6 +1166,16 @@ class _AccountScreenState extends State<AccountScreen> {
         const SizedBox(height: 12),
         Card(
           child: ListTile(
+            leading: const Icon(Icons.link),
+            title: Text(l10n.screensPlatePalLinkRowTitle),
+            subtitle: Text(l10n.screensPlatePalLinkRowSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/platepal'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
             leading: const Icon(Icons.cloud_outlined),
             title: Text(l10n.screensAccountCloudDishes),
             subtitle: Text(l10n.screensAccountCloudDishesSubtitle),

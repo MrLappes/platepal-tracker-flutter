@@ -5,6 +5,10 @@ import 'dart:convert';
 const String platePalLinkScheme = 'platepaltracker';
 const String platePalImportHost = 'import-dish';
 
+/// `platepaltracker://connect-platepal`: opens the connection screen (sent by
+/// PlatePal's "Connect" row; the Tracker starts the handshake).
+const String platePalConnectHost = 'connect-platepal';
+
 /// In-app route that opens the dish form prefilled from a link.
 const String platePalImportRoute = '/import-dish';
 
@@ -79,6 +83,13 @@ String? platePalImportRedirect(Uri uri) {
     queryParameters: payload == null ? null : {'d': payload},
   ).toString();
 }
+
+/// The connection screen for `platepaltracker://connect-platepal`, else null.
+String? platePalConnectRedirect(Uri uri) =>
+    uri.scheme.toLowerCase() == platePalLinkScheme &&
+            uri.host.toLowerCase() == platePalConnectHost
+        ? '/settings/platepal'
+        : null;
 
 /// Decodes and strictly validates the `d` parameter of an import link.
 /// Throws [PlatePalImportException].

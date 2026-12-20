@@ -4705,4 +4705,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensMealsPlatePalOpenFailed => 'Could not open the store.';
+
+  @override
+  String get screensPlatePalLinkTitle => 'PlatePal';
+
+  @override
+  String get screensPlatePalLinkRowTitle => 'Connect with PlatePal';
+
+  @override
+  String get screensPlatePalLinkRowSubtitle =>
+      'Optional. Makes sharing dishes between the apps easier.';
+
+  @override
+  String get screensPlatePalLinkConsentTitle => 'Connect accounts';
+
+  @override
+  String get screensPlatePalLinkLead =>
+      'Voluntary. You can disconnect at any time.';
+
+  @override
+  String get screensPlatePalLinkStoredHead => 'What is stored';
+
+  @override
+  String get screensPlatePalLinkStored1 =>
+      'that your PlatePal Tracker account and your PlatePal account belong together';
+
+  @override
+  String get screensPlatePalLinkStored2 => 'the date of the connection';
+
+  @override
+  String get screensPlatePalLinkStored3 =>
+      'plates you send from PlatePal to your inbox here (name, description, ingredient names, date), kept for 30 days';
+
+  @override
+  String get screensPlatePalLinkNotSharedHead => 'What is not shared';
+
+  @override
+  String get screensPlatePalLinkNotShared1 =>
+      'your food diary, calories, weight, targets, Health Connect data';
+
+  @override
+  String get screensPlatePalLinkNotShared2 => 'your AI chats';
+
+  @override
+  String get screensPlatePalLinkNotShared3 => 'your PlatePal chats and ratings';
+
+  @override
+  String get screensPlatePalLinkContinue => 'Continue to PlatePal';
+
+  @override
+  String get screensPlatePalLinkPrivacy => 'Privacy policy';
+
+  @override
+  String get screensPlatePalLinkWaiting =>
+      'Waiting for confirmation in PlatePal ...';
+
+  @override
+  String get screensPlatePalLinkCheckAgain => 'Check again';
+
+  @override
+  String get screensPlatePalLinkConnected => 'Connected with PlatePal';
+
+  @override
+  String screensPlatePalLinkSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String get screensPlatePalLinkDisconnect => 'Disconnect';
+
+  @override
+  String get screensPlatePalLinkDisconnectTitle => 'Disconnect?';
+
+  @override
+  String get screensPlatePalLinkDisconnectBody =>
+      'Both accounts stay as they are. The connection record is deleted in both apps and the plates in your inbox are removed. Dishes already brought over stay where they are.';
+
+  @override
+  String get screensPlatePalLinkDisconnected => 'Disconnected.';
+
+  @override
+  String get screensPlatePalLinkDone =>
+      'Connected. Sharing dishes between the apps is now easier.';
+
+  @override
+  String get screensPlatePalLinkExpired =>
+      'The request has expired. Please start again.';
+
+  @override
+  String get screensPlatePalLinkConflict =>
+      'This PlatePal account is already connected to another Tracker account. Disconnect it there first.';
+
+  @override
+  String get screensPlatePalLinkUnavailable =>
+      'Connecting with PlatePal is not available right now.';
+
+  @override
+  String get screensPlatePalLinkError =>
+      'Couldn\'t check the connection. Try again.';
+
+  @override
+  String get screensPlatePalInboxTitle => 'From PlatePal';
+
+  @override
+  String get screensPlatePalInboxSubtitle => 'Plates you sent from PlatePal';
+
+  @override
+  String get screensPlatePalInboxEmpty =>
+      'Plates you send from PlatePal appear here for 30 days.';
+
+  @override
+  String get screensPlatePalInboxHosted => 'You hosted this plate';
+
+  @override
+  String get screensPlatePalInboxJoined => 'You joined this plate';
+
+  @override
+  String get screensPlatePalInboxLog => 'Add as dish';
+
+  @override
+  String get screensPlatePalInboxRemove => 'Remove';
+
+  @override
+  String get screensPlatePalInboxNutritionMissing => 'Nutrition missing';
+
+  @override
+  String get screensDishCreateAiFill => 'Fill in nutrition with AI';
+
+  @override
+  String get screensDishCreateAiFillBusy => 'Estimating ...';
+
+  @override
+  String get screensDishCreateAiFillDone =>
+      'Estimated by AI from name, description and ingredients. Check and edit the values before you save.';
+
+  @override
+  String get screensDishCreateAiFillFailed =>
+      'Couldn\'t estimate nutrition. Enter the values yourself or try again.';
+
+  @override
+  String get screensDishCreateAiFillNotConfigured =>
+      'Set up AI in the settings to estimate nutrition.';
+
+  @override
+  String get screensDishCreateImportedPhotoHint =>
+      'PlatePal\'s photo is not transferred. You can add your own below.';
 }

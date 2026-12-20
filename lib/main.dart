@@ -26,6 +26,8 @@ import 'screens/settings/privacy_policy_screen.dart';
 import 'screens/settings/backup_settings_screen.dart';
 import 'screens/settings/account_screen.dart';
 import 'screens/settings/cloud_dishes_screen.dart';
+import 'screens/settings/platepal_inbox_screen.dart';
+import 'screens/settings/platepal_link_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
 import 'services/data/platepal_dish_import.dart';
@@ -124,7 +126,10 @@ class PlatePalApp extends StatelessWidget {
 final GoRouter _router = GoRouter(
   // platepaltracker://import-dish?d=... arrives as a location with that
   // scheme and host; send it to the import route on top of home.
-  redirect: (context, state) => platePalImportRedirect(state.uri),
+  redirect:
+      (context, state) =>
+          platePalImportRedirect(state.uri) ??
+          platePalConnectRedirect(state.uri),
   routes: [
     GoRoute(
       path: '/',
@@ -133,9 +138,8 @@ final GoRouter _router = GoRouter(
         GoRoute(
           path: platePalImportRoute.substring(1),
           builder:
-              (context, state) => PlatePalImportScreen(
-                payload: state.uri.queryParameters['d'],
-              ),
+              (context, state) =>
+                  PlatePalImportScreen(payload: state.uri.queryParameters['d']),
         ),
       ],
     ),
@@ -209,6 +213,14 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/settings/account',
       builder: (context, state) => const AccountScreen(),
+    ),
+    GoRoute(
+      path: '/settings/platepal',
+      builder: (context, state) => const PlatePalLinkScreen(),
+    ),
+    GoRoute(
+      path: '/settings/platepal-inbox',
+      builder: (context, state) => const PlatePalInboxScreen(),
     ),
     GoRoute(
       path: '/settings/cloud-dishes',

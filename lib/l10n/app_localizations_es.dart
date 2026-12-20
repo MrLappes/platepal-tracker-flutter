@@ -4807,4 +4807,153 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensMealsPlatePalOpenFailed => 'No se pudo abrir la tienda.';
+
+  @override
+  String get screensPlatePalLinkTitle => 'PlatePal';
+
+  @override
+  String get screensPlatePalLinkRowTitle => 'Conectar con PlatePal';
+
+  @override
+  String get screensPlatePalLinkRowSubtitle =>
+      'Opcional. Facilita compartir platos entre las apps.';
+
+  @override
+  String get screensPlatePalLinkConsentTitle => 'Conectar cuentas';
+
+  @override
+  String get screensPlatePalLinkLead =>
+      'Voluntario. Puedes desconectar en cualquier momento.';
+
+  @override
+  String get screensPlatePalLinkStoredHead => 'Qué se guarda';
+
+  @override
+  String get screensPlatePalLinkStored1 =>
+      'que tu cuenta de PlatePal Tracker y tu cuenta de PlatePal van juntas';
+
+  @override
+  String get screensPlatePalLinkStored2 => 'la fecha de la conexión';
+
+  @override
+  String get screensPlatePalLinkStored3 =>
+      'los platos que envías desde PlatePal a tu bandeja aquí (nombre, descripción, nombres de ingredientes, fecha), durante 30 días';
+
+  @override
+  String get screensPlatePalLinkNotSharedHead => 'Qué no se comparte';
+
+  @override
+  String get screensPlatePalLinkNotShared1 =>
+      'tu diario de comidas, calorías, peso, objetivos ni datos de Health Connect';
+
+  @override
+  String get screensPlatePalLinkNotShared2 => 'tus chats con la IA';
+
+  @override
+  String get screensPlatePalLinkNotShared3 =>
+      'tus chats y valoraciones de PlatePal';
+
+  @override
+  String get screensPlatePalLinkContinue => 'Continuar a PlatePal';
+
+  @override
+  String get screensPlatePalLinkPrivacy => 'Política de privacidad';
+
+  @override
+  String get screensPlatePalLinkWaiting =>
+      'Esperando la confirmación en PlatePal ...';
+
+  @override
+  String get screensPlatePalLinkCheckAgain => 'Comprobar de nuevo';
+
+  @override
+  String get screensPlatePalLinkConnected => 'Conectado con PlatePal';
+
+  @override
+  String screensPlatePalLinkSince(String date) {
+    return 'Desde el $date';
+  }
+
+  @override
+  String get screensPlatePalLinkDisconnect => 'Desconectar';
+
+  @override
+  String get screensPlatePalLinkDisconnectTitle => '¿Desconectar?';
+
+  @override
+  String get screensPlatePalLinkDisconnectBody =>
+      'Las dos cuentas se mantienen. El registro de la conexión se elimina en ambas apps y se quitan los platos de tu bandeja. Los platos ya importados se quedan donde están.';
+
+  @override
+  String get screensPlatePalLinkDisconnected => 'Desconectado.';
+
+  @override
+  String get screensPlatePalLinkDone =>
+      'Conectado. Ahora es más fácil compartir platos entre las apps.';
+
+  @override
+  String get screensPlatePalLinkExpired =>
+      'La solicitud ha caducado. Vuelve a iniciarla.';
+
+  @override
+  String get screensPlatePalLinkConflict =>
+      'Esta cuenta de PlatePal ya está conectada con otra cuenta de Tracker. Desconéctala allí primero.';
+
+  @override
+  String get screensPlatePalLinkUnavailable =>
+      'Conectar con PlatePal no está disponible ahora.';
+
+  @override
+  String get screensPlatePalLinkError =>
+      'No se ha podido comprobar la conexión. Inténtalo de nuevo.';
+
+  @override
+  String get screensPlatePalInboxTitle => 'Desde PlatePal';
+
+  @override
+  String get screensPlatePalInboxSubtitle =>
+      'Platos que enviaste desde PlatePal';
+
+  @override
+  String get screensPlatePalInboxEmpty =>
+      'Los platos que envías desde PlatePal aparecen aquí durante 30 días.';
+
+  @override
+  String get screensPlatePalInboxHosted => 'Organizaste este plato';
+
+  @override
+  String get screensPlatePalInboxJoined => 'Te uniste a este plato';
+
+  @override
+  String get screensPlatePalInboxLog => 'Añadir como plato';
+
+  @override
+  String get screensPlatePalInboxRemove => 'Quitar';
+
+  @override
+  String get screensPlatePalInboxNutritionMissing =>
+      'Faltan los valores nutricionales';
+
+  @override
+  String get screensDishCreateAiFill =>
+      'Completar valores nutricionales con IA';
+
+  @override
+  String get screensDishCreateAiFillBusy => 'Estimando ...';
+
+  @override
+  String get screensDishCreateAiFillDone =>
+      'Estimado por la IA a partir del nombre, la descripción y los ingredientes. Revisa y edita los valores antes de guardar.';
+
+  @override
+  String get screensDishCreateAiFillFailed =>
+      'No se han podido estimar los valores. Introdúcelos tú o inténtalo de nuevo.';
+
+  @override
+  String get screensDishCreateAiFillNotConfigured =>
+      'Configura la IA en los ajustes para estimar los valores nutricionales.';
+
+  @override
+  String get screensDishCreateImportedPhotoHint =>
+      'La foto de PlatePal no se transfiere. Puedes añadir una propia abajo.';
 }

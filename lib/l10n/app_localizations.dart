@@ -7774,6 +7774,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the store.'**
   String get screensMealsPlatePalOpenFailed;
+
+  /// Title of the PlatePal connection screen
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal'**
+  String get screensPlatePalLinkTitle;
+
+  /// Account row to connect the PlatePal account
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with PlatePal'**
+  String get screensPlatePalLinkRowTitle;
+
+  /// Subtitle of the connect row
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Makes sharing dishes between the apps easier.'**
+  String get screensPlatePalLinkRowSubtitle;
+
+  /// Consent heading
+  ///
+  /// In en, this message translates to:
+  /// **'Connect accounts'**
+  String get screensPlatePalLinkConsentTitle;
+
+  /// Consent lead
+  ///
+  /// In en, this message translates to:
+  /// **'Voluntary. You can disconnect at any time.'**
+  String get screensPlatePalLinkLead;
+
+  /// Consent heading
+  ///
+  /// In en, this message translates to:
+  /// **'What is stored'**
+  String get screensPlatePalLinkStoredHead;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'that your PlatePal Tracker account and your PlatePal account belong together'**
+  String get screensPlatePalLinkStored1;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'the date of the connection'**
+  String get screensPlatePalLinkStored2;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'plates you send from PlatePal to your inbox here (name, description, ingredient names, date), kept for 30 days'**
+  String get screensPlatePalLinkStored3;
+
+  /// Consent heading
+  ///
+  /// In en, this message translates to:
+  /// **'What is not shared'**
+  String get screensPlatePalLinkNotSharedHead;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'your food diary, calories, weight, targets, Health Connect data'**
+  String get screensPlatePalLinkNotShared1;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'your AI chats'**
+  String get screensPlatePalLinkNotShared2;
+
+  /// Consent bullet
+  ///
+  /// In en, this message translates to:
+  /// **'your PlatePal chats and ratings'**
+  String get screensPlatePalLinkNotShared3;
+
+  /// Primary button of the consent screen
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to PlatePal'**
+  String get screensPlatePalLinkContinue;
+
+  /// Link to the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get screensPlatePalLinkPrivacy;
+
+  /// Shown while PlatePal has to confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation in PlatePal ...'**
+  String get screensPlatePalLinkWaiting;
+
+  /// Button to check whether PlatePal confirmed
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get screensPlatePalLinkCheckAgain;
+
+  /// Connected state title
+  ///
+  /// In en, this message translates to:
+  /// **'Connected with PlatePal'**
+  String get screensPlatePalLinkConnected;
+
+  /// Connected since a date
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String screensPlatePalLinkSince(String date);
+
+  /// Disconnect button
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get screensPlatePalLinkDisconnect;
+
+  /// Disconnect dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect?'**
+  String get screensPlatePalLinkDisconnectTitle;
+
+  /// Disconnect dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'Both accounts stay as they are. The connection record is deleted in both apps and the plates in your inbox are removed. Dishes already brought over stay where they are.'**
+  String get screensPlatePalLinkDisconnectBody;
+
+  /// Snack bar after disconnecting
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected.'**
+  String get screensPlatePalLinkDisconnected;
+
+  /// Snack bar after connecting
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Sharing dishes between the apps is now easier.'**
+  String get screensPlatePalLinkDone;
+
+  /// Link request expired
+  ///
+  /// In en, this message translates to:
+  /// **'The request has expired. Please start again.'**
+  String get screensPlatePalLinkExpired;
+
+  /// PlatePal account already linked
+  ///
+  /// In en, this message translates to:
+  /// **'This PlatePal account is already connected to another Tracker account. Disconnect it there first.'**
+  String get screensPlatePalLinkConflict;
+
+  /// Backend has linking switched off
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting with PlatePal is not available right now.'**
+  String get screensPlatePalLinkUnavailable;
+
+  /// Network error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the connection. Try again.'**
+  String get screensPlatePalLinkError;
+
+  /// Inbox screen title
+  ///
+  /// In en, this message translates to:
+  /// **'From PlatePal'**
+  String get screensPlatePalInboxTitle;
+
+  /// Inbox row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Plates you sent from PlatePal'**
+  String get screensPlatePalInboxSubtitle;
+
+  /// Empty inbox
+  ///
+  /// In en, this message translates to:
+  /// **'Plates you send from PlatePal appear here for 30 days.'**
+  String get screensPlatePalInboxEmpty;
+
+  /// Inbox item role
+  ///
+  /// In en, this message translates to:
+  /// **'You hosted this plate'**
+  String get screensPlatePalInboxHosted;
+
+  /// Inbox item role
+  ///
+  /// In en, this message translates to:
+  /// **'You joined this plate'**
+  String get screensPlatePalInboxJoined;
+
+  /// Inbox item action
+  ///
+  /// In en, this message translates to:
+  /// **'Add as dish'**
+  String get screensPlatePalInboxLog;
+
+  /// Inbox item action
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get screensPlatePalInboxRemove;
+
+  /// Chip on inbox items
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition missing'**
+  String get screensPlatePalInboxNutritionMissing;
+
+  /// Button on an imported dish that estimates nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in nutrition with AI'**
+  String get screensDishCreateAiFill;
+
+  /// Button label while estimating
+  ///
+  /// In en, this message translates to:
+  /// **'Estimating ...'**
+  String get screensDishCreateAiFillBusy;
+
+  /// Note after the AI filled in nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated by AI from name, description and ingredients. Check and edit the values before you save.'**
+  String get screensDishCreateAiFillDone;
+
+  /// AI estimate failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t estimate nutrition. Enter the values yourself or try again.'**
+  String get screensDishCreateAiFillFailed;
+
+  /// AI is not configured
+  ///
+  /// In en, this message translates to:
+  /// **'Set up AI in the settings to estimate nutrition.'**
+  String get screensDishCreateAiFillNotConfigured;
+
+  /// Hint in the import banner
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal\'s photo is not transferred. You can add your own below.'**
+  String get screensDishCreateImportedPhotoHint;
 }
 
 class _AppLocalizationsDelegate
