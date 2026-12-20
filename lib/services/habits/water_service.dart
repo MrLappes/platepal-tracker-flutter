@@ -68,6 +68,17 @@ class WaterService {
     return updated;
   }
 
+  /// Puts a deleted [entry] back (undo), Health record included.
+  Future<void> restoreEntry(WaterEntry entry) async {
+    final db = await _database.database;
+    await db.insert(
+      _table,
+      entry.toRow(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    await _writeToHealth(entry);
+  }
+
   Future<void> deleteEntry(WaterEntry entry) async {
     final db = await _database.database;
     await db.delete(_table, where: 'id = ?', whereArgs: [entry.id]);

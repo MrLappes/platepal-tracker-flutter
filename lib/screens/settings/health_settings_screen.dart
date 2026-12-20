@@ -12,14 +12,18 @@ import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
 import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class HealthSettingsScreen extends StatefulWidget {
-  const HealthSettingsScreen({super.key});
+  const HealthSettingsScreen({super.key, this.healthService});
+
+  /// Defaults to the app-wide [HealthService].
+  final HealthService? healthService;
 
   @override
   State<HealthSettingsScreen> createState() => _HealthSettingsScreenState();
 }
 
 class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
-  final HealthService _healthService = HealthService();
+  late final HealthService _healthService =
+      widget.healthService ?? HealthService();
   final CalorieExpenditureService _calorieExpenditureService =
       CalorieExpenditureService();
 
@@ -30,6 +34,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
   bool _availabilityCheckFailed = false;
   bool _isSyncing = false;
   bool _writeMealsEnabled = true;
+  bool _writeWaterEnabled = false;
   double? _todaysBurnedCalories;
   int _cachedDaysCount = 0;
 
@@ -57,6 +62,8 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
       final availability = await _healthService.getHealthAvailability();
       final prefs = await SharedPreferences.getInstance();
       final writeMeals = prefs.getBool('health_write_meals_enabled') ?? true;
+      final writeWater =
+          prefs.getBool(HealthService.writeWaterPrefKey) ?? false;
       if (!mounted) return;
 
       _healthConnectionSubscription = _healthService.connectionStatusStream
@@ -73,6 +80,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
             availability == HealthAvailability.needsInstall ||
             availability == HealthAvailability.needsUpdate;
         _writeMealsEnabled = writeMeals;
+        _writeWaterEnabled = writeWater;
         _isCheckingAvailability = false;
       });
 
@@ -281,6 +289,25 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
     await prefs.setBool('health_write_meals_enabled', value);
     if (!mounted) return;
     setState(() => _writeMealsEnabled = value);
+  }
+
+  /// Turning water on asks for the hydration permission first; if it is not
+  /// granted the switch stays off and water stays in the app.
+  Future<void> _toggleWriteWater(bool value) async {
+    final l10n = AppLocalizations.of(context);
+    if (value && !await _healthService.requestHydrationWrite()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.screensSettingsHealthSettingsWriteWaterDenied),
+        ),
+      );
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(HealthService.writeWaterPrefKey, value);
+    if (!mounted) return;
+    setState(() => _writeWaterEnabled = value);
   }
 
   Future<void> _analyzeCalorieTargets() async {
@@ -916,6 +943,24 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
               ),
               value: _writeMealsEnabled,
               onChanged: _toggleWriteMeals,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                AppLocalizations.of(
+                  context,
+                ).screensSettingsHealthSettingsWriteWater,
+              ),
+              subtitle: Text(
+                AppLocalizations.of(
+                  context,
+                ).screensSettingsHealthSettingsWriteWaterDescription,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              value: _writeWaterEnabled,
+              onChanged: _toggleWriteWater,
             ),
           ],
         ),

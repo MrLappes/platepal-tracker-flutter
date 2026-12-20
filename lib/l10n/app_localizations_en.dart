@@ -4864,4 +4864,239 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screensDishCreateImportedPhotoHint =>
       'PlatePal\'s photo is not transferred. You can add your own below.';
+
+  @override
+  String get componentsHabitsWaterTitle => 'Water';
+
+  @override
+  String componentsHabitsWaterProgress(String total, String goal) {
+    return '$total of $goal';
+  }
+
+  @override
+  String get componentsHabitsWaterEmpty => 'First glass of the day?';
+
+  @override
+  String get componentsHabitsWaterGoalReached => 'Water goal reached.';
+
+  @override
+  String get componentsHabitsWaterGlass => 'Glass';
+
+  @override
+  String get componentsHabitsWaterBottle => 'Bottle';
+
+  @override
+  String get componentsHabitsWaterCustom => 'Other amount';
+
+  @override
+  String componentsHabitsWaterAddAmount(String amount) {
+    return 'Add $amount';
+  }
+
+  @override
+  String componentsHabitsWaterLogged(String amount) {
+    return '$amount logged.';
+  }
+
+  @override
+  String get componentsHabitsUndo => 'Undo';
+
+  @override
+  String get componentsHabitsWaterOpenDetail => 'Water details';
+
+  @override
+  String get componentsHabitsWaterSaveFailed =>
+      'Couldn\'t save water. Try again.';
+
+  @override
+  String get componentsHabitsWaterAmountTitle => 'Water amount';
+
+  @override
+  String componentsHabitsWaterAmountLabel(String unit) {
+    return 'Amount ($unit)';
+  }
+
+  @override
+  String get componentsHabitsWaterAmountInvalid =>
+      'Enter an amount between 1 and 5000 ml.';
+
+  @override
+  String get componentsHabitsTime => 'Time';
+
+  @override
+  String get componentsHabitsCancel => 'Cancel';
+
+  @override
+  String get componentsHabitsSave => 'Save';
+
+  @override
+  String componentsHabitsStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get componentsHabitsStreakFreshStart => 'Fresh start, any time.';
+
+  @override
+  String componentsHabitsStreakMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days logged this month',
+      one: '1 day logged this month',
+      zero: 'No days logged this month yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get componentsHabitsStreakSheetTitle => 'Logging streak';
+
+  @override
+  String componentsHabitsStreakExplainer(int grace) {
+    String _temp0 = intl.Intl.pluralLogic(
+      grace,
+      locale: localeName,
+      other:
+          'A day counts when it has a meal or water. Today never ends the streak, and neither do rest days or $grace other days off per week. No reminders, no notifications.',
+      one:
+          'A day counts when it has a meal or water. Today never ends the streak, and neither do rest days or one other day off per week. No reminders, no notifications.',
+      zero:
+          'A day counts when it has a meal or water. Today never ends the streak, and neither do rest days. No reminders, no notifications.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String componentsHabitsRestDayFor(String date) {
+    return '$date is a rest day';
+  }
+
+  @override
+  String get componentsHabitsRestDayDescription =>
+      'Rest days never end the streak.';
+
+  @override
+  String get componentsHabitsTargetsReached => 'Today\'s targets reached.';
+
+  @override
+  String get screensHabitsTitle => 'Water and streak';
+
+  @override
+  String get screensHabitsMenuSubtitle =>
+      'Water goal, logging streak, celebrations';
+
+  @override
+  String get screensHabitsWaterGoalTitle => 'Daily water goal';
+
+  @override
+  String get screensHabitsWaterGoalHint =>
+      'A general guide, not medical advice. Food provides some water too, and needs vary with heat, activity and health. If you have been told to limit fluids, follow that advice.';
+
+  @override
+  String screensHabitsWaterGoalSuggestion(String amount) {
+    return 'Suggestion from your profile: $amount';
+  }
+
+  @override
+  String get screensHabitsWaterGoalUseSuggestion => 'Use';
+
+  @override
+  String get screensHabitsWaterGoalInvalid =>
+      'Enter a goal between 500 and 6000 ml.';
+
+  @override
+  String get screensHabitsShowWaterCard => 'Show water on the calendar';
+
+  @override
+  String get screensHabitsStreaksEnabled => 'Show logging streak';
+
+  @override
+  String get screensHabitsStreaksEnabledDescription =>
+      'Counts days with a meal or water. No reminders, no notifications.';
+
+  @override
+  String get screensHabitsGraceDays => 'Days off per week';
+
+  @override
+  String get screensHabitsGraceDaysDescription =>
+      'Days without entries that don\'t end the streak, besides rest days.';
+
+  @override
+  String get screensHabitsCelebrationsTitle => 'Celebrations';
+
+  @override
+  String get screensHabitsCelebrationsEnabled => 'Celebrate reached targets';
+
+  @override
+  String get screensHabitsCelebrationsEnabledDescription =>
+      'A short note from Tilli, at most once a day, when today\'s calorie and protein targets are reached. Never about weight.';
+
+  @override
+  String get screensHabitsPrivacyNote =>
+      'Water, rest days and these settings are stored only on this device.';
+
+  @override
+  String screensWaterGoal(String amount) {
+    return 'Goal: $amount';
+  }
+
+  @override
+  String get screensWaterEditGoal => 'Change goal';
+
+  @override
+  String get screensWaterEntries => 'Entries';
+
+  @override
+  String get screensWaterNoEntries => 'Nothing logged on this day.';
+
+  @override
+  String get screensWaterLast7Days => 'Last 7 days';
+
+  @override
+  String get screensWaterEdit => 'Edit';
+
+  @override
+  String get screensWaterDelete => 'Delete';
+
+  @override
+  String get screensWaterDeleted => 'Entry deleted.';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWater => 'Write water';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWaterDescription =>
+      'Save water you log as hydration in Health Connect or Apple Health. Asks for that permission.';
+
+  @override
+  String get screensSettingsHealthSettingsWriteWaterDenied =>
+      'Permission not granted. Water stays in the app.';
+
+  @override
+  String get screensHabitsDataWater => 'Water';
+
+  @override
+  String get screensHabitsDataWaterDescription =>
+      'Water entries with amount and time';
+
+  @override
+  String get screensHabitsDataRestDays => 'Rest days';
+
+  @override
+  String get screensHabitsDataRestDaysDescription =>
+      'Days marked as rest days for the streak';
+
+  @override
+  String get screensPrivacyHabitsTitle => 'Water and streak';
+
+  @override
+  String get screensPrivacyHabitsBody =>
+      'Water entries, rest days, your water goal and the streak and celebration settings are stored only on this device. Water entries and rest days are part of JSON exports and backups. If you turn on \"Write water\" in the Health settings, each water entry is also written to Health Connect (hydration) or Apple Health (water) on your device, and editing or deleting it in the app updates or removes that record. The streak has no reminders or notifications.';
 }

@@ -549,7 +549,8 @@ class HealthService {
       await prefs.setString(
         _energyCacheKey,
         jsonEncode({
-          for (final entry in existing.entries) entry.key: entry.value.toJson(),
+          for (final entry in existing.entries)
+            entry.key: entry.value.toJson(),
         }),
       );
       await prefs.remove(_legacyCacheKey);

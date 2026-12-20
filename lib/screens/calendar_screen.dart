@@ -18,6 +18,19 @@ import '../components/calendar/calendar_day_detail.dart';
 import '../components/calendar/macro_summary.dart';
 import '../components/modals/dish_log_modal.dart';
 import '../components/modals/log_food_sheet.dart';
+import '../components/habits/streak_chip.dart';
+import '../components/habits/water_actions.dart';
+import '../components/habits/water_card.dart';
+import '../components/habits/water_dialogs.dart';
+import '../services/habits/goal_celebration.dart';
+import '../services/habits/habit_settings.dart';
+import '../services/habits/streak.dart';
+import '../services/habits/streak_service.dart';
+import '../services/habits/water_service.dart';
+import '../utils/water_units.dart';
+import '../widgets/brand/tilli.dart';
+import '../widgets/brand/tilli_snack_bar.dart';
+import 'water_screen.dart' show waterRouteFor;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 
@@ -33,6 +46,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   final HealthService _healthService = HealthService();
   late final UserProfileRepository _userProfileRepository;
   final OpenAIService _openAIService = OpenAIService();
+  final WaterService _waterService = WaterService();
+  final StreakService _streakService = StreakService();
+  HabitSettings _habits = const HabitSettings();
+  StreakSummary _streak = StreakSummary.empty;
+  int? _waterTotalMl;
   DateTime _selectedDate = DateTime.now();
   bool _isLoading = true;
   bool _isLoadingSummary = false;
@@ -116,6 +134,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     try {
       await _loadUserProfile();
       if (!mounted) return;
+      await _loadHabits();
+      if (!mounted) return;
       await _loadCalendarDates();
       if (!mounted) return;
       await _handleDateSelect(_selectedDate);
@@ -146,6 +166,125 @@ class _CalendarScreenState extends State<CalendarScreen> {
       debugPrint('Error loading user profile: ${error.runtimeType}');
       if (mounted) setState(() => _profileLoadFailed = true);
     }
+  }
+
+  WaterUnit get _waterUnit =>
+      WaterUnit.fromPreferredUnit(_userProfile?.preferredUnit);
+
+  Future<void> _loadHabits() async {
+    try {
+      final habits = await HabitSettings.load();
+      if (!mounted) return;
+      setState(() => _habits = habits);
+      await _loadStreak();
+    } catch (error) {
+      debugPrint('Error loading habit settings: ${error.runtimeType}');
+    }
+  }
+
+  Future<void> _loadStreak() async {
+    if (!_habits.streaksEnabled) {
+      if (mounted) setState(() => _streak = StreakSummary.empty);
+      return;
+    }
+    try {
+      final summary = await _streakService.summary(
+        today: DateTime.now(),
+        graceDaysPerWeek: _habits.graceDaysPerWeek,
+        firstDayOfWeek: weekdayFromMaterialIndex(_firstDayOfWeekIndex ?? 1),
+      );
+      if (mounted) setState(() => _streak = summary);
+    } catch (error) {
+      debugPrint('Error loading streak: ${error.runtimeType}');
+    }
+  }
+
+  Future<void> _loadWater(DateTime date) async {
+    try {
+      final total = await _waterService.totalForDate(date);
+      if (!mounted || !_isSameDay(date, _selectedDate)) return;
+      setState(() => _waterTotalMl = total);
+    } catch (error) {
+      debugPrint('Error loading water: ${error.runtimeType}');
+    }
+  }
+
+  static bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  Future<void> _onWaterChanged() async {
+    await _loadWater(_selectedDate);
+    await _loadStreak();
+  }
+
+  Future<void> _addWater(int ml) => logWaterWithUndo(
+    context,
+    service: _waterService,
+    amountMl: ml,
+    day: _selectedDate,
+    unit: _waterUnit,
+    onChanged: _onWaterChanged,
+  );
+
+  Future<void> _addCustomWater() async {
+    final result = await showWaterAmountDialog(
+      context,
+      unit: _waterUnit,
+      initialTime: waterTimeFor(_selectedDate),
+    );
+    if (result == null || !mounted) return;
+    await _addWater(result.amountMl);
+  }
+
+  Future<void> _openWater() async {
+    await context.push(waterRouteFor(_selectedDate));
+    if (!mounted) return;
+    await _loadHabits();
+    await _loadWater(_selectedDate);
+  }
+
+  Future<void> _openStreakSheet() async {
+    final day = _selectedDate;
+    final isRest = await _streakService.isRestDay(day);
+    if (!mounted) return;
+    await showStreakSheet(
+      context,
+      summary: _streak,
+      graceDaysPerWeek: _habits.graceDaysPerWeek,
+      day: day,
+      isRestDay: isRest,
+      onRestDayChanged: (value) async {
+        await _streakService.setRestDay(day, value);
+        await _loadStreak();
+      },
+      onOpenSettings: () async {
+        await context.push('/settings/habits');
+        if (mounted) await _loadHabits();
+      },
+    );
+  }
+
+  /// Once a day, quietly, when today's own targets are reached.
+  Future<void> _maybeCelebrate(DailyMacroSummary summary) async {
+    if (!_habits.celebrationsEnabled) return;
+    final today = DateTime.now();
+    if (!_isSameDay(_selectedDate, today)) return;
+    final goals = _userProfile?.goals;
+    if (goals == null) return;
+    final reached = GoalCelebration.targetsReached(
+      calories: summary.calories,
+      calorieTarget: goals.targetCalories,
+      protein: summary.protein,
+      proteinTarget: goals.targetProtein,
+    );
+    if (!reached || !await GoalCelebration.claimToday(today)) return;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      tilliSnackBar(
+        AppLocalizations.of(context).componentsHabitsTargetsReached,
+        pose: TilliPose.goal,
+      ),
+    );
   }
 
   Future<void> _openProfile() async {
@@ -181,6 +320,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Future<void> _refreshSelectedDay() async {
     await _handleDateSelect(_selectedDate);
     if (mounted) await _loadCalendarDates();
+    if (mounted) await _loadStreak();
   }
 
   Future<void> _editLog(DishLog log) async {
@@ -347,7 +487,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _selectedDayLogs = [];
       _hasLoadedDayLogs = false;
       _isLoadingSummary = true;
+      _waterTotalMl = null;
     });
+    _loadWater(date);
     try {
       final logs = await _dishService.getDishLogsForDate(date);
       if (!mounted || requestId != _selectionRequestId) return;
@@ -360,6 +502,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       setState(() {
         _selectedDaySummary = summary;
       });
+      await _maybeCelebrate(summary);
     } catch (error) {
       debugPrint('Error loading logs for date: ${error.runtimeType}');
       if (!mounted || requestId != _selectionRequestId) return;
@@ -447,6 +590,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         if (!mounted) return;
         await _handleDateSelect(_selectedDate);
         if (!mounted) return;
+        await _loadStreak();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -1222,6 +1366,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Column(
                               children: [
+                                if (_habits.streaksEnabled &&
+                                    _streak.hasHistory)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: StreakChip(
+                                      summary: _streak,
+                                      onTap: _openStreakSheet,
+                                    ),
+                                  ),
                                 if (_isLoadingSummary)
                                   const Padding(
                                     padding: EdgeInsets.all(16),
@@ -1342,6 +1495,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     onAiTipPressed: _getAiTip,
                                     isAiTipLoading: _isGeneratingTip,
                                     selectedDate: _selectedDate,
+                                  ),
+
+                                if (_habits.showWaterCard &&
+                                    _waterTotalMl != null &&
+                                    !_isLoadingSummary)
+                                  WaterCard(
+                                    totalMl: _waterTotalMl!,
+                                    goalMl: _habits.waterGoalMl,
+                                    unit: _waterUnit,
+                                    onAdd: _addWater,
+                                    onCustom: _addCustomWater,
+                                    onOpen: _openWater,
                                   ),
 
                                 // Calendar Day Detail
