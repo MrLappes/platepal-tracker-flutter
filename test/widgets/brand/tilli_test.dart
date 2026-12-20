@@ -30,6 +30,16 @@ Widget _app(AppTheme theme, Widget child, {bool reduceMotion = false}) {
     debugShowCheckedModeBanner: false,
     theme: theme.materialTheme.copyWith(
       textTheme: theme.materialTheme.textTheme.apply(fontFamily: 'Roboto'),
+      // The app's button style sets no font family, so the test font has to be
+      // given explicitly or the label renders as Ahem boxes.
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: theme.materialTheme.elevatedButtonTheme.style?.copyWith(
+          textStyle: const WidgetStatePropertyAll<TextStyle>(TextStyle(
+              fontFamily: 'Roboto',
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.5)),
+        ),
+      ),
     ),
     builder:
         (BuildContext context, Widget? c) => MediaQuery(
