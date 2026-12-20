@@ -36,7 +36,6 @@ import 'screens/settings/platepal_link_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
 import 'services/data/platepal_dish_import.dart';
-import 'services/launch_link_service.dart';
 import 'providers/meal_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
@@ -49,24 +48,13 @@ Future<void> main() async {
   DiagnosticLogService.instance.install();
   final prefs = await SharedPreferences.getInstance();
   _initHealthOnLaunch(); // fire-and-forget
-  final launchLink = await const LaunchLinkService().initialLink();
-  debugPrint(
-    'Launch link: ${launchLink != null}, default route: '
-    '${WidgetsBinding.instance.platformDispatcher.defaultRouteName.split('?').first}',
-  );
-  final initialLocation = platePalInitialLocation(
-    launchLink ?? WidgetsBinding.instance.platformDispatcher.defaultRouteName,
-  );
-  debugPrint('Initial location: ${initialLocation?.split('?').first}');
-  _router = createAppRouter(initialLocation: initialLocation);
-  // TEMP
-  _router.routerDelegate.addListener(
-    () => debugPrint(
-      'Router: ${_router.routerDelegate.currentConfiguration.uri.path} '
-      '(${_router.routerDelegate.currentConfiguration.matches.length} matches)',
+  // Android hands a cold-start link over as the default route. go_router
+  // would drop its host, so resolve PlatePal links here and let them win.
+  _router = createAppRouter(
+    initialLocation: platePalInitialLocation(
+      WidgetsBinding.instance.platformDispatcher.defaultRouteName,
     ),
   );
-  debugPrint('Router start: ${_router.routeInformationProvider.value.uri.path}');
 
   runApp(
     MultiProvider(
@@ -159,7 +147,8 @@ GoRouter createAppRouter({
   bool? showHealthStep,
 }) => GoRouter(
   initialLocation: initialLocation,
-  debugLogDiagnostics: true, // TEMP
+  // A link that started the app must beat the platform default route.
+  overridePlatformDefaultLocation: initialLocation != null,
   // platepaltracker://import-dish?d=... arrives as a location with that
   // scheme and host; send it to the import route on top of home.
   redirect:

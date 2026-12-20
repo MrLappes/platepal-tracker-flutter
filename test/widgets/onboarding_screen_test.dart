@@ -9,6 +9,7 @@ import 'package:platepal_tracker/providers/locale_provider.dart';
 import 'package:platepal_tracker/providers/theme_provider.dart';
 import 'package:platepal_tracker/screens/main_navigation_screen.dart';
 import 'package:platepal_tracker/screens/onboarding/onboarding_screen.dart';
+import 'package:platepal_tracker/services/data/platepal_dish_import.dart';
 import 'package:platepal_tracker/services/onboarding_service.dart';
 import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
@@ -340,6 +341,23 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('a cold-start link wins over the platform default route', (
+      tester,
+    ) async {
+      // Android reduces the link to its query when it is the default route.
+      tester.platformDispatcher.defaultRouteNameTestValue = '/?d=@@@';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      await pumpRouter(
+        tester,
+        platePalInitialLocation('platepaltracker://import-dish?d=@@@')!,
+      );
+
+      expect(
+        find.textContaining('This PlatePal link is invalid'),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('a PlatePal import link opens over onboarding', (tester) async {
       await pumpRouter(tester, 'platepaltracker://import-dish?d=@@@');
