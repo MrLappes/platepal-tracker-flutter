@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -22,8 +21,11 @@ import 'screens/settings/export_data_screen.dart';
 import 'screens/settings/import_data_screen.dart';
 import 'screens/settings/chat_agent_settings_screen.dart';
 import 'screens/settings/health_settings_screen.dart';
+import 'screens/settings/legal_screen.dart';
 import 'screens/settings/privacy_policy_screen.dart';
 import 'screens/settings/backup_settings_screen.dart';
+import 'screens/settings/account_screen.dart';
+import 'screens/settings/cloud_dishes_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
 import 'services/data/platepal_dish_import.dart';
@@ -93,9 +95,7 @@ class PlatePalApp extends StatelessWidget {
           },
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: _router,
@@ -201,6 +201,18 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/settings/backup',
       builder: (context, state) => const BackupSettingsScreen(),
+    ),
+    GoRoute(
+      path: '/settings/legal',
+      builder: (context, state) => const LegalScreen(),
+    ),
+    GoRoute(
+      path: '/settings/account',
+      builder: (context, state) => const AccountScreen(),
+    ),
+    GoRoute(
+      path: '/settings/cloud-dishes',
+      builder: (context, state) => const CloudDishesScreen(),
     ),
   ],
 );

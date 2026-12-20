@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -8,6 +8,7 @@ import 'package:platepal_tracker/services/storage/storage_service_provider.dart'
 import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _Profiles extends UserProfileService {
   _Profiles({
@@ -89,7 +90,7 @@ void main() {
         child: MaterialApp(
           locale: Locale(language),
           theme: ThemeData.dark(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder:
               (context, child) => MediaQuery(
@@ -317,7 +318,7 @@ void main() {
           value: storage,
           child: MaterialApp(
             navigatorKey: navigatorKey,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(body: Text('home')),
           ),

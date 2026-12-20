@@ -114,11 +114,121 @@ void main() {
   });
 }
 
+/// Localized demo names so store screenshots match the app language.
+const _demoNames = <String, Map<String, String>>{
+  'de': {
+    'Overnight oats with berries': 'Overnight Oats mit Beeren',
+    'Greek yogurt bowl': 'Griechische Joghurt-Bowl',
+    'Chicken burrito bowl': 'Hähnchen-Burrito-Bowl',
+    'Salmon with quinoa & greens': 'Lachs mit Quinoa & Gemüse',
+    'Lentil curry': 'Linsen-Curry',
+    'Veggie omelette': 'Gemüse-Omelett',
+    'Protein pancakes': 'Protein-Pancakes',
+    'Caesar salad with chicken': 'Caesar Salad mit Hähnchen',
+    'Spaghetti bolognese': 'Spaghetti Bolognese',
+    'Hummus & veggie wrap': 'Hummus-Gemüse-Wrap',
+    'Tofu stir-fry': 'Tofu-Pfanne',
+    'Banana peanut butter smoothie': 'Bananen-Erdnussbutter-Smoothie',
+    'Rolled oats': 'Haferflocken',
+    'Greek yogurt': 'Griechischer Joghurt',
+    'Blueberries': 'Heidelbeeren',
+    'Chia seeds': 'Chiasamen',
+    'Banana': 'Banane',
+    'Strawberries': 'Erdbeeren',
+    'Chicken breast': 'Hähnchenbrust',
+    'Brown rice': 'Naturreis',
+    'Black beans': 'Schwarze Bohnen',
+    'Salmon fillet': 'Lachsfilet',
+    'Broccoli': 'Brokkoli',
+    'Spinach': 'Spinat',
+    'Red lentils': 'Rote Linsen',
+    'Basmati rice': 'Basmatireis',
+    'Tomatoes': 'Tomaten',
+    'Coconut milk': 'Kokosmilch',
+    'Eggs': 'Eier',
+    'Mushrooms': 'Champignons',
+    'Oat flour': 'Hafermehl',
+    'Cottage cheese': 'Hüttenkäse',
+    'Raspberries': 'Himbeeren',
+    'Romaine lettuce': 'Romanasalat',
+    'Croutons': 'Croûtons',
+    'Whole-wheat spaghetti': 'Vollkornspaghetti',
+    'Lean ground beef': 'Mageres Rinderhack',
+    'Tomato sauce': 'Tomatensoße',
+    'Whole-wheat tortilla': 'Vollkorn-Tortilla',
+    'Cucumber': 'Gurke',
+    'Carrot': 'Karotte',
+    'Baby spinach': 'Babyspinat',
+    'Firm tofu': 'Fester Tofu',
+    'Bell pepper': 'Paprika',
+    'Peanut butter': 'Erdnussbutter',
+    'Milk': 'Milch',
+    'Whey protein': 'Whey-Protein',
+  },
+  'es': {
+    'Overnight oats with berries': 'Avena nocturna con frutos rojos',
+    'Greek yogurt bowl': 'Bol de yogur griego',
+    'Chicken burrito bowl': 'Bol de burrito de pollo',
+    'Salmon with quinoa & greens': 'Salmón con quinoa y verduras',
+    'Lentil curry': 'Curry de lentejas',
+    'Veggie omelette': 'Tortilla de verduras',
+    'Protein pancakes': 'Tortitas de proteínas',
+    'Caesar salad with chicken': 'Ensalada César con pollo',
+    'Spaghetti bolognese': 'Espaguetis a la boloñesa',
+    'Hummus & veggie wrap': 'Wrap de hummus y verduras',
+    'Tofu stir-fry': 'Salteado de tofu',
+    'Banana peanut butter smoothie': 'Batido de plátano y crema de cacahuete',
+    'Rolled oats': 'Copos de avena',
+    'Greek yogurt': 'Yogur griego',
+    'Blueberries': 'Arándanos',
+    'Chia seeds': 'Semillas de chía',
+    'Banana': 'Plátano',
+    'Strawberries': 'Fresas',
+    'Chicken breast': 'Pechuga de pollo',
+    'Brown rice': 'Arroz integral',
+    'Black beans': 'Frijoles negros',
+    'Avocado': 'Aguacate',
+    'Salmon fillet': 'Filete de salmón',
+    'Broccoli': 'Brócoli',
+    'Spinach': 'Espinacas',
+    'Red lentils': 'Lentejas rojas',
+    'Basmati rice': 'Arroz basmati',
+    'Tomatoes': 'Tomates',
+    'Coconut milk': 'Leche de coco',
+    'Eggs': 'Huevos',
+    'Mushrooms': 'Champiñones',
+    'Feta': 'Queso feta',
+    'Oat flour': 'Harina de avena',
+    'Cottage cheese': 'Requesón',
+    'Raspberries': 'Frambuesas',
+    'Romaine lettuce': 'Lechuga romana',
+    'Parmesan': 'Parmesano',
+    'Croutons': 'Picatostes',
+    'Whole-wheat spaghetti': 'Espaguetis integrales',
+    'Lean ground beef': 'Carne picada magra',
+    'Tomato sauce': 'Salsa de tomate',
+    'Whole-wheat tortilla': 'Tortilla integral',
+    'Cucumber': 'Pepino',
+    'Carrot': 'Zanahoria',
+    'Baby spinach': 'Espinacas baby',
+    'Firm tofu': 'Tofu firme',
+    'Bell pepper': 'Pimiento',
+    'Peanut butter': 'Crema de cacahuete',
+    'Milk': 'Leche',
+    'Whey protein': 'Proteína de suero',
+  },
+};
+
+var _demoLocale = 'en';
+
+String _l(String name) => _demoNames[_demoLocale]?[name] ?? name;
+
 Future<void> seedDemoData(File databaseFile, File preferencesFile) async {
   final locale = Platform.environment['DEMO_LOCALE'] ?? 'en';
   if (!{'en', 'de', 'es'}.contains(locale)) {
     throw ArgumentError.value(locale, 'DEMO_LOCALE', 'Must be en, de, or es');
   }
+  _demoLocale = locale;
 
   await databaseFile.parent.create(recursive: true);
   for (final suffix in ['', '-wal', '-shm', '-journal']) {
@@ -470,14 +580,14 @@ Dish _dish(
   required List<(String, num, String)> ingredients,
 }) => Dish(
   id: 'demo-$id',
-  name: name,
+  name: _l(name),
   category: category,
   isFavorite: favorite,
   ingredients: [
     for (var index = 0; index < ingredients.length; index++)
       Ingredient(
         id: 'demo-$id-$index',
-        name: ingredients[index].$1,
+        name: _l(ingredients[index].$1),
         amount: ingredients[index].$2.toDouble(),
         unit: ingredients[index].$3,
       ),

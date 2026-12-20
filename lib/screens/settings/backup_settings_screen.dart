@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 
@@ -43,7 +43,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     try {
       final path =
           await (widget.pickDirectory ??
-              () => FilePicker.platform.getDirectoryPath())();
+              () => FilePickerPlatform.instance.getDirectoryPath())();
       if (path == null || path.isEmpty) return;
       if (!await _service.canWriteTo(path)) {
         _showPickFailed();

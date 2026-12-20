@@ -40,6 +40,7 @@ class _FakeHealth implements Health {
     required DateTime startTime,
     required DateTime endTime,
     List<RecordingMethod> recordingMethodsToFilter = const [],
+    int? limit,
   }) async {
     reads.add((types, startTime, endTime));
     if (readError != null) throw readError!;

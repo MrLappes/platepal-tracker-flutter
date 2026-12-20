@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ backup rules. Cloud backup excludes the SQLite databases, shared
+  preferences (chat history and cached health readings) and app files, so
+  personal data is not uploaded to the user's Google account. Device-to-device
+  transfer may keep them so a phone upgrade keeps the user's meals. Secure
+  storage (API key, session tokens) is excluded from both.
+-->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="." />
         <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
         <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
         <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration.xml" />

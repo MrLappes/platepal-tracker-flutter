@@ -1,14 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/screens/settings/export_data_screen.dart';
 import 'package:platepal_tracker/screens/settings/import_data_screen.dart';
 import 'package:platepal_tracker/services/data/import_export_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
   locale: locale,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: child),
 );

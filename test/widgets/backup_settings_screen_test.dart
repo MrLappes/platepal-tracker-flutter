@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/screens/settings/backup_settings_screen.dart';
 import 'package:platepal_tracker/services/data/auto_backup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _FakeAutoBackupService extends AutoBackupService {
   _FakeAutoBackupService({required this.succeed, this.writable = true});
@@ -40,7 +41,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: BackupSettingsScreen(service: service, pickDirectory: pick),
     ),

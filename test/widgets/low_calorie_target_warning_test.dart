@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/components/ui/low_calorie_target_warning.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -8,6 +8,7 @@ import 'package:platepal_tracker/services/storage/storage_service_provider.dart'
 import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _Profiles extends UserProfileService {
   final double targetCalories;
@@ -40,7 +41,7 @@ class _Profiles extends UserProfileService {
 
 Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
   locale: locale,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: home),
 );
@@ -191,7 +192,7 @@ void main() {
         ChangeNotifierProvider<StorageServiceProvider>.value(
           value: storage,
           child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const MacroCustomizationScreen(),
           ),

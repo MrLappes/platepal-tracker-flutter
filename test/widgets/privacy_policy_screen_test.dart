@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+import 'package:platepal_tracker/l10n/localizations.dart';
 
 class _Profiles extends UserProfileService {
   @override
@@ -84,6 +85,7 @@ void main() {
         'At a glance',
         'Data on your device',
         'AI chat',
+        'PlatePal accounts and online dishes',
         'Open Food Facts',
         'Health Connect and Apple Health',
         'External links and images',
@@ -95,7 +97,7 @@ void main() {
         'Changes to this policy',
         'Contact',
       ],
-      'Google account',
+      'device-to-device transfer',
     ),
     (
       const Locale('de'),
@@ -103,6 +105,7 @@ void main() {
         'Auf einen Blick',
         'Daten auf deinem Gerät',
         'KI-Chat',
+        'PlatePal-Konten und Online-Gerichte',
         'Open Food Facts',
         'Health Connect und Apple Health',
         'Externe Links und Bilder',
@@ -114,7 +117,7 @@ void main() {
         'Änderungen dieser Richtlinie',
         'Kontakt',
       ],
-      'Google-Konto',
+      'Geräteübertragung',
     ),
   ]) {
     testWidgets(
@@ -123,7 +126,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const PrivacyPolicyScreen(),
           ),
@@ -148,7 +151,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const PrivacyPolicyScreen(),
       ),
@@ -161,7 +164,7 @@ void main() {
 
     expect(
       launcher.attemptedUrl,
-      'https://github.com/MrLappes/platepal-tracker-flutter/blob/main/PRIVACY.md',
+      'https://plate-pal.de/tracker/privacy',
     );
     expect(
       find.text('Datenschutzerklärung konnte nicht geöffnet werden.'),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -111,6 +111,22 @@ class MenuScreen extends StatelessWidget {
             children: [
               _buildSettingsTile(
                 context,
+                title: AppLocalizations.of(context).screensMenuAccount,
+                subtitle:
+                    AppLocalizations.of(context).screensMenuAccountSubtitle,
+                icon: Icons.account_circle_outlined,
+                onTap: () => context.push('/settings/account'),
+              ),
+              _buildSettingsTile(
+                context,
+                title: AppLocalizations.of(context).screensMenuCloudDishes,
+                subtitle:
+                    AppLocalizations.of(context).screensMenuCloudDishesSubtitle,
+                icon: Icons.cloud_outlined,
+                onTap: () => context.push('/settings/cloud-dishes'),
+              ),
+              _buildSettingsTile(
+                context,
                 title: AppLocalizations.of(context).screensMenuExportData,
                 subtitle:
                     AppLocalizations.of(context).screensMenuExportMealData,
@@ -212,6 +228,13 @@ class MenuScreen extends StatelessWidget {
               ),
               _buildSettingsTile(
                 context,
+                title: AppLocalizations.of(context).screensLegalTitle,
+                subtitle: AppLocalizations.of(context).screensLegalMenuSubtitle,
+                icon: Icons.gavel_outlined,
+                onTap: () => context.push('/settings/legal'),
+              ),
+              _buildSettingsTile(
+                context,
                 title: AppLocalizations.of(context).screensMenuContributors,
                 subtitle:
                     AppLocalizations.of(context).screensMenuViewContributors,
@@ -263,10 +286,12 @@ class MenuScreen extends StatelessWidget {
         return;
       }
       final version = await _diagnostics.appVersion();
-      await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'text/plain')],
-        subject: l10n.screensMenuReportProblemSubject(version),
-        text: l10n.screensMenuReportProblemShareText(developerContactEmail),
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'text/plain')],
+          subject: l10n.screensMenuReportProblemSubject(version),
+          text: l10n.screensMenuReportProblemShareText(developerContactEmail),
+        ),
       );
     } catch (e) {
       debugPrint('Diagnostic log share failed (${e.runtimeType})');

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../providers/chat_provider.dart';
@@ -15,6 +15,7 @@ class ChatAgentSettingsScreen extends StatefulWidget {
 class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
   late bool agentModeEnabled;
   late bool deepSearchEnabled;
+  bool recipeUrlConsentGranted = false;
   bool loading = false;
 
   @override
@@ -23,6 +24,14 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
     final chatProvider = Provider.of<ChatProvider>(context, listen: false);
     agentModeEnabled = chatProvider.isAgentModeEnabled;
     deepSearchEnabled = chatProvider.isDeepSearchEnabled;
+    _loadRecipeUrlConsentStatus();
+  }
+
+  Future<void> _loadRecipeUrlConsentStatus() async {
+    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+    final hasConsent = await chatProvider.hasRecipeUrlConsent();
+    if (!mounted) return;
+    setState(() => recipeUrlConsentGranted = hasConsent);
   }
 
   Future<void> _saveSettings() async {
@@ -66,6 +75,50 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  Future<void> _confirmAndResetRecipeUrlConsent() async {
+    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+    final l10n = AppLocalizations.of(context);
+    final shouldReset = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(
+            l10n.screensSettingsChatAgentSettingsUrlConsentResetTitle,
+          ),
+          content: Text(
+            l10n.screensSettingsChatAgentSettingsUrlConsentResetBody,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                l10n.componentsChatBotProfileCustomizationDialogCancel,
+              ),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(
+                l10n.screensSettingsChatAgentSettingsUrlConsentResetConfirm,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldReset != true) return;
+
+    await chatProvider.resetRecipeUrlConsent();
+    if (!mounted) return;
+
+    setState(() => recipeUrlConsentGranted = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.screensSettingsChatAgentSettingsUrlConsentResetDone),
+      ),
+    );
   }
 
   @override
@@ -130,6 +183,46 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
                     : Icon(Icons.save),
             label: Text(
               localizations.componentsChatBotProfileCustomizationDialogSave,
+            ),
+          ),
+          const SizedBox(height: 32),
+          Card(
+            color: theme.colorScheme.surfaceContainerHighest,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    localizations
+                        .screensSettingsChatAgentSettingsUrlConsentTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    recipeUrlConsentGranted
+                        ? localizations
+                            .screensSettingsChatAgentSettingsUrlConsentGranted
+                        : localizations
+                            .screensSettingsChatAgentSettingsUrlConsentNotGranted,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed:
+                        recipeUrlConsentGranted
+                            ? _confirmAndResetRecipeUrlConsent
+                            : null,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(
+                      localizations
+                          .screensSettingsChatAgentSettingsUrlConsentReset,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 32),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 import 'dart:io';
@@ -673,10 +673,12 @@ class _ExportDataScreenState extends State<ExportDataScreen> {
       final file = File(_lastExportPath!);
       if (await file.exists()) {
         final fileName = _lastExportPath!.split('/').last;
-        await Share.shareXFiles(
-          [XFile(_lastExportPath!)],
-          text: localizations.screensSettingsExportDataShareText(fileName),
-          subject: localizations.screensSettingsExportDataShareSubject,
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(_lastExportPath!)],
+            text: localizations.screensSettingsExportDataShareText(fileName),
+            subject: localizations.screensSettingsExportDataShareSubject,
+          ),
         );
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

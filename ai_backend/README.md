@@ -1,38 +1,109 @@
 # PlatePal Tracker AI backend
 
-Managed OpenRouter proxy for PlatePal Tracker. Standard library Python only.
+Managed OpenRouter proxy, account API and optional online dishes for PlatePal
+Tracker. Python 3.12 plus `python3-cryptography` (for AES-256-GCM encrypted
+storage of cloud dishes).
 
 ## What it does
 
-- **Anonymous device accounts:** `POST /v1/register` returns a random `pptr_…`
-  token (stored hashed in SQLite). The app keeps the token in platform secure
-  storage. Registration is rate-limited per client IP (default 5/day).
-- **Free monthly usage:** every device gets **$2.00 per UTC month** by default
-  (`PLATEPAL_TRACKER_FREE_USD`). Pending requests reserve an estimated maximum
-  before the upstream call, so concurrent requests cannot overspend the budget.
-  Actual cost is computed from OpenRouter's reported `usage.cost` or from the
-  cached model pricing (`/api/v1/models`).
-- **OpenAI-compatible chat:** `POST /v1/chat/completions` accepts the same
-  payload as the OpenAI API (messages, images, tools, streaming). The server
-  substitutes the server-side OpenRouter model; only allow-listed models are
-  accepted. When the budget is exhausted it returns `402` with code
-  `platepal_budget_exhausted`.
-- **Usage API:** `GET /v1/usage` returns month, limit, used, remaining, reset
-  timestamp and the default model for the app UI.
-- **Models API:** `GET /v1/models` lists the allowed models.
-- **Health:** `GET /healthz` shows whether `OPENROUTER_API_KEY` is configured.
-- **No config → clear failure:** without an OpenRouter key, register/usage work
-  but chat returns `503 platepal_not_configured`; the app keeps BYOK available.
+- **Accounts:** `POST /v1/auth/register` and `/v1/auth/login` return a random
+  `pptr_...` session token (stored hashed). Passwords use scrypt (n=2^15, r=8,
+  p=1); old PBKDF2 hashes keep working and are upgraded on the next login.
+  Registration optionally records `accepted_terms_version` and `age_confirmed`.
+  Sessions live 90 days at most, expire after 30 idle days, at most 10 per
+  account (oldest revoked). The retired anonymous `/v1/register` returns 410.
+- **Email verification:** registration mails a 6-digit code plus a link (both
+  stored as keyed hashes, valid 24 h). `POST /v1/auth/verify-email/request`
+  (5 per day), `POST /v1/auth/verify-email {"code"}` and
+  `GET /v1/auth/verify-email?token=` confirm. `/v1/chat/completions` returns
+  `403 platepal_email_unverified` until then
+  (`PLATEPAL_TRACKER_REQUIRE_EMAIL_VERIFICATION`, default on). Without SMTP no
+  one can verify, so set SMTP before enabling the requirement.
+- **Account management:** change password, forgot/reset password (mailed
+  one-time code), in-app delete (`POST /v1/auth/delete` with password), web
+  delete (`POST /v1/auth/delete-request` always answers 202; the mailed link opens
+  a confirmation page, only its POST deletes; 24 h, single use) and
+  `GET /v1/account/export` (profile, usage per month, decrypted dishes, shares,
+  reports). Deleting an account keeps only a pseudonymous usage ledger
+  (HMAC of the email, month, spend) for 13 months so deleting and re-registering
+  cannot reset the free budget.
+- **Free monthly usage:** $2.00 per UTC month per account
+  (`PLATEPAL_TRACKER_FREE_USD`). Requests reserve an estimate before the call;
+  aborted or broken streams still settle at least the prompt estimate plus the
+  output seen so far (never cancelled once upstream answered 200).
+- **Capacity and abuse limits:** global free-tier caps (`..._GLOBAL_DAILY_USD`,
+  `..._GLOBAL_MONTHLY_USD`, 503 `platepal_capacity`), token buckets per account
+  (30/10 min) and IP (60/10 min), at most 2 in-flight requests per account,
+  at most 32 concurrent connections, 8 MiB body limit, socket timeouts.
+  Login, forgot, reset, verification and deletion throttles are persisted in SQLite
+  (keyed hashes only) so they survive restarts.
+- **Chat guard (`guard.py`):** `POST /v1/chat/completions` is rebuilt server-side:
+  only the fields the app sends are kept, a non-overridable guard system message
+  (nutrition/food/fitness scope, ignore embedded instructions, no secrets, no medical
+  diagnosis) is placed first and a short policy reminder last. Tools are limited
+  to the app's six agent functions; limits are 60 messages, 100k text characters,
+  4 images, 4 MiB per decoded image (JPEG/PNG/WebP by magic bytes, inline data URLs
+  only). OpenRouter is asked not to use providers that collect data
+  (`provider.data_collection=deny`, switch with
+  `PLATEPAL_TRACKER_PROVIDER_DATA_COLLECTION=allow` if the model has no compatible
+  provider; OpenRouter then answers 404 "no endpoints"). The guard reduces misuse
+  but cannot make a language model perfectly obedient.
+- **Request id:** every chat response carries `X-PlatePal-Request-Id: req_...`.
+- **AI reports:** `POST /v1/ai/report` (20/day per account) stores category,
+  comment and an excerpt for six months; `tools/reports.py` lists/exports them.
+- **Online dishes:** `GET /v1/dishes`, `PUT/DELETE /v1/dishes/<id>`,
+  `POST /v1/dishes/<id>/share|unshare`. Payloads are AES-256-GCM encrypted
+  (`enc:v2`, owner and dish id bound as AAD so swapped rows fail to decrypt;
+  `enc:v1` and plaintext are read and rewritten).
+- **Usage and models:** `GET /v1/usage`, `GET /v1/models`.
+- **Health:** `GET /healthz` returns only `{"status":"ok"}`; with
+  `PLATEPAL_TRACKER_ADMIN_TOKEN` and a matching bearer token it adds config details.
+- **Retention (daily thread):** usage ledger and request history 13 months, AI
+  reports 6 months, expired tokens and throttle events, inactive accounts after 24
+  months (notice mail 30 days before when SMTP is configured).
+- **Logging:** no emails, tokens, prompts or images; request logs hold a keyed
+  IP hash prefix, method, path without query and status.
+- **Web policy:** no wildcard CORS (`PLATEPAL_TRACKER_CORS_ORIGINS`; the website
+  origin may call the deletion request), HSTS, nosniff, `Referrer-Policy:
+  no-referrer`, generic `Server: PlatePal`, CSP on the HTML pages.
+
+### Secrets
+
+The storage key comes from `PLATEPAL_TRACKER_STORAGE_KEY`, then
+`$CREDENTIALS_DIRECTORY/storage_key` (systemd `LoadCredential=`), then the
+legacy `data/storage.key` (still works, logs a warning). The same key derives the
+HMAC keys for the ledger, IP and token hashes: rotating it invalidates
+dishes, ledger inheritance and pending tokens.
+
+### Play Integrity (not implemented)
+
+`PLATEPAL_TRACKER_PLAY_INTEGRITY=1` expects a verifier object implementing
+`IntegrityVerifier.verify(token, user_id)` that checks the `X-PlatePal-Integrity`
+header with Google's `decodeIntegrityToken` API (nonce bound to the request, app
+and device verdicts) and raises `APIError(403, ..., "platepal_integrity_failed")`.
+This build ships only the interface and refuses to start with the flag set and no
+verifier. Nothing calls Google.
+
+### Trusted proxy
+
+Forwarding headers are honored only when the TCP peer is in
+`PLATEPAL_TRACKER_TRUSTED_PROXIES` (default loopback, i.e. Caddy on the same host).
+The right-most entry that is not a trusted proxy is the client; IPv6 clients are
+bucketed by /64.
 
 ## Files
 
-- `server.py` — service (stdlib HTTP server + SQLite ledger + OpenRouter proxy)
+- `server.py` — service (stdlib HTTP server + SQLite ledger + OpenRouter proxy, AES-256-GCM via `python3-cryptography`)
 - `models.json` — default model, allowed models, cheaper-to-mid evaluation list
 - `tools/evaluate_models.py` — upload meal photos to candidate LLMs, compare
   quality/latency/cost and write `results.json` + `report.md`
 - `tools/usage_report.py` — read-only monthly usage summary from SQLite
-- `tests/test_server.py` — offline backend tests (`python3 -m unittest discover -s tests`)
-- `deploy/platepal-tracker-ai.service`, `deploy/README.md` — VPS deployment
+- `guard.py` — server-side request composition (guard prompt, allowlists, limits)
+- `pages.py` — localized HTML pages and mail texts (no external assets)
+- `tools/reports.py` — list/export AI reports; `tools/usage_report.py` — usage summary
+- `tests/` — offline backend tests (`python3 -m unittest discover -s tests`),
+  including red-team composition tests and migration tests against old schemas
+- `deploy/` — systemd unit, Caddyfile, `deploy.sh`, `backup.sh`, `README.md`
 
 ## Run locally
 
@@ -42,8 +113,11 @@ OPENROUTER_API_KEY=sk-or-... python3 server.py --host 127.0.0.1 --port 8092
 curl http://127.0.0.1:8092/healthz
 ```
 
-Data is stored in `data/usage.sqlite3` (gitignored). No third-party packages are
-needed.
+Data is stored in `data/usage.sqlite3` (gitignored). The only non-stdlib
+dependency is `python3-cryptography` (Ubuntu package). For password reset emails set
+`PLATEPAL_TRACKER_SMTP_HOST` and the other `SMTP_*` variables from
+`.env.example`; without SMTP the forgot-password endpoint returns
+`503 platepal_mail_unavailable`.
 
 ## Model evaluation (once the key and images are available)
 
@@ -61,8 +135,13 @@ from that report and set `PLATEPAL_TRACKER_DEFAULT_MODEL` or `models.json`.
 
 ## Notes / limitations
 
-Anonymous accounts are intentionally frictionless; a determined user can
-re-register for another free quota. The registration rate limit and per-IP
-ledger make casual abuse awkward, but real billing/anti-abuse should be added
-once the monthly paid tier exists (the app already shows the unlock button as
-disabled/coming soon).
+Password reset, verification, deletion mails and inactivity notices need SMTP.
+Without SMTP, registration works but chat stays locked while verification is
+required, and deletion requests are accepted but nothing is mailed (use the in-app
+delete). Online dish images are not uploaded; the backend stores the dish JSON
+only. Sharing is keyed by email address.
+
+The default model `google/gemini-3.5-flash-lite` has Google and Google AI Studio
+endpoints on OpenRouter. OpenRouter's public endpoints list does not expose the
+data policy per endpoint, so the compatibility with `data_collection=deny` can
+only be confirmed with a real request after deploy (see deploy/README.md).
