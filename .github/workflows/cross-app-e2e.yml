@@ -7,6 +7,10 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # A push to ci/e2e runs it from that branch before the file exists on main
+  # (GitHub only lets workflow_dispatch target workflows on the default branch).
+  push:
+    branches: [ci/e2e]
 
 permissions: {}
 
