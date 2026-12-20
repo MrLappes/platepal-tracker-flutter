@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/components/calendar/macro_summary.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('es')}) => MaterialApp(
   locale: locale,
@@ -118,7 +119,7 @@ void main() {
 
     final title = find.text('Resumen Nutricional');
     final tip = find.bySemanticsLabel('Obtener Consejo IA');
-    final chevron = find.byIcon(Icons.keyboard_arrow_up);
+    final chevron = find.byIcon(AppIcons.chevronUp);
     expect(tip, findsOneWidget);
     expect(tester.getSize(tip).height, greaterThanOrEqualTo(48));
     expect(
@@ -133,7 +134,7 @@ void main() {
     await tester.tap(tip);
     await tester.pump();
     expect(pressed, isTrue);
-    expect(find.byIcon(Icons.keyboard_arrow_up), findsOneWidget);
+    expect(find.byIcon(AppIcons.chevronUp), findsOneWidget);
   });
 
   testWidgets('English phone-width header has an accessible AI tip fallback', (
@@ -220,6 +221,6 @@ void main() {
     await tester.tap(tip);
     await tester.pump();
     expect(pressed, isTrue);
-    expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
+    expect(find.byIcon(AppIcons.chevronDown), findsOneWidget);
   });
 }

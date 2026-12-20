@@ -11,6 +11,8 @@ import '../../services/user_session_service.dart';
 import '../../services/health_service.dart';
 import '../../services/calorie_expenditure_service.dart';
 import 'dart:math' as math;
+import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 String formatStatisticsAxisDate(
   DateTime date,
@@ -637,7 +639,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, size: 64, color: Colors.red),
+              Icon(AppIcons.errorCircle, size: 64, color: Colors.red),
               const SizedBox(height: 16),
               Text(
                 l10n.screensSettingsStatisticsErrorLoadingData,
@@ -675,7 +677,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
             ),
           IconButton(
-            icon: Icon(Icons.refresh),
+            icon: Icon(AppIcons.refresh),
             onPressed: _loadData,
             tooltip: l10n.screensSettingsStatisticsRefresh,
           ),
@@ -707,7 +709,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         child: Row(
           children: [
             Icon(
-              Icons.warning_amber_outlined,
+              AppIcons.warning,
               color: colorScheme.onErrorContainer,
             ),
             const SizedBox(width: 12),
@@ -737,13 +739,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.timeline_outlined,
-                size: 80,
-                color: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.6),
-              ),
+              const Tilli(pose: TilliPose.chart, size: 112),
               const SizedBox(height: 24),
               Text(
                 l10n.screensSettingsStatisticsNotEnoughDataTitle,
@@ -761,7 +757,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
               const SizedBox(height: 32),
               ElevatedButton.icon(
-                icon: const Icon(Icons.add),
+                icon: const Icon(AppIcons.add),
                 label: Text(l10n.screensSettingsStatisticsUpdateMetricsNow),
                 onPressed: () {
                   // Navigate to profile settings to update metrics
@@ -771,7 +767,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               const SizedBox(height: 16),
               // Test data generation button
               OutlinedButton.icon(
-                icon: const Icon(Icons.science),
+                icon: const Icon(AppIcons.flask),
                 label: Text(l10n.screensSettingsStatisticsGenerateTestData),
                 onPressed: _generateTestData,
               ),
@@ -810,7 +806,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _buildStatsSection(
           context,
           title: l10n.screensSettingsStatisticsWeightHistory,
-          icon: Icons.monitor_weight_outlined,
+          icon: AppIcons.scale,
           tooltipText: l10n.screensSettingsStatisticsWeightStatsTip,
           chart: _buildWeightChart(context),
         ),
@@ -821,7 +817,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _buildStatsSection(
           context,
           title: l10n.screensSettingsStatisticsBmiHistory,
-          icon: Icons.insights_outlined,
+          icon: AppIcons.chartLine,
           tooltipText: l10n.screensSettingsStatisticsBmiStatsTip,
           chart: _buildBMIChart(context),
         ),
@@ -832,7 +828,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           _buildStatsSection(
             context,
             title: l10n.screensSettingsStatisticsBodyFatHistory,
-            icon: Icons.pie_chart_outline,
+            icon: AppIcons.chartPie,
             tooltipText: l10n.screensSettingsStatisticsBodyFatStatsTip,
             chart: _buildBodyFatChart(context),
           ),
@@ -845,7 +841,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 _isHealthConnected && _caloriesBurnedData.isNotEmpty
                     ? l10n.screensSettingsStatisticsCalorieBalanceTitle
                     : l10n.screensSettingsStatisticsCalorieIntakeHistory,
-            icon: Icons.local_fire_department_outlined,
+            icon: AppIcons.flame,
             tooltipText:
                 _isHealthConnected && _caloriesBurnedData.isNotEmpty
                     ? l10n.screensSettingsStatisticsCalorieBalanceTip
@@ -884,7 +880,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.health_and_safety, color: Colors.green, size: 20),
+                Icon(AppIcons.shieldHeart, color: Colors.green, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   l10n.screensSettingsStatisticsHealthDataIntegration,
@@ -960,7 +956,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 Expanded(
                   child: _buildStatItem(
                     context,
-                    icon: Icons.monitor_weight,
+                    icon: AppIcons.scale,
                     label: l10n.screensSettingsImportProfileCompletionWeight,
                     value:
                         displayWeight != null
@@ -971,7 +967,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 Expanded(
                   child: _buildStatItem(
                     context,
-                    icon: Icons.height,
+                    icon: AppIcons.ruler,
                     label: l10n.screensSettingsImportProfileCompletionHeight,
                     value:
                         displayHeight != null
@@ -987,7 +983,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 Expanded(
                   child: _buildStatItem(
                     context,
-                    icon: Icons.speed,
+                    icon: AppIcons.gauge,
                     label: l10n.screensSettingsProfileSettingsBmi,
                     value:
                         _currentBMI != null
@@ -999,7 +995,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 Expanded(
                   child: _buildStatItem(
                     context,
-                    icon: Icons.pie_chart,
+                    icon: AppIcons.chartPie,
                     label: l10n.screensSettingsStatisticsBodyFat,
                     value:
                         _currentBodyFat != null
@@ -1155,7 +1151,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ),
                 Tooltip(
                   message: tooltipText,
-                  child: const Icon(Icons.info_outline, size: 18),
+                  child: const Icon(AppIcons.info, size: 18),
                 ),
               ],
             ),
@@ -1185,7 +1181,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ),
           const SizedBox(height: 12),
           TextButton.icon(
-            icon: const Icon(Icons.add),
+            icon: const Icon(AppIcons.add),
             label: Text(l10n.screensSettingsStatisticsUpdateMetricsNow),
             onPressed: () => context.push('/settings/profile'),
           ),
@@ -1426,7 +1422,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     l10n.screensSettingsStatisticsMaintenance,
                     phaseStats['maintenance']!,
                     Colors.green,
-                    Icons.balance,
+                    AppIcons.balance,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1436,7 +1432,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     l10n.screensSettingsStatisticsCutting,
                     phaseStats['cutting']!,
                     Colors.blue,
-                    Icons.trending_down,
+                    AppIcons.trendDown,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1446,7 +1442,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     l10n.screensSettingsStatisticsBulking,
                     phaseStats['bulking']!,
                     Colors.orange,
-                    Icons.trending_up,
+                    AppIcons.trendUp,
                   ),
                 ),
               ],
@@ -1551,7 +1547,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           Row(
             children: [
               Icon(
-                isDeficit ? Icons.trending_down : Icons.trending_up,
+                isDeficit ? AppIcons.trendDown : AppIcons.trendUp,
                 color: isDeficit ? Colors.blue : Colors.orange,
                 size: 20,
               ),
@@ -1603,8 +1599,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               children: [
                 Icon(
                   actualWeeklyDeficit < 0
-                      ? Icons.trending_down
-                      : Icons.trending_up,
+                      ? AppIcons.trendDown
+                      : AppIcons.trendUp,
                   color: actualWeeklyDeficit < 0 ? Colors.blue : Colors.orange,
                   size: 20,
                 ),
@@ -1624,7 +1620,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           ),
                           const SizedBox(width: 4),
                           Icon(
-                            Icons.health_and_safety,
+                            AppIcons.shieldHeart,
                             size: 12,
                             color: Colors.green,
                           ),
@@ -1680,7 +1676,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Icon(
-              Icons.warning_amber,
+              AppIcons.warning,
               color: colorScheme.error,
               size: 20,
             ),

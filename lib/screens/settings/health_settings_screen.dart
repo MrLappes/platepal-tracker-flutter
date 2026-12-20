@@ -7,6 +7,9 @@ import '../../components/ui/low_calorie_target_warning.dart';
 import '../../services/health_service.dart';
 import '../../services/calorie_expenditure_service.dart';
 import '../../utils/number_parsing.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class HealthSettingsScreen extends StatefulWidget {
   const HealthSettingsScreen({super.key});
@@ -125,13 +128,11 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
 
       if (result.success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(
-                context,
-              ).screensSettingsProfileSettingsHealthSyncSuccess,
-            ),
-            backgroundColor: Colors.green,
+          tilliSnackBar(
+            AppLocalizations.of(
+              context,
+            ).screensSettingsProfileSettingsHealthSyncSuccess,
+            pose: TilliPose.stretch,
           ),
         );
         await _syncHealthData();
@@ -338,7 +339,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
             title: Row(
               children: [
                 Icon(
-                  Icons.analytics,
+                  AppIcons.chartBars,
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
@@ -593,8 +594,8 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                   ),
                   child: Icon(
                     isConnected
-                        ? Icons.health_and_safety
-                        : Icons.health_and_safety_outlined,
+                        ? AppIcons.shieldHeart
+                        : AppIcons.shieldHeart,
                     color: isConnected ? Colors.green : Colors.grey,
                   ),
                 ),
@@ -648,7 +649,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                   isConnected
                       ? OutlinedButton.icon(
                         onPressed: _isSyncing ? null : _disconnectFromHealth,
-                        icon: const Icon(Icons.link_off),
+                        icon: const Icon(AppIcons.linkOff),
                         label: Text(
                           AppLocalizations.of(
                             context,
@@ -676,7 +677,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                                : const Icon(Icons.add_link),
+                                : const Icon(AppIcons.link),
                         label: Text(
                           AppLocalizations.of(
                             context,
@@ -717,7 +718,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.bar_chart, size: 20, color: colorScheme.primary),
+                Icon(AppIcons.chartBars, size: 20, color: colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(
@@ -747,7 +748,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.local_fire_department,
+                    AppIcons.flame,
                     color: Colors.deepOrange,
                     size: 28,
                   ),
@@ -783,7 +784,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
             Row(
               children: [
                 Icon(
-                  Icons.storage,
+                  AppIcons.database,
                   size: 16,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -813,7 +814,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.sync, size: 20, color: colorScheme.primary),
+                Icon(AppIcons.sync, size: 20, color: colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(
@@ -838,7 +839,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                        : const Icon(Icons.sync),
+                        : const Icon(AppIcons.sync),
                 label: Text(
                   AppLocalizations.of(
                     context,
@@ -861,7 +862,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: _openHealthSettings,
-                icon: const Icon(Icons.open_in_new, size: 16),
+                icon: const Icon(AppIcons.openExternal, size: 16),
                 label: Text(
                   AppLocalizations.of(
                     context,
@@ -884,7 +885,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.edit_note, size: 20, color: colorScheme.primary),
+                Icon(AppIcons.edit, size: 20, color: colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(
@@ -931,7 +932,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.analytics, size: 20, color: colorScheme.primary),
+                Icon(AppIcons.chartBars, size: 20, color: colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(
@@ -965,7 +966,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                        : const Icon(Icons.analytics),
+                        : const Icon(AppIcons.chartBars),
                 label: Text(
                   AppLocalizations.of(
                     context,
@@ -992,7 +993,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, size: 20, color: Colors.blue),
+                Icon(AppIcons.info, size: 20, color: Colors.blue),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(
@@ -1017,25 +1018,25 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
             ),
             const SizedBox(height: 8),
             _buildFeatureItem(
-              Icons.local_fire_department,
+              AppIcons.flame,
               AppLocalizations.of(
                 context,
               ).screensSettingsHealthSettingsFeatureReadCalories,
             ),
             _buildFeatureItem(
-              Icons.restaurant,
+              AppIcons.cutlery,
               AppLocalizations.of(
                 context,
               ).screensSettingsHealthSettingsFeatureWriteMeals,
             ),
             _buildFeatureItem(
-              Icons.trending_up,
+              AppIcons.trendUp,
               AppLocalizations.of(
                 context,
               ).screensSettingsHealthSettingsFeatureNetBalance,
             ),
             _buildFeatureItem(
-              Icons.analytics,
+              AppIcons.chartBars,
               AppLocalizations.of(
                 context,
               ).screensSettingsHealthSettingsFeatureRecommendations,

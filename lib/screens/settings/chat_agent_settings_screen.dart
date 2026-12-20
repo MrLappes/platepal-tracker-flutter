@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../providers/chat_provider.dart';
 import '../../services/storage/storage_service_provider.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ChatAgentSettingsScreen extends StatefulWidget {
   const ChatAgentSettingsScreen({super.key});
@@ -180,7 +181,7 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                    : Icon(Icons.save),
+                    : Icon(AppIcons.save),
             label: Text(
               localizations.componentsChatBotProfileCustomizationDialogSave,
             ),
@@ -215,7 +216,7 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
                         recipeUrlConsentGranted
                             ? _confirmAndResetRecipeUrlConsent
                             : null,
-                    icon: const Icon(Icons.refresh),
+                    icon: const Icon(AppIcons.refresh),
                     label: Text(
                       localizations
                           .screensSettingsChatAgentSettingsUrlConsentReset,

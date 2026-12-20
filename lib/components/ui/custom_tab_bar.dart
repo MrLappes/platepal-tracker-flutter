@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class CustomTabBar extends StatelessWidget {
   final int currentIndex;
@@ -23,19 +24,19 @@ class CustomTabBar extends StatelessWidget {
       ).colorScheme.onSurface.withValues(alpha: 0.5),
       items: [
         BottomNavigationBarItem(
-          icon: const Icon(Icons.restaurant),
+          icon: const Icon(AppIcons.cutlery),
           label: AppLocalizations.of(context).componentsUiCustomTabBarMeals,
         ),
         BottomNavigationBarItem(
-          icon: const Icon(Icons.calendar_today),
+          icon: const Icon(AppIcons.calendar),
           label: AppLocalizations.of(context).componentsUiCustomTabBarCalendar,
         ),
         BottomNavigationBarItem(
-          icon: const Icon(Icons.chat),
+          icon: const Icon(AppIcons.chatDots),
           label: AppLocalizations.of(context).componentsUiCustomTabBarChat,
         ),
         BottomNavigationBarItem(
-          icon: const Icon(Icons.menu),
+          icon: const Icon(AppIcons.menu),
           label: AppLocalizations.of(context).componentsUiCustomTabBarMenu,
         ),
       ],

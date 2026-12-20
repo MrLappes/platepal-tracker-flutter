@@ -9,6 +9,12 @@
   "@screensCalendarSetUpProfile": {"description": "Öffnet die Profileinstellungen vom Kalender aus"},
   "screensCalendarLogMeal": "Mahlzeit eintragen",
   "@screensCalendarLogMeal": {"description": "Öffnet die Gerichteauswahl im Kalender"},
+  "screensCalendarEmptyToday": "Heute ist noch nichts eingetragen. Was gab's?",
+  "@screensCalendarEmptyToday": {"description": "Leerzustand für heute im Kalender"},
+  "screensCalendarEmptyPast": "An diesem Tag ist nichts eingetragen. Das ist völlig in Ordnung.",
+  "@screensCalendarEmptyPast": {"description": "Leerzustand für einen vergangenen Tag im Kalender"},
+  "screensCalendarEmptyFuture": "Dieser Tag ist noch frei.",
+  "@screensCalendarEmptyFuture": {"description": "Leerzustand für einen zukünftigen Tag im Kalender"},
   "screensCalendarCaloriesPerServing": "{calories} kcal pro Portion",
   "@screensCalendarCaloriesPerServing": {
     "description": "Kalorien pro Portion in der Gerichteauswahl",
@@ -35,17 +41,17 @@
   "@componentsCalendarMacroSummaryEstimatedCalories": {
     "description": "Geschätzte Kalorien"
   },
-  "componentsCalendarMacroSummaryEstimatedCaloriesMessage": "Diese Daten sind basierend auf Ihren Profileinstellungen und Aktivitätslevel geschätzt, da für dieses Datum keine Gesundheitsdaten verfügbar waren.",
+  "componentsCalendarMacroSummaryEstimatedCaloriesMessage": "Diese Daten sind basierend auf deinen Profileinstellungen und deinem Aktivitätslevel geschätzt, da für dieses Datum keine Gesundheitsdaten verfügbar waren.",
   "@componentsCalendarMacroSummaryEstimatedCaloriesMessage": {
-    "description": "Diese Daten sind basierend auf Ihren Profileinstellungen und Aktivitätslevel geschätzt, da für dieses Datum keine Gesundheitsdaten verfügbar waren."
+    "description": "Diese Daten sind basierend auf deinen Profileinstellungen und deinem Aktivitätslevel geschätzt, da für dieses Datum keine Gesundheitsdaten verfügbar waren."
   },
   "componentsCalendarMacroSummaryEstimatedCaloriesToday": "Geschätzte Kalorien (Heute)",
   "@componentsCalendarMacroSummaryEstimatedCaloriesToday": {
     "description": "Geschätzte Kalorien (Heute)"
   },
-  "componentsCalendarMacroSummaryEstimatedCaloriesTodayMessage": "Dies ist Ihr geschätzter Kalorienverbrauch für heute basierend auf Ihrem Aktivitätslevel. Da der Tag noch nicht abgeschlossen ist, repräsentiert dies Ihren Grundumsatz plus geschätzte Aktivität. Ihre tatsächlich verbrannten Kalorien können höher sein, wenn Sie heute mehr Aktivitäten durchführen.",
+  "componentsCalendarMacroSummaryEstimatedCaloriesTodayMessage": "Das ist dein geschätzter Kalorienverbrauch für heute basierend auf deinem Aktivitätslevel. Da der Tag noch nicht abgeschlossen ist, entspricht er deinem Grundumsatz plus geschätzter Aktivität. Deine tatsächlich verbrannten Kalorien können höher sein, wenn du heute mehr Aktivitäten durchführst.",
   "@componentsCalendarMacroSummaryEstimatedCaloriesTodayMessage": {
-    "description": "Dies ist Ihr geschätzter Kalorienverbrauch für heute basierend auf Ihrem Aktivitätslevel. Da der Tag noch nicht abgeschlossen ist, repräsentiert dies Ihren Grundumsatz plus geschätzte Aktivität. Ihre tatsächlich verbrannten Kalorien können höher sein, wenn Sie heute mehr Aktivitäten durchführen."
+    "description": "Das ist dein geschätzter Kalorienverbrauch für heute basierend auf deinem Aktivitätslevel. Da der Tag noch nicht abgeschlossen ist, entspricht er deinem Grundumsatz plus geschätzter Aktivität. Deine tatsächlich verbrannten Kalorien können höher sein, wenn du heute mehr Aktivitäten durchführst."
   },
   "componentsCalendarMacroSummaryFat": "Fett",
   "@componentsCalendarMacroSummaryFat": {
@@ -63,17 +69,17 @@
   "@componentsCalendarMacroSummaryPercentOfGoal": {"description": "Fortschritt zum Tagesziel", "placeholders": {"percent": {"type": "int"}}},
   "componentsCalendarMacroSummaryOverBy": "{amount} {unit} über dem Ziel",
   "@componentsCalendarMacroSummaryOverBy": {"description": "Nährwertmenge über dem Tagesziel", "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}},
-  "componentsCalendarMacroSummaryHealthDataMessage": "Diese Daten wurden von den Gesundheitsdaten auf Ihrem Telefon gesammelt und liefern genaue Informationen über verbrannte Kalorien aus Ihren Fitnessaktivitäten für diesen vollständigen Tag.",
+  "componentsCalendarMacroSummaryHealthDataMessage": "Diese Daten wurden von den Gesundheitsdaten auf deinem Telefon gesammelt und liefern genaue Informationen über verbrannte Kalorien aus deinen Fitnessaktivitäten für diesen vollständigen Tag.",
   "@componentsCalendarMacroSummaryHealthDataMessage": {
-    "description": "Diese Daten wurden von den Gesundheitsdaten auf Ihrem Telefon gesammelt und liefern genaue Informationen über verbrannte Kalorien aus Ihren Fitnessaktivitäten für diesen vollständigen Tag."
+    "description": "Diese Daten wurden von den Gesundheitsdaten auf deinem Telefon gesammelt und liefern genaue Informationen über verbrannte Kalorien aus deinen Fitnessaktivitäten für diesen vollständigen Tag."
   },
   "componentsCalendarMacroSummaryHealthDataTitle": "Gesundheitsdaten",
   "@componentsCalendarMacroSummaryHealthDataTitle": {
     "description": "Gesundheitsdaten"
   },
-  "componentsCalendarMacroSummaryHealthDataTodayMessage": "Diese Daten wurden von den Gesundheitsdaten auf Ihrem Telefon gesammelt. Da der heutige Tag noch nicht abgeschlossen ist, zeigt dies die bisher heute verbrannten Kalorien an. Ihre Gesamtsumme kann sich erhöhen, wenn Sie den Tag über weitere Aktivitäten durchführen.",
+  "componentsCalendarMacroSummaryHealthDataTodayMessage": "Diese Daten wurden von den Gesundheitsdaten auf deinem Telefon gesammelt. Da der heutige Tag noch nicht abgeschlossen ist, zeigt dies die bisher heute verbrannten Kalorien an. Deine Gesamtsumme kann sich erhöhen, wenn du im Lauf des Tages weitere Aktivitäten durchführst.",
   "@componentsCalendarMacroSummaryHealthDataTodayMessage": {
-    "description": "Diese Daten wurden von den Gesundheitsdaten auf Ihrem Telefon gesammelt. Da der heutige Tag noch nicht abgeschlossen ist, zeigt dies die bisher heute verbrannten Kalorien an. Ihre Gesamtsumme kann sich erhöhen, wenn Sie den Tag über weitere Aktivitäten durchführen."
+    "description": "Diese Daten wurden von den Gesundheitsdaten auf deinem Telefon gesammelt. Da der heutige Tag noch nicht abgeschlossen ist, zeigt dies die bisher heute verbrannten Kalorien an. Deine Gesamtsumme kann sich erhöhen, wenn du im Lauf des Tages weitere Aktivitäten durchführst."
   },
   "componentsCalendarMacroSummaryHealthDataTodayPartial": "Gesundheitsdaten (Heute - Teilweise)",
   "@componentsCalendarMacroSummaryHealthDataTodayPartial": {
@@ -203,7 +209,7 @@
   "@componentsChatAgentStepsModalPipelineModificationsTitle": {
     "description": "Titel für Pipeline-Änderungen Sektion"
   },
-  "componentsChatAgentStepsModalPipelineModificationsSubtitle": "Keine Änderungen erforderlich - Ihre Anfrage wurde problemlos verarbeitet!",
+  "componentsChatAgentStepsModalPipelineModificationsSubtitle": "Keine Änderungen erforderlich - deine Anfrage wurde problemlos verarbeitet!",
   "@componentsChatAgentStepsModalPipelineModificationsSubtitle": {
     "description": "Untertitel wenn keine Pipeline-Änderungen vorhanden sind"
   },
@@ -590,9 +596,9 @@
   "@componentsChatChatWelcomeCalculateMacros": {
     "description": "Makros berechnen"
   },
-  "componentsChatChatWelcomeChatWelcomeSubtitle": "Ihr KI-Ernährungsassistent ist hier, um zu helfen",
+  "componentsChatChatWelcomeChatWelcomeSubtitle": "Dein KI-Ernährungsassistent ist hier, um zu helfen",
   "@componentsChatChatWelcomeChatWelcomeSubtitle": {
-    "description": "Ihr KI-Ernährungsassistent ist hier, um zu helfen"
+    "description": "Dein KI-Ernährungsassistent ist hier, um zu helfen"
   },
   "componentsChatChatWelcomeChatWelcomeTitle": "Willkommen bei PlatePal",
   "@componentsChatChatWelcomeChatWelcomeTitle": {
@@ -618,9 +624,9 @@
   "@componentsChatChatWelcomeSuggestMeal": {
     "description": "Mahlzeit vorschlagen"
   },
-  "componentsChatChatWelcomeWhatCanIHelpWith": "Wobei kann ich Ihnen helfen?",
+  "componentsChatChatWelcomeWhatCanIHelpWith": "Wobei kann ich dir helfen?",
   "@componentsChatChatWelcomeWhatCanIHelpWith": {
-    "description": "Wobei kann ich Ihnen helfen?"
+    "description": "Wobei kann ich dir helfen?"
   },
   "componentsChatChatWelcomeSuggestMealSubtitle": "Erhalte personalisierte Mahlzeitenempfehlungen",
   "@componentsChatChatWelcomeSuggestMealSubtitle": {
@@ -816,17 +822,17 @@
   "@componentsDishesDishFormIngredientFormModalNutritionPer100g": {
     "description": "Nährwerte pro 100g"
   },
-  "componentsDishesDishFormIngredientFormModalPleaseEnterIngredientName": "Bitte geben Sie einen Zutatennamen ein",
+  "componentsDishesDishFormIngredientFormModalPleaseEnterIngredientName": "Bitte gib einen Zutatennamen ein",
   "@componentsDishesDishFormIngredientFormModalPleaseEnterIngredientName": {
-    "description": "Bitte geben Sie einen Zutatennamen ein"
+    "description": "Bitte gib einen Zutatennamen ein"
   },
-  "componentsDishesDishFormIngredientFormModalPleaseEnterQuantity": "Bitte geben Sie eine Menge ein",
+  "componentsDishesDishFormIngredientFormModalPleaseEnterQuantity": "Bitte gib eine Menge ein",
   "@componentsDishesDishFormIngredientFormModalPleaseEnterQuantity": {
-    "description": "Bitte geben Sie eine Menge ein"
+    "description": "Bitte gib eine Menge ein"
   },
-  "componentsDishesDishFormIngredientFormModalPleaseEnterValidNumber": "Bitte geben Sie eine gültige Zahl ein",
+  "componentsDishesDishFormIngredientFormModalPleaseEnterValidNumber": "Bitte gib eine gültige Zahl ein",
   "@componentsDishesDishFormIngredientFormModalPleaseEnterValidNumber": {
-    "description": "Bitte geben Sie eine gültige Zahl ein"
+    "description": "Bitte gib eine gültige Zahl ein"
   },
   "componentsDishesDishFormIngredientFormModalQuantity": "Menge",
   "@componentsDishesDishFormIngredientFormModalQuantity": {
@@ -1079,17 +1085,17 @@
   "@providersChatProviderIngredientsPrompt": {
     "description": "Standardnachricht, wenn nur Zutaten angehängt sind"
   },
-  "providersChatProviderTestChatResponse": "Danke, dass Sie PlatePal ausprobieren! Dies ist eine Testantwort, um Ihnen zu zeigen, wie unser KI-Assistent funktioniert. Um echte Ernährungsberatung und Mahlzeitenvorschläge zu erhalten, konfigurieren Sie bitte Ihren OpenAI API-Schlüssel in den Einstellungen.",
+  "providersChatProviderTestChatResponse": "Danke, dass du PlatePal ausprobierst! Dies ist eine Testantwort, um dir zu zeigen, wie unser KI-Assistent funktioniert. Um echte Ernährungsberatung und Mahlzeitenvorschläge zu erhalten, konfiguriere bitte deinen OpenAI API-Schlüssel in den Einstellungen.",
   "@providersChatProviderTestChatResponse": {
-    "description": "Danke, dass Sie PlatePal ausprobieren! Dies ist eine Testantwort, um Ihnen zu zeigen, wie unser KI-Assistent funktioniert. Um echte Ernährungsberatung und Mahlzeitenvorschläge zu erhalten, konfigurieren Sie bitte Ihren OpenAI API-Schlüssel in den Einstellungen."
+    "description": "Danke, dass du PlatePal ausprobierst! Dies ist eine Testantwort, um dir zu zeigen, wie unser KI-Assistent funktioniert. Um echte Ernährungsberatung und Mahlzeitenvorschläge zu erhalten, konfiguriere bitte deinen OpenAI API-Schlüssel in den Einstellungen."
   },
-  "providersChatProviderTestChatWelcome": "Dies ist der Testmodus! Ich kann Ihnen helfen, die Funktionen von PlatePal zu erkunden. Versuchen Sie, mich nach Ernährung, Essensplanung oder Lebensmittelempfehlungen zu fragen.",
+  "providersChatProviderTestChatWelcome": "Dies ist der Testmodus! Ich kann dir helfen, die Funktionen von PlatePal zu erkunden. Versuch, mich nach Ernährung, Essensplanung oder Lebensmittelempfehlungen zu fragen.",
   "@providersChatProviderTestChatWelcome": {
-    "description": "Dies ist der Testmodus! Ich kann Ihnen helfen, die Funktionen von PlatePal zu erkunden. Versuchen Sie, mich nach Ernährung, Essensplanung oder Lebensmittelempfehlungen zu fragen."
+    "description": "Dies ist der Testmodus! Ich kann dir helfen, die Funktionen von PlatePal zu erkunden. Versuch, mich nach Ernährung, Essensplanung oder Lebensmittelempfehlungen zu fragen."
   },
-  "providersChatProviderWelcomeToChat": "Willkommen bei Ihrem KI-Ernährungsassistenten! Fragen Sie mich alles über Mahlzeiten, Ernährung oder Ihre Fitnessziele.",
+  "providersChatProviderWelcomeToChat": "Willkommen bei deinem KI-Ernährungsassistenten! Frag mich alles über Mahlzeiten, Ernährung oder deine Fitnessziele.",
   "@providersChatProviderWelcomeToChat": {
-    "description": "Willkommen bei Ihrem KI-Ernährungsassistenten! Fragen Sie mich alles über Mahlzeiten, Ernährung oder Ihre Fitnessziele."
+    "description": "Willkommen bei deinem KI-Ernährungsassistenten! Frag mich alles über Mahlzeiten, Ernährung oder deine Fitnessziele."
   },
   "screensCalendarAiNutritionTip": "KI Ernährungstipp",
   "@screensCalendarAiNutritionTip": {
@@ -1103,9 +1109,9 @@
   "@screensCalendarDeleteLog": {
     "description": "Protokoll löschen"
   },
-  "screensCalendarDeleteLogConfirmation": "Sind Sie sicher, dass Sie diese protokollierte Mahlzeit löschen möchten?",
+  "screensCalendarDeleteLogConfirmation": "Bist du sicher, dass du diese protokollierte Mahlzeit löschen möchtest?",
   "@screensCalendarDeleteLogConfirmation": {
-    "description": "Sind Sie sicher, dass Sie diese protokollierte Mahlzeit löschen möchten?"
+    "description": "Bist du sicher, dass du diese protokollierte Mahlzeit löschen möchtest?"
   },
   "screensCalendarFailedToDeleteMealLog": "Löschen des Mahlzeit-Protokolls fehlgeschlagen",
   "@screensCalendarFailedToDeleteMealLog": {
@@ -1139,17 +1145,17 @@
   "@screensChatClearChat": {
     "description": "Chat löschen"
   },
-  "screensChatClearChatConfirmation": "Sind Sie sicher, dass Sie den Chat-Verlauf löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+  "screensChatClearChatConfirmation": "Bist du sicher, dass du den Chat-Verlauf löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
   "@screensChatClearChatConfirmation": {
-    "description": "Sind Sie sicher, dass Sie den Chat-Verlauf löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden."
+    "description": "Bist du sicher, dass du den Chat-Verlauf löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "screensChatConfigureApiKeyButton": "API-Schlüssel konfigurieren",
   "@screensChatConfigureApiKeyButton": {
     "description": "API-Schlüssel konfigurieren"
   },
-  "screensChatConfigureApiKeyToUseChat": "Bitte konfigurieren Sie Ihren OpenAI API-Schlüssel in den Einstellungen, um den KI-Chat-Assistenten zu verwenden.",
+  "screensChatConfigureApiKeyToUseChat": "Bitte konfiguriere deinen OpenAI API-Schlüssel in den Einstellungen, um den KI-Chat-Assistenten zu verwenden.",
   "@screensChatConfigureApiKeyToUseChat": {
-    "description": "Bitte konfigurieren Sie Ihren OpenAI API-Schlüssel in den Einstellungen, um den KI-Chat-Assistenten zu verwenden."
+    "description": "Bitte konfiguriere deinen OpenAI API-Schlüssel in den Einstellungen, um den KI-Chat-Assistenten zu verwenden."
   },
   "screensChatLoading": "Wird geladen...",
   "@screensChatLoading": {
@@ -1171,9 +1177,9 @@
   "@screensDishCreateCategory": {
     "description": "Kategorie"
   },
-  "screensDishCreateConfirmDeleteIngredient": "Sind Sie sicher, dass Sie diese Zutat löschen möchten?",
+  "screensDishCreateConfirmDeleteIngredient": "Bist du sicher, dass du diese Zutat löschen möchtest?",
   "@screensDishCreateConfirmDeleteIngredient": {
-    "description": "Sind Sie sicher, dass Sie diese Zutat löschen möchten?"
+    "description": "Bist du sicher, dass du diese Zutat löschen möchtest?"
   },
   "screensDishCreateCreateDish": "Gericht erstellen",
   "@screensDishCreateCreateDish": {
@@ -1239,9 +1245,9 @@
   "@screensDishCreateOptions": {
     "description": "Optionen"
   },
-  "screensDishCreatePleaseEnterDishName": "Bitte geben Sie einen Gerichtnamen ein",
+  "screensDishCreatePleaseEnterDishName": "Bitte gib einen Gerichtnamen ein",
   "@screensDishCreatePleaseEnterDishName": {
-    "description": "Bitte geben Sie einen Gerichtnamen ein"
+    "description": "Bitte gib einen Gerichtnamen ein"
   },
   "screensDishCreateProductAddedSuccessfully": "Produkt erfolgreich hinzugefügt",
   "@screensDishCreateProductAddedSuccessfully": {
@@ -1277,7 +1283,7 @@
   "@screensMealsAllCategories": {
     "description": "Alle Kategorien"
   },
-  "screensMealsCreateFirstDish": "Erstes Gericht erstellen",
+  "screensMealsCreateFirstDish": "Leg dein erstes an: Barcode scannen, Produkt suchen oder selbst eintippen.",
   "@screensMealsCreateFirstDish": {
     "description": "Erstes Gericht erstellen"
   },
@@ -1285,9 +1291,9 @@
   "@screensMealsDeleteDish": {
     "description": "Gericht löschen"
   },
-  "screensMealsDeleteDishConfirmation": "Sind Sie sicher, dass Sie \"{dishName}\" löschen möchten?",
+  "screensMealsDeleteDishConfirmation": "Bist du sicher, dass du \"{dishName}\" löschen möchtest?",
   "@screensMealsDeleteDishConfirmation": {
-    "description": "Sind Sie sicher, dass Sie \"{dishName}\" löschen möchten?",
+    "description": "Bist du sicher, dass du \"{dishName}\" löschen möchtest?",
     "placeholders": {
       "dishName": {
         "type": "String"
@@ -1312,7 +1318,7 @@
   "@screensMealsFailedToDeleteDish": {
     "description": "Gericht konnte nicht gelöscht werden"
   },
-  "screensMealsNoDishesCreated": "Noch keine Gerichte erstellt",
+  "screensMealsNoDishesCreated": "Noch keine Gerichte",
   "@screensMealsNoDishesCreated": {
     "description": "Noch keine Gerichte erstellt"
   },
@@ -1333,9 +1339,9 @@
   "@screensMealsSearchDishes": {
     "description": "Gerichte suchen"
   },
-  "screensMealsTryAdjustingSearch": "Versuchen Sie, Ihre Suche anzupassen",
+  "screensMealsTryAdjustingSearch": "Versuch, deine Suche anzupassen",
   "@screensMealsTryAdjustingSearch": {
-    "description": "Versuchen Sie, Ihre Suche anzupassen"
+    "description": "Versuch, deine Suche anzupassen"
   },
   "screensMenuAbout": "Über uns",
   "@screensMenuAbout": {
@@ -1359,7 +1365,7 @@
   },
   "screensMenuConfigureApiKey": "PlatePal AI (2 $ gratis/Monat) oder eigener API-Schlüssel",
   "@screensMenuConfigureApiKey": {
-    "description": "Konfigurieren Sie Ihren OpenAI API-Schlüssel"
+    "description": "Konfiguriere deinen OpenAI API-Schlüssel"
   },
   "screensMenuContributors": "Mitwirkende",
   "@screensMenuContributors": {
@@ -1377,9 +1383,9 @@
   "@screensMenuDataManagement": {
     "description": "Datenverwaltung"
   },
-  "screensMenuEditPersonalInfo": "Bearbeiten Sie Ihre persönlichen Informationen",
+  "screensMenuEditPersonalInfo": "Bearbeite deine persönlichen Informationen",
   "@screensMenuEditPersonalInfo": {
-    "description": "Bearbeiten Sie Ihre persönlichen Informationen"
+    "description": "Bearbeite deine persönlichen Informationen"
   },
   "screensMenuEnableAgentModeDeepSearch": "Agent-Modus, Deep Search und mehr aktivieren",
   "@screensMenuEnableAgentModeDeepSearch": {
@@ -1389,17 +1395,17 @@
   "@screensMenuExportData": {
     "description": "Daten exportieren"
   },
-  "screensMenuExportMealData": "Exportieren Sie Ihre Mahlzeitdaten",
+  "screensMenuExportMealData": "Exportiere deine Mahlzeitdaten",
   "@screensMenuExportMealData": {
-    "description": "Exportieren Sie Ihre Mahlzeitdaten"
+    "description": "Exportiere deine Mahlzeitdaten"
   },
   "screensMenuImportData": "Daten importieren",
   "@screensMenuImportData": {
     "description": "Daten importieren"
   },
-  "screensMenuImportMealDataBackup": "Importieren Sie Mahlzeitdaten aus der Sicherung",
+  "screensMenuImportMealDataBackup": "Importiere Mahlzeitdaten aus der Sicherung",
   "@screensMenuImportMealDataBackup": {
-    "description": "Importieren Sie Mahlzeitdaten aus der Sicherung"
+    "description": "Importiere Mahlzeitdaten aus der Sicherung"
   },
   "screensMenuInformation": "Informationen",
   "@screensMenuInformation": {
@@ -1410,9 +1416,9 @@
     "description": "Sprache"
   },
   "screensMenuSystemDefault": "Systemstandard",
-  "screensMenuLearnMorePlatePal": "Erfahren Sie mehr über PlatePal",
+  "screensMenuLearnMorePlatePal": "Erfahre mehr über PlatePal",
   "@screensMenuLearnMorePlatePal": {
-    "description": "Erfahren Sie mehr über PlatePal"
+    "description": "Erfahre mehr über PlatePal"
   },
   "screensMenuLight": "Hell",
   "@screensMenuLight": {
@@ -1433,9 +1439,9 @@
   "@screensMenuProfile": {
     "description": "Profil"
   },
-  "screensMenuSetNutritionTargets": "Legen Sie Ihre täglichen Ernährungsziele fest",
+  "screensMenuSetNutritionTargets": "Lege deine täglichen Ernährungsziele fest",
   "@screensMenuSetNutritionTargets": {
-    "description": "Legen Sie Ihre täglichen Ernährungsziele fest"
+    "description": "Lege deine täglichen Ernährungsziele fest"
   },
   "screensMenuSystem": "System",
   "@screensMenuSystem": {
@@ -1582,9 +1588,9 @@
   "@screensSettingsAboutAboutAppTitle": {
     "description": "Über uns"
   },
-  "screensSettingsAboutAboutDescription": "PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in Ihre Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung.",
+  "screensSettingsAboutAboutDescription": "PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in deine Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung.",
   "@screensSettingsAboutAboutDescription": {
-    "description": "PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in Ihre Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung."
+    "description": "PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in deine Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung."
   },
   "screensSettingsAboutAppMotto": "Von Sportlern für Sportler gemacht, die kostenpflichtige Apps hassen",
   "@screensSettingsAboutAppMotto": {
@@ -1594,9 +1600,9 @@
   "@screensSettingsAboutCodersMessage": {
     "description": "Programmierer sollten nicht bezahlen müssen"
   },
-  "screensSettingsAboutDataStaysOnDevice": "Ihre Daten bleiben auf Ihrem Gerät",
+  "screensSettingsAboutDataStaysOnDevice": "Deine Daten bleiben auf deinem Gerät",
   "@screensSettingsAboutDataStaysOnDevice": {
-    "description": "Ihre Daten bleiben auf Ihrem Gerät"
+    "description": "Deine Daten bleiben auf deinem Gerät"
   },
   "screensSettingsAboutFreeOpenSource": "100% kostenlos und quelloffen",
   "@screensSettingsAboutFreeOpenSource": {
@@ -1606,9 +1612,9 @@
   "@screensSettingsAboutGithubRepository": {
     "description": "github.com/MrLappes/platepal-tracker"
   },
-  "screensSettingsAboutUseOwnAiKey": "Verwenden Sie Ihren eigenen KI-Schlüssel für volle Kontrolle",
+  "screensSettingsAboutUseOwnAiKey": "Verwende deinen eigenen KI-Schlüssel für volle Kontrolle",
   "@screensSettingsAboutUseOwnAiKey": {
-    "description": "Verwenden Sie Ihren eigenen KI-Schlüssel für volle Kontrolle"
+    "description": "Verwende deinen eigenen KI-Schlüssel für volle Kontrolle"
   },
   "screensSettingsAboutWebsite": "plate-pal.de",
   "@screensSettingsAboutWebsite": {
@@ -1626,21 +1632,21 @@
   "@screensSettingsApiKeySettingsAiFeaturesEnabled": {
     "description": "KI-Funktionen sind aktiviert"
   },
-  "screensSettingsApiKeySettingsApiKeyBulletPoints": "• Holen Sie sich Ihren API-Schlüssel von platform.openai.com\n• Ihr Schlüssel wird lokal auf Ihrem Gerät gespeichert\n• Nutzungsgebühren werden direkt Ihrem OpenAI-Konto belastet",
+  "screensSettingsApiKeySettingsApiKeyBulletPoints": "• Hol dir deinen API-Schlüssel von platform.openai.com\n• Dein Schlüssel wird lokal auf deinem Gerät gespeichert\n• Nutzungsgebühren werden direkt deinem OpenAI-Konto belastet",
   "@screensSettingsApiKeySettingsApiKeyBulletPoints": {
-    "description": "• Holen Sie sich Ihren API-Schlüssel von platform.openai.com\n• Ihr Schlüssel wird lokal auf Ihrem Gerät gespeichert\n• Nutzungsgebühren werden direkt Ihrem OpenAI-Konto belastet"
+    "description": "• Hol dir deinen API-Schlüssel von platform.openai.com\n• Dein Schlüssel wird lokal auf deinem Gerät gespeichert\n• Nutzungsgebühren werden direkt deinem OpenAI-Konto belastet"
   },
   "screensSettingsApiKeySettingsApiKeyConfigured": "API-Schlüssel konfiguriert",
   "@screensSettingsApiKeySettingsApiKeyConfigured": {
     "description": "API-Schlüssel konfiguriert"
   },
-  "screensSettingsApiKeySettingsApiKeyDescription": "Um KI-Funktionen wie Mahlzeitanalyse und Vorschläge zu nutzen, müssen Sie Ihren eigenen OpenAI API-Schlüssel bereitstellen. Dies stellt sicher, dass Ihre Daten privat bleiben und Sie die volle Kontrolle haben.",
+  "screensSettingsApiKeySettingsApiKeyDescription": "Um KI-Funktionen wie Mahlzeitanalyse und Vorschläge zu nutzen, musst du deinen eigenen OpenAI API-Schlüssel bereitstellen. Dies stellt sicher, dass deine Daten privat bleiben und du die volle Kontrolle hast.",
   "@screensSettingsApiKeySettingsApiKeyDescription": {
-    "description": "Um KI-Funktionen wie Mahlzeitanalyse und Vorschläge zu nutzen, müssen Sie Ihren eigenen OpenAI API-Schlüssel bereitstellen. Dies stellt sicher, dass Ihre Daten privat bleiben und Sie die volle Kontrolle haben."
+    "description": "Um KI-Funktionen wie Mahlzeitanalyse und Vorschläge zu nutzen, musst du deinen eigenen OpenAI API-Schlüssel bereitstellen. Dies stellt sicher, dass deine Daten privat bleiben und du die volle Kontrolle hast."
   },
-  "screensSettingsApiKeySettingsApiKeyHelperText": "Geben Sie Ihren OpenAI API-Schlüssel ein oder lassen Sie das Feld leer, um KI-Funktionen zu deaktivieren",
+  "screensSettingsApiKeySettingsApiKeyHelperText": "Gib deinen OpenAI API-Schlüssel ein oder lass das Feld leer, um KI-Funktionen zu deaktivieren",
   "@screensSettingsApiKeySettingsApiKeyHelperText": {
-    "description": "Geben Sie Ihren OpenAI API-Schlüssel ein oder lassen Sie das Feld leer, um KI-Funktionen zu deaktivieren"
+    "description": "Gib deinen OpenAI API-Schlüssel ein oder lass das Feld leer, um KI-Funktionen zu deaktivieren"
   },
   "screensSettingsApiKeySettingsApiKeyMustStartWith": "API-Schlüssel muss mit \"sk-\" beginnen",
   "@screensSettingsApiKeySettingsApiKeyMustStartWith": {
@@ -1658,7 +1664,7 @@
   "@screensSettingsApiKeySettingsApiKeySavedSuccessfully": {
     "description": "API-Schlüssel erfolgreich gespeichert"
   },
-  "screensSettingsApiKeySettingsApiKeyTestWarning": "Ihr API-Schlüssel wird mit einer kleinen Anfrage getestet, um zu überprüfen, ob er funktioniert. Der Schlüssel wird nur auf Ihrem Gerät gespeichert und niemals an unsere Server gesendet",
+  "screensSettingsApiKeySettingsApiKeyTestWarning": "Dein API-Schlüssel wird mit einer kleinen Anfrage getestet, um zu überprüfen, ob er funktioniert. Der Schlüssel wird nur auf deinem Gerät gespeichert und niemals an unsere Server gesendet",
   "@screensSettingsApiKeySettingsApiKeyTestWarning": {
     "description": "Warning message about API key testing"
   },
@@ -1732,9 +1738,9 @@
   "@screensSettingsApiKeySettingsHideKey": {"description": "Sichtbaren API-Schlüssel verbergen"},
   "screensSettingsApiKeySettingsDeleteKey": "API-Schlüssel löschen",
   "@screensSettingsApiKeySettingsDeleteKey": {"description": "Gespeicherten API-Schlüssel löschen"},
-  "screensSettingsApiKeySettingsRemoveApiKeyConfirmation": "Sind Sie sicher, dass Sie Ihren API-Schlüssel entfernen möchten? Dies deaktiviert KI-Funktionen.",
+  "screensSettingsApiKeySettingsRemoveApiKeyConfirmation": "Bist du sicher, dass du deinen API-Schlüssel entfernen möchtest? Dies deaktiviert KI-Funktionen.",
   "@screensSettingsApiKeySettingsRemoveApiKeyConfirmation": {
-    "description": "Sind Sie sicher, dass Sie Ihren API-Schlüssel entfernen möchten? Dies deaktiviert KI-Funktionen."
+    "description": "Bist du sicher, dass du deinen API-Schlüssel entfernen möchtest? Dies deaktiviert KI-Funktionen."
   },
   "screensSettingsApiKeySettingsSelectModel": "Modell auswählen",
   "@screensSettingsApiKeySettingsSelectModel": {
@@ -1762,13 +1768,13 @@
   "@screensSettingsApiKeySettingsUsingOfficialApi": {"description": "Beschreibung des offiziellen Modus"},
   "screensSettingsApiKeySettingsBaseUrl": "Basis-URL",
   "@screensSettingsApiKeySettingsBaseUrl": {"description": "Feldbezeichnung für die Basis-URL"},
-  "screensSettingsApiKeySettingsBaseUrlHelper": "Geben Sie die Basis-URL Ihrer OpenAI-kompatiblen API ein",
+  "screensSettingsApiKeySettingsBaseUrlHelper": "Gib die Basis-URL deiner OpenAI-kompatiblen API ein",
   "@screensSettingsApiKeySettingsBaseUrlHelper": {"description": "Hilfetext für die Basis-URL"},
   "screensSettingsApiKeySettingsBaseUrlRequired": "Die Basis-URL ist im Kompatibilitätsmodus erforderlich",
   "@screensSettingsApiKeySettingsBaseUrlRequired": {"description": "Fehler bei fehlender Basis-URL"},
   "screensSettingsApiKeySettingsApiKeyGeneric": "API-Schlüssel",
   "@screensSettingsApiKeySettingsApiKeyGeneric": {"description": "Allgemeine API-Schlüssel-Bezeichnung"},
-  "screensSettingsApiKeySettingsCompatibilityKeyHelper": "Geben Sie Ihren API-Schlüssel ein oder lassen Sie das Feld leer, um KI-Funktionen zu deaktivieren",
+  "screensSettingsApiKeySettingsCompatibilityKeyHelper": "Gib deinen API-Schlüssel ein oder lass das Feld leer, um KI-Funktionen zu deaktivieren",
   "@screensSettingsApiKeySettingsCompatibilityKeyHelper": {"description": "Hilfetext für kompatible API-Schlüssel"},
   "screensSettingsApiKeySettingsCompatibilityKeyRequired": "Im Kompatibilitätsmodus ist ein API-Schlüssel erforderlich",
   "@screensSettingsApiKeySettingsCompatibilityKeyRequired": {"description": "Fehler bei fehlendem API-Schlüssel"},
@@ -1776,7 +1782,7 @@
   "@screensSettingsApiKeySettingsCompatibilityKeyTooShort": {"description": "Fehler bei zu kurzem API-Schlüssel"},
   "screensSettingsApiKeySettingsModelName": "Modellname",
   "@screensSettingsApiKeySettingsModelName": {"description": "Feldbezeichnung für das Modell"},
-  "screensSettingsApiKeySettingsModelNameHelper": "Geben Sie den genauen Modellnamen ein, den Ihre API unterstützt",
+  "screensSettingsApiKeySettingsModelNameHelper": "Gib den genauen Modellnamen ein, den deine API unterstützt",
   "@screensSettingsApiKeySettingsModelNameHelper": {"description": "Hilfetext für den Modellnamen"},
   "screensSettingsApiKeySettingsModelNameRequired": "Im Kompatibilitätsmodus ist ein Modellname erforderlich",
   "@screensSettingsApiKeySettingsModelNameRequired": {"description": "Fehler bei fehlendem Modellnamen"},
@@ -1816,13 +1822,13 @@
   "@screensSettingsChatAgentSettingsSaveFailed": {
     "description": "Meldung, wenn die Chat-Einstellungen nicht gespeichert werden konnten"
   },
-  "screensSettingsContributorsBuyMeCreatine": "Kaufen Sie mir Kreatin",
+  "screensSettingsContributorsBuyMeCreatine": "Kauf mir Kreatin",
   "@screensSettingsContributorsBuyMeCreatine": {
-    "description": "Kaufen Sie mir Kreatin"
+    "description": "Kauf mir Kreatin"
   },
-  "screensSettingsContributorsCheckGitHub": "Schauen Sie sich unser GitHub-Repository an",
+  "screensSettingsContributorsCheckGitHub": "Schau dir unser GitHub-Repository an",
   "@screensSettingsContributorsCheckGitHub": {
-    "description": "Schauen Sie sich unser GitHub-Repository an"
+    "description": "Schau dir unser GitHub-Repository an"
   },
   "screensSettingsContributorsOpenGitHubProfile": "GitHub-Profil von {name} öffnen",
   "@screensSettingsContributorsOpenGitHubProfile": {"description": "Link zum GitHub-Profil eines Mitwirkenden", "placeholders": {"name": {"type": "String"}}},
@@ -1838,21 +1844,21 @@
   "@screensSettingsContributorsContributorsThankYou": {
     "description": "Danke an alle, die dazu beigetragen haben, PlatePal Tracker möglich zu machen!"
   },
-  "screensSettingsContributorsOpenSourceMessage": "PlatePal Tracker ist Open Source - treten Sie uns auf GitHub bei!",
+  "screensSettingsContributorsOpenSourceMessage": "PlatePal Tracker ist Open Source - tritt uns auf GitHub bei!",
   "@screensSettingsContributorsOpenSourceMessage": {
-    "description": "PlatePal Tracker ist Open Source - treten Sie uns auf GitHub bei!"
+    "description": "PlatePal Tracker ist Open Source - tritt uns auf GitHub bei!"
   },
   "screensSettingsContributorsSupportDevelopment": "Entwicklung unterstützen",
   "@screensSettingsContributorsSupportDevelopment": {
     "description": "Entwicklung unterstützen"
   },
-  "screensSettingsContributorsSupportMessage": "Möchten Sie mir mein Kreatin kaufen? Ihre Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend.",
+  "screensSettingsContributorsSupportMessage": "Möchtest du mir mein Kreatin kaufen? Deine Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend.",
   "@screensSettingsContributorsSupportMessage": {
-    "description": "Möchten Sie mir mein Kreatin kaufen? Ihre Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend."
+    "description": "Möchtest du mir mein Kreatin kaufen? Deine Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend."
   },
-  "screensSettingsContributorsWantToContribute": "Möchten Sie mitwirken?",
+  "screensSettingsContributorsWantToContribute": "Möchtest du mitwirken?",
   "@screensSettingsContributorsWantToContribute": {
-    "description": "Möchten Sie mitwirken?"
+    "description": "Möchtest du mitwirken?"
   },
   "screensSettingsExportDataAllData": "Alle Daten",
   "@screensSettingsExportDataAllData": {
@@ -2250,9 +2256,9 @@
   "@screensSettingsMacroCustomizationMacroCustomization": {
     "description": "Makro-Anpassung"
   },
-  "screensSettingsMacroCustomizationMacroCustomizationInfo": "Passen Sie Ihre Makro-Ziele an. Alle Prozentsätze müssen sich zu 100% addieren.",
+  "screensSettingsMacroCustomizationMacroCustomizationInfo": "Passe deine Makro-Ziele an. Alle Prozentsätze müssen sich zu 100% addieren.",
   "@screensSettingsMacroCustomizationMacroCustomizationInfo": {
-    "description": "Passen Sie Ihre Makro-Ziele an. Alle Prozentsätze müssen sich zu 100% addieren."
+    "description": "Passe deine Makro-Ziele an. Alle Prozentsätze müssen sich zu 100% addieren."
   },
   "screensSettingsMacroCustomizationMacroTargetsUpdated": "Makro-Ziele erfolgreich aktualisiert",
   "@screensSettingsMacroCustomizationMacroTargetsUpdated": {
@@ -2270,9 +2276,9 @@
   "@screensSettingsMacroCustomizationUnsavedChanges": {
     "description": "Nicht gespeicherte Änderungen"
   },
-  "screensSettingsMacroCustomizationUnsavedChangesMessage": "Sie haben nicht gespeicherte Änderungen. Möchten Sie sie vor dem Verlassen speichern?",
+  "screensSettingsMacroCustomizationUnsavedChangesMessage": "Du hast nicht gespeicherte Änderungen. Möchtest du sie vor dem Verlassen speichern?",
   "@screensSettingsMacroCustomizationUnsavedChangesMessage": {
-    "description": "Sie haben nicht gespeicherte Änderungen. Möchten Sie sie vor dem Verlassen speichern?"
+    "description": "Du hast nicht gespeicherte Änderungen. Möchtest du sie vor dem Verlassen speichern?"
   },
   "screensSettingsProfileSettingsAnalyzeTargets": "Ziele analysieren",
   "@screensSettingsProfileSettingsAnalyzeTargets": {
@@ -2358,9 +2364,9 @@
   "@screensSettingsProfileSettingsResetAppConfirm": {
     "description": "Ja, Alles Löschen"
   },
-  "screensSettingsProfileSettingsResetAppDescription": "Dies wird ALLE Ihre Daten dauerhaft löschen, einschließlich:\n\n• Ihre Profilinformationen\n• Alle Mahlzeitenprotokolle und Ernährungsdaten\n• Alle Einstellungen und Präferenzen\n• Alle gespeicherten Informationen\n\nDiese Aktion kann nicht rückgängig gemacht werden. Sind Sie sicher, dass Sie fortfahren möchten?",
+  "screensSettingsProfileSettingsResetAppDescription": "Dies wird ALLE deine Daten dauerhaft löschen, einschließlich:\n\n• Deine Profilinformationen\n• Alle Mahlzeitenprotokolle und Ernährungsdaten\n• Alle Einstellungen und Präferenzen\n• Alle gespeicherten Informationen\n\nDiese Aktion kann nicht rückgängig gemacht werden. Bist du sicher, dass du fortfahren möchtest?",
   "@screensSettingsProfileSettingsResetAppDescription": {
-    "description": "Dies wird ALLE Ihre Daten dauerhaft löschen, einschließlich:\n\n• Ihre Profilinformationen\n• Alle Mahlzeitenprotokolle und Ernährungsdaten\n• Alle Einstellungen und Präferenzen\n• Alle gespeicherten Informationen\n\nDiese Aktion kann nicht rückgängig gemacht werden. Sind Sie sicher, dass Sie fortfahren möchten?"
+    "description": "Dies wird ALLE deine Daten dauerhaft löschen, einschließlich:\n\n• Deine Profilinformationen\n• Alle Mahlzeitenprotokolle und Ernährungsdaten\n• Alle Einstellungen und Präferenzen\n• Alle gespeicherten Informationen\n\nDiese Aktion kann nicht rückgängig gemacht werden. Bist du sicher, dass du fortfahren möchtest?"
   },
   "screensSettingsProfileSettingsResetAppError": "Fehler beim Zurücksetzen der Anwendungsdaten",
   "@screensSettingsProfileSettingsResetAppError": {
@@ -2402,9 +2408,9 @@
   "@screensSettingsStatisticsBmiOverweight": {
     "description": "Übergewicht"
   },
-  "screensSettingsStatisticsBmiStatsTip": "Der Body Mass Index (BMI) wird aus Ihren Gewichts- und Größenmessungen berechnet.",
+  "screensSettingsStatisticsBmiStatsTip": "Der Body Mass Index (BMI) wird aus deinen Gewichts- und Größenmessungen berechnet.",
   "@screensSettingsStatisticsBmiStatsTip": {
-    "description": "Der Body Mass Index (BMI) wird aus Ihren Gewichts- und Größenmessungen berechnet."
+    "description": "Der Body Mass Index (BMI) wird aus deinen Gewichts- und Größenmessungen berechnet."
   },
   "screensSettingsStatisticsBmiUnderweight": "Untergewicht",
   "@screensSettingsStatisticsBmiUnderweight": {
@@ -2418,17 +2424,17 @@
   "@screensSettingsStatisticsBodyFatHistory": {
     "description": "Körperfett-Verlauf"
   },
-  "screensSettingsStatisticsBodyFatStatsTip": "Der Körperfettanteil hilft dabei, Ihre Körperzusammensetzung über das Gewicht hinaus zu verfolgen.",
+  "screensSettingsStatisticsBodyFatStatsTip": "Der Körperfettanteil hilft dabei, deine Körperzusammensetzung über das Gewicht hinaus zu verfolgen.",
   "@screensSettingsStatisticsBodyFatStatsTip": {
-    "description": "Der Körperfettanteil hilft dabei, Ihre Körperzusammensetzung über das Gewicht hinaus zu verfolgen."
+    "description": "Der Körperfettanteil hilft dabei, deine Körperzusammensetzung über das Gewicht hinaus zu verfolgen."
   },
   "screensSettingsStatisticsBulking": "Aufbau",
   "@screensSettingsStatisticsBulking": {
     "description": "Aufbau"
   },
-  "screensSettingsStatisticsCalorieBalanceTip": "Verfolgen Sie Ihre tatsächliche Kalorienbilanz mit Gesundheitsdaten. Grün = Erhaltung, Blau = Defizit, Orange = Überschuss.",
+  "screensSettingsStatisticsCalorieBalanceTip": "Verfolge deine tatsächliche Kalorienbilanz mit Gesundheitsdaten. Grün = Erhaltung, Blau = Defizit, Orange = Überschuss.",
   "@screensSettingsStatisticsCalorieBalanceTip": {
-    "description": "Verfolgen Sie Ihre tatsächliche Kalorienbilanz mit Gesundheitsdaten. Grün = Erhaltung, Blau = Defizit, Orange = Überschuss."
+    "description": "Verfolge deine tatsächliche Kalorienbilanz mit Gesundheitsdaten. Grün = Erhaltung, Blau = Defizit, Orange = Überschuss."
   },
   "screensSettingsStatisticsCalorieBalanceTitle": "Kalorienbilanz (Aufnahme vs. Verbrauch)",
   "@screensSettingsStatisticsCalorieBalanceTitle": {
@@ -2438,9 +2444,9 @@
   "@screensSettingsStatisticsCalorieIntakeHistory": {
     "description": "Kalorienaufnahme vs. Erhaltung"
   },
-  "screensSettingsStatisticsCalorieStatsTip": "Vergleichen Sie Ihre tägliche Kalorienaufnahme mit Ihren Erhaltungskalorien. Grün zeigt Erhaltung, Blau ist Definitionsphase, Orange ist Aufbauphase.",
+  "screensSettingsStatisticsCalorieStatsTip": "Vergleiche deine tägliche Kalorienaufnahme mit deinen Erhaltungskalorien. Grün zeigt Erhaltung, Blau ist Definitionsphase, Orange ist Aufbauphase.",
   "@screensSettingsStatisticsCalorieStatsTip": {
-    "description": "Vergleichen Sie Ihre tägliche Kalorienaufnahme mit Ihren Erhaltungskalorien. Grün zeigt Erhaltung, Blau ist Definitionsphase, Orange ist Aufbauphase."
+    "description": "Vergleiche deine tägliche Kalorienaufnahme mit deinen Erhaltungskalorien. Grün zeigt Erhaltung, Blau ist Definitionsphase, Orange ist Aufbauphase."
   },
   "screensSettingsStatisticsCannotCalculateBmiFromData": "BMI kann aus verfügbaren Daten nicht berechnet werden",
   "@screensSettingsStatisticsCannotCalculateBmiFromData": {
@@ -2468,9 +2474,9 @@
   "@screensSettingsStatisticsGenerateTestData": {
     "description": "Testdaten Generieren"
   },
-  "screensSettingsStatisticsHealthDataActive": "Ihre Gesundheits-App-Daten werden für eine genauere Defizit-/Überschussanalyse verwendet.",
+  "screensSettingsStatisticsHealthDataActive": "Deine Gesundheits-App-Daten werden für eine genauere Defizit-/Überschussanalyse verwendet.",
   "@screensSettingsStatisticsHealthDataActive": {
-    "description": "Ihre Gesundheits-App-Daten werden für eine genauere Defizit-/Überschussanalyse verwendet."
+    "description": "Deine Gesundheits-App-Daten werden für eine genauere Defizit-/Überschussanalyse verwendet."
   },
   "screensSettingsStatisticsHealthDataAlert": "Gesundheitsdaten-Warnung: {days} Tag(e) mit sehr großen Kaloriendefiziten (>1000 kcal) basierend auf dem tatsächlichen Verbrauch.",
   "@screensSettingsStatisticsHealthDataAlert": {
@@ -2481,17 +2487,17 @@
       }
     }
   },
-  "screensSettingsStatisticsHealthDataInactive": "Aktivieren Sie die Gesundheitsdatensynchronisation in den Profileinstellungen für eine genauere Analyse.",
+  "screensSettingsStatisticsHealthDataInactive": "Aktiviere die Gesundheitsdatensynchronisation in den Profileinstellungen für eine genauere Analyse.",
   "@screensSettingsStatisticsHealthDataInactive": {
-    "description": "Aktivieren Sie die Gesundheitsdatensynchronisation in den Profileinstellungen für eine genauere Analyse."
+    "description": "Aktiviere die Gesundheitsdatensynchronisation in den Profileinstellungen für eine genauere Analyse."
   },
   "screensSettingsStatisticsHealthDataIntegration": "Gesundheitsdaten-Integration",
   "@screensSettingsStatisticsHealthDataIntegration": {
     "description": "Gesundheitsdaten-Integration"
   },
-  "screensSettingsStatisticsInconsistentDeficitWarning": "Warnung: Ihr Kaloriendefizit variiert erheblich von Tag zu Tag (Varianz: {variance} kcal). Erwägen Sie eine konsistentere Aufnahme.",
+  "screensSettingsStatisticsInconsistentDeficitWarning": "Warnung: Dein Kaloriendefizit variiert erheblich von Tag zu Tag (Varianz: {variance} kcal). Erwäge eine konsistentere Aufnahme.",
   "@screensSettingsStatisticsInconsistentDeficitWarning": {
-    "description": "Warnung: Ihr Kaloriendefizit variiert erheblich von Tag zu Tag (Varianz: {variance} kcal). Erwägen Sie eine konsistentere Aufnahme.",
+    "description": "Warnung: Dein Kaloriendefizit variiert erheblich von Tag zu Tag (Varianz: {variance} kcal). Erwäge eine konsistentere Aufnahme.",
     "placeholders": {
       "variance": {
         "type": "String"
@@ -2558,13 +2564,13 @@
   "@screensSettingsStatisticsStatistics": {
     "description": "Statistiken"
   },
-  "screensSettingsStatisticsStatisticsEmptyDescription": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolgen Sie weiter Ihre Messwerte, um Trends über die Zeit zu sehen.",
+  "screensSettingsStatisticsStatisticsEmptyDescription": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolge weiter deine Messwerte, um Trends über die Zeit zu sehen.",
   "@screensSettingsStatisticsStatisticsEmptyDescription": {
-    "description": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolgen Sie weiter Ihre Messwerte, um Trends über die Zeit zu sehen."
+    "description": "Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolge weiter deine Messwerte, um Trends über die Zeit zu sehen."
   },
-  "screensSettingsStatisticsTestDataDescription": "Zu Demonstrationszwecken können Sie Beispieldaten generieren, um zu sehen, wie die Statistiken aussehen.",
+  "screensSettingsStatisticsTestDataDescription": "Zu Demonstrationszwecken kannst du Beispieldaten generieren, um zu sehen, wie die Statistiken aussehen.",
   "@screensSettingsStatisticsTestDataDescription": {
-    "description": "Zu Demonstrationszwecken können Sie Beispieldaten generieren, um zu sehen, wie die Statistiken aussehen."
+    "description": "Zu Demonstrationszwecken kannst du Beispieldaten generieren, um zu sehen, wie die Statistiken aussehen."
   },
   "screensSettingsStatisticsTimeRange": "Zeitbereich",
   "@screensSettingsStatisticsTimeRange": {
@@ -2692,7 +2698,7 @@
   "screensSettingsHealthSettingsLastSynced": "Zuletzt synchronisiert: {time}",
   "screensSettingsHealthSettingsNotAvailableOnDevice": "Health Connect ist auf diesem Gerät nicht verfügbar.",
   "screensSettingsHealthSettingsDisconnectTitle": "Health trennen",
-  "screensSettingsHealthSettingsDisconnectMessage": "Dadurch wird die Synchronisierung der verbrannten Kalorien von Health Connect beendet und keine Mahlzeitdaten mehr geschrieben. Ihre bestehenden Daten bleiben erhalten.",
+  "screensSettingsHealthSettingsDisconnectMessage": "Dadurch wird die Synchronisierung der verbrannten Kalorien von Health Connect beendet und keine Mahlzeitdaten mehr geschrieben. Deine bestehenden Daten bleiben erhalten.",
   "screensSettingsHealthSettingsDisconnect": "Trennen",
   "screensSettingsHealthSettingsDataOverview": "DATENÜBERSICHT",
   "screensSettingsHealthSettingsTodaysBurned": "Heute verbrannt",
@@ -2705,7 +2711,7 @@
   "screensSettingsHealthSettingsWriteMeals": "Mahlzeiten in Health Connect schreiben",
   "screensSettingsHealthSettingsWriteMealsDescription": "Ernährungsdaten automatisch beim Speichern einer Mahlzeit protokollieren",
   "screensSettingsHealthSettingsTargetAnalysis": "ZIELANALYSE",
-  "screensSettingsHealthSettingsTargetAnalysisDescription": "Vergleichen Sie Ihren Kalorienverbrauch aus Health Connect mit Ihren aktuellen Kalorienzielen, um festzustellen, ob Anpassungen erforderlich sind.",
+  "screensSettingsHealthSettingsTargetAnalysisDescription": "Vergleiche deinen Kalorienverbrauch aus Health Connect mit deinen aktuellen Kalorienzielen, um festzustellen, ob Anpassungen erforderlich sind.",
   "screensSettingsHealthSettingsCurrentTarget": "Aktuelles Ziel",
   "screensSettingsHealthSettingsAvgExpenditure": "Durchschn. Verbrauch",
   "screensSettingsHealthSettingsSuggestedTarget": "Vorgeschlagenes Ziel",
@@ -2715,7 +2721,7 @@
   "screensSettingsHealthSettingsCalorieTargetUpdateFailed": "Kalorienziel konnte nicht aktualisiert werden",
   "screensSettingsHealthSettingsAnalysisFailed": "Analyse fehlgeschlagen: {error}",
   "screensSettingsHealthSettingsAboutHealthConnect": "ÜBER HEALTH CONNECT",
-  "screensSettingsHealthSettingsAboutDescription": "Verbinden Sie PlatePal mit Health Connect (Google Fit) um:",
+  "screensSettingsHealthSettingsAboutDescription": "Verbinde PlatePal mit Health Connect (Google Fit), um:",
   "screensSettingsHealthSettingsFeatureReadCalories": "Tatsächlich verbrannte Kalorien aus Fitness-Tracking lesen",
   "screensSettingsHealthSettingsFeatureWriteMeals": "Ernährungsdaten automatisch in Health Connect schreiben",
   "screensSettingsHealthSettingsFeatureNetBalance": "Genaue Netto-Kalorienbilanz sehen (aufgenommen vs. verbrannt)",
@@ -2732,7 +2738,7 @@
   "componentsCalendarMacroSummaryBurned": "{calories} verbrannt",
   "componentsCalendarMacroSummaryNetCalories": "Netto: {value}",
   "componentsCalendarMacroSummaryNoBurnData": "Keine Verbrauchsdaten für diesen Tag",
-  "screensCalendarHealthDeleteWarning": "Der Ernährungseintrag in Health Connect wird nicht entfernt. Sie können ihn manuell in der Health Connect App löschen.",
+  "screensCalendarHealthDeleteWarning": "Der Ernährungseintrag in Health Connect wird nicht entfernt. Du kannst ihn manuell in der Health Connect App löschen.",
   "screensSettingsProfileSettingsManageHealthConnect": "Health Connect verwalten",
   "screensSettingsProfileSettingsLastSynced": "Zuletzt synchronisiert: {time}",
   "servicesChatAgentFallbackParsing": "Entschuldigung, ich habe Probleme, deine Anfrage zu verarbeiten. Könntest du sie bitte umformulieren?",
@@ -3461,6 +3467,8 @@
   "@screensAccountVerifyResendFailed": {"description": "Resend failed"},
   "screensAccountVerifyDone": "E-Mail bestätigt. Alles bereit!",
   "@screensAccountVerifyDone": {"description": "Verification success"},
+  "screensAccountCreated": "Konto erstellt. Willkommen bei PlatePal!",
+  "@screensAccountCreated": {"description": "Account registration success"},
   "screensAccountTermsCheckbox": "Ich akzeptiere die Nutzungsbedingungen",
   "@screensAccountTermsCheckbox": {"description": "Registration checkbox"},
   "screensAccountReadTerms": "Bedingungen lesen",

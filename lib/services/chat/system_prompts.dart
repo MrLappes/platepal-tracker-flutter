@@ -872,7 +872,11 @@ When creating dishes:
     if (languageCode != null && languageCode != 'en') {
       final languageName =
           const {'de': 'German', 'es': 'Spanish'}[languageCode] ?? 'English';
-      prompt = 'Always respond in $languageName.\n\n$prompt';
+      final address = const {
+        'de': ' Address the user informally with "du" (never "Sie").',
+        'es': ' Address the user informally with "tú".',
+      }[languageCode] ?? '';
+      prompt = 'Always respond in $languageName.$address\n\n$prompt';
     }
 
     // Apply context reduction if needed

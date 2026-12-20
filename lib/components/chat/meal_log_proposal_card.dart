@@ -8,6 +8,7 @@ import '../../services/storage/dish_service.dart';
 import '../../utils/number_parsing.dart';
 import '../modals/dish_log_modal.dart';
 import '../modals/quick_add_modal.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Status values stored per proposal in the chat message metadata.
 const String mealLogProposalLogged = 'logged';
@@ -82,7 +83,7 @@ class _MealLogProposalCardState extends State<MealLogProposalCard> {
               if (HealthService().isConnected)
                 const Padding(
                   padding: EdgeInsets.only(left: 8),
-                  child: Icon(Icons.sync, size: 16),
+                  child: Icon(AppIcons.sync, size: 16),
                 ),
             ],
           ),
@@ -197,7 +198,7 @@ class _MealLogProposalCardState extends State<MealLogProposalCard> {
 
   Widget _message(ThemeData theme, String text) => Row(
     children: [
-      Icon(Icons.info_outline, size: 18, color: theme.colorScheme.error),
+      Icon(AppIcons.info, size: 18, color: theme.colorScheme.error),
       const SizedBox(width: 8),
       Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
     ],
@@ -234,7 +235,7 @@ class _MealLogProposalCardState extends State<MealLogProposalCard> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.edit_calendar, size: 20, color: theme.colorScheme.primary),
+        Icon(AppIcons.calendar, size: 20, color: theme.colorScheme.primary),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -272,9 +273,9 @@ class _MealLogProposalCardState extends State<MealLogProposalCard> {
         content,
         const SizedBox(height: 8),
         if (status == mealLogProposalLogged)
-          _statusLine(theme, Icons.check_circle, l10n.componentsChatMealLogProposalLogged)
+          _statusLine(theme, AppIcons.checkCircleFilled, l10n.componentsChatMealLogProposalLogged)
         else if (status == mealLogProposalDismissed)
-          _statusLine(theme, Icons.block, l10n.componentsChatMealLogProposalDismissed)
+          _statusLine(theme, AppIcons.block, l10n.componentsChatMealLogProposalDismissed)
         else
           Wrap(
             alignment: WrapAlignment.end,

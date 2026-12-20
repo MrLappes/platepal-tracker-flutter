@@ -10,6 +10,7 @@ import '../services/diagnostic_log_service.dart';
 import '../services/health_service.dart';
 import '../utils/feedback_mail.dart';
 import '../utils/link_handler.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key, this.diagnostics});
@@ -39,14 +40,14 @@ class MenuScreen extends StatelessWidget {
           _buildSettingsSection(
             context,
             title: AppLocalizations.of(context).screensMenuProfile,
-            icon: Icons.person,
+            icon: AppIcons.person,
             children: [
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensMenuUserProfile,
                 subtitle:
                     AppLocalizations.of(context).screensMenuEditPersonalInfo,
-                icon: Icons.account_circle,
+                icon: AppIcons.personCircle,
                 onTap: () => context.push('/settings/profile'),
               ),
               _buildSettingsTile(
@@ -54,14 +55,14 @@ class MenuScreen extends StatelessWidget {
                 title: AppLocalizations.of(context).screensMenuNutritionGoals,
                 subtitle:
                     AppLocalizations.of(context).screensMenuSetNutritionTargets,
-                icon: Icons.track_changes,
+                icon: AppIcons.target,
                 onTap: () => context.push('/settings/macro-customization'),
               ),
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensMenuViewStatistics,
                 subtitle: AppLocalizations.of(context).screensMenuCurrentStats,
-                icon: Icons.analytics,
+                icon: AppIcons.chartBars,
                 onTap: () => context.push('/settings/statistics'),
               ),
             ],
@@ -70,7 +71,7 @@ class MenuScreen extends StatelessWidget {
           _buildSettingsSection(
             context,
             title: AppLocalizations.of(context).screensMenuAppearance,
-            icon: Icons.palette,
+            icon: AppIcons.palette,
             children: [
               _buildThemeSelector(context),
               _buildLanguageSelector(context),
@@ -81,14 +82,14 @@ class MenuScreen extends StatelessWidget {
           _buildSettingsSection(
             context,
             title: AppLocalizations.of(context).screensMenuAiFeatures,
-            icon: Icons.smart_toy,
+            icon: AppIcons.robot,
             children: [
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensMenuApiKeySettings,
                 subtitle:
                     AppLocalizations.of(context).screensMenuConfigureApiKey,
-                icon: Icons.key,
+                icon: AppIcons.key,
                 onTap: () => context.push('/settings/api-key'),
               ),
               _buildSettingsTile(
@@ -98,7 +99,7 @@ class MenuScreen extends StatelessWidget {
                     AppLocalizations.of(
                       context,
                     ).screensMenuEnableAgentModeDeepSearch,
-                icon: Icons.psychology,
+                icon: AppIcons.thought,
                 onTap: () => context.push('/settings/chat-agent'),
               ),
             ],
@@ -107,14 +108,14 @@ class MenuScreen extends StatelessWidget {
           _buildSettingsSection(
             context,
             title: AppLocalizations.of(context).screensMenuDataManagement,
-            icon: Icons.storage,
+            icon: AppIcons.database,
             children: [
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensMenuAccount,
                 subtitle:
                     AppLocalizations.of(context).screensMenuAccountSubtitle,
-                icon: Icons.account_circle_outlined,
+                icon: AppIcons.personCircle,
                 onTap: () => context.push('/settings/account'),
               ),
               _buildSettingsTile(
@@ -122,7 +123,7 @@ class MenuScreen extends StatelessWidget {
                 title: AppLocalizations.of(context).screensMenuCloudDishes,
                 subtitle:
                     AppLocalizations.of(context).screensMenuCloudDishesSubtitle,
-                icon: Icons.cloud_outlined,
+                icon: AppIcons.cloud,
                 onTap: () => context.push('/settings/cloud-dishes'),
               ),
               _buildSettingsTile(
@@ -130,7 +131,7 @@ class MenuScreen extends StatelessWidget {
                 title: AppLocalizations.of(context).screensMenuExportData,
                 subtitle:
                     AppLocalizations.of(context).screensMenuExportMealData,
-                icon: Icons.file_download,
+                icon: AppIcons.download,
                 onTap: () => context.push('/settings/export-data'),
               ),
               _buildSettingsTile(
@@ -140,7 +141,7 @@ class MenuScreen extends StatelessWidget {
                     AppLocalizations.of(
                       context,
                     ).screensMenuImportMealDataBackup,
-                icon: Icons.file_upload,
+                icon: AppIcons.upload,
                 onTap: () => context.push('/settings/import-data'),
               ),
               _buildSettingsTile(
@@ -148,7 +149,7 @@ class MenuScreen extends StatelessWidget {
                 title: AppLocalizations.of(context).screensBackupTitle,
                 subtitle:
                     AppLocalizations.of(context).screensMenuBackupSubtitle,
-                icon: Icons.backup_outlined,
+                icon: AppIcons.cloudUpload,
                 onTap: () => context.push('/settings/backup'),
               ),
             ],
@@ -156,20 +157,20 @@ class MenuScreen extends StatelessWidget {
           _buildSettingsSection(
             context,
             title: AppLocalizations.of(context).screensMenuHealthAndFitness,
-            icon: Icons.health_and_safety,
+            icon: AppIcons.shieldHeart,
             children: [_buildHealthTile(context)],
           ),
           _buildSettingsSection(
             context,
             title: AppLocalizations.of(context).screensMenuSupport,
-            icon: Icons.support_agent,
+            icon: AppIcons.headset,
             children: [
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensMenuSendFeedback,
                 subtitle:
                     AppLocalizations.of(context).screensMenuSendFeedbackSubtitle,
-                icon: Icons.mail_outline,
+                icon: AppIcons.mail,
                 onTap: () => _sendFeedback(context),
               ),
               _buildSettingsTile(
@@ -179,7 +180,7 @@ class MenuScreen extends StatelessWidget {
                     AppLocalizations.of(
                       context,
                     ).screensMenuReportProblemSubtitle,
-                icon: Icons.bug_report_outlined,
+                icon: AppIcons.bug,
                 onTap: () => _reportProblem(context),
               ),
               _buildSettingsTile(
@@ -190,7 +191,7 @@ class MenuScreen extends StatelessWidget {
                     AppLocalizations.of(
                       context,
                     ).screensMenuClearDiagnosticLogSubtitle,
-                icon: Icons.delete_sweep_outlined,
+                icon: AppIcons.trash,
                 onTap: () => _clearDiagnosticLog(context),
               ),
               Padding(
@@ -209,28 +210,28 @@ class MenuScreen extends StatelessWidget {
           _buildSettingsSection(
             context,
             title: AppLocalizations.of(context).screensMenuInformation,
-            icon: Icons.info,
+            icon: AppIcons.info,
             children: [
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensMenuAbout,
                 subtitle:
                     AppLocalizations.of(context).screensMenuLearnMorePlatePal,
-                icon: Icons.info_outline,
+                icon: AppIcons.info,
                 onTap: () => context.push('/settings/about'),
               ),
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensPrivacyTitle,
                 subtitle: AppLocalizations.of(context).screensPrivacyMenuSubtitle,
-                icon: Icons.privacy_tip_outlined,
+                icon: AppIcons.shieldInfo,
                 onTap: () => context.push('/privacy'),
               ),
               _buildSettingsTile(
                 context,
                 title: AppLocalizations.of(context).screensLegalTitle,
                 subtitle: AppLocalizations.of(context).screensLegalMenuSubtitle,
-                icon: Icons.gavel_outlined,
+                icon: AppIcons.gavel,
                 onTap: () => context.push('/settings/legal'),
               ),
               _buildSettingsTile(
@@ -238,7 +239,7 @@ class MenuScreen extends StatelessWidget {
                 title: AppLocalizations.of(context).screensMenuContributors,
                 subtitle:
                     AppLocalizations.of(context).screensMenuViewContributors,
-                icon: Icons.people,
+                icon: AppIcons.people,
                 onTap: () => context.push('/settings/contributions'),
               ),
               _buildSettingsTile(
@@ -246,7 +247,7 @@ class MenuScreen extends StatelessWidget {
                 title: AppLocalizations.of(context).screensMenuPlatePalPromo,
                 subtitle:
                     AppLocalizations.of(context).screensMenuPlatePalPromoSubtitle,
-                icon: Icons.groups_outlined,
+                icon: AppIcons.people,
                 onTap: () => LinkHandler.openPlatePalPlayStore(context),
               ),
             ],
@@ -339,7 +340,7 @@ class MenuScreen extends StatelessWidget {
             Stack(
               children: [
                 Icon(
-                  Icons.health_and_safety,
+                  AppIcons.shieldHeart,
                   size: 18,
                   color: colorScheme.primary,
                 ),
@@ -392,7 +393,7 @@ class MenuScreen extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.arrow_forward,
+              AppIcons.arrowForward,
               size: 14,
               color: colorScheme.primary.withValues(alpha: 0.5),
             ),
@@ -438,7 +439,7 @@ class MenuScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(2),
                     ),
                     child: Icon(
-                      Icons.restaurant_menu,
+                      AppIcons.plate,
                       size: 40,
                       color: colorScheme.primary,
                     ),
@@ -555,7 +556,7 @@ class MenuScreen extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.arrow_forward,
+              AppIcons.arrowForward,
               size: 14,
               color: colorScheme.primary.withValues(alpha: 0.5),
             ),
@@ -592,7 +593,7 @@ class MenuScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.palette, size: 18, color: colorScheme.primary),
+                  Icon(AppIcons.palette, size: 18, color: colorScheme.primary),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -631,7 +632,7 @@ class MenuScreen extends StatelessWidget {
                     child: _buildThemeModeButton(
                       context,
                       AppLocalizations.of(context).screensMenuLight,
-                      Icons.light_mode,
+                      AppIcons.sun,
                       ThemePreference.light,
                       themeProvider,
                     ),
@@ -641,7 +642,7 @@ class MenuScreen extends StatelessWidget {
                     child: _buildThemeModeButton(
                       context,
                       AppLocalizations.of(context).screensMenuDark,
-                      Icons.dark_mode,
+                      AppIcons.moon,
                       ThemePreference.dark,
                       themeProvider,
                     ),
@@ -651,7 +652,7 @@ class MenuScreen extends StatelessWidget {
                     child: _buildThemeModeButton(
                       context,
                       AppLocalizations.of(context).screensMenuSystem,
-                      Icons.brightness_auto,
+                      AppIcons.contrast,
                       ThemePreference.system,
                       themeProvider,
                     ),
@@ -809,7 +810,7 @@ class MenuScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(Icons.language, size: 18, color: colorScheme.primary),
+              Icon(AppIcons.globe, size: 18, color: colorScheme.primary),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

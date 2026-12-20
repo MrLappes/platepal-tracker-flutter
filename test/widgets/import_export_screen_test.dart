@@ -6,6 +6,7 @@ import 'package:platepal_tracker/screens/settings/import_data_screen.dart';
 import 'package:platepal_tracker/services/data/import_export_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
   locale: locale,
@@ -76,7 +77,7 @@ void main() {
     await tester.pumpWidget(_app(ImportResultsCard(result: result)));
 
     expect(find.text('Imported 3, skipped 2'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.warning), findsOneWidget);
     await tester.tap(find.text('Show reasons'));
     await tester.pumpAndSettle();
     expect(find.text('Missing servings'), findsOneWidget);

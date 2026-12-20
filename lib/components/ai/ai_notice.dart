@@ -3,6 +3,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 
 import '../../utils/legal_links.dart';
 import '../../utils/link_handler.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Small persistent "AI-generated" label shown on AI answers and results.
 ///
@@ -20,7 +21,7 @@ class AiGeneratedLabel extends StatelessWidget {
     final color = theme.colorScheme.onSurfaceVariant;
     return Row(
       children: [
-        Icon(Icons.auto_awesome, size: 14, color: color),
+        Icon(AppIcons.sparkles, size: 14, color: color),
         const SizedBox(width: 6),
         Expanded(
           child: Semantics(
@@ -36,7 +37,7 @@ class AiGeneratedLabel extends StatelessWidget {
           tooltip: l10n.componentsAiInfoTooltip,
           iconSize: 18,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: Icon(Icons.info_outline, color: color),
+          icon: Icon(AppIcons.info, color: color),
           onPressed: () => showAiNoticeSheet(context),
         ),
         if (trailing != null) trailing!,
@@ -62,7 +63,7 @@ class AiInputNotice extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Icon(Icons.info_outline, size: 14, color: color),
+              Icon(AppIcons.info, size: 14, color: color),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -113,13 +114,13 @@ Future<void> showAiNoticeSheet(BuildContext context) {
               ),
             ),
             const SizedBox(height: 8),
-            point(Icons.calculate_outlined, l10n.componentsAiNoticeEstimates),
+            point(AppIcons.calculator, l10n.componentsAiNoticeEstimates),
             point(
-              Icons.medical_services_outlined,
+              AppIcons.medical,
               l10n.componentsAiNoticeNotMedical,
             ),
-            point(Icons.shield_outlined, l10n.componentsAiNoticeData),
-            point(Icons.flag_outlined, l10n.componentsAiNoticeReport),
+            point(AppIcons.shield, l10n.componentsAiNoticeData),
+            point(AppIcons.flag, l10n.componentsAiNoticeReport),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -130,7 +131,7 @@ Future<void> showAiNoticeSheet(BuildContext context) {
                         sheetContext,
                         LegalLinks.aiNoticeUrl,
                       ),
-                  icon: const Icon(Icons.open_in_new, size: 18),
+                  icon: const Icon(AppIcons.openExternal, size: 18),
                   label: Text(l10n.screensLegalAiNoticeWeb),
                 ),
                 TextButton.icon(
@@ -139,7 +140,7 @@ Future<void> showAiNoticeSheet(BuildContext context) {
                         sheetContext,
                         LegalLinks.privacyPolicyUrl,
                       ),
-                  icon: const Icon(Icons.open_in_new, size: 18),
+                  icon: const Icon(AppIcons.openExternal, size: 18),
                   label: Text(l10n.componentsAiConsentPrivacyLink),
                 ),
                 FilledButton(

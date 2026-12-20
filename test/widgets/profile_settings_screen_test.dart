@@ -9,6 +9,7 @@ import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class _Profiles extends UserProfileService {
   _Profiles({
@@ -376,7 +377,7 @@ void main() {
       expect(warning(), findsOneWidget);
 
       await enter(tester, 'Name', 'Tester 2');
-      await tester.tap(find.byIcon(Icons.save));
+      await tester.tap(find.byIcon(AppIcons.save));
       await tester.pumpAndSettle();
 
       final goals = profiles.saved.single.goals;
@@ -400,7 +401,7 @@ void main() {
       await pumpPushed(tester, profiles);
 
       await enter(tester, 'Name', 'Tester 2');
-      await tester.tap(find.byIcon(Icons.save));
+      await tester.tap(find.byIcon(AppIcons.save));
       await tester.pumpAndSettle();
 
       expect(profiles.saved, isEmpty);

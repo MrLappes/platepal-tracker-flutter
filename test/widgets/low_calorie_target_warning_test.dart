@@ -9,6 +9,7 @@ import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class _Profiles extends UserProfileService {
   final double targetCalories;
@@ -55,7 +56,7 @@ void main() {
         _app(LowCalorieTargetWarning(calories: calories)),
       );
       expect(find.text(title), findsOneWidget, reason: '$calories');
-      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      expect(find.byIcon(AppIcons.warning), findsOneWidget);
     }
     expect(find.textContaining('1200 kcal'), findsOneWidget);
     expect(find.textContaining('medical supervision'), findsOneWidget);
@@ -84,7 +85,7 @@ void main() {
         _app(LowCalorieTargetWarning(calories: calories)),
       );
       expect(find.text(title), findsNothing, reason: '$calories');
-      expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+      expect(find.byIcon(AppIcons.warning), findsNothing);
     }
   });
 

@@ -8,6 +8,7 @@ import 'package:platepal_tracker/services/storage/user_profile_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class _FakeProfiles extends UserProfileService {
   _FakeProfiles(this.profile);
@@ -123,7 +124,7 @@ void main() {
       'Tester 2',
     );
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     expect(profiles.saved, hasLength(1));
@@ -153,7 +154,7 @@ void main() {
       'Tester 2',
     );
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
 
     final goals = profiles.saved.single.goals;

@@ -30,6 +30,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensCalendarLogMeal => 'Mahlzeit eintragen';
 
   @override
+  String get screensCalendarEmptyToday =>
+      'Heute ist noch nichts eingetragen. Was gab\'s?';
+
+  @override
+  String get screensCalendarEmptyPast =>
+      'An diesem Tag ist nichts eingetragen. Das ist völlig in Ordnung.';
+
+  @override
+  String get screensCalendarEmptyFuture => 'Dieser Tag ist noch frei.';
+
+  @override
   String screensCalendarCaloriesPerServing(int calories) {
     return '$calories kcal pro Portion';
   }
@@ -58,7 +69,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsCalendarMacroSummaryEstimatedCaloriesMessage =>
-      'Diese Daten sind basierend auf Ihren Profileinstellungen und Aktivitätslevel geschätzt, da für dieses Datum keine Gesundheitsdaten verfügbar waren.';
+      'Diese Daten sind basierend auf deinen Profileinstellungen und deinem Aktivitätslevel geschätzt, da für dieses Datum keine Gesundheitsdaten verfügbar waren.';
 
   @override
   String get componentsCalendarMacroSummaryEstimatedCaloriesToday =>
@@ -66,7 +77,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsCalendarMacroSummaryEstimatedCaloriesTodayMessage =>
-      'Dies ist Ihr geschätzter Kalorienverbrauch für heute basierend auf Ihrem Aktivitätslevel. Da der Tag noch nicht abgeschlossen ist, repräsentiert dies Ihren Grundumsatz plus geschätzte Aktivität. Ihre tatsächlich verbrannten Kalorien können höher sein, wenn Sie heute mehr Aktivitäten durchführen.';
+      'Das ist dein geschätzter Kalorienverbrauch für heute basierend auf deinem Aktivitätslevel. Da der Tag noch nicht abgeschlossen ist, entspricht er deinem Grundumsatz plus geschätzter Aktivität. Deine tatsächlich verbrannten Kalorien können höher sein, wenn du heute mehr Aktivitäten durchführst.';
 
   @override
   String get componentsCalendarMacroSummaryFat => 'Fett';
@@ -89,7 +100,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsCalendarMacroSummaryHealthDataMessage =>
-      'Diese Daten wurden von den Gesundheitsdaten auf Ihrem Telefon gesammelt und liefern genaue Informationen über verbrannte Kalorien aus Ihren Fitnessaktivitäten für diesen vollständigen Tag.';
+      'Diese Daten wurden von den Gesundheitsdaten auf deinem Telefon gesammelt und liefern genaue Informationen über verbrannte Kalorien aus deinen Fitnessaktivitäten für diesen vollständigen Tag.';
 
   @override
   String get componentsCalendarMacroSummaryHealthDataTitle =>
@@ -97,7 +108,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsCalendarMacroSummaryHealthDataTodayMessage =>
-      'Diese Daten wurden von den Gesundheitsdaten auf Ihrem Telefon gesammelt. Da der heutige Tag noch nicht abgeschlossen ist, zeigt dies die bisher heute verbrannten Kalorien an. Ihre Gesamtsumme kann sich erhöhen, wenn Sie den Tag über weitere Aktivitäten durchführen.';
+      'Diese Daten wurden von den Gesundheitsdaten auf deinem Telefon gesammelt. Da der heutige Tag noch nicht abgeschlossen ist, zeigt dies die bisher heute verbrannten Kalorien an. Deine Gesamtsumme kann sich erhöhen, wenn du im Lauf des Tages weitere Aktivitäten durchführst.';
 
   @override
   String get componentsCalendarMacroSummaryHealthDataTodayPartial =>
@@ -213,7 +224,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsChatAgentStepsModalPipelineModificationsSubtitle =>
-      'Keine Änderungen erforderlich - Ihre Anfrage wurde problemlos verarbeitet!';
+      'Keine Änderungen erforderlich - deine Anfrage wurde problemlos verarbeitet!';
 
   @override
   String get componentsChatAgentStepsModalStepModifications =>
@@ -570,7 +581,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsChatChatWelcomeChatWelcomeSubtitle =>
-      'Ihr KI-Ernährungsassistent ist hier, um zu helfen';
+      'Dein KI-Ernährungsassistent ist hier, um zu helfen';
 
   @override
   String get componentsChatChatWelcomeChatWelcomeTitle =>
@@ -641,7 +652,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsChatChatWelcomeWhatCanIHelpWith =>
-      'Wobei kann ich Ihnen helfen?';
+      'Wobei kann ich dir helfen?';
 
   @override
   String get componentsChatDishSuggestionCardDetails => 'Details';
@@ -735,16 +746,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String
   get componentsDishesDishFormIngredientFormModalPleaseEnterIngredientName =>
-      'Bitte geben Sie einen Zutatennamen ein';
+      'Bitte gib einen Zutatennamen ein';
 
   @override
   String get componentsDishesDishFormIngredientFormModalPleaseEnterQuantity =>
-      'Bitte geben Sie eine Menge ein';
+      'Bitte gib eine Menge ein';
 
   @override
   String
   get componentsDishesDishFormIngredientFormModalPleaseEnterValidNumber =>
-      'Bitte geben Sie eine gültige Zahl ein';
+      'Bitte gib eine gültige Zahl ein';
 
   @override
   String get componentsDishesDishFormIngredientFormModalQuantity => 'Menge';
@@ -1045,15 +1056,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get providersChatProviderTestChatResponse =>
-      'Danke, dass Sie PlatePal ausprobieren! Dies ist eine Testantwort, um Ihnen zu zeigen, wie unser KI-Assistent funktioniert. Um echte Ernährungsberatung und Mahlzeitenvorschläge zu erhalten, konfigurieren Sie bitte Ihren OpenAI API-Schlüssel in den Einstellungen.';
+      'Danke, dass du PlatePal ausprobierst! Dies ist eine Testantwort, um dir zu zeigen, wie unser KI-Assistent funktioniert. Um echte Ernährungsberatung und Mahlzeitenvorschläge zu erhalten, konfiguriere bitte deinen OpenAI API-Schlüssel in den Einstellungen.';
 
   @override
   String get providersChatProviderTestChatWelcome =>
-      'Dies ist der Testmodus! Ich kann Ihnen helfen, die Funktionen von PlatePal zu erkunden. Versuchen Sie, mich nach Ernährung, Essensplanung oder Lebensmittelempfehlungen zu fragen.';
+      'Dies ist der Testmodus! Ich kann dir helfen, die Funktionen von PlatePal zu erkunden. Versuch, mich nach Ernährung, Essensplanung oder Lebensmittelempfehlungen zu fragen.';
 
   @override
   String get providersChatProviderWelcomeToChat =>
-      'Willkommen bei Ihrem KI-Ernährungsassistenten! Fragen Sie mich alles über Mahlzeiten, Ernährung oder Ihre Fitnessziele.';
+      'Willkommen bei deinem KI-Ernährungsassistenten! Frag mich alles über Mahlzeiten, Ernährung oder deine Fitnessziele.';
 
   @override
   String get screensCalendarAiNutritionTip => 'KI Ernährungstipp';
@@ -1067,7 +1078,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensCalendarDeleteLogConfirmation =>
-      'Sind Sie sicher, dass Sie diese protokollierte Mahlzeit löschen möchten?';
+      'Bist du sicher, dass du diese protokollierte Mahlzeit löschen möchtest?';
 
   @override
   String get screensCalendarFailedToDeleteMealLog =>
@@ -1098,14 +1109,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensChatClearChatConfirmation =>
-      'Sind Sie sicher, dass Sie den Chat-Verlauf löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.';
+      'Bist du sicher, dass du den Chat-Verlauf löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.';
 
   @override
   String get screensChatConfigureApiKeyButton => 'API-Schlüssel konfigurieren';
 
   @override
   String get screensChatConfigureApiKeyToUseChat =>
-      'Bitte konfigurieren Sie Ihren OpenAI API-Schlüssel in den Einstellungen, um den KI-Chat-Assistenten zu verwenden.';
+      'Bitte konfiguriere deinen OpenAI API-Schlüssel in den Einstellungen, um den KI-Chat-Assistenten zu verwenden.';
 
   @override
   String get screensChatLoading => 'Wird geladen...';
@@ -1124,7 +1135,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensDishCreateConfirmDeleteIngredient =>
-      'Sind Sie sicher, dass Sie diese Zutat löschen möchten?';
+      'Bist du sicher, dass du diese Zutat löschen möchtest?';
 
   @override
   String get screensDishCreateCreateDish => 'Gericht erstellen';
@@ -1180,7 +1191,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensDishCreatePleaseEnterDishName =>
-      'Bitte geben Sie einen Gerichtnamen ein';
+      'Bitte gib einen Gerichtnamen ein';
 
   @override
   String get screensDishCreateProductAddedSuccessfully =>
@@ -1215,14 +1226,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensMealsAllCategories => 'Alle Kategorien';
 
   @override
-  String get screensMealsCreateFirstDish => 'Erstes Gericht erstellen';
+  String get screensMealsCreateFirstDish =>
+      'Leg dein erstes an: Barcode scannen, Produkt suchen oder selbst eintippen.';
 
   @override
   String get screensMealsDeleteDish => 'Gericht löschen';
 
   @override
   String screensMealsDeleteDishConfirmation(String dishName) {
-    return 'Sind Sie sicher, dass Sie \"$dishName\" löschen möchten?';
+    return 'Bist du sicher, dass du \"$dishName\" löschen möchtest?';
   }
 
   @override
@@ -1245,7 +1257,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gericht konnte nicht gelöscht werden';
 
   @override
-  String get screensMealsNoDishesCreated => 'Noch keine Gerichte erstellt';
+  String get screensMealsNoDishesCreated => 'Noch keine Gerichte';
 
   @override
   String get screensMealsNoDishesFound => 'Keine Gerichte gefunden';
@@ -1264,7 +1276,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensMealsTryAdjustingSearch =>
-      'Versuchen Sie, Ihre Suche anzupassen';
+      'Versuch, deine Suche anzupassen';
 
   @override
   String get screensMenuAbout => 'Über uns';
@@ -1299,7 +1311,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensMenuEditPersonalInfo =>
-      'Bearbeiten Sie Ihre persönlichen Informationen';
+      'Bearbeite deine persönlichen Informationen';
 
   @override
   String get screensMenuEnableAgentModeDeepSearch =>
@@ -1309,14 +1321,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensMenuExportData => 'Daten exportieren';
 
   @override
-  String get screensMenuExportMealData => 'Exportieren Sie Ihre Mahlzeitdaten';
+  String get screensMenuExportMealData => 'Exportiere deine Mahlzeitdaten';
 
   @override
   String get screensMenuImportData => 'Daten importieren';
 
   @override
   String get screensMenuImportMealDataBackup =>
-      'Importieren Sie Mahlzeitdaten aus der Sicherung';
+      'Importiere Mahlzeitdaten aus der Sicherung';
 
   @override
   String get screensMenuInformation => 'Informationen';
@@ -1328,7 +1340,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensMenuSystemDefault => 'Systemstandard';
 
   @override
-  String get screensMenuLearnMorePlatePal => 'Erfahren Sie mehr über PlatePal';
+  String get screensMenuLearnMorePlatePal => 'Erfahre mehr über PlatePal';
 
   @override
   String get screensMenuLight => 'Hell';
@@ -1353,7 +1365,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensMenuSetNutritionTargets =>
-      'Legen Sie Ihre täglichen Ernährungsziele fest';
+      'Lege deine täglichen Ernährungsziele fest';
 
   @override
   String get screensMenuSystem => 'System';
@@ -1484,7 +1496,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsAboutAboutDescription =>
-      'PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in Ihre Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung.';
+      'PlatePal Tracker wurde entwickelt, um eine datenschutzorientierte, quelloffene Alternative zu teuren Ernährungs-Tracking-Apps zu bieten. Wir glauben daran, die Kontrolle in deine Hände zu legen - ohne Abonnements, ohne Werbung und ohne Datensammlung.';
 
   @override
   String get screensSettingsAboutAppMotto =>
@@ -1496,7 +1508,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsAboutDataStaysOnDevice =>
-      'Ihre Daten bleiben auf Ihrem Gerät';
+      'Deine Daten bleiben auf deinem Gerät';
 
   @override
   String get screensSettingsAboutFreeOpenSource =>
@@ -1508,7 +1520,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsAboutUseOwnAiKey =>
-      'Verwenden Sie Ihren eigenen KI-Schlüssel für volle Kontrolle';
+      'Verwende deinen eigenen KI-Schlüssel für volle Kontrolle';
 
   @override
   String get screensSettingsAboutWebsite => 'plate-pal.de';
@@ -1526,7 +1538,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsApiKeySettingsApiKeyBulletPoints =>
-      '• Holen Sie sich Ihren API-Schlüssel von platform.openai.com\n• Ihr Schlüssel wird lokal auf Ihrem Gerät gespeichert\n• Nutzungsgebühren werden direkt Ihrem OpenAI-Konto belastet';
+      '• Hol dir deinen API-Schlüssel von platform.openai.com\n• Dein Schlüssel wird lokal auf deinem Gerät gespeichert\n• Nutzungsgebühren werden direkt deinem OpenAI-Konto belastet';
 
   @override
   String get screensSettingsApiKeySettingsApiKeyConfigured =>
@@ -1534,11 +1546,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsApiKeySettingsApiKeyDescription =>
-      'Um KI-Funktionen wie Mahlzeitanalyse und Vorschläge zu nutzen, müssen Sie Ihren eigenen OpenAI API-Schlüssel bereitstellen. Dies stellt sicher, dass Ihre Daten privat bleiben und Sie die volle Kontrolle haben.';
+      'Um KI-Funktionen wie Mahlzeitanalyse und Vorschläge zu nutzen, musst du deinen eigenen OpenAI API-Schlüssel bereitstellen. Dies stellt sicher, dass deine Daten privat bleiben und du die volle Kontrolle hast.';
 
   @override
   String get screensSettingsApiKeySettingsApiKeyHelperText =>
-      'Geben Sie Ihren OpenAI API-Schlüssel ein oder lassen Sie das Feld leer, um KI-Funktionen zu deaktivieren';
+      'Gib deinen OpenAI API-Schlüssel ein oder lass das Feld leer, um KI-Funktionen zu deaktivieren';
 
   @override
   String get screensSettingsApiKeySettingsApiKeyMustStartWith =>
@@ -1557,7 +1569,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsApiKeySettingsApiKeyTestWarning =>
-      'Ihr API-Schlüssel wird mit einer kleinen Anfrage getestet, um zu überprüfen, ob er funktioniert. Der Schlüssel wird nur auf Ihrem Gerät gespeichert und niemals an unsere Server gesendet';
+      'Dein API-Schlüssel wird mit einer kleinen Anfrage getestet, um zu überprüfen, ob er funktioniert. Der Schlüssel wird nur auf deinem Gerät gespeichert und niemals an unsere Server gesendet';
 
   @override
   String get screensSettingsApiKeySettingsApiKeyTooShort =>
@@ -1633,7 +1645,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsApiKeySettingsRemoveApiKeyConfirmation =>
-      'Sind Sie sicher, dass Sie Ihren API-Schlüssel entfernen möchten? Dies deaktiviert KI-Funktionen.';
+      'Bist du sicher, dass du deinen API-Schlüssel entfernen möchtest? Dies deaktiviert KI-Funktionen.';
 
   @override
   String get screensSettingsApiKeySettingsSelectModel => 'Modell auswählen';
@@ -1670,7 +1682,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsApiKeySettingsBaseUrlHelper =>
-      'Geben Sie die Basis-URL Ihrer OpenAI-kompatiblen API ein';
+      'Gib die Basis-URL deiner OpenAI-kompatiblen API ein';
 
   @override
   String get screensSettingsApiKeySettingsBaseUrlRequired =>
@@ -1681,7 +1693,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsApiKeySettingsCompatibilityKeyHelper =>
-      'Geben Sie Ihren API-Schlüssel ein oder lassen Sie das Feld leer, um KI-Funktionen zu deaktivieren';
+      'Gib deinen API-Schlüssel ein oder lass das Feld leer, um KI-Funktionen zu deaktivieren';
 
   @override
   String get screensSettingsApiKeySettingsCompatibilityKeyRequired =>
@@ -1696,7 +1708,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsApiKeySettingsModelNameHelper =>
-      'Geben Sie den genauen Modellnamen ein, den Ihre API unterstützt';
+      'Gib den genauen Modellnamen ein, den deine API unterstützt';
 
   @override
   String get screensSettingsApiKeySettingsModelNameRequired =>
@@ -1739,12 +1751,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Chat-Einstellungen konnten nicht gespeichert werden';
 
   @override
-  String get screensSettingsContributorsBuyMeCreatine =>
-      'Kaufen Sie mir Kreatin';
+  String get screensSettingsContributorsBuyMeCreatine => 'Kauf mir Kreatin';
 
   @override
   String get screensSettingsContributorsCheckGitHub =>
-      'Schauen Sie sich unser GitHub-Repository an';
+      'Schau dir unser GitHub-Repository an';
 
   @override
   String screensSettingsContributorsOpenGitHubProfile(String name) {
@@ -1763,7 +1774,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsContributorsOpenSourceMessage =>
-      'PlatePal Tracker ist Open Source - treten Sie uns auf GitHub bei!';
+      'PlatePal Tracker ist Open Source - tritt uns auf GitHub bei!';
 
   @override
   String get screensSettingsContributorsSupportDevelopment =>
@@ -1771,11 +1782,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsContributorsSupportMessage =>
-      'Möchten Sie mir mein Kreatin kaufen? Ihre Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend.';
+      'Möchtest du mir mein Kreatin kaufen? Deine Unterstützung wird sehr geschätzt, ist aber keineswegs verpflichtend.';
 
   @override
   String get screensSettingsContributorsWantToContribute =>
-      'Möchten Sie mitwirken?';
+      'Möchtest du mitwirken?';
 
   @override
   String get screensSettingsExportDataAllData => 'Alle Daten';
@@ -2366,7 +2377,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsMacroCustomizationMacroCustomizationInfo =>
-      'Passen Sie Ihre Makro-Ziele an. Alle Prozentsätze müssen sich zu 100% addieren.';
+      'Passe deine Makro-Ziele an. Alle Prozentsätze müssen sich zu 100% addieren.';
 
   @override
   String get screensSettingsMacroCustomizationMacroTargetsUpdated =>
@@ -2386,7 +2397,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsMacroCustomizationUnsavedChangesMessage =>
-      'Sie haben nicht gespeicherte Änderungen. Möchten Sie sie vor dem Verlassen speichern?';
+      'Du hast nicht gespeicherte Änderungen. Möchtest du sie vor dem Verlassen speichern?';
 
   @override
   String get screensSettingsProfileSettingsAnalyzeTargets =>
@@ -2469,7 +2480,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsProfileSettingsResetAppDescription =>
-      'Dies wird ALLE Ihre Daten dauerhaft löschen, einschließlich:\n\n• Ihre Profilinformationen\n• Alle Mahlzeitenprotokolle und Ernährungsdaten\n• Alle Einstellungen und Präferenzen\n• Alle gespeicherten Informationen\n\nDiese Aktion kann nicht rückgängig gemacht werden. Sind Sie sicher, dass Sie fortfahren möchten?';
+      'Dies wird ALLE deine Daten dauerhaft löschen, einschließlich:\n\n• Deine Profilinformationen\n• Alle Mahlzeitenprotokolle und Ernährungsdaten\n• Alle Einstellungen und Präferenzen\n• Alle gespeicherten Informationen\n\nDiese Aktion kann nicht rückgängig gemacht werden. Bist du sicher, dass du fortfahren möchtest?';
 
   @override
   String get screensSettingsProfileSettingsResetAppError =>
@@ -2507,7 +2518,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsStatisticsBmiStatsTip =>
-      'Der Body Mass Index (BMI) wird aus Ihren Gewichts- und Größenmessungen berechnet.';
+      'Der Body Mass Index (BMI) wird aus deinen Gewichts- und Größenmessungen berechnet.';
 
   @override
   String get screensSettingsStatisticsBmiUnderweight => 'Untergewicht';
@@ -2520,14 +2531,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsStatisticsBodyFatStatsTip =>
-      'Der Körperfettanteil hilft dabei, Ihre Körperzusammensetzung über das Gewicht hinaus zu verfolgen.';
+      'Der Körperfettanteil hilft dabei, deine Körperzusammensetzung über das Gewicht hinaus zu verfolgen.';
 
   @override
   String get screensSettingsStatisticsBulking => 'Aufbau';
 
   @override
   String get screensSettingsStatisticsCalorieBalanceTip =>
-      'Verfolgen Sie Ihre tatsächliche Kalorienbilanz mit Gesundheitsdaten. Grün = Erhaltung, Blau = Defizit, Orange = Überschuss.';
+      'Verfolge deine tatsächliche Kalorienbilanz mit Gesundheitsdaten. Grün = Erhaltung, Blau = Defizit, Orange = Überschuss.';
 
   @override
   String get screensSettingsStatisticsCalorieBalanceTitle =>
@@ -2539,7 +2550,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsStatisticsCalorieStatsTip =>
-      'Vergleichen Sie Ihre tägliche Kalorienaufnahme mit Ihren Erhaltungskalorien. Grün zeigt Erhaltung, Blau ist Definitionsphase, Orange ist Aufbauphase.';
+      'Vergleiche deine tägliche Kalorienaufnahme mit deinen Erhaltungskalorien. Grün zeigt Erhaltung, Blau ist Definitionsphase, Orange ist Aufbauphase.';
 
   @override
   String get screensSettingsStatisticsCannotCalculateBmiFromData =>
@@ -2569,7 +2580,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsStatisticsHealthDataActive =>
-      'Ihre Gesundheits-App-Daten werden für eine genauere Defizit-/Überschussanalyse verwendet.';
+      'Deine Gesundheits-App-Daten werden für eine genauere Defizit-/Überschussanalyse verwendet.';
 
   @override
   String screensSettingsStatisticsHealthDataAlert(String days) {
@@ -2578,7 +2589,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsStatisticsHealthDataInactive =>
-      'Aktivieren Sie die Gesundheitsdatensynchronisation in den Profileinstellungen für eine genauere Analyse.';
+      'Aktiviere die Gesundheitsdatensynchronisation in den Profileinstellungen für eine genauere Analyse.';
 
   @override
   String get screensSettingsStatisticsHealthDataIntegration =>
@@ -2586,7 +2597,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String screensSettingsStatisticsInconsistentDeficitWarning(String variance) {
-    return 'Warnung: Ihr Kaloriendefizit variiert erheblich von Tag zu Tag (Varianz: $variance kcal). Erwägen Sie eine konsistentere Aufnahme.';
+    return 'Warnung: Dein Kaloriendefizit variiert erheblich von Tag zu Tag (Varianz: $variance kcal). Erwäge eine konsistentere Aufnahme.';
   }
 
   @override
@@ -2641,11 +2652,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsStatisticsStatisticsEmptyDescription =>
-      'Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolgen Sie weiter Ihre Messwerte, um Trends über die Zeit zu sehen.';
+      'Wir benötigen mindestens eine Woche Daten, um aussagekräftige Statistiken zu zeigen. Verfolge weiter deine Messwerte, um Trends über die Zeit zu sehen.';
 
   @override
   String get screensSettingsStatisticsTestDataDescription =>
-      'Zu Demonstrationszwecken können Sie Beispieldaten generieren, um zu sehen, wie die Statistiken aussehen.';
+      'Zu Demonstrationszwecken kannst du Beispieldaten generieren, um zu sehen, wie die Statistiken aussehen.';
 
   @override
   String get screensSettingsStatisticsTimeRange => 'Zeitbereich';
@@ -2766,7 +2777,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsHealthSettingsDisconnectMessage =>
-      'Dadurch wird die Synchronisierung der verbrannten Kalorien von Health Connect beendet und keine Mahlzeitdaten mehr geschrieben. Ihre bestehenden Daten bleiben erhalten.';
+      'Dadurch wird die Synchronisierung der verbrannten Kalorien von Health Connect beendet und keine Mahlzeitdaten mehr geschrieben. Deine bestehenden Daten bleiben erhalten.';
 
   @override
   String get screensSettingsHealthSettingsDisconnect => 'Trennen';
@@ -2812,7 +2823,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsHealthSettingsTargetAnalysisDescription =>
-      'Vergleichen Sie Ihren Kalorienverbrauch aus Health Connect mit Ihren aktuellen Kalorienzielen, um festzustellen, ob Anpassungen erforderlich sind.';
+      'Vergleiche deinen Kalorienverbrauch aus Health Connect mit deinen aktuellen Kalorienzielen, um festzustellen, ob Anpassungen erforderlich sind.';
 
   @override
   String get screensSettingsHealthSettingsCurrentTarget => 'Aktuelles Ziel';
@@ -2851,7 +2862,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensSettingsHealthSettingsAboutDescription =>
-      'Verbinden Sie PlatePal mit Health Connect (Google Fit) um:';
+      'Verbinde PlatePal mit Health Connect (Google Fit), um:';
 
   @override
   String get screensSettingsHealthSettingsFeatureReadCalories =>
@@ -2921,7 +2932,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensCalendarHealthDeleteWarning =>
-      'Der Ernährungseintrag in Health Connect wird nicht entfernt. Sie können ihn manuell in der Health Connect App löschen.';
+      'Der Ernährungseintrag in Health Connect wird nicht entfernt. Du kannst ihn manuell in der Health Connect App löschen.';
 
   @override
   String get screensSettingsProfileSettingsManageHealthConnect =>
@@ -4614,6 +4625,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensAccountVerifyDone => 'E-Mail bestätigt. Alles bereit!';
+
+  @override
+  String get screensAccountCreated =>
+      'Konto erstellt. Willkommen bei PlatePal!';
 
   @override
   String get screensAccountTermsCheckbox =>

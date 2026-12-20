@@ -12,6 +12,12 @@
   "@screensCalendarSetUpProfile": {"description": "Opens profile settings from the calendar"},
   "screensCalendarLogMeal": "Log meal",
   "@screensCalendarLogMeal": {"description": "Opens the calendar quick-log dish picker"},
+  "screensCalendarEmptyToday": "Nothing logged today yet. What did you have?",
+  "@screensCalendarEmptyToday": {"description": "Empty state for today in the calendar when no meal is logged"},
+  "screensCalendarEmptyPast": "Nothing logged on this day. That's perfectly fine.",
+  "@screensCalendarEmptyPast": {"description": "Empty state for a past day in the calendar"},
+  "screensCalendarEmptyFuture": "This day is still open.",
+  "@screensCalendarEmptyFuture": {"description": "Empty state for a future day in the calendar"},
   "screensCalendarCaloriesPerServing": "{calories} kcal per serving",
   "@screensCalendarCaloriesPerServing": {
     "description": "Calories in a dish serving in the calendar picker",
@@ -1304,7 +1310,7 @@
   "@screensMealsAllCategories": {
     "description": "Filter option to show all categories"
   },
-  "screensMealsCreateFirstDish": "Create your first dish to get started",
+  "screensMealsCreateFirstDish": "Add your first one: scan a barcode, search a product or type it in.",
   "@screensMealsCreateFirstDish": {
     "description": "Empty state subtitle encouraging dish creation"
   },
@@ -1340,7 +1346,7 @@
   "@screensMealsFailedToDeleteDish": {
     "description": "Error message when dish deletion fails"
   },
-  "screensMealsNoDishesCreated": "No dishes created yet",
+  "screensMealsNoDishesCreated": "No dishes yet",
   "@screensMealsNoDishesCreated": {
     "description": "Empty state title when no dishes exist"
   },
@@ -3750,6 +3756,8 @@
   "@screensAccountVerifyResendFailed": {"description": "Resend failed"},
   "screensAccountVerifyDone": "Email confirmed. You're all set!",
   "@screensAccountVerifyDone": {"description": "Verification success"},
+  "screensAccountCreated": "Account created. Welcome to PlatePal!",
+  "@screensAccountCreated": {"description": "Account registration success"},
   "screensAccountTermsCheckbox": "I accept the terms of use",
   "@screensAccountTermsCheckbox": {"description": "Registration checkbox"},
   "screensAccountReadTerms": "Read the terms",

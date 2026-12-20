@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../components/dishes/share_to_platepal.dart' show ExternalUrlOpener;
@@ -272,7 +273,7 @@ class _PlatePalLinkScreenState extends State<PlatePalLinkScreen>
           padding: const EdgeInsets.all(24),
           children: [
             Icon(
-              Icons.link,
+              AppIcons.link,
               size: 32,
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -337,7 +338,7 @@ class _PlatePalLinkScreenState extends State<PlatePalLinkScreen>
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.hourglass_empty, size: 32),
+              const Icon(AppIcons.hourglass, size: 32),
               const SizedBox(height: 12),
               Text(
                 l10n.screensPlatePalLinkWaiting,
@@ -368,7 +369,10 @@ class _PlatePalLinkScreenState extends State<PlatePalLinkScreen>
               child: Column(
                 children: [
                   ListTile(
-                    leading: Icon(Icons.link, color: theme.colorScheme.primary),
+                    leading: Icon(
+                      AppIcons.link,
+                      color: theme.colorScheme.primary,
+                    ),
                     title: Text(l10n.screensPlatePalLinkConnected),
                     subtitle:
                         _since == null
@@ -383,15 +387,15 @@ class _PlatePalLinkScreenState extends State<PlatePalLinkScreen>
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.inbox_outlined),
+                    leading: const Icon(AppIcons.mail),
                     title: Text(l10n.screensPlatePalInboxTitle),
                     subtitle: Text(l10n.screensPlatePalInboxSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const Icon(AppIcons.chevronRight),
                     onTap: () => context.push('/settings/platepal-inbox'),
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.link_off),
+                    leading: const Icon(AppIcons.linkOff),
                     title: Text(l10n.screensPlatePalLinkDisconnect),
                     onTap: _disconnect,
                   ),

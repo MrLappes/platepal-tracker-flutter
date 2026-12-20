@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
 import '../../../utils/number_parsing.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class SmartNutritionCard extends StatefulWidget {
   final TextEditingController caloriesController;
@@ -237,7 +238,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                         if (widget.onRecalculate != null)
                           IconButton(
                             onPressed: widget.onRecalculate,
-                            icon: const Icon(Icons.calculate_outlined),
+                            icon: const Icon(AppIcons.calculator),
                             tooltip:
                                 l10n.componentsDishesDishFormSmartNutritionCardRecalculateFromIngredients,
                             style: IconButton.styleFrom(
@@ -259,7 +260,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                             label: l10n.componentsCalendarMacroSummaryCalories,
                             suffix:
                                 l10n.componentsDishesDishFormIngredientFormModalKcal,
-                            icon: Icons.local_fire_department_outlined,
+                            icon: AppIcons.flame,
                             color: macroColors.calories,
                           ),
                         ),
@@ -270,7 +271,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                             label: l10n.componentsCalendarMacroSummaryFiber,
                             suffix:
                                 l10n.componentsDishesDishFormIngredientFormModalGrams,
-                            icon: Icons.grass_outlined,
+                            icon: AppIcons.sprout,
                             color: macroColors.fiber,
                           ),
                         ),
@@ -296,7 +297,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                                           l10n.componentsCalendarMacroSummaryProtein,
                                       suffix:
                                           l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                      icon: Icons.fitness_center_outlined,
+                                      icon: AppIcons.dumbbell,
                                       color: macroColors.protein,
                                     ),
                                   ),
@@ -308,7 +309,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                                           l10n.componentsCalendarMacroSummaryCarbs,
                                       suffix:
                                           l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                      icon: Icons.grain_outlined,
+                                      icon: AppIcons.wheat,
                                       color: macroColors.carbs,
                                     ),
                                   ),
@@ -324,7 +325,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                                           l10n.componentsCalendarMacroSummaryFat,
                                       suffix:
                                           l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                      icon: Icons.water_drop_outlined,
+                                      icon: AppIcons.drop,
                                       color: macroColors.fat,
                                     ),
                                   ),
@@ -346,7 +347,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                                       l10n.componentsCalendarMacroSummaryProtein,
                                   suffix:
                                       l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                  icon: Icons.fitness_center_outlined,
+                                  icon: AppIcons.dumbbell,
                                   color: macroColors.protein,
                                 ),
                               ),
@@ -358,7 +359,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                                       l10n.componentsCalendarMacroSummaryCarbs,
                                   suffix:
                                       l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                  icon: Icons.grain_outlined,
+                                  icon: AppIcons.wheat,
                                   color: macroColors.carbs,
                                 ),
                               ),
@@ -369,7 +370,7 @@ class _SmartNutritionCardState extends State<SmartNutritionCard>
                                   label: l10n.componentsCalendarMacroSummaryFat,
                                   suffix:
                                       l10n.componentsDishesDishFormIngredientFormModalGrams,
-                                  icon: Icons.water_drop_outlined,
+                                  icon: AppIcons.drop,
                                   color: macroColors.fat,
                                 ),
                               ),
@@ -512,30 +513,30 @@ enum NutritionProfile {
   IconData get icon {
     switch (this) {
       case NutritionProfile.highProtein:
-        return Icons.fitness_center;
+        return AppIcons.dumbbell;
       case NutritionProfile.highCarb:
-        return Icons.grain;
+        return AppIcons.wheat;
       case NutritionProfile.highFat:
-        return Icons.warning_rounded;
+        return AppIcons.warning;
       case NutritionProfile.balanced:
-        return Icons.balance;
+        return AppIcons.balance;
       case NutritionProfile.unbalanced:
-        return Icons.help_outline;
+        return AppIcons.help;
     }
   }
 
   IconData get feedbackIcon {
     switch (this) {
       case NutritionProfile.highProtein:
-        return Icons.thumb_up;
+        return AppIcons.thumbUp;
       case NutritionProfile.highCarb:
-        return Icons.info;
+        return AppIcons.info;
       case NutritionProfile.highFat:
-        return Icons.warning;
+        return AppIcons.warning;
       case NutritionProfile.balanced:
-        return Icons.verified;
+        return AppIcons.verified;
       case NutritionProfile.unbalanced:
-        return Icons.lightbulb_outline;
+        return AppIcons.lightbulb;
     }
   }
 

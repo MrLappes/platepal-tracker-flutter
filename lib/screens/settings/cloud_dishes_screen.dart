@@ -11,6 +11,7 @@ import '../../services/account/cloud_sync_policy.dart';
 import '../../services/account/platepal_account_service.dart';
 import '../../services/secure_key_store.dart';
 import '../../services/storage/dish_service.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class CloudDishesScreen extends StatefulWidget {
   const CloudDishesScreen({
@@ -305,7 +306,7 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l10n.screensCloudDishesShareHint,
-                prefixIcon: const Icon(Icons.email_outlined),
+                prefixIcon: const Icon(AppIcons.mail),
               ),
             ),
             actions: [
@@ -406,7 +407,7 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.lock_outline,
+                AppIcons.lock,
                 size: 64,
                 color: Theme.of(context).colorScheme.primary,
               ),
@@ -419,7 +420,7 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: _openAccount,
-                icon: const Icon(Icons.login),
+                icon: const Icon(AppIcons.login),
                 label: Text(l10n.screensCloudDishesOpenAccount),
               ),
             ],
@@ -585,7 +586,7 @@ class _CloudDishesScreenState extends State<CloudDishesScreen> {
                     children: [
                       TextButton.icon(
                         onPressed: busy ? null : () => _shareDish(dish),
-                        icon: const Icon(Icons.person_add_alt, size: 18),
+                        icon: const Icon(AppIcons.personAdd, size: 18),
                         label: Text(l10n.screensCloudDishesShare),
                       ),
                       for (final email in saved.sharedWith)

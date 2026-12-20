@@ -10,6 +10,7 @@ import '../../services/ai/model_advisor.dart';
 import '../../services/ai/model_check_service.dart';
 import '../../services/chat/openai_service.dart';
 import '../../services/secure_key_store.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ApiKeySettingsScreen extends StatefulWidget {
   const ApiKeySettingsScreen({super.key});
@@ -375,10 +376,10 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
               else
                 Icon(
                   failed || retired
-                      ? Icons.warning_amber_rounded
+                      ? AppIcons.warning
                       : update
-                      ? Icons.auto_awesome
-                      : Icons.verified_outlined,
+                      ? AppIcons.sparkles
+                      : AppIcons.verified,
                   size: 20,
                   color: accent,
                 ),
@@ -394,7 +395,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
               if (!_isCheckingModel)
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.refresh, size: 18),
+                  icon: const Icon(AppIcons.refresh, size: 18),
                   tooltip: localizations.screensSettingsModelCheckRetry,
                   onPressed: _runModelCheck,
                 ),
@@ -409,7 +410,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                     _isLoading
                         ? null
                         : () => _useSuggestedModel(suggestion.modelId),
-                icon: const Icon(Icons.swap_horiz, size: 18),
+                icon: const Icon(AppIcons.swap, size: 18),
                 label: Text(
                   '${localizations.screensSettingsModelCheckUse} '
                   '${suggestion.modelId}',
@@ -809,7 +810,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                       Row(
                         children: [
                           Icon(
-                            Icons.info_outline,
+                            AppIcons.info,
                             color: Theme.of(context).colorScheme.primary,
                           ),
                           const SizedBox(width: 8),
@@ -847,7 +848,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
                       children: [
-                        Icon(Icons.check_circle, color: Colors.green),
+                        Icon(AppIcons.checkCircleFilled, color: Colors.green),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -945,7 +946,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                   decoration: InputDecoration(
                     hintText: 'https://api.example.com/v1',
                     helperText: localizations.screensSettingsApiKeySettingsBaseUrlHelper,
-                    prefixIcon: const Icon(Icons.link),
+                    prefixIcon: const Icon(AppIcons.link),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -977,13 +978,13 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                       _isCompatibilityMode
                         ? localizations.screensSettingsApiKeySettingsCompatibilityKeyHelper
                         : localizations.screensSettingsApiKeySettingsApiKeyHelperText,
-                  prefixIcon: const Icon(Icons.key),
+                  prefixIcon: const Icon(AppIcons.key),
                   suffixIcon: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
                         icon: Icon(
-                          _pasteSuccess ? Icons.check : Icons.content_paste,
+                          _pasteSuccess ? AppIcons.check : AppIcons.paste,
                           color: _pasteSuccess ? Colors.green : null,
                         ),
                         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -994,7 +995,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                       ),
                       IconButton(
                         icon: Icon(
-                          _isObscured ? Icons.visibility : Icons.visibility_off,
+                          _isObscured ? AppIcons.eye : AppIcons.eyeOff,
                         ),
                         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                         tooltip:
@@ -1006,7 +1007,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                       ),
                       if (_hasApiKey)
                         IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
+                          icon: const Icon(AppIcons.trash, color: Colors.red),
                           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                           tooltip: localizations.screensSettingsApiKeySettingsDeleteKey,
                           onPressed: _isLoading ? null : _removeApiKey,
@@ -1044,7 +1045,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                   decoration: InputDecoration(
                     hintText: 'gpt-4o-mini',
                     helperText: localizations.screensSettingsApiKeySettingsModelNameHelper,
-                    prefixIcon: const Icon(Icons.memory),
+                    prefixIcon: const Icon(AppIcons.chip),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1238,7 +1239,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.open_in_new),
+                        const Icon(AppIcons.openExternal),
                         const SizedBox(width: 8),
                         Text(
                           localizations
@@ -1278,7 +1279,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome, color: theme.colorScheme.primary),
+                Icon(AppIcons.sparkles, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1317,7 +1318,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
               Row(
                 children: [
                   Icon(
-                    Icons.account_circle_outlined,
+                    AppIcons.personCircle,
                     size: 18,
                     color: theme.colorScheme.primary,
                   ),
@@ -1411,7 +1412,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     onPressed: _isLoadingManaged ? null : _refreshManagedUsage,
-                    icon: const Icon(Icons.refresh, size: 18),
+                    icon: const Icon(AppIcons.refresh, size: 18),
                     label: Text(localizations.screensSettingsManagedAiRefresh),
                   ),
                 ),
@@ -1442,7 +1443,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                           : Icon(
-                            _hasAccount ? Icons.auto_awesome : Icons.login,
+                            _hasAccount ? AppIcons.sparkles : AppIcons.login,
                           ),
                   label: Text(
                     _hasAccount
@@ -1468,7 +1469,7 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: null,
-                icon: const Icon(Icons.lock_outline, size: 18),
+                icon: const Icon(AppIcons.lock, size: 18),
                 label: Text(
                   localizations.screensSettingsManagedAiUpgrade,
                   textAlign: TextAlign.center,

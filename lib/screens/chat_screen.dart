@@ -10,6 +10,7 @@ import '../components/chat/chat_input.dart';
 import '../components/chat/chat_welcome.dart';
 import '../components/chat/chat_header.dart';
 import '../components/chat/user_profile_customization_dialog.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -113,7 +114,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.person_outline,
+                                AppIcons.person,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
                               const SizedBox(width: 8),
@@ -129,7 +130,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.clear_all,
+                                AppIcons.clearAll,
                                 color: Theme.of(context).colorScheme.error,
                               ),
                               const SizedBox(width: 8),
@@ -267,7 +268,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  readFailed ? Icons.error_outline : Icons.key_off,
+                  readFailed ? AppIcons.errorCircle : AppIcons.keyOff,
                   size: 60,
                   color: theme.colorScheme.onPrimary,
                 ),
@@ -330,7 +331,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                          : const Icon(Icons.auto_awesome),
+                          : const Icon(AppIcons.sparkles),
                   label: Text(localizations.screensChatTryManagedAi),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
@@ -358,7 +359,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   if (!mounted) return;
                   await _chatProvider.refreshApiKeyConfiguration();
                 },
-                icon: const Icon(Icons.settings),
+                icon: const Icon(AppIcons.settings),
                 label: Text(localizations.screensChatConfigureApiKeyButton),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(

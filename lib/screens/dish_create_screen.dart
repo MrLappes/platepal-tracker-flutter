@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
+import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
@@ -22,6 +24,7 @@ import '../components/dishes/dish_form/ingredient_form_modal.dart';
 import '../components/dishes/dish_form/smart_nutrition_card.dart';
 import '../components/scanner/barcode_scanner_screen.dart';
 import '../components/scanner/product_search_screen.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// How a new dish starts when opened from a shortcut.
 enum DishCreateEntry { scanBarcode, searchProduct }
@@ -391,20 +394,22 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         debugPrint('🍽️ Updating existing dish...');
         await _dishService.updateDish(dishData);
         if (mounted) {
-          _showSuccessSnackBar(
+          _showTilliSnackBar(
             AppLocalizations.of(
               context,
             ).screensDishCreateDishUpdatedSuccessfully,
+            TilliPose.cheer,
           );
         }
       } else {
         debugPrint('🍽️ Creating new dish...');
         await _dishService.saveDish(dishData);
         if (mounted) {
-          _showSuccessSnackBar(
+          _showTilliSnackBar(
             AppLocalizations.of(
               context,
             ).screensDishCreateDishCreatedSuccessfully,
+            widget.importedDraft != null ? TilliPose.share : TilliPose.cheer,
           );
         }
       }
@@ -429,6 +434,12 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showTilliSnackBar(String message, TilliPose pose) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(tilliSnackBar(message, pose: pose));
   }
 
   void _showSuccessSnackBar(String message) {
@@ -490,7 +501,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.camera_alt),
+                  leading: const Icon(AppIcons.camera),
                   title: Text(
                     AppLocalizations.of(context).screensDishCreateCamera,
                   ),
@@ -500,7 +511,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library),
+                  leading: const Icon(AppIcons.images),
                   title: Text(
                     AppLocalizations.of(context).screensDishCreateGallery,
                   ),
@@ -511,7 +522,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                 ),
                 if (_selectedImage != null || _existingImageUrl != null)
                   ListTile(
-                    leading: const Icon(Icons.delete, color: Colors.red),
+                    leading: const Icon(AppIcons.trash, color: Colors.red),
                     title: Text(
                       AppLocalizations.of(context).screensDishCreateRemoveImage,
                       style: const TextStyle(color: Colors.red),
@@ -861,7 +872,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         children: [
           Row(
             children: [
-              Icon(Icons.download_done, color: onColor),
+              Icon(AppIcons.downloadDone, color: onColor),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -887,7 +898,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                    : const Icon(Icons.auto_awesome),
+                    : const Icon(AppIcons.sparkles),
             label: Text(
               _estimating
                   ? l10n.screensDishCreateAiFillBusy
@@ -991,7 +1002,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.image,
+                        AppIcons.image,
                         size: 40,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1012,7 +1023,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   onPressed: _showImageSourceSelector,
-                  icon: const Icon(Icons.add_a_photo, size: 16),
+                  icon: const Icon(AppIcons.imageAdd, size: 16),
                   label: Text(
                     (hasImage
                             ? AppLocalizations.of(
@@ -1069,7 +1080,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: _openBarcodeScanner,
-                      icon: const Icon(Icons.qr_code_scanner, size: 16),
+                      icon: const Icon(AppIcons.barcodeScan, size: 16),
                       label: Text(
                         AppLocalizations.of(
                           context,
@@ -1085,7 +1096,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: _openProductSearch,
-                      icon: const Icon(Icons.search, size: 16),
+                      icon: const Icon(AppIcons.search, size: 16),
                       label: Text(
                         AppLocalizations.of(
                           context,
@@ -1145,7 +1156,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  prefixIcon: const Icon(Icons.restaurant, size: 18),
+                  prefixIcon: const Icon(AppIcons.cutlery, size: 18),
                 ),
               ),
               const SizedBox(height: 16),
@@ -1162,7 +1173,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  prefixIcon: const Icon(Icons.description, size: 18),
+                  prefixIcon: const Icon(AppIcons.document, size: 18),
                 ),
               ),
               const SizedBox(height: 16),
@@ -1190,7 +1201,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  prefixIcon: const Icon(Icons.people_outline, size: 18),
+                  prefixIcon: const Icon(AppIcons.people, size: 18),
                 ),
                 onChanged: _onServingsChanged,
               ),
@@ -1202,7 +1213,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  prefixIcon: const Icon(Icons.category, size: 18),
+                  prefixIcon: const Icon(AppIcons.shapes, size: 18),
                 ),
                 items: [
                   DropdownMenuItem(
@@ -1332,7 +1343,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
             ),
             OutlinedButton.icon(
               onPressed: _addIngredient,
-              icon: const Icon(Icons.add, size: 16),
+              icon: const Icon(AppIcons.add, size: 16),
               label: Text(
                 AppLocalizations.of(context)
                     .componentsDishesDishFormIngredientFormModalAddIngredient
@@ -1367,7 +1378,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   child: Column(
                     children: [
                       Icon(
-                        Icons.restaurant_menu,
+                        AppIcons.plate,
                         size: 48,
                         color: colorScheme.onSurface.withValues(alpha: 0.3),
                       ),
@@ -1455,7 +1466,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                         _isDirty = true;
                       }),
                   secondary: Icon(
-                    _isFavorite ? Icons.favorite : Icons.favorite_border,
+                    _isFavorite ? AppIcons.heartFilled : AppIcons.heart,
                     color: _isFavorite ? colorScheme.error : null,
                     size: 20,
                   ),
@@ -1498,7 +1509,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Icon(
-                  Icons.restaurant,
+                  AppIcons.cutlery,
                   color: colorScheme.primary,
                   size: 18,
                 ),
@@ -1544,7 +1555,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
               // Actions menu
               PopupMenuButton<String>(
                 icon: Icon(
-                  Icons.more_vert,
+                  AppIcons.moreVert,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 onSelected: (value) {
@@ -1561,7 +1572,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                         child: Row(
                           children: [
                             Icon(
-                              Icons.edit,
+                              AppIcons.edit,
                               size: 18,
                               color: colorScheme.primary,
                             ),
@@ -1579,7 +1590,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                         child: Row(
                           children: [
                             Icon(
-                              Icons.delete,
+                              AppIcons.trash,
                               size: 18,
                               color: colorScheme.error,
                             ),
@@ -1616,7 +1627,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                   Row(
                     children: [
                       Icon(
-                        Icons.local_fire_department,
+                        AppIcons.flame,
                         size: 16,
                         color: macroColors.calories,
                       ),
@@ -1750,7 +1761,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                       widget.heroTag ??
                       "dish_create_fab_${DateTime.now().millisecondsSinceEpoch}",
                   onPressed: _saveDish,
-                  icon: const Icon(Icons.save),
+                  icon: const Icon(AppIcons.save),
                   label: Text(
                     widget.dish != null
                         ? AppLocalizations.of(context).screensDishCreateSaveDish

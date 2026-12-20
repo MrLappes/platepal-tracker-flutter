@@ -9,6 +9,7 @@ import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/screens/dish_create_screen.dart';
 import 'package:platepal_tracker/services/storage/dish_service.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 void main() {
   testWidgets('edit dish offers one save action in the FAB', (tester) async {
@@ -100,7 +101,7 @@ void main() {
       findsNothing,
     );
     expect(
-      find.descendant(of: card, matching: find.byIcon(Icons.help_outline)),
+      find.descendant(of: card, matching: find.byIcon(AppIcons.help)),
       findsNothing,
     );
   });
@@ -158,8 +159,8 @@ void main() {
       ),
     );
 
-    await tester.ensureVisible(find.byIcon(Icons.more_vert));
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.ensureVisible(find.byIcon(AppIcons.moreVert));
+    await tester.tap(find.byIcon(AppIcons.moreVert));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
@@ -361,7 +362,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byIcon(Icons.add_a_photo));
+    await tester.tap(find.byIcon(AppIcons.imageAdd));
     await tester.pumpAndSettle();
     expect(find.text('Remove image'), findsOneWidget);
   });

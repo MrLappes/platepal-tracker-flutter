@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
 import 'package:platepal_tracker/screens/dish_create_screen.dart';
@@ -144,7 +145,7 @@ void main() {
     expect(estimator.calls, 1);
     expect(estimator.last!['ingredients'], ['Rice', 'Chickpeas']);
     expect(find.byKey(const ValueKey('platepal-ai-fill-note')), findsOneWidget);
-    expect(find.byIcon(Icons.auto_awesome), findsWidgets);
+    expect(find.byIcon(AppIcons.sparkles), findsWidgets);
     // Nothing was saved: still the unsaved form with its save button.
     expect(find.byType(DishCreateScreenAdvanced), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsOneWidget);
@@ -202,6 +203,6 @@ void main() {
       findsOneWidget,
     );
     // The existing image picker entry point is on the form (camera/gallery).
-    expect(find.byIcon(Icons.add_a_photo), findsWidgets);
+    expect(find.byIcon(AppIcons.imageAdd), findsWidgets);
   });
 }

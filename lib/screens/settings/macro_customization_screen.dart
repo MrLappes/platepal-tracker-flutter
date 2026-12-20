@@ -7,6 +7,7 @@ import '../../models/user_profile.dart';
 import '../../utils/number_parsing.dart';
 import '../../utils/service_extensions.dart';
 import '../../services/user_session_service.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 class MacroCustomizationScreen extends StatefulWidget {
   const MacroCustomizationScreen({super.key});
@@ -459,7 +460,7 @@ class _MacroCustomizationScreenState extends State<MacroCustomizationScreen> {
           actions: [
             if (_hasUnsavedChanges)
               IconButton(
-                icon: const Icon(Icons.save),
+                icon: const Icon(AppIcons.save),
                 onPressed: _isSaving ? null : _saveChanges,
                 tooltip: l10n.componentsChatBotProfileCustomizationDialogSave,
               ),
@@ -546,7 +547,7 @@ class _MacroCustomizationScreenState extends State<MacroCustomizationScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.info_outline,
+                        AppIcons.info,
                         color: colorScheme.onPrimaryContainer,
                       ),
                       const SizedBox(width: 8),
@@ -711,8 +712,8 @@ class _MacroCustomizationScreenState extends State<MacroCustomizationScreen> {
                 children: [
                   Icon(
                     (_proteinRatio + _carbsRatio + _fatRatio).round() == 100
-                        ? Icons.check_circle
-                        : Icons.warning,
+                        ? AppIcons.checkCircleFilled
+                        : AppIcons.warning,
                     color:
                         (_proteinRatio + _carbsRatio + _fatRatio).round() == 100
                             ? Colors.green
@@ -807,7 +808,7 @@ class _MacroCustomizationScreenState extends State<MacroCustomizationScreen> {
                             label,
                           ),
                   icon: Icon(
-                    isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                    isPinned ? AppIcons.pushpinFilled : AppIcons.pushpin,
                     color:
                         isPinned ? color : theme.colorScheme.onSurfaceVariant,
                   ),
@@ -1079,7 +1080,7 @@ class _MacroCustomizationScreenState extends State<MacroCustomizationScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: _setBalancedPreset,
-                icon: const Icon(Icons.balance),
+                icon: const Icon(AppIcons.balance),
                 label: Text(
                   l10n.screensSettingsMacroCustomizationBalancedPreset,
                 ),
@@ -1095,7 +1096,7 @@ class _MacroCustomizationScreenState extends State<MacroCustomizationScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: _setHighProteinPreset,
-                icon: const Icon(Icons.fitness_center),
+                icon: const Icon(AppIcons.dumbbell),
                 label: Text(
                   l10n.screensSettingsMacroCustomizationHighProteinPreset,
                 ),
@@ -1110,7 +1111,7 @@ class _MacroCustomizationScreenState extends State<MacroCustomizationScreen> {
             Center(
               child: TextButton.icon(
                 onPressed: _resetToDefaults,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(AppIcons.refresh),
                 label: Text(
                   l10n.screensSettingsMacroCustomizationResetToDefaults,
                 ),

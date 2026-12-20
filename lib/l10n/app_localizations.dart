@@ -136,6 +136,24 @@ abstract class AppLocalizations {
   /// **'Log meal'**
   String get screensCalendarLogMeal;
 
+  /// Empty state for today in the calendar when no meal is logged
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged today yet. What did you have?'**
+  String get screensCalendarEmptyToday;
+
+  /// Empty state for a past day in the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged on this day. That\'s perfectly fine.'**
+  String get screensCalendarEmptyPast;
+
+  /// Empty state for a future day in the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'This day is still open.'**
+  String get screensCalendarEmptyFuture;
+
   /// Calories in a dish serving in the calendar picker
   ///
   /// In en, this message translates to:
@@ -2116,7 +2134,7 @@ abstract class AppLocalizations {
   /// Empty state subtitle encouraging dish creation
   ///
   /// In en, this message translates to:
-  /// **'Create your first dish to get started'**
+  /// **'Add your first one: scan a barcode, search a product or type it in.'**
   String get screensMealsCreateFirstDish;
 
   /// Dialog title for dish deletion
@@ -2164,7 +2182,7 @@ abstract class AppLocalizations {
   /// Empty state title when no dishes exist
   ///
   /// In en, this message translates to:
-  /// **'No dishes created yet'**
+  /// **'No dishes yet'**
   String get screensMealsNoDishesCreated;
 
   /// Message when search returns no results
@@ -7462,6 +7480,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email confirmed. You\'re all set!'**
   String get screensAccountVerifyDone;
+
+  /// Account registration success
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Welcome to PlatePal!'**
+  String get screensAccountCreated;
 
   /// Registration checkbox
   ///

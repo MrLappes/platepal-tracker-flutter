@@ -3,6 +3,8 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../models/dish.dart';
 import '../../models/meal_type.dart';
 import '../../services/storage/dish_service.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class CalendarDayDetail extends StatefulWidget {
   final DateTime date;
@@ -47,6 +49,31 @@ class _CalendarDayDetailState extends State<CalendarDayDetail> {
         (oldWidget.date != widget.date || oldWidget.logs != null)) {
       _loadData();
     }
+  }
+
+  int _dayRelativeToToday() {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTime day = DateTime(
+      widget.date.year,
+      widget.date.month,
+      widget.date.day,
+    );
+    return day.compareTo(today);
+  }
+
+  TilliPose _emptyPose() {
+    final int rel = _dayRelativeToToday();
+    if (rel == 0) return TilliPose.fork;
+    return rel < 0 ? TilliPose.calm : TilliPose.calendar;
+  }
+
+  String _emptyMessage(AppLocalizations l10n) {
+    final int rel = _dayRelativeToToday();
+    if (rel == 0) return l10n.screensCalendarEmptyToday;
+    return rel < 0
+        ? l10n.screensCalendarEmptyPast
+        : l10n.screensCalendarEmptyFuture;
   }
 
   Future<void> _loadData() async {
@@ -134,7 +161,7 @@ class _CalendarDayDetailState extends State<CalendarDayDetail> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, color: colorScheme.error),
+              Icon(AppIcons.errorCircle, color: colorScheme.error),
               const SizedBox(height: 8),
               Text(
                 l10n.componentsCalendarCalendarDayDetailErrorLoadingMeals,
@@ -167,8 +194,11 @@ class _CalendarDayDetailState extends State<CalendarDayDetail> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Tilli(pose: _emptyPose(), size: 96),
+                    const SizedBox(height: 8),
                     Text(
-                      l10n.componentsCalendarCalendarDayDetailNoMealsLoggedForDay,
+                      _emptyMessage(l10n),
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),

@@ -30,6 +30,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screensCalendarLogMeal => 'Registrar comida';
 
   @override
+  String get screensCalendarEmptyToday =>
+      'Hoy aún no hay nada registrado. ¿Qué has comido?';
+
+  @override
+  String get screensCalendarEmptyPast =>
+      'Este día no hay nada registrado. No pasa nada.';
+
+  @override
+  String get screensCalendarEmptyFuture => 'Este día está libre.';
+
+  @override
   String screensCalendarCaloriesPerServing(int calories) {
     return '$calories kcal por ración';
   }
@@ -1215,7 +1226,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensMealsCreateFirstDish =>
-      'Crea tu primer plato para comenzar';
+      'Añade el primero: escanea un código, busca un producto o escríbelo.';
 
   @override
   String get screensMealsDeleteDish => 'Eliminar Plato';
@@ -1243,7 +1254,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screensMealsFailedToDeleteDish => 'Error al eliminar el plato';
 
   @override
-  String get screensMealsNoDishesCreated => 'No se han creado platos aún';
+  String get screensMealsNoDishesCreated => 'Aún no hay platos';
 
   @override
   String get screensMealsNoDishesFound => 'No se encontraron platos';
@@ -4621,6 +4632,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensAccountVerifyDone => 'Correo confirmado. ¡Todo listo!';
+
+  @override
+  String get screensAccountCreated =>
+      'Cuenta creada. ¡Te damos la bienvenida a PlatePal!';
 
   @override
   String get screensAccountTermsCheckbox => 'Acepto las condiciones de uso';

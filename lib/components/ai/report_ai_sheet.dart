@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../services/ai/ai_report_service.dart';
 import '../../services/chat/openai_service.dart';
 import '../../utils/feedback_mail.dart';
+import 'package:platepal_tracker/themes/app_icons.dart';
 
 /// Opens the "Report this answer" sheet. Shows a thank-you snackbar when the
 /// report was sent (managed mode) or the email draft was opened (own key).
@@ -297,7 +298,7 @@ class _ReportAiSheetState extends State<ReportAiSheet> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                        : Icon(viaServer ? Icons.send : Icons.mail_outline),
+                        : Icon(viaServer ? AppIcons.send : AppIcons.mail),
                 label: Text(
                   viaServer
                       ? l10n.componentsAiReportSend
