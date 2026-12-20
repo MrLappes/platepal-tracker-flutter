@@ -400,6 +400,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 index,
                 status,
               ),
+          onMealPlanProposalStatusChanged:
+              (index, status) => chatProvider.setMealPlanProposalStatus(
+                message.id,
+                index,
+                status,
+              ),
         );
       },
     );

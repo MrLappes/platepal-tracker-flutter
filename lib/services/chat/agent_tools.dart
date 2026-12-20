@@ -330,6 +330,84 @@ class AgentTools {
   };
 
   // ─────────────────────────────────────────────────────────────────────────
+  // Tool: propose_meal_plan
+  // ─────────────────────────────────────────────────────────────────────────
+  /// Proposes a weekly meal plan. The app shows it as a card the user
+  /// reviews and edits; nothing is saved until the user adds it.
+  static const Map<String, dynamic> proposeMealPlanTool = {
+    'type': 'function',
+    'function': {
+      'name': 'propose_meal_plan',
+      'description':
+          'Proposes a weekly meal plan when the user asks for one. The app '
+          'shows the plan as a card; the user reviews it and decides whether '
+          'to add it to their plan, so never say it is already saved. Use '
+          'dish_id only for dishes from the provided context, otherwise a '
+          'name with estimated calories and macros per serving. Keep it '
+          'practical and varied, respect allergies and dislikes from the '
+          'context, and do not use moralising words about food.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'reply_text': {
+            'type': 'string',
+            'description':
+                'Short reply introducing the plan and asking the user to '
+                'review it on the card.',
+          },
+          'items': {
+            'type': 'array',
+            'description':
+                'Planned items, at most 56. Usually 3-4 meals for each of '
+                'the 7 days.',
+            'items': {
+              'type': 'object',
+              'properties': {
+                'day': {
+                  'type': 'integer',
+                  'description':
+                      'Day of the week, 1-7 (1 = first day of the week the '
+                      'user saves the plan into).',
+                },
+                'meal_type': {
+                  'type': 'string',
+                  'enum': ['breakfast', 'lunch', 'dinner', 'snack'],
+                },
+                'dish_id': {
+                  'type': 'string',
+                  'description':
+                      'Exact database ID of an existing dish from context. '
+                      'Omit for anything else. Never invent one.',
+                },
+                'name': {
+                  'type': 'string',
+                  'description': 'Food or dish name (max 100 characters).',
+                },
+                'servings': {
+                  'type': 'number',
+                  'description': 'Servings, 0.01 to 20 (default 1).',
+                },
+                'calories': {
+                  'type': 'number',
+                  'description':
+                      'Estimated kilocalories of ONE serving (omit with '
+                      'dish_id).',
+                },
+                'protein': {'type': 'number', 'description': 'Grams per serving.'},
+                'carbs': {'type': 'number', 'description': 'Grams per serving.'},
+                'fat': {'type': 'number', 'description': 'Grams per serving.'},
+                'fiber': {'type': 'number', 'description': 'Grams per serving.'},
+              },
+              'required': ['day', 'meal_type', 'name'],
+            },
+          },
+        },
+        'required': ['reply_text', 'items'],
+      },
+    },
+  };
+
+  // ─────────────────────────────────────────────────────────────────────────
   // All tools (used as default set)
   // ─────────────────────────────────────────────────────────────────────────
   static const List<Map<String, dynamic>> allTools = [
@@ -337,6 +415,7 @@ class AgentTools {
     importRecipeFromUrlTool,
     referenceExistingDishTool,
     logMealTool,
+    proposeMealPlanTool,
     provideChatResponseTool,
     askClarificationTool,
   ];
@@ -371,6 +450,11 @@ class AgentTools {
       tools.add(referenceExistingDishTool);
     }
 
+    // Weekly meal planning requested
+    if (wantsMealPlan(thinkingResult)) {
+      tools.add(proposeMealPlanTool);
+    }
+
     // If neither dish flag is set but there was some cooking-related intent,
     // still expose both dish tools as fallback
     if (!ctx.needsInfoOnDishCreation && !ctx.needsExistingDishes) {
@@ -379,6 +463,14 @@ class AgentTools {
 
     return tools;
   }
+
+  /// Whether the thinking step classified the request as meal planning.
+  static bool wantsMealPlan(ThinkingStepResponse thinkingResult) =>
+      thinkingResult.responseRequirements.contains('meal_planning') ||
+      RegExp(
+        r'meal plan|weekly plan|plan (my|the|a) week|essensplan|wochenplan|plan de comidas|plan semanal',
+        caseSensitive: false,
+      ).hasMatch(thinkingResult.userIntent);
 
   /// Returns the `tool_choice` value appropriate for the context.
   /// We use 'required' so the model always calls a tool (no free-text leakage).

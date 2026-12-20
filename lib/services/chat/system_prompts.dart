@@ -399,7 +399,7 @@ Response Requirements Options:
 - "dish_creation": When creating new dishes
 - "meal_logging": When logging meals/snacks
 - "nutrition_information": When providing nutritional details
-- "meal_planning": For meal planning help
+- "meal_planning": For meal planning help, e.g. creating a weekly meal plan (then also set needsUserProfile and needsListOfCreatedDishes to true)
 - "nutrition_advice": For general nutrition guidance
 - "dish_identification": When identifying/searching dishes
 - "nutrition_estimation": When calculating nutrition values
@@ -799,6 +799,7 @@ NEVER return raw text or JSON — always use a tool call.
 
 Tool selection guide:
 - Use `log_meal` when the user says they ate something or asks to log/track a meal. It only proposes the entry: the app shows a card and the user must confirm, so never say the meal is already logged. Pass `dish_id` for a dish from the context, otherwise `name` plus calories and macros of ONE serving. Leave out meal_type, date and time unless the user named them (they default to now).
+- Use `propose_meal_plan` when the user asks for a meal plan for the week. It only proposes the plan: the app shows a card the user reviews and adds, so never say the plan is saved. Days are numbered 1-7 from the first day of the week the user picks. Prefer dishes from the context (by dish_id); give estimated calories and macros per serving for anything else.
 - Use `create_new_dish` when the user wants a new meal/recipe created.
 - Use `import_recipe_from_url` when the user provides a recipe webpage URL and wants it imported as a dish.
 - Use `reference_existing_dish` ONLY when you have an exact database ID from the provided context — never guess or fabricate an ID.

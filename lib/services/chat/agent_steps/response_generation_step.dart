@@ -12,6 +12,7 @@ import '../../chat/system_prompts.dart';
 import '../../chat/agent_tools.dart';
 import '../../chat/pipeline_modification_tracker.dart';
 import '../meal_log_proposal.dart';
+import '../meal_plan_proposal.dart';
 import '../../chat/recipe_import_service.dart';
 import '../../../utils/image_utils.dart';
 
@@ -150,6 +151,7 @@ class ResponseGenerationStep extends AgentStep {
       List<Dish>? dishes;
       String? recommendation;
       List<Map<String, dynamic>> mealLogProposals = const [];
+      List<Map<String, dynamic>> mealPlanProposals = const [];
 
       if (choice.isToolCall) {
         // ── Tool-call path (preferred) ────────────────────────────────────
@@ -169,6 +171,8 @@ class ResponseGenerationStep extends AgentStep {
         dishes = result['dishes'] as List<Dish>?;
         mealLogProposals =
             result['mealLogProposals'] as List<Map<String, dynamic>>;
+        mealPlanProposals =
+            result['mealPlanProposals'] as List<Map<String, dynamic>>;
       } else {
         // ── Fallback: plain-text / JSON content path ──────────────────────
         // Some OpenAI-compatible endpoints may not support tool calling.
@@ -242,6 +246,8 @@ class ResponseGenerationStep extends AgentStep {
           'usedToolCalling': choice.isToolCall,
           if (_imageProcessingFailed) 'imageAnalysisFailed': true,
           if (mealLogProposals.isNotEmpty) 'mealLogProposals': mealLogProposals,
+          if (mealPlanProposals.isNotEmpty)
+            'mealPlanProposals': mealPlanProposals,
           if (choice.isToolCall &&
               (choice.message.toolCalls?.isNotEmpty ?? false))
             'toolCallDetails':
@@ -353,6 +359,7 @@ class ResponseGenerationStep extends AgentStep {
     String? recommendation;
     final dishes = <Dish>[];
     final mealLogProposals = <Map<String, dynamic>>[];
+    final mealPlanProposals = <Map<String, dynamic>>[];
     final toolCallLog = <Map<String, dynamic>>[];
 
     for (final call in toolCalls) {
@@ -504,6 +511,18 @@ class ResponseGenerationStep extends AgentStep {
             mealLogProposals.add({'error': e.error.name});
           }
 
+        case 'propose_meal_plan':
+          replyText =
+              _sanitizeToolString(args['reply_text'] as String?) ?? replyText;
+          try {
+            mealPlanProposals.add(
+              MealPlanProposal.fromToolArguments(args).toJson(),
+            );
+          } on MealPlanProposalException catch (e) {
+            debugPrint('⚠️ propose_meal_plan rejected: ${e.error.name}');
+            mealPlanProposals.add({'error': e.error.name});
+          }
+
         default:
           debugPrint('\u26a0\ufe0f Unknown tool call: ${call.functionName}');
           break;
@@ -535,6 +554,7 @@ class ResponseGenerationStep extends AgentStep {
       'recommendation': recommendation,
       'dishes': dishes.isEmpty ? null : dishes,
       'mealLogProposals': mealLogProposals,
+      'mealPlanProposals': mealPlanProposals,
     };
   }
 
