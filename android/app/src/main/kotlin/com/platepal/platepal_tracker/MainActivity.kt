@@ -34,6 +34,18 @@ class MainActivity : FlutterFragmentActivity() {
                 if (call.method == "requestToken") requestIntegrityToken(call, result)
                 else result.notImplemented()
             }
+        // The platepaltracker:// link that started the app, if any.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LAUNCH_LINK_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "initialLink") {
+                    val link = intent?.data
+                    val isPlatePalLink =
+                        intent?.action == Intent.ACTION_VIEW && link?.scheme == "platepaltracker"
+                    result.success(if (isPlatePalLink) link.toString() else null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         // Opens this app's page in the system settings, e.g. to allow the camera.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_SETTINGS_CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -130,6 +142,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     private companion object {
         const val INTEGRITY_CHANNEL = "com.platepal.platepaltracker/integrity"
+        const val LAUNCH_LINK_CHANNEL = "com.platepal.platepaltracker/launch_link"
         const val APP_SETTINGS_CHANNEL = "com.platepal.platepaltracker/app_settings"
     }
 }

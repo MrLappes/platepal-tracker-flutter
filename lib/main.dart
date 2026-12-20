@@ -36,6 +36,7 @@ import 'screens/settings/platepal_link_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
 import 'services/data/platepal_dish_import.dart';
+import 'services/launch_link_service.dart';
 import 'providers/meal_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
@@ -48,6 +49,16 @@ Future<void> main() async {
   DiagnosticLogService.instance.install();
   final prefs = await SharedPreferences.getInstance();
   _initHealthOnLaunch(); // fire-and-forget
+  final launchLink = await const LaunchLinkService().initialLink();
+  debugPrint(
+    'Launch link: ${launchLink != null}, default route: '
+    '${WidgetsBinding.instance.platformDispatcher.defaultRouteName.split('?').first}',
+  );
+  _router = createAppRouter(
+    initialLocation: platePalInitialLocation(
+      launchLink ?? WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+    ),
+  );
 
   runApp(
     MultiProvider(
@@ -128,11 +139,7 @@ class PlatePalApp extends StatelessWidget {
   }
 }
 
-final GoRouter _router = createAppRouter(
-  initialLocation: platePalInitialLocation(
-    WidgetsBinding.instance.platformDispatcher.defaultRouteName,
-  ),
-);
+late final GoRouter _router;
 
 /// The app's routes. `/` is the onboarding gate around the main navigation,
 /// so deep links pushed on top of it (PlatePal import) still work on a
@@ -158,11 +165,10 @@ GoRouter createAppRouter({
             service: onboarding,
             showHealthStep: showHealthStep,
             home:
-                (context, {required bool logFirstMeal}) =>
-                    MainNavigationScreen(
-                      initialIndex: logFirstMeal ? 1 : 0,
-                      openLogFoodOnStart: logFirstMeal,
-                    ),
+                (context, {required bool logFirstMeal}) => MainNavigationScreen(
+                  initialIndex: logFirstMeal ? 1 : 0,
+                  openLogFoodOnStart: logFirstMeal,
+                ),
           ),
       routes: [
         GoRoute(
