@@ -76,6 +76,40 @@ void main() {
   });
 
   group('spreadsheet files', () {
+    test('water, rest days and meal plans get their own files', () {
+      final files = buildCsvFiles({
+        'waterLogs': [
+          {
+            'id': 'w1',
+            'amountMl': 250,
+            'loggedAt': '2026-01-03T09:00:00.000',
+            'updatedAt': '2026-01-03T09:00:00.000',
+          },
+        ],
+        'restDays': ['2026-01-04'],
+        'mealPlans': [
+          {
+            'id': 'p1',
+            'date': '2026-01-05',
+            'mealType': 'dinner',
+            'position': 0,
+            'name': '=Pasta, red',
+            'servings': 1.5,
+            'nutritionPerServing': {'calories': 500, 'protein': 15},
+            'source': 'user',
+            'createdAt': '2026-01-01T10:00:00.000',
+            'updatedAt': '2026-01-01T10:00:00.000',
+          },
+        ],
+      });
+      expect(decodeCsv(files[csvWaterFile]!)[1][2], '250');
+      expect(decodeCsv(files[csvRestDaysFile]!)[1], ['2026-01-04']);
+      final plan = decodeCsv(files[csvMealPlansFile]!);
+      expect(plan.first, containsAll(['date', 'meal_type', 'calories']));
+      expect(plan[1][5], "'=Pasta, red");
+      expect(plan[1][7], '500');
+    });
+
     test('meal logs have separate date, time and macro columns', () {
       final files = buildCsvFiles({
         'mealLogs': [

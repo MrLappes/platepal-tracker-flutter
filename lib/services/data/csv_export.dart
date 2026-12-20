@@ -15,6 +15,9 @@ const String csvMealLogsFile = 'meal_logs.csv';
 const String csvProfileFile = 'profile.csv';
 const String csvGoalsFile = 'fitness_goals.csv';
 const String csvMetricsFile = 'weight_history.csv';
+const String csvWaterFile = 'water_logs.csv';
+const String csvRestDaysFile = 'rest_days.csv';
+const String csvMealPlansFile = 'meal_plan_items.csv';
 
 const String _bom = '\uFEFF';
 const int _maxCsvCells = 5000000;
@@ -353,6 +356,64 @@ Map<String, String> buildCsvFiles(
             m['daily_calories'],
           ],
       ],
+    );
+  }
+
+  if (data['waterLogs'] is List) {
+    files[csvWaterFile] = encodeCsv(
+      ['id', 'logged_at', 'amount_ml', 'updated_at'],
+      [
+        for (final w in list('waterLogs'))
+          [w['id'], w['loggedAt'], w['amountMl'], w['updatedAt']],
+      ],
+    );
+  }
+
+  if (data['restDays'] is List) {
+    files[csvRestDaysFile] = encodeCsv(
+      ['day'],
+      [
+        for (final d in (data['restDays'] as List)) [d],
+      ],
+    );
+  }
+
+  if (data['mealPlans'] is List) {
+    files[csvMealPlansFile] = encodeCsv(
+      [
+        'id',
+        'date',
+        'meal_type',
+        'position',
+        'dish_id',
+        'name',
+        'servings',
+        ..._nutrients,
+        'notes',
+        'source',
+        'logged_log_id',
+        'created_at',
+        'updated_at',
+      ],
+      [
+        for (final m in list('mealPlans'))
+          [
+            m['id'],
+            m['date'],
+            m['mealType'],
+            m['position'],
+            m['dishId'],
+            m['name'],
+            m['servings'],
+            ..._nutritionCells(_asMap(m['nutritionPerServing']), _nutrients),
+            m['notes'],
+            m['source'],
+            m['loggedLogId'],
+            m['createdAt'],
+            m['updatedAt'],
+          ],
+      ],
+      textColumns: {'name', 'notes'},
     );
   }
 
