@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:characters/characters.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 import '../../models/dish.dart';
 
