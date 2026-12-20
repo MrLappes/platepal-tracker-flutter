@@ -415,8 +415,13 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
     );
   }
 
+  /// First letter of a localized macro name, e.g. P / K / F in German.
+  static String _initial(String name) =>
+      name.isEmpty ? '' : String.fromCharCode(name.runes.first).toUpperCase();
+
   Widget _buildNutritionBar(
     String label,
+    String fullName,
     double value,
     double maxValue,
     Color color, {
@@ -433,6 +438,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
             width: 12,
             child: Text(
               label,
+              semanticsLabel: fullName,
               style: theme.textTheme.bodySmall?.copyWith(
                 fontSize: 10,
                 fontWeight: isHighlight ? FontWeight.w900 : FontWeight.bold,
@@ -769,21 +775,24 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
 
                       // Nutrition indicators with profile-specific highlighting
                       _buildNutritionBar(
-                        'P',
+                        _initial(l10n.componentsChatDishSuggestionCardProtein),
+                        l10n.componentsChatDishSuggestionCardProtein,
                         widget.dish.totalNutrition.protein,
                         50,
                         macroColors.protein,
                         isHighlight: _shouldHighlightBar('protein'),
                       ),
                       _buildNutritionBar(
-                        'C',
+                        _initial(l10n.componentsChatDishSuggestionCardCarbs),
+                        l10n.componentsChatDishSuggestionCardCarbs,
                         widget.dish.totalNutrition.carbs,
                         100,
                         macroColors.carbs,
                         isHighlight: _shouldHighlightBar('carbs'),
                       ),
                       _buildNutritionBar(
-                        'F',
+                        _initial(l10n.componentsChatDishSuggestionCardFat),
+                        l10n.componentsChatDishSuggestionCardFat,
                         widget.dish.totalNutrition.fat,
                         40,
                         macroColors.fat,
