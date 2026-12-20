@@ -4786,4 +4786,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get componentsCalendarMacroSummaryEstimatesNote =>
       'Los valores son estimaciones, no consejo médico.';
+
+  @override
+  String get screensMealsShareToPlatePal => 'Compartir en PlatePal';
+
+  @override
+  String get screensMealsPlatePalNotInstalledTitle =>
+      'PlatePal no está instalado';
+
+  @override
+  String get screensMealsPlatePalNotInstalledMessage =>
+      'Instala PlatePal para compartir este plato como plate. Solo se envían el nombre, la descripción y los nombres de los ingredientes, nunca calorías ni datos personales.';
+
+  @override
+  String get screensMealsPlatePalGetApp => 'Obtener PlatePal';
+
+  @override
+  String get screensMealsPlatePalShareFailed =>
+      'No se puede compartir este plato. Ponle primero un nombre.';
+
+  @override
+  String get screensMealsPlatePalOpenFailed => 'No se pudo abrir la tienda.';
 }

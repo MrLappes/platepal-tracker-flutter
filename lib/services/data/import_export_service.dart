@@ -350,9 +350,10 @@ class ImportExportService {
                 ? 'Import completed. Processed $totalProcessed items.'
                 : 'Import completed. Imported $totalProcessed items, '
                     'skipped $skipped.',
-        errorCode: errors.isEmpty && detailedResults.parsingErrors.isEmpty
-          ? null
-          : ImportExportErrorCode.importFailed,
+        errorCode:
+            errors.isEmpty && detailedResults.parsingErrors.isEmpty
+                ? null
+                : ImportExportErrorCode.importFailed,
         itemsProcessed: totalProcessed,
         duplicatesFound: totalDuplicates,
         errors: errors,
@@ -922,7 +923,9 @@ class ImportExportService {
           }
         case DataType.supplements:
           // No supplements table in database yet
-          debugPrint('⚠️ Supplements export not implemented (no database table)');
+          debugPrint(
+            '⚠️ Supplements export not implemented (no database table)',
+          );
           return <Map<String, dynamic>>[];
         case DataType.fitnessGoals:
           try {
@@ -1381,7 +1384,8 @@ class ImportExportService {
     return {
       'id': oldProfile['id']?.toString() ?? _generateId(),
       'name': oldProfile['name']?.toString() ?? 'User',
-      'email': oldProfile['email']?.toString() ?? 'imported.user@platepal.local',
+      'email':
+          oldProfile['email']?.toString() ?? 'imported.user@platepal.local',
       'age': _legacyAge(oldProfile['age'] ?? oldProfile['dateOfBirth']) ?? 25,
       'gender': oldProfile['gender']?.toString() ?? 'other',
       'height': _safeParseDouble(oldProfile['height']) ?? 170.0,
@@ -1392,8 +1396,12 @@ class ImportExportService {
             'sedentary',
       ),
       'preferredUnit': metric == false ? 'imperial' : 'metric',
-      'createdAt': timestamp(oldProfile['createdAt'] ?? oldProfile['created_at']),
-      'updatedAt': timestamp(oldProfile['updatedAt'] ?? oldProfile['updated_at']),
+      'createdAt': timestamp(
+        oldProfile['createdAt'] ?? oldProfile['created_at'],
+      ),
+      'updatedAt': timestamp(
+        oldProfile['updatedAt'] ?? oldProfile['updated_at'],
+      ),
       'goals': {
         'goal': _snakeCase(
           oldProfile['fitnessGoal'] ??
@@ -1409,7 +1417,8 @@ class ImportExportService {
             _safeParseDouble(oldProfile['dailyCalorieTarget']) ?? 2000.0,
         'targetProtein':
             _safeParseDouble(oldProfile['dailyProteinTarget']) ?? 150.0,
-        'targetCarbs': _safeParseDouble(oldProfile['dailyCarbsTarget']) ?? 250.0,
+        'targetCarbs':
+            _safeParseDouble(oldProfile['dailyCarbsTarget']) ?? 250.0,
         'targetFat': _safeParseDouble(oldProfile['dailyFatTarget']) ?? 65.0,
         'targetFiber': _safeParseDouble(oldProfile['dailyFiberTarget']) ?? 25.0,
       },
@@ -1687,7 +1696,12 @@ class ImportExportService {
         }
         final nutrition = map['nutrition'];
         if (nutrition is Map<String, dynamic>) {
-          for (final nutrient in const ['calories', 'protein', 'carbs', 'fat']) {
+          for (final nutrient in const [
+            'calories',
+            'protein',
+            'carbs',
+            'fat',
+          ]) {
             if (nutrition[nutrient] is! num) {
               errors.add(
                 ValidationError(
@@ -1830,7 +1844,9 @@ class ImportExportService {
         );
         break;
       case DataType.supplements:
-        debugPrint('⚠️ Supplements saving not yet implemented (no database table)');
+        debugPrint(
+          '⚠️ Supplements saving not yet implemented (no database table)',
+        );
         break;
       case DataType.fitnessGoals:
         await _saveFitnessGoalItem(
@@ -1899,7 +1915,9 @@ class ImportExportService {
   Dish _convertToDishObject(Map<String, dynamic> dishData) {
     try {
       final withId =
-          dishData['id'] == null ? {...dishData, 'id': _generateId()} : dishData;
+          dishData['id'] == null
+              ? {...dishData, 'id': _generateId()}
+              : dishData;
       // Handle direct Dish JSON format
       if (withId['ingredients'] is List) {
         return Dish.fromJson(withId);
@@ -1924,7 +1942,9 @@ class ImportExportService {
       final profile = _convertToUserProfileObject(profileData);
 
       // Check if profile already exists
-      final existingProfile = await _userProfileService.getUserProfile(profile.id);
+      final existingProfile = await _userProfileService.getUserProfile(
+        profile.id,
+      );
 
       if (existingProfile != null) {
         switch (duplicateHandling) {
@@ -1960,14 +1980,11 @@ class ImportExportService {
       // Save/update ingredient
       await db.insert(
         'ingredients',
-        {
-          'id': id,
-          'name': name,
-          'barcode': barcode,
-        },
-        conflictAlgorithm: duplicateHandling == DuplicateHandling.skip
-            ? ConflictAlgorithm.ignore
-            : ConflictAlgorithm.replace,
+        {'id': id, 'name': name, 'barcode': barcode},
+        conflictAlgorithm:
+            duplicateHandling == DuplicateHandling.skip
+                ? ConflictAlgorithm.ignore
+                : ConflictAlgorithm.replace,
       );
 
       // Save nutrition info if available
@@ -1984,9 +2001,10 @@ class ImportExportService {
             'fat': nutrition['fat'],
             'fiber': nutrition['fiber'] ?? 0.0,
           },
-          conflictAlgorithm: duplicateHandling == DuplicateHandling.skip
-              ? ConflictAlgorithm.ignore
-              : ConflictAlgorithm.replace,
+          conflictAlgorithm:
+              duplicateHandling == DuplicateHandling.skip
+                  ? ConflictAlgorithm.ignore
+                  : ConflictAlgorithm.replace,
         );
       }
     } catch (e) {
@@ -2013,7 +2031,8 @@ class ImportExportService {
           whereArgs: [id],
         );
 
-        if (existing.isNotEmpty && duplicateHandling == DuplicateHandling.skip) {
+        if (existing.isNotEmpty &&
+            duplicateHandling == DuplicateHandling.skip) {
           return;
         }
       }
@@ -2030,12 +2049,15 @@ class ImportExportService {
           'target_carbs': goalData['targetCarbs'],
           'target_fat': goalData['targetFat'],
           'target_fiber': goalData['targetFiber'] ?? 25.0,
-          'created_at': goalData['createdAt'] ?? DateTime.now().toIso8601String(),
-          'updated_at': goalData['updatedAt'] ?? DateTime.now().toIso8601String(),
+          'created_at':
+              goalData['createdAt'] ?? DateTime.now().toIso8601String(),
+          'updated_at':
+              goalData['updatedAt'] ?? DateTime.now().toIso8601String(),
         },
-        conflictAlgorithm: duplicateHandling == DuplicateHandling.skip
-            ? ConflictAlgorithm.ignore
-            : ConflictAlgorithm.replace,
+        conflictAlgorithm:
+            duplicateHandling == DuplicateHandling.skip
+                ? ConflictAlgorithm.ignore
+                : ConflictAlgorithm.replace,
       );
     } catch (e) {
       debugPrint('❌ Error saving fitness goal: ${_logError(e)}');
@@ -2241,7 +2263,8 @@ class ImportExportService {
           where: 'preference_id = ?',
           whereArgs: [prefId],
         );
-        final allergies = allergiesMaps.map((m) => m['allergy'] as String).toList();
+        final allergies =
+            allergiesMaps.map((m) => m['allergy'] as String).toList();
 
         // Get dislikes
         final dislikesMaps = await db.query(
@@ -2249,7 +2272,8 @@ class ImportExportService {
           where: 'preference_id = ?',
           whereArgs: [prefId],
         );
-        final dislikes = dislikesMaps.map((m) => m['dislike'] as String).toList();
+        final dislikes =
+            dislikesMaps.map((m) => m['dislike'] as String).toList();
 
         // Get cuisine preferences
         final cuisineMaps = await db.query(
@@ -2257,7 +2281,8 @@ class ImportExportService {
           where: 'preference_id = ?',
           whereArgs: [prefId],
         );
-        final cuisines = cuisineMaps.map((m) => m['cuisine'] as String).toList();
+        final cuisines =
+            cuisineMaps.map((m) => m['cuisine'] as String).toList();
 
         userProfile['preferences'] = {
           'allergies': allergies,
@@ -2316,21 +2341,28 @@ class ImportExportService {
   /// Get all fitness goals
   Future<List<Map<String, dynamic>>> _getAllFitnessGoals() async {
     final db = await DatabaseService.instance.database;
-    final goalsMaps = await db.query('fitness_goals', orderBy: 'created_at DESC');
-    
-    return goalsMaps.map((map) => {
-      'id': map['id'],
-      'userId': map['user_id'],
-      'goal': map['goal'],
-      'targetWeight': map['target_weight'],
-      'targetCalories': map['target_calories'],
-      'targetProtein': map['target_protein'],
-      'targetCarbs': map['target_carbs'],
-      'targetFat': map['target_fat'],
-      'targetFiber': map['target_fiber'],
-      'createdAt': map['created_at'],
-      'updatedAt': map['updated_at'],
-    }).toList();
+    final goalsMaps = await db.query(
+      'fitness_goals',
+      orderBy: 'created_at DESC',
+    );
+
+    return goalsMaps
+        .map(
+          (map) => {
+            'id': map['id'],
+            'userId': map['user_id'],
+            'goal': map['goal'],
+            'targetWeight': map['target_weight'],
+            'targetCalories': map['target_calories'],
+            'targetProtein': map['target_protein'],
+            'targetCarbs': map['target_carbs'],
+            'targetFat': map['target_fat'],
+            'targetFiber': map['target_fiber'],
+            'createdAt': map['created_at'],
+            'updatedAt': map['updated_at'],
+          },
+        )
+        .toList();
   }
 
   /// Create automatic backup of current data
@@ -2500,7 +2532,8 @@ class ImportExportService {
         await _clearAllData();
         rollback = await importData(
           filePath: snapshotPath,
-          jsonData: await compute(_decodeJson, snapshotJson) as Map<String, dynamic>,
+          jsonData:
+              await compute(_decodeJson, snapshotJson) as Map<String, dynamic>,
           dataTypes: [DataType.allData],
           duplicateHandling: DuplicateHandling.overwrite,
         );
@@ -2689,12 +2722,8 @@ class _ImportedLog {
     required this.notes,
   });
 
-  String get key => ImportExportService._logKey(
-    dishId,
-    loggedAt,
-    mealType,
-    servingSize,
-  );
+  String get key =>
+      ImportExportService._logKey(dishId, loggedAt, mealType, servingSize);
 }
 
 enum ImportExportErrorCode {
@@ -2789,11 +2818,7 @@ class ImportDetailedResults {
   }
 
   bool _keepError(String section) {
-    final count = _errorCounts.update(
-      section,
-      (n) => n + 1,
-      ifAbsent: () => 1,
-    );
+    final count = _errorCounts.update(section, (n) => n + 1, ifAbsent: () => 1);
     if (count <= maxErrorsPerSection) return true;
     omittedErrors++;
     return false;

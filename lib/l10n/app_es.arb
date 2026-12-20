@@ -3522,5 +3522,17 @@
   "componentsAiConsentEstimates": "Estimaciones, no consejo médico: PlatePal ofrece valores estimados y no sustituye a un médico ni a un dietista.",
   "@componentsAiConsentEstimates": {"description": "Disclaimer in the consent sheet"},
   "componentsCalendarMacroSummaryEstimatesNote": "Los valores son estimaciones, no consejo médico.",
-  "@componentsCalendarMacroSummaryEstimatesNote": {"description": "Note in the calorie info dialog"}
+  "@componentsCalendarMacroSummaryEstimatesNote": {"description": "Note in the calorie info dialog"},
+  "screensMealsShareToPlatePal": "Compartir en PlatePal",
+  "@screensMealsShareToPlatePal": {"description": "Menu item that opens PlatePal with a prefilled plate"},
+  "screensMealsPlatePalNotInstalledTitle": "PlatePal no está instalado",
+  "@screensMealsPlatePalNotInstalledTitle": {"description": "Dialog title when PlatePal is missing"},
+  "screensMealsPlatePalNotInstalledMessage": "Instala PlatePal para compartir este plato como plate. Solo se envían el nombre, la descripción y los nombres de los ingredientes, nunca calorías ni datos personales.",
+  "@screensMealsPlatePalNotInstalledMessage": {"description": "Dialog text when PlatePal is missing"},
+  "screensMealsPlatePalGetApp": "Obtener PlatePal",
+  "@screensMealsPlatePalGetApp": {"description": "Button that opens the PlatePal Play Store listing"},
+  "screensMealsPlatePalShareFailed": "No se puede compartir este plato. Ponle primero un nombre.",
+  "@screensMealsPlatePalShareFailed": {"description": "Snackbar when the dish has no usable name"},
+  "screensMealsPlatePalOpenFailed": "No se pudo abrir la tienda.",
+  "@screensMealsPlatePalOpenFailed": {"description": "Snackbar when the store listing failed to open"}
 }

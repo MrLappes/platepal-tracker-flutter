@@ -62,9 +62,8 @@ List<String> autoBackupsToDelete(
           .where((name) => name != written && _autoBackupName.hasMatch(name))
           .toList()
         ..sort((a, b) => b.compareTo(a));
-  final others = written != null && fileNames.contains(written)
-      ? keep - 1
-      : keep;
+  final others =
+      written != null && fileNames.contains(written) ? keep - 1 : keep;
   return backups.length <= others ? const [] : backups.sublist(max(0, others));
 }
 
@@ -222,9 +221,9 @@ class AutoBackupService {
   /// Writes a backup now. With [reportFailure] a failure is shown on the
   /// next app start; manual runs report it on screen instead.
   Future<AutoBackupResult> backUpNow({bool reportFailure = false}) {
-    return _running ??= _backUp(reportFailure: reportFailure).whenComplete(
-      () => _running = null,
-    );
+    return _running ??= _backUp(
+      reportFailure: reportFailure,
+    ).whenComplete(() => _running = null);
   }
 
   Future<AutoBackupResult> _backUp({required bool reportFailure}) async {

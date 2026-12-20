@@ -77,6 +77,12 @@
             <data android:mimeType="text/plain"/>
         </intent>
         
+        <!-- PlatePal create-plate links (platepal://create-plate) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="platepal" />
+        </intent>
+
         <!-- Health Connect Intent -->
         <intent>
             <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />

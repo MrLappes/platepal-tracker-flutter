@@ -153,7 +153,8 @@ PlatePalDishDraft decodePlatePalDish(String? link) {
   }
 
   final servings = decoded['servings'];
-  if (servings != null && (servings is! int || servings < 1 || servings > 100)) {
+  if (servings != null &&
+      (servings is! int || servings < 1 || servings > 100)) {
     throw const PlatePalImportException(PlatePalImportError.invalidContent);
   }
 

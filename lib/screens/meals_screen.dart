@@ -6,6 +6,7 @@ import '../components/modals/dish_log_modal.dart';
 import '../components/modals/log_food_sheet.dart';
 import '../models/dish.dart';
 import '../services/storage/dish_service.dart';
+import '../components/dishes/share_to_platepal.dart';
 import 'dish_create_screen.dart';
 
 class MealsScreen extends StatefulWidget {
@@ -483,6 +484,9 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                         case 'favorite':
                           _toggleFavorite(dish);
                           break;
+                        case 'share':
+                          shareDishToPlatePal(context, dish);
+                          break;
                         case 'delete':
                           _deleteDish(dish);
                           break;
@@ -528,6 +532,24 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                                       : AppLocalizations.of(
                                         context,
                                       ).screensMealsAddToFavorites,
+                                ),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'share',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.ios_share,
+                                  size: 18,
+                                  color: colorScheme.onSurface,
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).screensMealsShareToPlatePal,
                                 ),
                               ],
                             ),

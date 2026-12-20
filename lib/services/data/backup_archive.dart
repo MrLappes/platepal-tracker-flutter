@@ -111,15 +111,15 @@ List<int> encodeBackupArchive(
         '$backupArchiveImageDir/${names.length}'
         '${_imageExtensions.contains(extension) ? extension : '.jpg'}';
   }
-  final archive = Archive()
-    ..add(
-      ArchiveFile.string(
-        backupArchiveDataFile,
-        const JsonEncoder.withIndent(
-          '  ',
-        ).convert(rewriteDishImagePaths(data, (url) => names[url] ?? url)),
-      ),
-    );
+  final archive =
+      Archive()..add(
+        ArchiveFile.string(
+          backupArchiveDataFile,
+          const JsonEncoder.withIndent(
+            '  ',
+          ).convert(rewriteDishImagePaths(data, (url) => names[url] ?? url)),
+        ),
+      );
   for (final MapEntry(key: path, value: bytes) in images.entries) {
     archive.add(ArchiveFile.noCompress(names[path]!, bytes.length, bytes));
   }

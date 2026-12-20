@@ -7738,6 +7738,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values are estimates, not medical advice.'**
   String get componentsCalendarMacroSummaryEstimatesNote;
+
+  /// Menu item that opens PlatePal with a prefilled plate
+  ///
+  /// In en, this message translates to:
+  /// **'Share to PlatePal'**
+  String get screensMealsShareToPlatePal;
+
+  /// Dialog title when PlatePal is missing
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal isn\'t installed'**
+  String get screensMealsPlatePalNotInstalledTitle;
+
+  /// Dialog text when PlatePal is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Install PlatePal to share this dish as a plate. Only the name, description and ingredient names are sent, never calories or personal data.'**
+  String get screensMealsPlatePalNotInstalledMessage;
+
+  /// Button that opens the PlatePal Play Store listing
+  ///
+  /// In en, this message translates to:
+  /// **'Get PlatePal'**
+  String get screensMealsPlatePalGetApp;
+
+  /// Snackbar when the dish has no usable name
+  ///
+  /// In en, this message translates to:
+  /// **'This dish can\'t be shared. Give it a name first.'**
+  String get screensMealsPlatePalShareFailed;
+
+  /// Snackbar when the store listing failed to open
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the store.'**
+  String get screensMealsPlatePalOpenFailed;
 }
 
 class _AppLocalizationsDelegate
