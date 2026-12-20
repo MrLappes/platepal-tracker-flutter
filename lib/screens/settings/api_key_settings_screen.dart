@@ -1464,25 +1464,6 @@ class _ApiKeySettingsScreenState extends State<ApiKeySettingsScreen> {
                   ),
                 ),
             ],
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: null,
-                icon: const Icon(AppIcons.lock, size: 18),
-                label: Text(
-                  localizations.screensSettingsManagedAiUpgrade,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              localizations.screensSettingsManagedAiUpgradeNote,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-            ),
           ],
         ),
       ),

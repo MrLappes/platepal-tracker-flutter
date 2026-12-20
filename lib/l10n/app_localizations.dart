@@ -6389,18 +6389,6 @@ abstract class AppLocalizations {
   /// **'PlatePal AI is not available right now. You can still use your own API key below.'**
   String get screensSettingsManagedAiUnavailable;
 
-  /// Unlock more usage — coming soon
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock more usage — coming soon'**
-  String get screensSettingsManagedAiUpgrade;
-
-  /// More usage will be available as a monthly plan soon.
-  ///
-  /// In en, this message translates to:
-  /// **'More usage will be available as a monthly plan soon.'**
-  String get screensSettingsManagedAiUpgradeNote;
-
   /// This month's free PlatePal AI usage is used up. Add your own API key in settings or try again next month.
   ///
   /// In en, this message translates to:

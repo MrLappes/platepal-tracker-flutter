@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3967,14 +3968,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get screensSettingsManagedAiUnavailable =>
       'PlatePal AI no está disponible ahora mismo. Puedes seguir usando tu propia clave de API abajo.';
-
-  @override
-  String get screensSettingsManagedAiUpgrade =>
-      'Desbloquear más uso: próximamente';
-
-  @override
-  String get screensSettingsManagedAiUpgradeNote =>
-      'Pronto habrá más uso disponible como plan mensual.';
 
   @override
   String get componentsChatMessageBubbleErrorBudget =>
