@@ -101,7 +101,7 @@ void main() {
       expect(File(p.lightPath).existsSync(), isTrue, reason: p.lightPath);
       expect(File(p.darkPath).existsSync(), isTrue, reason: p.darkPath);
     }
-    expect(TilliPose.values.length, 19);
+    expect(TilliPose.values.length, 23);
   });
 
   testWidgets('Tilli picks the artwork from the theme brightness', (
@@ -238,7 +238,7 @@ void main() {
 
     testWidgets('pose sheet $mode', (WidgetTester tester) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(130 * 5, 130 * 4);
+      tester.view.physicalSize = const Size(130 * 5, 130 * 5);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
