@@ -107,10 +107,16 @@ class _BotProfileCustomizationDialogState
     });
 
     try {
-      final updatedProfile = widget.initialProfile.copyWith(
+      // Built directly: copyWith cannot clear the picture, so "remove
+      // avatar" would keep it and never bring the persona's Tilli back.
+      final initial = widget.initialProfile;
+      final updatedProfile = ChatBotProfile(
+        botId: initial.botId,
         name: _nameController.text.trim(),
         avatarUrl: _avatarUrl,
         personalityType: _selectedPersonality.value,
+        behaviorType: initial.behaviorType,
+        additionalConfig: initial.additionalConfig,
         lastUpdated: DateTime.now(),
       );
 

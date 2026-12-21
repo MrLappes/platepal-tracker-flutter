@@ -13,6 +13,7 @@ import 'package:platepal_tracker/l10n/localizations.dart';
 import 'package:platepal_tracker/models/chat_message.dart';
 import 'package:platepal_tracker/models/chat_profile.dart';
 import 'package:platepal_tracker/themes/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 Widget _app(Widget child, {AppTheme theme = AppThemes.light, String locale = 'en'}) {
@@ -291,6 +292,28 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('removing the picture brings the persona Tilli back', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    ChatBotProfile? saved;
+    await tester.pumpWidget(
+      _app(
+        BotProfileCustomizationDialog(
+          initialProfile: _bot(avatarUrl: '/pictures/bot.png'),
+          onProfileUpdated: (profile) => saved = profile,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Remove Avatar'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(saved, isNotNull);
+    expect(saved!.avatarUrl, isNull);
+    expect(saved!.name, 'Tilli');
   });
 
   testWidgets('the profile dialog previews the Tilli of the chosen persona', (

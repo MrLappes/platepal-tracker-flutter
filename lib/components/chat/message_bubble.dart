@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/chat_message.dart';
 import '../../models/chat_profile.dart';
 import '../../models/dish_models.dart';
@@ -21,6 +20,7 @@ import 'bot_avatar.dart';
 import 'dish_suggestion_card.dart';
 import 'meal_log_proposal_card.dart';
 import 'meal_plan_proposal_card.dart';
+import 'user_avatar.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 
 class MessageBubble extends StatelessWidget {
@@ -34,12 +34,16 @@ class MessageBubble extends StatelessWidget {
   final void Function(int index, String status)?
   onMealPlanProposalStatusChanged;
 
+  /// Opens the user's chat profile from their own avatar.
+  final VoidCallback? onUserAvatarTap;
+
   const MessageBubble({
     super.key,
     required this.message,
     this.onRetry,
     this.userProfile,
     this.botProfile,
+    this.onUserAvatarTap,
     this.onMealLogProposalStatusChanged,
     this.onMealPlanProposalStatusChanged,
   });
@@ -75,10 +79,8 @@ class MessageBubble extends StatelessWidget {
                 time,
                 const SizedBox(width: 8),
                 name,
-                if (_hasUserAvatar) ...[
-                  const SizedBox(width: 8),
-                  _buildUserAvatar(theme),
-                ],
+                const SizedBox(width: 4),
+                _buildUserAvatar(localizations),
               ]
               : [
                 BotAvatar.forProfile(botProfile, size: 44),
@@ -929,46 +931,24 @@ class MessageBubble extends StatelessWidget {
     }
   }
 
-  bool get _hasUserAvatar => (userProfile?.avatarUrl ?? '').isNotEmpty;
-
-  /// The picture the user chose for themselves, in the same cut-corner tile
-  /// as the assistant's avatar.
-  Widget _buildUserAvatar(ThemeData theme) {
-    const size = 28.0;
-    final avatarUrl = userProfile!.avatarUrl!;
-    final fallback = Icon(
-      AppIcons.person,
-      size: 18,
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final isLocal =
-        avatarUrl.startsWith('/') ||
-        avatarUrl.contains('\\') ||
-        avatarUrl.startsWith('file://');
-    return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: size,
-        child: Material(
-          color: theme.colorScheme.surface,
-          shape: chatAvatarShape(theme, size: size),
-          clipBehavior: Clip.antiAlias,
-          child:
-              isLocal
-                  ? Image.file(
-                    File(avatarUrl),
-                    width: size,
-                    height: size,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => fallback,
-                  )
-                  : CachedNetworkImage(
-                    imageUrl: avatarUrl,
-                    width: size,
-                    height: size,
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) => fallback,
-                    errorWidget: (_, _, _) => fallback,
-                  ),
+  /// The user's own picture or buddy. Where the chat can open the profile
+  /// it is a 48 dp button.
+  Widget _buildUserAvatar(AppLocalizations localizations) {
+    final avatar = UserAvatar(avatarValue: userProfile?.avatarUrl, size: 40);
+    if (onUserAvatarTap == null) return avatar;
+    final label =
+        localizations
+            .componentsChatUserProfileCustomizationDialogEditUserProfile;
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onUserAvatarTap,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          onTap: onUserAvatarTap,
+          child: SizedBox.square(dimension: 48, child: Center(child: avatar)),
         ),
       ),
     );

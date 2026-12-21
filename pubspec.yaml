@@ -108,6 +108,8 @@ flutter:
     - assets/icons/
     - assets/mascot/
     - assets/mascot/dark/
+    - assets/avatars/
+    - assets/avatars/dark/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
