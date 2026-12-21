@@ -1,6 +1,5 @@
-- Nuevo: registro de agua, rachas con días de descanso y plan semanal de comidas
-- Breve introducción al primer inicio
-- Trae platos de PlatePal, completa los nutrientes con IA y envía platos a PlatePal
-- Nuevo diseño con Tilli e iconos propios
-- Más protección en la IA y opción para informar de errores de la IA
-- Exportación CSV, política de privacidad actualizada y muchas correcciones
+- Nuevo aspecto del chat: Tilli es tu asistente, con su propia pose para cada personalidad
+- Elige uno de diez amigos comida como avatar o usa tu propia foto (se queda en tu dispositivo)
+- Tilli te saluda en el tono de la personalidad elegida
+- Corregido: a veces las respuestas del chat mostraban código en lugar de texto
+- Nueva dirección de contacto: info@plate-pal.de

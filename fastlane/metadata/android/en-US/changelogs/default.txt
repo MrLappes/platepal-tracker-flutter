@@ -1,6 +1,5 @@
-- New: water tracking, streaks with rest days and a weekly meal plan
-- Short intro on first launch
-- Bring dishes over from PlatePal, fill in nutrition with AI and send dishes to PlatePal
-- New look with Tilli and custom icons
-- Stronger AI safeguards and a way to report AI errors
-- CSV export, updated privacy policy and many fixes
+- New chat look: Tilli is your assistant, with its own pose for every persona
+- Pick one of ten food buddies as your chat avatar or use your own photo (stays on your device)
+- Tilli greets you in the tone of the chosen persona
+- Fixed: chat answers sometimes showed raw code instead of text
+- New contact address: info@plate-pal.de
