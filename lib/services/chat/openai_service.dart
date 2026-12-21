@@ -196,7 +196,10 @@ class ChatChoice {
     required this.index,
   });
 
-  bool get isToolCall => finishReason == 'tool_calls';
+  /// Some providers send `tool_calls` with finish_reason "stop", so the
+  /// presence of tool calls decides, not the finish reason alone.
+  bool get isToolCall =>
+      finishReason == 'tool_calls' || (message.toolCalls?.isNotEmpty ?? false);
 
   factory ChatChoice.fromJson(Map<String, dynamic> json) {
     return ChatChoice(

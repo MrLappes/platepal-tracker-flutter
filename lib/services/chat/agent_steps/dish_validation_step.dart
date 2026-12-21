@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'package:platepal_tracker/utils/model_json.dart';
 import 'package:flutter/foundation.dart';
 import '../../../models/chat_types.dart';
 import '../../../models/dish_models.dart';
@@ -319,7 +319,9 @@ class DishValidationStep extends AgentStep {
       // Parse the JSON response
       Map<String, dynamic> validationData;
       try {
-        validationData = jsonDecode(content) as Map<String, dynamic>;
+        validationData =
+            ModelJson.extractObject(content) ??
+            (throw const FormatException('no json object'));
       } catch (e) {
         debugPrint('❌ Failed to parse validation JSON (${e.runtimeType})');
         return {
@@ -659,7 +661,9 @@ class DishValidationStep extends AgentStep {
       // Parse the JSON response
       Map<String, dynamic> filteringData;
       try {
-        filteringData = jsonDecode(content) as Map<String, dynamic>;
+        filteringData =
+            ModelJson.extractObject(content) ??
+            (throw const FormatException('no json object'));
       } catch (e) {
         debugPrint('❌ Failed to parse filtering JSON (${e.runtimeType})');
         return {

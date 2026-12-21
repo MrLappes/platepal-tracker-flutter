@@ -116,6 +116,119 @@ void main() {
         'Meine Antwort konnte nicht verarbeitet werden. Bitte versuche es erneut.');
   });
 
+  group('model replies without tool calls (fenced json)', () {
+    Future<String> replyFor(String content) async {
+      final openai = _FakeOpenAIService(
+        reply: {'role': 'assistant', 'content': content},
+      );
+      final result = await ResponseGenerationStep(openaiService: openai)
+          .execute(
+        const ChatStepInput(
+          userMessage: 'Hi was geht',
+          metadata: {'languageCode': 'de'},
+        ),
+      );
+      expect(result.success, isTrue);
+      return ChatResponse.fromJson(
+        result.data['chatResponse'] as Map<String, dynamic>,
+      ).replyText;
+    }
+
+    const obj = '{"replyText": "Hi! Alles gut.", "dishes": [], '
+        '"recommendation": "Trinke Wasser"}';
+
+    test('```json fenced reply shows only replyText', () async {
+      expect(await replyFor('```json\n$obj\n```'), 'Hi! Alles gut.');
+    });
+
+    test('fence without language tag', () async {
+      expect(await replyFor('```\n$obj\n```'), 'Hi! Alles gut.');
+    });
+
+    test('prose around the object', () async {
+      expect(await replyFor('Gerne:\n$obj\nBis dann'), 'Hi! Alles gut.');
+    });
+
+    test('plain object still works', () async {
+      expect(await replyFor(obj), 'Hi! Alles gut.');
+    });
+
+    test('plain text is shown as is', () async {
+      expect(await replyFor('Hallo, alles klar!'), 'Hallo, alles klar!');
+    });
+
+    test('fenced object without replyText never shows raw braces', () async {
+      final text = await replyFor('```json\n{"dishes": []}\n```');
+      expect(text, 'Kein Antworttext gefunden.');
+    });
+
+    test('truncated fenced json never shows raw json', () async {
+      final text = await replyFor('```json\n{"replyText": "Hi du", "dishes": [');
+      expect(text, 'Hi du');
+    });
+  });
+
+  group('malformed json recovery', () {
+    Future<String> replyFor(String content) async {
+      final openai = _FakeOpenAIService(
+        reply: {'role': 'assistant', 'content': content},
+      );
+      final result = await ResponseGenerationStep(openaiService: openai)
+          .execute(
+        const ChatStepInput(
+          userMessage: 'Hi',
+          metadata: {'languageCode': 'de'},
+        ),
+      );
+      return ChatResponse.fromJson(
+        result.data['chatResponse'] as Map<String, dynamic>,
+      ).replyText;
+    }
+
+    test('unescapes unicode and tab sequences', () async {
+      final text = await replyFor(
+        r'{"replyText": "L\u00e4uft\tgut \"super\"", "dishes": [}',
+      );
+      expect(text, 'Läuft\tgut "super"'.replaceAll(r'\t', '\t'));
+    });
+
+    test('shows the partial text of a truncated reply', () async {
+      final text = await replyFor('```json\n{"replyText": "Hi, das ist ein Anf');
+      expect(text, 'Hi, das ist ein Anf');
+    });
+
+    test('last resort never returns fence or json-like lines', () async {
+      final filler = 'x' * 120;
+      final text = await replyFor('```json\n{\n"dishes": [$filler\n```');
+      expect(text, 'Meine Antwort konnte nicht verarbeitet werden. '
+          'Bitte versuche es erneut.');
+    });
+  });
+
+  test('tool_calls with finish_reason stop still count as tool calls', () async {
+    final openai = _FakeOpenAIService(
+      finishReason: 'stop',
+      reply: {
+        'role': 'assistant',
+        'content': null,
+        'tool_calls': [
+          {
+            'id': 'call_1',
+            'type': 'function',
+            'function': {
+              'name': 'reference_existing_dish',
+              'arguments': jsonEncode({'dish_id': 'oats', 'dish_name': 'Hafer'}),
+            },
+          },
+        ],
+      },
+    );
+    final result = await ResponseGenerationStep(openaiService: openai).execute(
+      const ChatStepInput(userMessage: 'Hallo', metadata: {'languageCode': 'de'}),
+    );
+    expect(result.data['usedToolCalling'], isTrue);
+  });
+
   test('German dish-only tool call uses a localized intro', () async {
     final openai = _FakeOpenAIService(
       finishReason: 'tool_calls',

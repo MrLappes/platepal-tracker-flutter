@@ -479,7 +479,10 @@ class AgentTools {
   }
 
   /// Checks whether the given finish reason indicates a tool call response.
-  static bool isToolCallResponse(String finishReason) {
-    return finishReason == 'tool_calls';
+  static bool isToolCallResponse(
+    String finishReason, {
+    List<dynamic>? toolCalls,
+  }) {
+    return finishReason == 'tool_calls' || (toolCalls?.isNotEmpty ?? false);
   }
 }
