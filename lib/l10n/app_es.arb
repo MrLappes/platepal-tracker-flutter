@@ -562,7 +562,7 @@
   "@componentsChatMessageBubbleYou": {
     "description": "Etiqueta para el usuario en la burbuja de mensaje"
   },
-  "componentsChatMessageBubbleAssistant": "Asistente",
+  "componentsChatMessageBubbleAssistant": "Tilli",
   "@componentsChatMessageBubbleAssistant": {
     "description": "Etiqueta para el asistente en la burbuja de mensaje"
   },

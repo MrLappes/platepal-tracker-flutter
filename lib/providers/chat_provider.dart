@@ -686,7 +686,7 @@ class ChatProvider extends ChangeNotifier {
       final botProfile = currentBotProfile;
       final botConfig = agent_types.BotConfiguration(
         type: 'nutrition_assistant',
-        name: botProfile?.name ?? 'PlatePal Assistant',
+        name: botProfile?.name ?? ChatBotProfile.defaultName,
         behaviorType: botProfile?.behaviorType ?? 'helpful_expert',
         additionalConfig: {
           if (botProfile?.personalityType != null)

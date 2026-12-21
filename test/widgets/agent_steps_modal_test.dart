@@ -100,7 +100,7 @@ void main() {
     );
 
     expect(find.text('Unbekannter Schritt'), findsOneWidget);
-    expect(find.text('Assistent'), findsOneWidget);
+    expect(find.text('Tilli'), findsOneWidget);
     await tester.ensureVisible(find.text('Unbekannter Schritt'));
     await tester.tap(find.text('Unbekannter Schritt'));
     await tester.pumpAndSettle();

@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 /// User profile for chat customization
 class ChatUserProfile {
+  /// Stored for users who never chose a name; shown localized in the chat.
+  static const String defaultUsername = 'You';
+
   final String userId;
   final String username;
   final String? avatarUrl;
@@ -63,6 +66,13 @@ class ChatUserProfile {
 
 /// Bot profile for chat customization
 class ChatBotProfile {
+  /// Name of the assistant until the user picks their own.
+  static const String defaultName = 'Tilli';
+
+  /// Default name before the assistant was called Tilli. Profiles saved back
+  /// then still hold it.
+  static const String legacyDefaultName = 'PlatePal Assistant';
+
   final String botId;
   final String name;
   final String? avatarUrl;
@@ -81,10 +91,24 @@ class ChatBotProfile {
     required this.lastUpdated,
   });
 
+  /// The default assistant with the friendly persona.
+  factory ChatBotProfile.createDefault({DateTime? now}) {
+    return ChatBotProfile(
+      botId: 'platepal_assistant',
+      name: defaultName,
+      personalityType: BotPersonalityType.nice.value,
+      behaviorType: 'helpful_expert',
+      lastUpdated: now ?? DateTime.now(),
+    );
+  }
+
+  /// A stored name equal to the old default was never chosen by the user, so
+  /// it follows the default to [defaultName]. Any other name is kept.
   factory ChatBotProfile.fromJson(Map<String, dynamic> json) {
+    final name = json['name'] as String;
     return ChatBotProfile(
       botId: json['botId'] as String,
-      name: json['name'] as String,
+      name: name == legacyDefaultName ? defaultName : name,
       avatarUrl: json['avatarUrl'] as String?,
       personalityType: json['personalityType'] as String,
       behaviorType: json['behaviorType'] as String,
@@ -211,16 +235,10 @@ class ChatProfiles {
     return ChatProfiles(
       userProfile: ChatUserProfile(
         userId: '1',
-        username: 'You',
+        username: ChatUserProfile.defaultUsername,
         lastUpdated: now,
       ),
-      botProfile: ChatBotProfile(
-        botId: 'platepal_assistant',
-        name: 'PlatePal Assistant',
-        personalityType: BotPersonalityType.nice.value,
-        behaviorType: 'helpful_expert',
-        lastUpdated: now,
-      ),
+      botProfile: ChatBotProfile.createDefault(now: now),
     );
   }
 }

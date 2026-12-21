@@ -547,13 +547,13 @@ abstract class AppLocalizations {
   /// Label for the assistant in the message bubble
   ///
   /// In en, this message translates to:
-  /// **'PlatePal Assistant'**
+  /// **'Tilli'**
   String get componentsChatMessageBubbleAssistant;
 
   /// Tag to identify the bot in the message bubble
   ///
   /// In en, this message translates to:
-  /// **'(bot)'**
+  /// **'Bot'**
   String get componentsChatMessageBubbleBotTag;
 
   /// Text shown while a message is being sent
