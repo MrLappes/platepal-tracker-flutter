@@ -119,7 +119,7 @@ void main() {
       locale: 'en',
     );
     expect(uri.scheme, 'mailto');
-    expect(uri.path, 'mike.busam@plate-pal.de');
+    expect(uri.path, 'info@plate-pal.de');
     expect(uri.queryParameters['subject'], 'PlatePal AI report');
     final body = uri.queryParameters['body']!;
     expect(body, contains('Offensive content'));
