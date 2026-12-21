@@ -28,7 +28,7 @@ Die Seite antwortet unabhängig davon, ob ein Konto existiert, mit derselben Mel
 
 ## Methode 3: Per E-Mail
 
-Schreiben Sie an mike.busam@plate-pal.de mit der Bitte um Löschung Ihres Kontos. Zur Sicherheit prüfen wir, ob Sie Inhaber des Kontos sind.
+Schreiben Sie an info@plate-pal.de mit der Bitte um Löschung Ihres Kontos. Zur Sicherheit prüfen wir, ob Sie Inhaber des Kontos sind.
 
 ## Was gelöscht wird
 
@@ -54,4 +54,4 @@ Vor der Löschung können Sie Ihre Kontodaten exportieren (Kontoeinstellungen �
 
 ## Fragen
 
-mike.busam@plate-pal.de
+info@plate-pal.de

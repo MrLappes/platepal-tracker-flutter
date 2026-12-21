@@ -1447,7 +1447,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensPrivacyContactBody =>
-      'Si tienes preguntas sobre privacidad, escribe a mike.busam@plate-pal.de o abre una incidencia en github.com/MrLappes/platepal-tracker-flutter/issues. No podemos acceder a los datos almacenados únicamente en tu dispositivo; usa los controles de la aplicación y del sistema descritos arriba para eliminarlos. Para eliminar tu cuenta o platos en línea, contáctanos en la dirección anterior.';
+      'Si tienes preguntas sobre privacidad, escribe a info@plate-pal.de o abre una incidencia en github.com/MrLappes/platepal-tracker-flutter/issues. No podemos acceder a los datos almacenados únicamente en tu dispositivo; usa los controles de la aplicación y del sistema descritos arriba para eliminarlos. Para eliminar tu cuenta o platos en línea, contáctanos en la dirección anterior.';
 
   @override
   String get screensPrivacyMenuSubtitle =>

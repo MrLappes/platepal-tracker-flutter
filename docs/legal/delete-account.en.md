@@ -28,7 +28,7 @@ The page gives the same response whether or not an account exists, so it does no
 
 ## Method 3: By e-mail
 
-Write to mike.busam@plate-pal.de and ask us to delete your account. For security we check that you control the account.
+Write to info@plate-pal.de and ask us to delete your account. For security we check that you control the account.
 
 ## What is deleted
 
@@ -54,4 +54,4 @@ Before deleting, you can export your account data (account settings → **Export
 
 ## Questions
 
-mike.busam@plate-pal.de
+info@plate-pal.de

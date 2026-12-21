@@ -1536,7 +1536,7 @@
   "@screensPrivacyContactTitle": {
     "description": "Überschrift zum Kontakt bei Datenschutzfragen"
   },
-  "screensPrivacyContactBody": "Bei Fragen zum Datenschutz schreibe an mike.busam@plate-pal.de oder erstelle ein GitHub-Issue unter github.com/MrLappes/platepal-tracker-flutter/issues. Auf Daten, die nur auf deinem Gerät gespeichert sind, haben wir keinen Zugriff; nutze zum Löschen die oben genannten App- und Systemeinstellungen. Für die Löschung von Konto oder Online-Gerichten kontaktiere uns unter der genannten Adresse.",
+  "screensPrivacyContactBody": "Bei Fragen zum Datenschutz schreibe an info@plate-pal.de oder erstelle ein GitHub-Issue unter github.com/MrLappes/platepal-tracker-flutter/issues. Auf Daten, die nur auf deinem Gerät gespeichert sind, haben wir keinen Zugriff; nutze zum Löschen die oben genannten App- und Systemeinstellungen. Für die Löschung von Konto oder Online-Gerichten kontaktiere uns unter der genannten Adresse.",
   "@screensPrivacyContactBody": {
     "description": "Kontaktmöglichkeit bei Datenschutzfragen"
   },

@@ -11,7 +11,7 @@ Controller within the meaning of Art. 4(7) GDPR:
 
 Mike Busam (private person)
 Pater-Frey-Ring 75, 86698 Oberndorf am Lech, Germany
-E-mail: mike.busam@plate-pal.de
+E-mail: info@plate-pal.de
 
 PlatePal Tracker is a free, open-source app (GPL-2.0). The developer does not run a company and has no data protection officer. For privacy questions, write to the e-mail address above.
 
@@ -138,7 +138,7 @@ Under Art. 15–22 GDPR you have the right to:
 
 - **In the app:** Profile → Reset App deletes local data. Account deletion is available in the account settings. Export is available in the account settings.
 - **Without the app (web form):** https://plate-pal.de/tracker/delete-account. Enter your e-mail address; if an account exists, we send a link that is valid for 24 hours to confirm the deletion. The response is the same whether or not an account exists.
-- **By e-mail:** mike.busam@plate-pal.de. We respond within one month (Art. 12(3) GDPR), and we may need to verify your identity first.
+- **By e-mail:** info@plate-pal.de. We respond within one month (Art. 12(3) GDPR), and we may need to verify your identity first.
 
 ## 13. Security
 
@@ -164,4 +164,4 @@ We update this policy when the app or the processing changes. The version and da
 
 ## 17. Contact
 
-Mike Busam, mike.busam@plate-pal.de. Source code and issues: https://github.com/MrLappes/platepal-tracker-flutter (please do not post personal data in public issues).
+Mike Busam, info@plate-pal.de. Source code and issues: https://github.com/MrLappes/platepal-tracker-flutter (please do not post personal data in public issues).
