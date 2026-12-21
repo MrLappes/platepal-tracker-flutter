@@ -4,8 +4,15 @@ Notable changes to PlatePal Tracker are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-21
+
+### Fixed
+
+- Chat answers that the model wrapped in a code block (or surrounded with extra text) were shown as raw JSON; they are now read correctly, broken or cut-off answers show their text or a short fallback, and tool replies are recognised whatever finish reason the provider sends.
+
 ### Changed
 
+- Contact address for privacy, support and AI reports is now info@plate-pal.de.
 - Chat redesigned in the app's angular look: Tilli avatars, cut-corner message panels, your messages on the right, mono labels, a full-size "agent details" button and square input controls. The AI label, AI notice, report flag and agent details stay on every AI answer; the notice under the input now wraps instead of being cut off.
 - The assistant is called Tilli by default. A name that is already stored stays as it is.
 - The chat welcome greets by name ("Hey, I'm Tilli") with a short line in the tone of the chosen persona; it still says it is an AI assistant.
