@@ -1,6 +1,6 @@
 # Google Play Console – Data safety, Health apps, content rating and audience
 
-Version 2026-12-19. Answers for the Play Console form. Based on the privacy policy (docs/legal/privacy.en.md, version 2026-12-19).
+Version 2026-12-21. Answers for the Play Console form. Based on the privacy policy (docs/legal/privacy.en.md, version 2026-12-19).
 
 Play's definitions: "collected" means data transmitted off the device to the developer or a third party. Data that is processed only on the device is **not collected** and does not need a declaration. "Shared" means transferred to a third party. Optional data should be declared as such.
 
@@ -22,13 +22,13 @@ Columns: Collected (C) / Shared (S), Required or Optional, Purpose, Notes.
 | Play data type | C / S | Required or optional | Purposes | Notes |
 |---|---|---|---|---|
 | Personal info → Email address | C | Optional (only for an account, and for dish sharing the recipient's address) | Account management, Account security, Communications (verification and password reset), Sharing with recipients | Recipient e-mail for sharing is entered by the user. Declare under Personal info → Email address. |
-| Personal info → User IDs | C | Required for managed AI | Account management, Fraud prevention, security, and abuse prevention | Account ID (managed AI requires a verified account). Not declared as shared. |
-| Health and fitness → Health info | C (only when managed AI receives health-related context) | Optional (user chooses to use AI and to include profile or meal context) | App functionality (AI answers) | Body weight, height and goals sent to managed AI when included. Health Connect data is **not** sent (stays on device, so not collected). Fields sent when the AI requests profile context: age, gender, height, weight, activity level, fitness goal, diet type, allergies, dislikes, cuisine preferences (no name or e-mail). |
+| Personal info → User IDs | C | Optional (only with an account; required for managed AI) | Account management, Fraud prevention, security, and abuse prevention | Account ID (managed AI requires a verified account). Not declared as shared. |
+| Health and fitness → Health info | C and S (to OpenRouter and the model provider; only when managed AI receives health-related context) | Optional (user chooses to use AI and to include profile or meal context) | App functionality (AI answers) | Body weight, height and goals sent to managed AI when included. Health Connect data is **not** sent (stays on device, so not collected). Fields sent when the AI requests profile context: age, gender, height, weight, activity level, fitness goal, diet type, allergies, dislikes, cuisine preferences (no name or e-mail). |
 | Health and fitness → Fitness info | Not collected | — | — | Calorie burn read from Health Connect stays on device. Water entries, rest days and streak settings are stored only on the device (not collected); writing water to Health Connect happens on the device and is not a transfer to us. |
 | Photos and videos → Photos | C and S (to OpenRouter and model provider) | Optional (user attaches a meal photo to AI chat) | App functionality (meal estimation) | Shared with the AI providers listed in the privacy policy. |
 | Messages → Other in-app messages | C and S (AI providers) | Optional (AI chat) | App functionality | Chat messages sent to managed AI. Local chat history is not collected. |
 | App activity → Other user-generated content (PlatePal connection) | C | Optional (user connects a PlatePal account) | Account management, App functionality | Pseudonymous reference (HMAC) to the PlatePal account, connection date, and plates the user sends to the inbox (name, description, ingredient names), kept 30 days. Covered by the user-generated content and user ID declarations; no new data type. |
-| App activity → Other user-generated content | C (dish sharing, AI reports comment) | Optional | App functionality, Other (malfunction reports) | Shared dishes and AI reports with optional comment. |
+| App activity → Other user-generated content | C (dish sharing, optional cloud dishes stored encrypted without photos, AI reports comment) | Optional | App functionality, Other (malfunction reports) | Shared dishes and AI reports with optional comment. |
 | App info and performance → Crash logs / Diagnostics | Not collected automatically | — | — | The diagnostic log stays on device and is sent only when the user chooses to share it with an app. Declare only if it is sent off-device by the user; not required otherwise. |
 | Search and product lookup (Open Food Facts) | S (to Open Food Facts) | Optional (user searches or scans) | App functionality | Search text and barcode are sent to Open Food Facts. Declare as App activity → Other user-generated content, shared. Conservative choice: declare as shared. |
 | App activity → Weekly meal plans | Not collected | — | — | Meal plans are stored only on the device. A weekly plan requested in the chat is an ordinary AI chat message (Messages row above), sent only when the user sends it; the proposal is saved to the local plan only after the user taps save. The first-launch introduction stores profile basics locally and sends nothing. No new data type. |
@@ -80,7 +80,7 @@ Google Play's Health Connect permissions policy (support.google.com/googleplay/a
 - News app: No.
 - COVID: No.
 - Government app: No.
-- Financial features: No (no payments; a donations link opens an external page).
+- Financial features: No (no payments, no donation link; it was removed in 1.18).
 - Data safety section is also consistent with privacy policy (docs/legal/privacy.en.md) and terms (docs/legal/terms.en.md).
 - Store listing privacy policy URL: https://plate-pal.de/tracker/privacy
 
