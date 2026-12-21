@@ -1,5 +1,5 @@
+import 'package:platepal_tracker/utils/model_json.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'dart:ui' show Locale, PlatformDispatcher;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1112,11 +1112,8 @@ class ChatAgentService {
             parsedResponse != null &&
             parsedResponse.trim().isNotEmpty) {
           try {
-            // Check if response looks like JSON (starts with { and ends with })
-            final trimmed = parsedResponse.trim();
-            if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-              aiResponse = jsonDecode(parsedResponse) as Map<String, dynamic>?;
-            }
+            // Tolerates ```json fences and prose around the object.
+            aiResponse = ModelJson.extractObject(parsedResponse);
           } catch (e) {
             debugPrint(
               '🔍 AI response is not JSON format, skipping dish processing: $e',

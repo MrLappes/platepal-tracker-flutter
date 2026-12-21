@@ -116,6 +116,58 @@ void main() {
         'Meine Antwort konnte nicht verarbeitet werden. Bitte versuche es erneut.');
   });
 
+  group('model replies without tool calls (fenced json)', () {
+    Future<String> replyFor(String content) async {
+      final openai = _FakeOpenAIService(
+        reply: {'role': 'assistant', 'content': content},
+      );
+      final result = await ResponseGenerationStep(openaiService: openai)
+          .execute(
+        const ChatStepInput(
+          userMessage: 'Hi was geht',
+          metadata: {'languageCode': 'de'},
+        ),
+      );
+      expect(result.success, isTrue);
+      return ChatResponse.fromJson(
+        result.data['chatResponse'] as Map<String, dynamic>,
+      ).replyText;
+    }
+
+    const obj = '{"replyText": "Hi! Alles gut.", "dishes": [], '
+        '"recommendation": "Trinke Wasser"}';
+
+    test('```json fenced reply shows only replyText', () async {
+      expect(await replyFor('```json\n$obj\n```'), 'Hi! Alles gut.');
+    });
+
+    test('fence without language tag', () async {
+      expect(await replyFor('```\n$obj\n```'), 'Hi! Alles gut.');
+    });
+
+    test('prose around the object', () async {
+      expect(await replyFor('Gerne:\n$obj\nBis dann'), 'Hi! Alles gut.');
+    });
+
+    test('plain object still works', () async {
+      expect(await replyFor(obj), 'Hi! Alles gut.');
+    });
+
+    test('plain text is shown as is', () async {
+      expect(await replyFor('Hallo, alles klar!'), 'Hallo, alles klar!');
+    });
+
+    test('fenced object without replyText never shows raw braces', () async {
+      final text = await replyFor('```json\n{"dishes": []}\n```');
+      expect(text, 'Kein Antworttext gefunden.');
+    });
+
+    test('truncated fenced json never shows raw json', () async {
+      final text = await replyFor('```json\n{"replyText": "Hi du", "dishes": [');
+      expect(text, 'Hi du');
+    });
+  });
+
   test('German dish-only tool call uses a localized intro', () async {
     final openai = _FakeOpenAIService(
       finishReason: 'tool_calls',

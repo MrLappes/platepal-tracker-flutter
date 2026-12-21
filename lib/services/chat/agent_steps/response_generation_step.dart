@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -15,6 +14,7 @@ import '../meal_log_proposal.dart';
 import '../meal_plan_proposal.dart';
 import '../../chat/recipe_import_service.dart';
 import '../../../utils/image_utils.dart';
+import '../../../utils/model_json.dart';
 
 const _uuid = Uuid();
 
@@ -186,10 +186,9 @@ class ResponseGenerationStep extends AgentStep {
         );
 
         try {
-          final trimmed = openaiResponse.trim();
-          if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-            final jsonResponse =
-                jsonDecode(openaiResponse) as Map<String, dynamic>;
+          // Models often wrap the JSON in a ```json fence or add prose.
+          final jsonResponse = ModelJson.extractObject(openaiResponse);
+          if (jsonResponse != null) {
             replyText =
                 jsonResponse['replyText'] as String? ??
                 localizations.servicesChatAgentFallbackNoResponse;
@@ -210,6 +209,12 @@ class ResponseGenerationStep extends AgentStep {
               }
               dishes = parsed;
             }
+          } else if (ModelJson.looksLikeJsonObject(openaiResponse)) {
+            // Fenced or truncated JSON that does not parse: never show it raw.
+            replyText = _extractReplyTextFromMalformedJson(
+              openaiResponse,
+              localizations.servicesChatAgentFallbackFormatting,
+            );
           } else {
             replyText = openaiResponse;
           }
