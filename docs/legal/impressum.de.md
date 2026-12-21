@@ -7,7 +7,7 @@ Pater-Frey-Ring 75
 86698 Oberndorf am Lech
 Deutschland
 
-E-Mail: mike.busam@plate-pal.de
+E-Mail: info@plate-pal.de
 
 Privates, nicht gewerbliches Open-Source-Projekt. Es gibt keine Werbung und keine kostenpflichtigen Angebote.
 

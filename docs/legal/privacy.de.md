@@ -11,7 +11,7 @@ Verantwortlicher im Sinne des Art. 4 Nr. 7 DSGVO:
 
 Mike Busam (Privatperson)
 Pater-Frey-Ring 75, 86698 Oberndorf am Lech, Deutschland
-E-Mail: mike.busam@plate-pal.de
+E-Mail: info@plate-pal.de
 
 PlatePal Tracker ist eine kostenlose Open-Source-App (GPL-2.0). Der Betreiber führt kein Unternehmen und hat keinen Datenschutzbeauftragten benannt. Für Datenschutzfragen schreiben Sie bitte an die oben genannte E-Mail-Adresse.
 
@@ -138,7 +138,7 @@ Nach Art. 15 bis 22 DSGVO haben Sie das Recht auf:
 
 - **In der App:** Profil → „App Zurücksetzen“ löscht die lokalen Daten. Die Kontolöschung und der Export sind in den Kontoeinstellungen verfügbar.
 - **Ohne App (Webformular):** https://plate-pal.de/tracker/delete-account. Geben Sie Ihre E-Mail-Adresse ein; besteht ein Konto, senden wir einen Bestätigungslink, der 24 Stunden gültig ist. Die Antwort ist unabhängig davon gleich, ob ein Konto existiert.
-- **Per E-Mail:** mike.busam@plate-pal.de. Wir antworten innerhalb eines Monats (Art. 12 Abs. 3 DSGVO); gegebenenfalls prüfen wir vorher Ihre Identität.
+- **Per E-Mail:** info@plate-pal.de. Wir antworten innerhalb eines Monats (Art. 12 Abs. 3 DSGVO); gegebenenfalls prüfen wir vorher Ihre Identität.
 
 ## 13. Sicherheit
 
@@ -164,4 +164,4 @@ Wir aktualisieren diese Erklärung, wenn sich die App oder die Verarbeitung änd
 
 ## 17. Kontakt
 
-Mike Busam, mike.busam@plate-pal.de. Quellcode und Fehlermeldungen: https://github.com/MrLappes/platepal-tracker-flutter (bitte keine personenbezogenen Daten in öffentliche Issues schreiben).
+Mike Busam, info@plate-pal.de. Quellcode und Fehlermeldungen: https://github.com/MrLappes/platepal-tracker-flutter (bitte keine personenbezogenen Daten in öffentliche Issues schreiben).

@@ -108,9 +108,9 @@ void main() {
     await bigScreen(tester);
     await tester.pumpWidget(_app(const LegalScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('mike.busam@plate-pal.de'));
+    await tester.tap(find.text('info@plate-pal.de'));
     await tester.pump();
-    expect(launcher.launched.single, 'mailto:mike.busam@plate-pal.de');
+    expect(launcher.launched.single, 'mailto:info@plate-pal.de');
   });
 
   testWidgets('withdrawing consent switches AI off', (tester) async {

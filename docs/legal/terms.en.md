@@ -5,7 +5,7 @@ German version: https://plate-pal.de/tracker/terms (the German text is legally a
 
 ## 1. Scope and contracting party
 
-(1) The contracting party is Mike Busam, Pater-Frey-Ring 75, 86698 Oberndorf am Lech, Germany, e-mail mike.busam@plate-pal.de ("we").
+(1) The contracting party is Mike Busam, Pater-Frey-Ring 75, 86698 Oberndorf am Lech, Germany, e-mail info@plate-pal.de ("we").
 
 (2) PlatePal Tracker is a free, open-source app under the GNU General Public License version 2 (GPL-2.0). Using the app locally on your device (diary, dishes, profile, goals, statistics, export and import on the device) requires no account and is governed only by the GPL-2.0.
 

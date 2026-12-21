@@ -1,4 +1,4 @@
-import 'dart:convert'; // Added for jsonDecode
+import 'package:platepal_tracker/utils/model_json.dart';
 import '../../../models/chat_types.dart';
 import '../openai_service.dart';
 import 'package:flutter/foundation.dart';
@@ -153,13 +153,13 @@ class ThinkingStep extends AgentStep {
       responseFormat: {'type': 'json_object'},
     );
     final content = response.choices.first.message.content?.trim() ?? '{}';
-    debugPrint(
-      '🧠 ThinkingStep: Received analysis (${content.length} chars)',
-    );
+    debugPrint('🧠 ThinkingStep: Received analysis (${content.length} chars)');
     // Parse and validate JSON
     Map<String, dynamic> jsonResponse;
     try {
-      jsonResponse = jsonDecode(content) as Map<String, dynamic>;
+      jsonResponse =
+          ModelJson.extractObject(content) ??
+          (throw const FormatException('no json object'));
       // Normalize the JSON to match our schema
       jsonResponse = _normalizeOpenAIAnalysisJson(jsonResponse);
     } catch (e) {

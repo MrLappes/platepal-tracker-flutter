@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'package:platepal_tracker/utils/model_json.dart';
 import 'package:flutter/foundation.dart';
 import '../../../models/chat_types.dart';
 import '../openai_service.dart';
@@ -585,7 +585,9 @@ $pipelineHistorySummary
 
     try {
       // Parse JSON response
-      final result = jsonDecode(content) as Map<String, dynamic>;
+      final result =
+          ModelJson.extractObject(content) ??
+          (throw const FormatException('no json object'));
 
       // Extract decision
       final decision =
@@ -669,9 +671,7 @@ $pipelineHistorySummary
       return [];
     }
 
-    debugPrint(
-      '🔍 Filtering ${availableDishes.length} dishes for relevance',
-    );
+    debugPrint('🔍 Filtering ${availableDishes.length} dishes for relevance');
 
     // If thinking result indicates specific dish search terms, use those for filtering
     final searchTerms =

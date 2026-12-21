@@ -10,7 +10,7 @@ from html import escape
 CSP = ("default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; "
        "base-uri 'none'; frame-ancestors 'none'")
 
-CONTACT = "mike.busam@plate-pal.de"
+CONTACT = "info@plate-pal.de"
 
 STRINGS: dict[str, dict[str, str]] = {
     "de": {

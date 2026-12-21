@@ -9,7 +9,7 @@ Diese Seite erklärt, wie Sie Ihr PlatePal-Konto und Ihre Daten löschen können
 
 ## Methode 1: In der App
 
-1. Öffnen Sie die App und gehen Sie zu **Profil** bzw. **Kontoeinstellungen**.
+1. Öffnen Sie die App und gehen Sie zu **Menü** → **PlatePal-Konto**.
 2. Wählen Sie **Konto löschen**.
 3. Bestätigen Sie mit Ihrem Passwort.
 
@@ -28,7 +28,7 @@ Die Seite antwortet unabhängig davon, ob ein Konto existiert, mit derselben Mel
 
 ## Methode 3: Per E-Mail
 
-Schreiben Sie an mike.busam@plate-pal.de mit der Bitte um Löschung Ihres Kontos. Zur Sicherheit prüfen wir, ob Sie Inhaber des Kontos sind.
+Schreiben Sie an info@plate-pal.de mit der Bitte um Löschung Ihres Kontos. Zur Sicherheit prüfen wir, ob Sie Inhaber des Kontos sind.
 
 ## Was gelöscht wird
 
@@ -54,4 +54,4 @@ Vor der Löschung können Sie Ihre Kontodaten exportieren (Kontoeinstellungen �
 
 ## Fragen
 
-mike.busam@plate-pal.de
+info@plate-pal.de
