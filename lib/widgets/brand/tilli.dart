@@ -64,7 +64,19 @@ enum TilliPose {
   offline('tilli_offline'),
 
   /// The bridge to PlatePal.
-  share('tilli_share');
+  share('tilli_share'),
+
+  /// Chat persona: professional nutritionist.
+  expert('tilli_expert'),
+
+  /// Chat persona: casual gym bro.
+  lift('tilli_lift'),
+
+  /// Chat persona: Angry Greg.
+  shaker('tilli_shaker'),
+
+  /// Chat persona: very angry bro.
+  rage('tilli_rage');
 
   const TilliPose(this.asset);
 

@@ -17,6 +17,7 @@ import '../ai/ai_notice.dart';
 import '../ai/report_ai_sheet.dart';
 import '../modals/dish_log_modal.dart';
 import 'agent_steps_modal.dart';
+import 'bot_avatar.dart';
 import 'dish_suggestion_card.dart';
 import 'meal_log_proposal_card.dart';
 import 'meal_plan_proposal_card.dart';
@@ -46,68 +47,86 @@ class MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final localizations = AppLocalizations.of(context);
     final isUser = message.isFromUser;
-    final isDark =
-        theme.brightness ==
-        Brightness.dark; // Determine alignment and layout based on sender
-    final avatar = _buildAvatar(context, theme, isUser);
-    final nameAndTime = Expanded(
-      child: Row(
-        children: [
-          Text(
-            isUser
-                ? (userProfile?.username ??
-                    localizations.componentsChatMessageBubbleYou)
-                : (botProfile?.name ??
-                    localizations.componentsChatMessageBubbleAssistant),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          if (!isUser) ...[
-            const SizedBox(width: 4),
-            Text(
-              localizations.componentsChatMessageBubbleBotTag,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-          const Spacer(),
-          Text(
-            _formatTime(context, message.timestamp),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
-          ),
-        ],
-      ),
-    ); // Bubble content
-    final bubble = Container(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 16),
-      decoration: BoxDecoration(
-        gradient: _getMessageGradient(isUser, isDark, theme),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.black.withValues(alpha: 0.05),
-          width: 1,
+    final isDark = theme.brightness == Brightness.dark;
+    final time = Text(
+      _formatTime(context, message.timestamp),
+      style: theme.textTheme.labelSmall,
+    );
+    final name = Flexible(
+      child: Text(
+        _senderName(localizations),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: scheme.onSurface,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 2,
-            offset: const Offset(0, 1),
-          ),
-        ],
       ),
-      child: GestureDetector(
-        onTap: () => _handleMessageTap(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    );
+    final header = Row(
+      mainAxisAlignment:
+          isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+      children:
+          isUser
+              ? [
+                time,
+                const SizedBox(width: 8),
+                name,
+                if (_hasUserAvatar) ...[
+                  const SizedBox(width: 8),
+                  _buildUserAvatar(theme),
+                ],
+              ]
+              : [
+                BotAvatar.forProfile(botProfile, size: 44),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Row(
+                    children: [
+                      name,
+                      const SizedBox(width: 6),
+                      _buildBotTag(theme, localizations),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                time,
+              ],
+    );
+    // Square, hairline-bordered panel with one cut corner on the far side of
+    // the sender.
+    const cut = Radius.circular(14);
+    final bubble = Material(
+      color:
+          isUser
+              ? Color.alphaBlend(
+                scheme.primary.withValues(alpha: isDark ? 0.18 : 0.08),
+                scheme.surface,
+              )
+              : scheme.surface,
+      shape: BeveledRectangleBorder(
+        borderRadius:
+            isUser
+                ? const BorderRadius.only(bottomLeft: cut)
+                : const BorderRadius.only(bottomRight: cut),
+        side: BorderSide(
+          color:
+              isUser
+                  ? scheme.primary.withValues(alpha: isDark ? 0.55 : 0.4)
+                  : theme.dividerColor,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(14, 12, 14, isUser ? 12 : 4),
+        child: GestureDetector(
+          onTap: () => _handleMessageTap(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             if (message.hasImage) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -128,7 +147,7 @@ class MessageBubble extends StatelessWidget {
               child: SelectableText(
                 message.content,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: _getTextColor(isUser, isDark, theme),
+                  color: scheme.onSurface,
                   height: 1.4,
                 ),
               ),
@@ -194,36 +213,23 @@ class MessageBubble extends StatelessWidget {
             ],
             if (!isUser && _hasAgentMetadata()) ...[
               const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+              OutlinedButton.icon(
+                onPressed: () => _handleMessageTap(context),
+                // Primary only tints the frame: as a text colour it is too
+                // faint on light surfaces in the pastel themes.
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: scheme.onSurface,
+                  backgroundColor: scheme.primary.withValues(alpha: 0.1),
+                  side: BorderSide(color: scheme.primary),
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  textStyle: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 11,
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      AppIcons.thought,
-                      size: 16,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      localizations
-                          .componentsChatMessageBubbleTapToViewAgentSteps,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                icon: const Icon(AppIcons.thought, size: 16),
+                label: Text(
+                  localizations.componentsChatMessageBubbleTapToViewAgentSteps,
                 ),
               ),
             ],
@@ -345,7 +351,8 @@ class MessageBubble extends StatelessWidget {
               ),
             ],
             if (!isUser) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
+              Divider(height: 1, thickness: 1, color: theme.dividerColor),
               AiGeneratedLabel(
                 trailing: IconButton(
                   tooltip: localizations.componentsAiReportTooltip,
@@ -362,94 +369,58 @@ class MessageBubble extends StatelessWidget {
                 ),
               ),
             ],
-          ],
-        ),
-      ),
-    ); // Layout: both user and bot messages are left-aligned
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Name/time row with space for avatar
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              const SizedBox(width: 52), // Space for avatar
-              nameAndTime,
             ],
           ),
-          // Bubble with avatar overlay
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * 0.8,
-                ),
-                margin: const EdgeInsets.only(left: 18),
-                child: bubble,
-              ),
-              Positioned(top: -35, left: 0, child: avatar),
-            ],
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      child: Column(
+        crossAxisAlignment:
+            isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          header,
+          const SizedBox(height: 6),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth:
+                  MediaQuery.sizeOf(context).width * (isUser ? 0.82 : 0.94),
+            ),
+            child: bubble,
           ),
         ],
       ),
     );
   }
 
-  /// Get gradient colors for message bubble based on user type, theme, and current theme colors
-  LinearGradient _getMessageGradient(
-    bool isUser,
-    bool isDark,
-    ThemeData theme,
-  ) {
-    if (isUser) {
-      return LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors:
-            isDark
-                ? [
-                  // Dark theme user gradients - based on current theme's primary color
-                  theme.colorScheme.primary.withValues(alpha: 0.3),
-                  theme.colorScheme.primary.withValues(alpha: 0.2),
-                ]
-                : [
-                  // Light theme user gradients - softer primary colors
-                  theme.colorScheme.primary.withValues(alpha: 0.1),
-                  theme.colorScheme.primary.withValues(alpha: 0.05),
-                ],
-      );
-    } else {
-      return LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors:
-            isDark
-                ? [
-                  // Dark theme bot gradients
-                  theme.colorScheme.surfaceContainer,
-                  theme.colorScheme.surfaceContainerHigh,
-                ]
-                : [
-                  // Light theme bot gradients
-                  Colors.white,
-                  theme.colorScheme.surfaceContainerLow,
-                ],
-      );
+  /// The stored defaults are shown in the app language; a name the user
+  /// typed is shown as typed.
+  String _senderName(AppLocalizations localizations) {
+    if (message.isFromUser) {
+      final username = userProfile?.username;
+      return username == null || username == ChatUserProfile.defaultUsername
+          ? localizations.componentsChatMessageBubbleYou
+          : username;
     }
+    return botProfile?.name ??
+        localizations.componentsChatMessageBubbleAssistant;
   }
 
-  /// Get text color based on message type and theme
-  Color _getTextColor(bool isUser, bool isDark, ThemeData theme) {
-    if (isUser) {
-      return isDark
-          ? Colors.white.withValues(alpha: 0.95)
-          : theme.colorScheme.onSurface;
-    } else {
-      return theme.colorScheme.onSurface;
-    }
+  /// Small mono tag that marks the sender as a machine.
+  Widget _buildBotTag(ThemeData theme, AppLocalizations localizations) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.colorScheme.onSurfaceVariant),
+      ),
+      child: Text(
+        localizations.componentsChatMessageBubbleBotTag.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
   }
 
   /// Handle message tap for agent steps
@@ -958,93 +929,47 @@ class MessageBubble extends StatelessWidget {
     }
   }
 
-  /// Build avatar widget based on user/bot profile
-  Widget _buildAvatar(BuildContext context, ThemeData theme, bool isUser) {
-    final avatarUrl = isUser ? userProfile?.avatarUrl : botProfile?.avatarUrl;
-    return ExcludeSemantics(
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child:
-              avatarUrl != null
-                  ? _buildAvatarImage(avatarUrl, theme, isUser)
-                  : _buildDefaultAvatar(theme, isUser),
-        ),
-      ),
+  bool get _hasUserAvatar => (userProfile?.avatarUrl ?? '').isNotEmpty;
+
+  /// The picture the user chose for themselves, in the same cut-corner tile
+  /// as the assistant's avatar.
+  Widget _buildUserAvatar(ThemeData theme) {
+    const size = 28.0;
+    final avatarUrl = userProfile!.avatarUrl!;
+    final fallback = Icon(
+      AppIcons.person,
+      size: 18,
+      color: theme.colorScheme.onSurfaceVariant,
     );
-  }
-
-  /// Build avatar image handling both local files and network URLs
-  Widget _buildAvatarImage(String avatarUrl, ThemeData theme, bool isUser) {
-    // Check if it's a local file path
-    if (avatarUrl.startsWith('/') ||
+    final isLocal =
+        avatarUrl.startsWith('/') ||
         avatarUrl.contains('\\') ||
-        avatarUrl.startsWith('file://')) {
-      // Handle local file
-      final file = File(avatarUrl);
-      return Image.file(
-        file,
-        width: 36,
-        height: 36,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          debugPrint('Local avatar image failed to load');
-          return _buildDefaultAvatar(theme, isUser);
-        },
-      );
-    } else {
-      // Handle network URL with CachedNetworkImage
-      return CachedNetworkImage(
-        imageUrl: avatarUrl,
-        width: 36,
-        height: 36,
-        fit: BoxFit.cover,
-        placeholder:
-            (context, url) => Container(
-              color:
-                  isUser
-                      ? theme.colorScheme.secondary.withValues(alpha: 0.3)
-                      : theme.colorScheme.primary.withValues(alpha: 0.3),
-              child: Icon(
-                isUser ? AppIcons.person : AppIcons.robot,
-                size: 20,
-                color:
-                    isUser
-                        ? theme.colorScheme.secondary
-                        : theme.colorScheme.primary,
-              ),
-            ),
-        errorWidget: (context, url, error) {
-          debugPrint('Network avatar image failed to load');
-          return _buildDefaultAvatar(theme, isUser);
-        },
-      );
-    }
-  }
-
-  Widget _buildDefaultAvatar(ThemeData theme, bool isUser) {
-    return Container(
-      color: isUser ? theme.colorScheme.secondary : theme.colorScheme.primary,
-      child: Icon(
-        isUser ? AppIcons.person : AppIcons.robot,
-        size: 24,
-        color:
-            isUser
-                ? theme.colorScheme.onSecondary
-                : theme.colorScheme.onPrimary,
+        avatarUrl.startsWith('file://');
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: Material(
+          color: theme.colorScheme.surface,
+          shape: chatAvatarShape(theme, size: size),
+          clipBehavior: Clip.antiAlias,
+          child:
+              isLocal
+                  ? Image.file(
+                    File(avatarUrl),
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => fallback,
+                  )
+                  : CachedNetworkImage(
+                    imageUrl: avatarUrl,
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => fallback,
+                    errorWidget: (_, _, _) => fallback,
+                  ),
+        ),
       ),
     );
   }

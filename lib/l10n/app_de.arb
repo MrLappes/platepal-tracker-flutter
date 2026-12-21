@@ -530,7 +530,7 @@
   "@componentsChatMessageBubbleYou": {
     "description": "Label for the user in the message bubble"
   },
-  "componentsChatMessageBubbleAssistant": "Assistent",
+  "componentsChatMessageBubbleAssistant": "Tilli",
   "@componentsChatMessageBubbleAssistant": {
     "description": "Label for the assistant in the message bubble"
   },

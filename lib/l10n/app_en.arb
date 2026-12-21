@@ -277,11 +277,11 @@
   "@componentsChatMessageBubbleYou": {
     "description": "Label for the user in the message bubble"
   },
-  "componentsChatMessageBubbleAssistant": "PlatePal Assistant",
+  "componentsChatMessageBubbleAssistant": "Tilli",
   "@componentsChatMessageBubbleAssistant": {
     "description": "Label for the assistant in the message bubble"
   },
-  "componentsChatMessageBubbleBotTag": "(bot)",
+  "componentsChatMessageBubbleBotTag": "Bot",
   "@componentsChatMessageBubbleBotTag": {
     "description": "Tag to identify the bot in the message bubble"
   },

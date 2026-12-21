@@ -269,10 +269,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get componentsChatMessageBubbleYou => 'You';
 
   @override
-  String get componentsChatMessageBubbleAssistant => 'PlatePal Assistant';
+  String get componentsChatMessageBubbleAssistant => 'Tilli';
 
   @override
-  String get componentsChatMessageBubbleBotTag => '(bot)';
+  String get componentsChatMessageBubbleBotTag => 'Bot';
 
   @override
   String get componentsChatMessageBubbleSending => 'Sending...';

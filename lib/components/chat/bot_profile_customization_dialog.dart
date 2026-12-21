@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
-import 'dart:io';
 import '../../models/chat_profile.dart';
 import '../../services/storage/chat_profile_service.dart';
+import 'bot_avatar.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 
 class BotProfileCustomizationDialog extends StatefulWidget {
@@ -167,38 +167,12 @@ class _BotProfileCustomizationDialogState
           excludeSemantics: true,
           child: GestureDetector(
             onTap: _pickImage,
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-              ),
-              child:
-                  _avatarUrl != null
-                      ? ClipOval(
-                        child:
-                            _avatarUrl!.startsWith('http')
-                                ? Image.network(
-                                  _avatarUrl!,
-                                  fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (context, error, stackTrace) =>
-                                          _buildDefaultAvatar(),
-                                )
-                                : Image.file(
-                                  File(_avatarUrl!),
-                                  fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (context, error, stackTrace) =>
-                                          _buildDefaultAvatar(),
-                                ),
-                      )
-                      : _buildDefaultAvatar(),
+            // Without a picture this is the persona's Tilli, so it follows
+            // the personality picked below.
+            child: BotAvatar(
+              personalityType: _selectedPersonality.value,
+              avatarUrl: _avatarUrl,
+              size: 96,
             ),
           ),
         ),
@@ -229,14 +203,6 @@ class _BotProfileCustomizationDialogState
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildDefaultAvatar() {
-    return Icon(
-      AppIcons.robot,
-      size: 40,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
 

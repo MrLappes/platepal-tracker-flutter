@@ -23,7 +23,7 @@ class ChatProfileService {
     // Return default user profile
     return ChatUserProfile(
       userId: '1',
-      username: 'You',
+      username: ChatUserProfile.defaultUsername,
       lastUpdated: DateTime.now(),
     );
   }
@@ -56,13 +56,7 @@ class ChatProfileService {
     }
 
     // Return default bot profile
-    return ChatBotProfile(
-      botId: 'platepal_assistant',
-      name: 'PlatePal Assistant',
-      personalityType: BotPersonalityType.nice.value,
-      behaviorType: 'helpful_expert',
-      lastUpdated: DateTime.now(),
-    );
+    return ChatBotProfile.createDefault();
   }
 
   /// Save bot chat profile

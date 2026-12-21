@@ -11,6 +11,7 @@ import '../components/chat/chat_welcome.dart';
 import '../components/chat/chat_header.dart';
 import '../components/chat/user_profile_customization_dialog.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import 'package:platepal_tracker/widgets/brand/tilli.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -158,17 +159,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildChatBody(BuildContext context, ChatProvider chatProvider) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Theme.of(context).colorScheme.surface,
-            Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
-          ],
-        ),
-      ),
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: Column(
         children: [
           Expanded(
@@ -176,6 +168,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 chatProvider.hasMessages
                     ? _buildChatList(context, chatProvider)
                     : ChatWelcome(
+                      botProfile: chatProvider.currentBotProfile,
                       onActionTap: (message) {
                         chatProvider.sendMessage(message, context: context);
                         _scrollToBottom();
@@ -185,19 +178,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           if (chatProvider.isLoading &&
               chatProvider.currentTypingMessage != null)
             _buildThinkingIndicator(context, chatProvider),
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.shadow.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
+          ColoredBox(
+            color: Theme.of(context).colorScheme.surface,
             child: ChatInput(
               onSendMessage: (message, {imageUrl, ingredients}) {
                 chatProvider.sendMessage(
@@ -432,6 +414,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           // The Telemetry Header
           Row(
             children: [
+              const Tilli(pose: TilliPose.think, size: 36),
+              const SizedBox(width: 10),
               SizedBox(
                 width: 14,
                 height: 14,

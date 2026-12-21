@@ -278,7 +278,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get componentsChatMessageBubbleYou => 'Du';
 
   @override
-  String get componentsChatMessageBubbleAssistant => 'Assistent';
+  String get componentsChatMessageBubbleAssistant => 'Tilli';
 
   @override
   String get componentsChatMessageBubbleBotTag => 'Bot';

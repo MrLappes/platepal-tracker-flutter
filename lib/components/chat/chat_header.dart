@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'dart:io';
 import '../../models/chat_profile.dart';
+import 'bot_avatar.dart';
 import 'bot_profile_customization_dialog.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
@@ -23,49 +23,6 @@ class ChatHeader extends StatelessWidget {
             initialProfile: botProfile,
             onProfileUpdated: onBotProfileUpdated,
           ),
-    );
-  }
-
-  Widget _buildBotAvatar(BuildContext context) {
-    // Use transparent Material, let parent control color
-    return Material(
-      color: Colors.transparent,
-      shape: const CircleBorder(),
-      elevation: 0,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(shape: BoxShape.circle),
-        child:
-            botProfile.avatarUrl != null
-                ? ClipOval(
-                  child:
-                      botProfile.avatarUrl!.startsWith('http')
-                          ? Image.network(
-                            botProfile.avatarUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder:
-                                (context, error, stackTrace) =>
-                                    _buildDefaultBotAvatar(context),
-                          )
-                          : Image.file(
-                            File(botProfile.avatarUrl!),
-                            fit: BoxFit.cover,
-                            errorBuilder:
-                                (context, error, stackTrace) =>
-                                    _buildDefaultBotAvatar(context),
-                          ),
-                )
-                : _buildDefaultBotAvatar(context),
-      ),
-    );
-  }
-
-  Widget _buildDefaultBotAvatar(BuildContext context) {
-    return Icon(
-      AppIcons.robot,
-      size: 24,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
 
@@ -94,6 +51,10 @@ class ChatHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final description = _getPersonalityDescription(
+      context,
+      botProfile.personalityType,
+    );
     // Use Material to match AppBar elevation and color
     return Material(
       elevation: theme.appBarTheme.scrolledUnderElevation ?? 1,
@@ -101,29 +62,38 @@ class ChatHeader extends StatelessWidget {
       child: InkWell(
         onTap: () => _editBotProfile(context),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
-              ExcludeSemantics(child: _buildBotAvatar(context)),
+              BotAvatar.forProfile(botProfile, size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       botProfile.name,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.3,
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
-                    Text(
-                      _getPersonalityDescription(
-                        context,
-                        botProfile.personalityType,
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 2),
+                    // Read out as written; only the look is upper case.
+                    Semantics(
+                      label: description,
+                      excludeSemantics: true,
+                      child: Text(
+                        description.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          letterSpacing: 0.8,
+                        ),
                       ),
                     ),
                   ],

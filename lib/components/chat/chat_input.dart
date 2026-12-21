@@ -80,6 +80,12 @@ class _ChatInputState extends State<ChatInput>
     });
   }
 
+  /// Bevelled square shared by the attach and send controls, like the app's
+  /// buttons.
+  static const ShapeBorder _controlShape = BeveledRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(6)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -187,15 +193,10 @@ class _ChatInputState extends State<ChatInput>
 
             // Input container
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
-                border: Border(
-                  top: BorderSide(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.2),
-                    width: 1,
-                  ),
-                ),
+                border: Border(top: BorderSide(color: theme.dividerColor)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -212,7 +213,7 @@ class _ChatInputState extends State<ChatInput>
                           return Container(
                             width: 48,
                             height: 48,
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color:
                                   _showMenu
                                       ? theme.colorScheme.primary.withValues(
@@ -221,7 +222,7 @@ class _ChatInputState extends State<ChatInput>
                                       : theme
                                           .colorScheme
                                           .surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(24),
+                              shape: _controlShape,
                             ),
                             child: IconButton(
                               onPressed: widget.isLoading ? null : _toggleMenu,
@@ -249,11 +250,9 @@ class _ChatInputState extends State<ChatInput>
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(24),
-                          ),
+                        // The field keeps the app's square outlined look.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
                           child: TextField(
                             controller: _controller,
                             enabled: !widget.isLoading,
@@ -261,7 +260,7 @@ class _ChatInputState extends State<ChatInput>
                               hintText:
                                   localizations
                                       .componentsChatChatInputTypeMessage,
-                              border: InputBorder.none,
+                              isDense: true,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 12,
@@ -275,9 +274,9 @@ class _ChatInputState extends State<ChatInput>
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
+                        width: 48,
+                        height: 48,
+                        decoration: ShapeDecoration(
                           color:
                               (_hasText ||
                                           _selectedImage != null ||
@@ -285,7 +284,7 @@ class _ChatInputState extends State<ChatInput>
                                       !widget.isLoading
                                   ? theme.colorScheme.primary
                                   : theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(20),
+                          shape: _controlShape,
                         ),
                         child: IconButton(
                           onPressed:
