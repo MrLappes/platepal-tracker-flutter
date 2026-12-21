@@ -575,11 +575,75 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get componentsChatChatWelcomeChatWelcomeSubtitle =>
-      'Dein KI-Ernährungsassistent ist hier, um zu helfen';
+      'Dein KI-Ernährungsassistent. Frag mich alles rund ums Essen.';
 
   @override
-  String get componentsChatChatWelcomeChatWelcomeTitle =>
-      'Willkommen bei PlatePal';
+  String componentsChatChatWelcomeChatWelcomeTitle(String name) {
+    return 'Hey, ich bin $name';
+  }
+
+  @override
+  String get componentsChatChatWelcomeSubtitleNutritionist =>
+      'Dein KI-Ernährungsassistent: sachlich, gründlich und mit Blick auf die Evidenz.';
+
+  @override
+  String get componentsChatChatWelcomeSubtitleCasualGymbro =>
+      'Dein KI-Ernährungsassistent. Locker bleiben, gut essen, dranbleiben.';
+
+  @override
+  String get componentsChatChatWelcomeSubtitleAngryGreg =>
+      'Dein KI-Ernährungsassistent. Klare Ansagen, viel Protein, keine Ausreden.';
+
+  @override
+  String get componentsChatChatWelcomeSubtitleVeryAngryBro =>
+      'Dein KI-Ernährungsassistent. Volle Intensität. Also los, was isst du heute?';
+
+  @override
+  String get componentsChatChatWelcomeSubtitleFitnessCoach =>
+      'Dein KI-Ernährungsassistent. Schritt für Schritt, ich bin an deiner Seite.';
+
+  @override
+  String get componentsChatUserAvatarBuddyAvocado => 'Avocado';
+
+  @override
+  String get componentsChatUserAvatarBuddyStrawberry => 'Erdbeere';
+
+  @override
+  String get componentsChatUserAvatarBuddyLemon => 'Zitrone';
+
+  @override
+  String get componentsChatUserAvatarBuddyCarrot => 'Karotte';
+
+  @override
+  String get componentsChatUserAvatarBuddyBlueberry => 'Blaubeere';
+
+  @override
+  String get componentsChatUserAvatarBuddyToast => 'Toast';
+
+  @override
+  String get componentsChatUserAvatarBuddyEgg => 'Ei';
+
+  @override
+  String get componentsChatUserAvatarBuddyOnigiri => 'Onigiri';
+
+  @override
+  String get componentsChatUserAvatarBuddyBroccoli => 'Brokkoli';
+
+  @override
+  String get componentsChatUserAvatarBuddyMushroom => 'Pilz';
+
+  @override
+  String get componentsChatUserAvatarChoose => 'Avatar wählen';
+
+  @override
+  String get componentsChatUserAvatarUpload => 'Eigenes Bild hochladen';
+
+  @override
+  String get componentsChatUserAvatarLocalHint =>
+      'Dein Bild bleibt auf diesem Gerät.';
+
+  @override
+  String get componentsChatUserAvatarOwnPicture => 'Dein eigenes Bild';
 
   @override
   String get componentsChatChatWelcomeFindAlternatives => 'Alternativen finden';

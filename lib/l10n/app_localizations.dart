@@ -1016,14 +1016,128 @@ abstract class AppLocalizations {
   /// Chat welcome screen subtitle
   ///
   /// In en, this message translates to:
-  /// **'Your AI nutrition assistant is here to help'**
+  /// **'Your AI nutrition assistant. Ask me anything about food.'**
   String get componentsChatChatWelcomeChatWelcomeSubtitle;
 
-  /// Chat welcome screen title
+  /// Chat welcome headline: the assistant introduces itself by name
   ///
   /// In en, this message translates to:
-  /// **'Welcome to PlatePal'**
-  String get componentsChatChatWelcomeChatWelcomeTitle;
+  /// **'Hey, I\'m {name}'**
+  String componentsChatChatWelcomeChatWelcomeTitle(String name);
+
+  /// Chat welcome subtitle of the Nutritionist persona; must say it is an AI
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI nutrition assistant: factual, thorough and evidence-minded.'**
+  String get componentsChatChatWelcomeSubtitleNutritionist;
+
+  /// Chat welcome subtitle of the CasualGymbro persona; must say it is an AI
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI nutrition assistant. Stay loose, eat well, keep showing up.'**
+  String get componentsChatChatWelcomeSubtitleCasualGymbro;
+
+  /// Chat welcome subtitle of the AngryGreg persona; must say it is an AI
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI nutrition assistant. Straight talk, plenty of protein, no excuses.'**
+  String get componentsChatChatWelcomeSubtitleAngryGreg;
+
+  /// Chat welcome subtitle of the VeryAngryBro persona; must say it is an AI
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI nutrition assistant. Full intensity. So, what are you eating today?'**
+  String get componentsChatChatWelcomeSubtitleVeryAngryBro;
+
+  /// Chat welcome subtitle of the FitnessCoach persona; must say it is an AI
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI nutrition assistant. One step at a time, I\'m in your corner.'**
+  String get componentsChatChatWelcomeSubtitleFitnessCoach;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Avocado'**
+  String get componentsChatUserAvatarBuddyAvocado;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Strawberry'**
+  String get componentsChatUserAvatarBuddyStrawberry;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Lemon'**
+  String get componentsChatUserAvatarBuddyLemon;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Carrot'**
+  String get componentsChatUserAvatarBuddyCarrot;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Blueberry'**
+  String get componentsChatUserAvatarBuddyBlueberry;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Toast'**
+  String get componentsChatUserAvatarBuddyToast;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Egg'**
+  String get componentsChatUserAvatarBuddyEgg;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Rice ball'**
+  String get componentsChatUserAvatarBuddyOnigiri;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Broccoli'**
+  String get componentsChatUserAvatarBuddyBroccoli;
+
+  /// Name of a ready-made user avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Mushroom'**
+  String get componentsChatUserAvatarBuddyMushroom;
+
+  /// Label above the ready-made user avatars
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an avatar'**
+  String get componentsChatUserAvatarChoose;
+
+  /// Button to pick an own avatar picture
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your own picture'**
+  String get componentsChatUserAvatarUpload;
+
+  /// Hint that the own avatar picture is only stored on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Your picture stays on this device.'**
+  String get componentsChatUserAvatarLocalHint;
+
+  /// Screen reader label of an own avatar picture
+  ///
+  /// In en, this message translates to:
+  /// **'Your own picture'**
+  String get componentsChatUserAvatarOwnPicture;
 
   /// Find alternatives quick action
   ///

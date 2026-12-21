@@ -371,6 +371,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           message: message,
           userProfile: chatProvider.currentUserProfile,
           botProfile: chatProvider.currentBotProfile,
+          onUserAvatarTap: () => _showUserProfileDialog(context, chatProvider),
           onRetry:
               message.hasFailed
                   ? () =>

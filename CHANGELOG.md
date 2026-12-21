@@ -8,7 +8,9 @@ Notable changes to PlatePal Tracker are documented here, following [Keep a Chang
 
 - Chat redesigned in the app's angular look: Tilli avatars, cut-corner message panels, your messages on the right, mono labels, a full-size "agent details" button and square input controls. The AI label, AI notice, report flag and agent details stay on every AI answer; the notice under the input now wraps instead of being cut off.
 - The assistant is called Tilli by default. A name that is already stored stays as it is.
-- Every chat persona has its own default Tilli avatar (four new poses: checklist, dumbbell, protein shaker, fired up). A picture you picked still replaces it.
+- The chat welcome greets by name ("Hey, I'm Tilli") with a short line in the tone of the chosen persona; it still says it is an AI assistant.
+- Your chat messages show an avatar: pick one of ten food buddies or upload your own picture, which stays on the device. Tap your avatar in the chat to change it.
+- Every chat persona has its own default Tilli avatar (four new poses: checklist, dumbbell, protein shaker, fired up). A picture you picked still replaces it, and removing that picture now brings Tilli back.
 
 ## [1.18.0] - 2026-12-19
 

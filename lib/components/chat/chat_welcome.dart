@@ -62,7 +62,9 @@ class ChatWelcome extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              localizations.componentsChatChatWelcomeChatWelcomeTitle,
+              localizations.componentsChatChatWelcomeChatWelcomeTitle(
+                profile?.name ?? ChatBotProfile.defaultName,
+              ),
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.5,
@@ -71,7 +73,7 @@ class ChatWelcome extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              localizations.componentsChatChatWelcomeChatWelcomeSubtitle,
+              _subtitle(localizations),
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -80,6 +82,27 @@ class ChatWelcome extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Every persona introduces itself in its own tone, always as an AI.
+  String _subtitle(AppLocalizations l10n) {
+    final persona = BotPersonalityType.fromString(
+      botProfile?.personalityType ?? '',
+    );
+    return switch (persona) {
+      BotPersonalityType.nutritionist =>
+        l10n.componentsChatChatWelcomeSubtitleNutritionist,
+      BotPersonalityType.casualGymbro =>
+        l10n.componentsChatChatWelcomeSubtitleCasualGymbro,
+      BotPersonalityType.angryGreg =>
+        l10n.componentsChatChatWelcomeSubtitleAngryGreg,
+      BotPersonalityType.veryAngryBro =>
+        l10n.componentsChatChatWelcomeSubtitleVeryAngryBro,
+      BotPersonalityType.fitnessCoach =>
+        l10n.componentsChatChatWelcomeSubtitleFitnessCoach,
+      BotPersonalityType.nice =>
+        l10n.componentsChatChatWelcomeChatWelcomeSubtitle,
+    };
   }
 
   Widget _buildGetStartedSection(
