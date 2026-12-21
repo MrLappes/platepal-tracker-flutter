@@ -23,8 +23,9 @@ Columns: Collected (C) / Shared (S), Required or Optional, Purpose, Notes.
 |---|---|---|---|---|
 | Personal info → Email address | C | Optional (only for an account, and for dish sharing the recipient's address) | Account management, Account security, Communications (verification and password reset), Sharing with recipients | Recipient e-mail for sharing is entered by the user. Declare under Personal info → Email address. |
 | Personal info → User IDs | C | Optional (only with an account; required for managed AI) | Account management, Fraud prevention, security, and abuse prevention | Account ID (managed AI requires a verified account). Not declared as shared. |
+| Personal info → Other info | C and S (to OpenRouter and the model provider) | Optional (only when managed AI receives profile context) | App functionality | Age and gender are sent as AI profile context. Name is not collected. |
 | Health and fitness → Health info | C and S (to OpenRouter and the model provider; only when managed AI receives health-related context) | Optional (user chooses to use AI and to include profile or meal context) | App functionality (AI answers) | Body weight, height and goals sent to managed AI when included. Health Connect data is **not** sent (stays on device, so not collected). Fields sent when the AI requests profile context: age, gender, height, weight, activity level, fitness goal, diet type, allergies, dislikes, cuisine preferences (no name or e-mail). |
-| Health and fitness → Fitness info | Not collected | — | — | Calorie burn read from Health Connect stays on device. Water entries, rest days and streak settings are stored only on the device (not collected); writing water to Health Connect happens on the device and is not a transfer to us. |
+| Health and fitness → Fitness info | C and S (to OpenRouter and the model provider; only when managed AI receives profile context) | Optional | App functionality | Conservative choice: activity level and fitness goal are sent as AI profile context. Calorie burn read from Health Connect, water entries, rest days and streak settings stay on the device (not collected); writing water to Health Connect happens on the device. |
 | Photos and videos → Photos | C and S (to OpenRouter and model provider) | Optional (user attaches a meal photo to AI chat) | App functionality (meal estimation) | Shared with the AI providers listed in the privacy policy. |
 | Messages → Other in-app messages | C and S (AI providers) | Optional (AI chat) | App functionality | Chat messages sent to managed AI. Local chat history is not collected. |
 | App activity → Other user-generated content (PlatePal connection) | C | Optional (user connects a PlatePal account) | Account management, App functionality | Pseudonymous reference (HMAC) to the PlatePal account, connection date, and plates the user sends to the inbox (name, description, ingredient names), kept 30 days. Covered by the user-generated content and user ID declarations; no new data type. |
@@ -40,7 +41,7 @@ Not declared: IP addresses in server logs are processed for security (Art. 6(1)(
 
 ## 3. Purposes
 
-Use only the purposes Play lists: App functionality, Account management, Security/fraud prevention, Communications, Personalization (not used), Advertising or marketing (not used), Analytics (not used).
+Use only the purposes Play lists (never Personalization): App functionality, Account management, Security/fraud prevention, Communications, Personalization (not used), Advertising or marketing (not used), Analytics (not used).
 
 ## 4. Data deletion section
 
@@ -82,7 +83,10 @@ Google Play's Health Connect permissions policy (support.google.com/googleplay/a
 - Government app: No.
 - Financial features: No (no payments, no donation link; it was removed in 1.18).
 - Data safety section is also consistent with privacy policy (docs/legal/privacy.en.md) and terms (docs/legal/terms.en.md).
-- Store listing privacy policy URL: https://plate-pal.de/tracker/privacy
+- Store listing and declaration privacy policy URL: https://plate-pal.de/tracker/privacy (not the old web.app address).
+- Account: e-mail address and password with e-mail verification; no sign-in with external accounts (the PlatePal connection is not a sign-in).
+- Health Connect justifications: READ_ACTIVE/TOTAL_CALORIES_BURNED compare calories eaten with calories burned; WRITE_NUTRITION saves logged meals only after the user turns it on; WRITE_HYDRATION see section 5. Functions: nutrition and weight management, activity and fitness.
+- Target audience currently 16-17 and 18+, which matches the account minimum age of 16.
 
 ## 9. Before submission checklist
 
