@@ -69,10 +69,6 @@ class ChatBotProfile {
   /// Name of the assistant until the user picks their own.
   static const String defaultName = 'Tilli';
 
-  /// Default name before the assistant was called Tilli. Profiles saved back
-  /// then still hold it.
-  static const String legacyDefaultName = 'PlatePal Assistant';
-
   final String botId;
   final String name;
   final String? avatarUrl;
@@ -102,13 +98,10 @@ class ChatBotProfile {
     );
   }
 
-  /// A stored name equal to the old default was never chosen by the user, so
-  /// it follows the default to [defaultName]. Any other name is kept.
   factory ChatBotProfile.fromJson(Map<String, dynamic> json) {
-    final name = json['name'] as String;
     return ChatBotProfile(
       botId: json['botId'] as String,
-      name: name == legacyDefaultName ? defaultName : name,
+      name: json['name'] as String,
       avatarUrl: json['avatarUrl'] as String?,
       personalityType: json['personalityType'] as String,
       behaviorType: json['behaviorType'] as String,

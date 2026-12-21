@@ -39,14 +39,8 @@ void main() {
     expect(AppLocalizations.supportedLocales, contains(const Locale('de')));
   });
 
-  test('a stored old default name follows the default to Tilli', () {
-    final profile = ChatBotProfile.fromJson(_storedBot('PlatePal Assistant'));
-    expect(profile.name, 'Tilli');
-    expect(profile.personalityType, 'angryGreg');
-  });
-
-  test('a name the user chose is kept', () {
-    for (final name in ['Greg', 'PlatePal assistant', 'My PlatePal Assistant']) {
+  test('stored names are kept exactly as stored', () {
+    for (final name in ['Greg', 'PlatePal Assistant', 'tilli ']) {
       expect(ChatBotProfile.fromJson(_storedBot(name)).name, name);
     }
   });
@@ -58,7 +52,7 @@ void main() {
     expect(profile.avatarUrl, isNull);
   });
 
-  test('loading keeps a custom name and avatar, and renames the old default', () async {
+  test('loading keeps the stored name and avatar', () async {
     SharedPreferences.setMockInitialValues({
       'chat_bot_profile': jsonEncode(
         _storedBot('Coach Kim', avatarUrl: '/pictures/kim.png'),
@@ -71,9 +65,9 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'chat_bot_profile': jsonEncode(_storedBot('PlatePal Assistant')),
     });
-    final legacy = await ChatProfileService.loadBotProfile();
-    expect(legacy.name, 'Tilli');
-    expect(legacy.personalityType, 'angryGreg');
+    final old = await ChatProfileService.loadBotProfile();
+    expect(old.name, 'PlatePal Assistant');
+    expect(old.personalityType, 'angryGreg');
   });
 
   test('a saved profile round-trips its name', () async {
