@@ -168,6 +168,67 @@ void main() {
     });
   });
 
+  group('malformed json recovery', () {
+    Future<String> replyFor(String content) async {
+      final openai = _FakeOpenAIService(
+        reply: {'role': 'assistant', 'content': content},
+      );
+      final result = await ResponseGenerationStep(openaiService: openai)
+          .execute(
+        const ChatStepInput(
+          userMessage: 'Hi',
+          metadata: {'languageCode': 'de'},
+        ),
+      );
+      return ChatResponse.fromJson(
+        result.data['chatResponse'] as Map<String, dynamic>,
+      ).replyText;
+    }
+
+    test('unescapes unicode and tab sequences', () async {
+      final text = await replyFor(
+        r'{"replyText": "L\u00e4uft\tgut \"super\"", "dishes": [}',
+      );
+      expect(text, 'Läuft\tgut "super"'.replaceAll(r'\t', '\t'));
+    });
+
+    test('shows the partial text of a truncated reply', () async {
+      final text = await replyFor('```json\n{"replyText": "Hi, das ist ein Anf');
+      expect(text, 'Hi, das ist ein Anf');
+    });
+
+    test('last resort never returns fence or json-like lines', () async {
+      final filler = 'x' * 120;
+      final text = await replyFor('```json\n{\n"dishes": [$filler\n```');
+      expect(text, 'Meine Antwort konnte nicht verarbeitet werden. '
+          'Bitte versuche es erneut.');
+    });
+  });
+
+  test('tool_calls with finish_reason stop still count as tool calls', () async {
+    final openai = _FakeOpenAIService(
+      finishReason: 'stop',
+      reply: {
+        'role': 'assistant',
+        'content': null,
+        'tool_calls': [
+          {
+            'id': 'call_1',
+            'type': 'function',
+            'function': {
+              'name': 'reference_existing_dish',
+              'arguments': jsonEncode({'dish_id': 'oats', 'dish_name': 'Hafer'}),
+            },
+          },
+        ],
+      },
+    );
+    final result = await ResponseGenerationStep(openaiService: openai).execute(
+      const ChatStepInput(userMessage: 'Hallo', metadata: {'languageCode': 'de'}),
+    );
+    expect(result.data['usedToolCalling'], isTrue);
+  });
+
   test('German dish-only tool call uses a localized intro', () async {
     final openai = _FakeOpenAIService(
       finishReason: 'tool_calls',

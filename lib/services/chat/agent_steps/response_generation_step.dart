@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -1051,65 +1052,34 @@ class ResponseGenerationStep extends AgentStep {
     }
   }
 
-  /// Helper method to extract replyText from potentially malformed JSON
+  /// Helper method to extract replyText from potentially malformed JSON.
+  ///
+  /// Also accepts an unterminated final string (a truncated reply) and shows
+  /// the partial text.
   String _extractReplyTextFromMalformedJson(
     String rawResponse,
     String formattingFallback,
   ) {
     try {
-      // First try to find replyText using regex pattern matching
-      final replyTextPattern = RegExp(
-        r'"replyText"\s*:\s*"([^"]*(?:\\.[^"]*)*)"',
-      );
-      final match = replyTextPattern.firstMatch(rawResponse);
-      if (match != null) {
-        final extractedText = match.group(1);
-        if (extractedText != null && extractedText.trim().isNotEmpty) {
-          // Unescape JSON string
-          return extractedText
-              .replaceAll('\\"', '"')
-              .replaceAll('\\n', '\n')
-              .replaceAll('\\\\', '\\');
-        }
-      }
-
-      // If regex fails, try to find text between replyText quotes manually
-      final startPattern = '"replyText"';
-      final startIndex = rawResponse.indexOf(startPattern);
-      if (startIndex != -1) {
-        final afterStart = rawResponse.substring(
-          startIndex + startPattern.length,
-        );
-        final colonIndex = afterStart.indexOf(':');
-        if (colonIndex != -1) {
-          final afterColon = afterStart.substring(colonIndex + 1).trim();
-          if (afterColon.startsWith('"')) {
-            final quoteEnd = _findClosingQuote(afterColon, 1);
-            if (quoteEnd != -1) {
-              final extractedText = afterColon.substring(1, quoteEnd);
-              if (extractedText.trim().isNotEmpty) {
-                return extractedText
-                    .replaceAll('\\"', '"')
-                    .replaceAll('\\n', '\n')
-                    .replaceAll('\\\\', '\\');
-              }
-            }
-          }
-        }
+      final key = RegExp(r'"replyText"\s*:\s*"').firstMatch(rawResponse);
+      if (key != null) {
+        final start = key.end;
+        final end = _findClosingQuote(rawResponse, start);
+        final captured =
+            end == -1
+                ? rawResponse.substring(start)
+                : rawResponse.substring(start, end);
+        final text = _unescapeJsonString(captured, truncated: end == -1);
+        if (text.trim().isNotEmpty) return text;
       }
 
       // Last resort: look for any reasonable text in the response
       if (rawResponse.length > 100) {
-        // Try to find anything that looks like conversational text
-        final lines = rawResponse.split('\n');
-        for (final line in lines) {
+        for (final line in rawResponse.split('\n')) {
           final trimmed = line.trim();
-          if (trimmed.isNotEmpty &&
-              !trimmed.startsWith('{') &&
-              !trimmed.startsWith('}') &&
-              !trimmed.startsWith('"dishes"') &&
-              !trimmed.startsWith('"recommendation"') &&
-              trimmed.length > 10) {
+          if (trimmed.length > 10 &&
+              !trimmed.startsWith('```') &&
+              !RegExp(r'^[\{\}\[\]"]').hasMatch(trimmed)) {
             return trimmed;
           }
         }
@@ -1123,21 +1093,38 @@ class ResponseGenerationStep extends AgentStep {
     }
   }
 
+  String _unescapeJsonString(String captured, {required bool truncated}) {
+    var raw = captured;
+    if (truncated) {
+      // Drop a dangling escape so the rest can still be decoded.
+      final m = RegExp(r'\\+$').firstMatch(raw);
+      if (m != null && m.group(0)!.length.isOdd) {
+        raw = raw.substring(0, raw.length - 1);
+      }
+      raw = raw.replaceFirst(RegExp(r'\\u[0-9a-fA-F]{0,3}$'), '');
+    }
+    try {
+      final decoded = jsonDecode('"$raw"');
+      if (decoded is String) return decoded;
+    } catch (_) {}
+    return raw
+        .replaceAll('\\"', '"')
+        .replaceAll('\\n', '\n')
+        .replaceAll('\\t', '\t')
+        .replaceAll('\\\\', '\\');
+  }
+
   /// Helper to find the closing quote in a string, accounting for escaped quotes
   int _findClosingQuote(String text, int startIndex) {
     for (int i = startIndex; i < text.length; i++) {
       if (text[i] == '"') {
-        // Check if this quote is escaped
         int backslashCount = 0;
         int j = i - 1;
-        while (j >= 0 && text[j] == '\\') {
+        while (j >= startIndex && text[j] == '\\') {
           backslashCount++;
           j--;
         }
-        // If even number of backslashes (including 0), the quote is not escaped
-        if (backslashCount % 2 == 0) {
-          return i;
-        }
+        if (backslashCount % 2 == 0) return i;
       }
     }
     return -1;
