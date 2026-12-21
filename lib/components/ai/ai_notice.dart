@@ -46,7 +46,8 @@ class AiGeneratedLabel extends StatelessWidget {
   }
 }
 
-/// One-line notice under the chat input.
+/// Short notice under the chat input; wraps instead of cutting the
+/// "not medical advice" part off on narrow screens.
 class AiInputNotice extends StatelessWidget {
   const AiInputNotice({super.key});
 
@@ -68,7 +69,7 @@ class AiInputNotice extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.componentsAiInputNotice,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(color: color),
                 ),
