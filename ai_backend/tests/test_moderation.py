@@ -17,19 +17,37 @@ class InvariantTests(ShowcaseTestCase):
         self.assertEqual(sources.count("def _set_published"), 1)
 
     def test_no_route_publishes_without_an_admin_session(self):
-        bearer, _admin = self.make_admin()
+        bearer, admin_token = self.make_admin()
         self.join(bearer)
         other = self.register_account("b@example.com")
-        post = self.submit(bearer)["id"]
-        for method, template in routes.all_routes():
-            path = routes.fill(template, id=post, variant="card", public_id="mike")
-            for token in (None, bearer, other, "ppad_" + "x" * 43):
-                if method == "DELETE" and token == bearer:
-                    continue  # withdrawing is the author's right and ends the test
-                self.raw(method, path, data=b'{"action":"approve"}', token=token)
+        waiting = self.submit(bearer)["id"]
+        closed = self.submit(bearer, dish_ref="closed")["id"]
+        self.decide(admin_token, closed, "reject", reason_code="not_food")
+        # each body is complete (real hash, reason, facts): only the missing session may stop it
+        bodies = {waiting: {"action": "approve", "scope": "showcase", "reason_code": "not_food",
+                            "facts": "x", "content_hash": self.hash_of(waiting)},
+                  closed: {"action": "restore", "scope": "showcase", "reason_code": "not_food",
+                           "facts": "x", "content_hash": self.hash_of(closed)}}
+        for post, body in bodies.items():
+            data = json.dumps(body).encode()
+            for method, template in routes.all_routes():
+                path = routes.fill(template, id=post, variant="card", public_id="mike")
+                for token in (None, bearer, other, "ppad_" + "x" * 43):
+                    if method == "DELETE" and token == bearer:
+                        continue  # withdrawing is the author's right and ends the test
+                    self.raw(method, path, data=data, token=token,
+                             headers={"Content-Type": "application/json"})
         self.app.moderation_run_once()
-        self.assertEqual(self.status_of(post), "in_review")
+        self.assertEqual(self.status_of(waiting), "in_review")
+        self.assertEqual(self.status_of(closed), "rejected")
         self.assertEqual(self.count("moderation_events", "action IN ('approved','restored')"), 0)
+        for post, body in bodies.items():  # the same bodies work with the session: the walk is live
+            status, answer = self.req("POST", f"/v1/admin/posts/{post}/decision", body, token=admin_token)
+            self.assertEqual((status, answer), (200, {"status": "published"}))
+
+    def hash_of(self, post):
+        with self.app._connect() as conn:
+            return conn.execute("SELECT content_hash FROM posts WHERE id=?", (post,)).fetchone()[0]
 
     def test_admin_constants_match_the_media_module(self):
         self.assertEqual((admin.VARIANTS, admin.CONTENT_TYPES), (media.VARIANTS, media.CONTENT_TYPES))
