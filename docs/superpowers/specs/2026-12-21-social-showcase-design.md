@@ -1,10 +1,10 @@
 # Friends, sharing and the public showcase: design
 
-Status: design for review, 2026-12-21. Nothing in here is built yet.
+Status: design, 2026-12-21, revised 2026-12-22 with the operator's decisions (section 8). Nothing in here is built yet.
 Scope: PlatePal Tracker (app and `ai_backend/`), the website `plate-pal.de`, and a small bridge in PlatePal.
 Legal input: the German/EU checklist of 2026-12-21 (research, not legal advice). Its requirements are designed in and marked **[L]**.
 
-Reading order for the builder: sections 1 to 4 for the why, section 5 for what to build, section 6 for the order, section 8 for what is still open.
+Reading order for the builder: sections 1 to 4 for the why, section 5 for what to build, section 6 for the order and the operator's root steps, section 8 for the decisions this design rests on.
 
 ---
 
@@ -31,18 +31,23 @@ Why it matters to the operator: the app should feel alive and worth showing to o
 - G5. Every public post has two actions: "Eat this together in PlatePal" and "Track in PlatePal Tracker".
 - G6. Importing a post opens an editor with every ingredient prefilled. The user changes amounts, deletes or adds ingredients, and the nutrition recalculates.
 - G7. The Tracker search finds showcase dishes, showcase ingredients and friends' dishes.
-- G8. PlatePal users can post to the showcase and bring their PlatePal friends over through the existing account link.
+- G8. PlatePal users can post to the showcase from PlatePal, **without a Tracker account**. People who have linked both apps can bring their PlatePal friends over.
 - G9. Report, block, takedown, statement of reasons, complaint, export and erasure all work end to end, including the website.
 - G10. The old recipe wiki (site views and `recipe-backend`) is gone.
+- G11. Every author has a profile that lists their published recipes: in the Tracker, in PlatePal and on the website. The feed can be filtered by platform.
 
 ### Non-goals (this version)
 
-- Comments, direct messages, group chats, stories, video, reposts.
-- Likes and follower counts. The feed is chronological, with no ranking by engagement.
-- Avatar or profile photo upload. Avatars are presets.
+- Direct messages, group chats, stories, video, reposts, follower counts.
+- Likes and comments. Not built now, but the data model, the API and the screens leave room for both (5.24).
+- Ranking by engagement. The feed is chronological.
+- Avatar upload in the Tracker. Tracker avatars are presets. PlatePal authors may show their PlatePal photo if they choose to (5.8).
 - More than one photo per post.
 - Editing a post after it was submitted. Withdraw and post again.
-- Public author pages and public streaks.
+- Public streaks, friend lists or any profile detail beyond name, avatar, platform and published recipes.
+- Merging a PlatePal author and a Tracker author into one identity. Someone who posts from both apps has two author profiles.
+- A showcase feed inside PlatePal. PlatePal shows an author's recipes on their profile and nothing else.
+- E-mail to PlatePal-only authors. PlatePal's Firebase Auth cannot send custom mail; those authors are reached inside PlatePal.
 - iOS universal links. Android only, as today.
 - A CDN, object storage or a second database server.
 - Feeding showcase content into the AI chat.
@@ -65,7 +70,9 @@ Why it matters to the operator: the app should feel alive and worth showing to o
 - **App.** Flutter, sqflite, provider, go_router, l10n in de, en, es. Four tabs. No analytics. Open Food Facts is the only third-party lookup.
 - **Website.** Vue 3, Vite, Tailwind v4, vue-i18n with en, de, cs, jp (no es). The CSP is a meta tag in `index.html`. It is a client-rendered SPA, deployed from `main` by a timer. The deploy user has no passwordless `sudo`, so web server config and systemd changes need the operator.
 - **PlatePal.** Firebase (Firestore, RTDB, Storage, Functions in `europe-west1`). The functions live in a private repository; this repo carries them as patches in `tool/security/functions/`. Friends are mutual entries in `Users/{uid}.Friends`, changed only by `functions/friend_requests.js`. The link to the Tracker stores an HMAC of the Firebase uid on the Tracker side (`platepal_links.pf_sub`) and signs short-lived Ed25519 tokens for actions.
-- **Moderation model.** A self-hosted model behind `ai.plate-pal.de`, running on the operator's machine at home. It can be offline for hours or days.
+- **Moderation model.** A self-hosted model (Gemma 4, text only for now) behind `ai.plate-pal.de`, running on demand on the operator's PC at home. A cold start takes 15 to 27 seconds, it is unavailable while another program holds the GPU, and the machine can be off for hours or days.
+- **PlatePal release reach.** PlatePal has no Play production access until about January 2027 (it needs 12 testers for 14 days first). Until then new PlatePal features reach closed testers only.
+- **PlatePal has no nutrition data.** A plate is a title, description, ingredient names, allergens, diet tags and a photo in Storage.
 - **One admin.** One person reviews everything, mostly on a phone.
 - **Legal.** German and EU law for a private, non-commercial operator: DSA, GDPR, DDG, TDDDG, KUG, UrhG, plus Google Play's UGC and account deletion policies. The checklist says to plan for the **full** DSA platform duties and not rely on the small-enterprise exemption. **[L]**
 - **Promises already made.** The privacy policy says data stays on the device unless the user opts in, the server is in Germany, and the app has no tracking. The design must not break those sentences.
@@ -110,7 +117,14 @@ New dependency: `python3-pil` (Ubuntu package), the same way `python3-cryptograp
 | New trust | one more token action (`act=post`) | same, plus display names from tokens | Firebase service account on the VPS |
 | Work in the private functions repo | small | medium | medium, plus rules |
 
-**Recommendation: A.** The link, the token format, replay protection and the pseudonymous `sub` exist. A post from PlatePal is then an ordinary post with `origin = platepal`, owned by a Tracker account, and every legal flow works unchanged. The cost is friction: a PlatePal user needs a Tracker account and the link. That is an open question (section 8, Q5); B can be added later without changing the data model, because posts already carry an origin.
+A is the smaller build: a post from PlatePal would be an ordinary post owned by a Tracker account, and every legal flow would work unchanged. Its cost is friction, because a PlatePal user would need a Tracker account and the link.
+
+**Decision (operator): B.** PlatePal users post without a Tracker account. The design keeps B as small as it can be while staying legally complete (5.8):
+
+- One `authors` table sits in front of both kinds of author, so posts, moderation, notices, complaints, suspension and erasure have one code path and one queue.
+- PlatePal's Cloud Function is the only thing that speaks for a PlatePal user. It signs every action with the existing Ed25519 key and the pseudonymous `sub`. The backend accepts these from a bare `sub`, with no Tracker login and no account link. The PlatePal app never talks to the Tracker backend with credentials.
+- PlatePal posts are for everyone only. Friends-only sharing of a meal is what PlatePal itself already does.
+- Statements of reasons and complaints are delivered inside PlatePal, because there is no e-mail channel to these authors.
 
 C is rejected: plates are events with places, times and guests. A server that can read them is a leak waiting to happen.
 
@@ -125,7 +139,7 @@ C is rejected: plates are events with places, times and guests. A server that ca
 
 **Recommendation: C.** A food feed lives on shared links, so previews are not optional, and erasure must not wait for a build. The backend serves `/recipes/p/<id>` as the site's own `index.html` with the post's title, description, Open Graph tags, canonical link and JSON-LD injected into `<head>`. The SPA then boots as usual. The feed itself, `/recipes`, stays a plain SPA page calling the API.
 
-This needs one web server location (operator, one time). If that is not wanted, the fallback is a share host on the backend (`https://tracker.plate-pal.de/p/<id>` with the tags and a redirect), which needs no server config but gives uglier links. See Q4.
+This needs one web server location, which the operator applies once (decided, see 6.1).
 
 ---
 
@@ -150,25 +164,44 @@ Two opt-in levels in the app, both off by default:
 1. **Browse** (no account): the user turns on "Community". The app may now read the public showcase.
 2. **Join** (account): the user creates a community profile. This needs a verified e-mail, the 16+ confirmation and acceptance of the community rules. Only then do friends, posting and streak sharing exist.
 
+PlatePal has its own, smaller opt-in: "Join the showcase" in PlatePal creates a PlatePal author (5.8). It needs no Tracker account.
+
+Every person who can publish is an **author**. There are two kinds, `tracker` and `platepal`, and everything downstream of authorship (posts, moderation, notices, complaints, suspension, erasure, profiles) works on authors, not on accounts.
+
 ### 5.2 Data model
 
-All tables are added by `CREATE TABLE IF NOT EXISTS` at start-up. Every `user_id` references `users(id) ON DELETE CASCADE` unless noted. Times are ISO strings in UTC like the rest of the schema.
+All tables are added by `CREATE TABLE IF NOT EXISTS` at start-up. Every `user_id` references `users(id) ON DELETE CASCADE` and every `author_id` references `authors(id) ON DELETE CASCADE`, unless noted. Times are ISO strings in UTC like the rest of the schema.
 
-**`social_profiles`**
+**`authors`** (one row per person who can publish, from either app)
 
 | Column | Notes |
 |---|---|
-| `user_id` PK | |
-| `handle` UNIQUE | 3 to 20 chars, `[a-z0-9_]`, starts with a letter, reserved words refused (`admin`, `platepal`, `tilli`, `support`, ...). Can change once per 30 days. |
-| `display_name` | 1 to 30 chars, same forbidden-character rule as `platepal_link._forbidden` |
-| `avatar` | id of a preset (`tilli-1` ... ), no upload |
+| `id` PK | internal |
+| `kind` | `tracker` or `platepal` |
+| `user_id` UNIQUE, nullable | the Tracker account, for `kind = tracker`. Deleting the account deletes the author. |
+| `pf_sub` UNIQUE, nullable | for `kind = platepal`: the value PlatePal's function already uses as `sub`, HMAC-SHA256 of `"uid:" + uid` under PlatePal's key. Never shown, never in a URL. |
+| `public_id` UNIQUE | what URLs and APIs use. Tracker: the handle. PlatePal: `pp-` plus 10 random URL-safe chars. |
+| `display_name` | 1 to 30 chars, same forbidden-character rule as `platepal_link._forbidden`. Current value. PlatePal pushes it and updates it on change. |
+| `avatar` | Tracker: id of a preset (`tilli-1` ...). PlatePal: a preset, or the id of a `post_media` row if the author chose to show their PlatePal photo. |
+| `public_name`, `public_avatar` | the last values an admin approved. Public surfaces show only these (5.5, "Names and avatars"). |
+| `locale` | `de`, `en` or `es`, for statements of reasons |
 | `rules_version`, `rules_accepted_at` | community rules acceptance **[L]** |
 | `age_confirmed_at` | "I am 16 or older", required, no parental route **[L]** |
+| `suspended_until`, `suspension_reason` | posting to everyone suspended; set only by an admin decision |
+| `created_at`, `last_signed_at` | `last_signed_at`: last authenticated action, for the inactivity rule |
+
+**`social_profiles`** (Tracker authors only: what the friends features need)
+
+| Column | Notes |
+|---|---|
+| `author_id` PK | |
+| `handle` UNIQUE | 3 to 20 chars, `[a-z0-9_]`, starts with a letter, reserved words refused (`admin`, `platepal`, `tilli`, `support`, ...). Can change once per 30 days; `authors.public_id` follows. (A handle cannot contain `-`, so it never collides with a `pp-` id.) |
 | `streak_visibility` | `off` (default) or `friends` **[L]** |
 | `platepal_suggestions` | 0 (default) or 1: may be suggested to linked PlatePal friends |
 | `handle_lookup` | 1 (default) or 0: can be found by exact handle |
-| `suspended_until`, `suspension_reason` | posting to everyone suspended; set only by an admin decision |
-| `created_at`, `handle_changed_at` | |
+| `handle_changed_at` | |
+
+Friendships, requests, invites, suggestions and streaks stay keyed by `user_id`: only Tracker accounts have them.
 
 **`friendships`**: `user_a`, `user_b` (always `user_a < user_b`), `created_at`, `source` (`request`, `invite`, `platepal`). PK `(user_a, user_b)`.
 
@@ -176,7 +209,7 @@ All tables are added by `CREATE TABLE IF NOT EXISTS` at start-up. Every `user_id
 
 **`friend_invites`**: `code_hash` PK (keyed hash, like e-mail tokens), `user_id`, `created_at`, `expires_at` (7 days), `uses_left` (10). One active invite per user.
 
-**`blocks`**: `blocker`, `blocked`, `created_at`. PK `(blocker, blocked)`.
+**`blocks`**: `blocker` (a `user_id`), `blocked_author_id`, `created_at`. PK `(blocker, blocked_author_id)`. A Tracker user can block any author, including a PlatePal one. Blocking between two PlatePal users is PlatePal's own existing block and is not stored here.
 
 **`friend_suggestions`**: `user_id`, `suggested_user_id`, `created_at`, `expires_at` (30 days). Written only by the PlatePal friends import.
 
@@ -187,9 +220,9 @@ All tables are added by `CREATE TABLE IF NOT EXISTS` at start-up. Every `user_id
 | Column | Notes |
 |---|---|
 | `id` PK | 12 random URL-safe chars. Also the public URL id. |
-| `author_id` | |
-| `origin` | `tracker` or `platepal` |
-| `audience` | `friends` or `everyone` |
+| `author_id` | references `authors` |
+| `origin` | `tracker` or `platepal`; equals the author's kind. Kept on the post because the feed filters on it. |
+| `audience` | `friends` or `everyone`. PlatePal posts are always `everyone`. |
 | `status` | see 5.4 |
 | `scan` | `none`, `queued`, `clear`, `flagged`, `held`, `unavailable` |
 | `friends_visible` | 1 or 0. Set to 0 by an "everywhere" removal. |
@@ -197,9 +230,10 @@ All tables are added by `CREATE TABLE IF NOT EXISTS` at start-up. Every `user_id
 | `content_hash` | SHA-256 of the canonical payload plus media hash. A decision must name it. |
 | `title`, `lang` | denormalised, filled only when published to everyone |
 | `media_id` | nullable for friends posts, required for everyone |
-| `dish_ref` | the author's local dish id, optional, never shown to others |
+| `dish_ref` | the author's local dish id, or the PlatePal plate id, optional, never shown to others. Unique per author, so the same plate cannot be posted twice. |
 | `created_at`, `submitted_at`, `published_at`, `closed_at` | |
 | `imports` | counter, see 5.12 |
+| `like_count`, `comment_count`, `comments_open` | reserved, default 0, unused in this version (5.24) |
 
 **Post payload v1** (what other people get):
 
@@ -221,19 +255,19 @@ All tables are added by `CREATE TABLE IF NOT EXISTS` at start-up. Every `user_id
 ```
 
 - Field names and meaning match `Dish.toJson` and `Ingredient.toJson`: `nutrition` on the dish is the whole recipe, on an ingredient it is per 100 g or ml (per piece for counted units).
-- `nutrition` (both levels) is present only when the author switched "Include nutrition values" on for this post. **[L]**
+- `nutrition` (both levels) is present only when "Include nutrition values" is on for this post. In the Tracker the switch is always visible and starts **on** (operator's decision, see 8 and 5.19). PlatePal posts never carry nutrition, because PlatePal has none.
 - Limits: title 80, caption 600, 50 ingredients, ingredient name 100, servings 0.5 to 100, payload at most 32 KiB. Numbers must be finite and not negative; per-100 energy at most 900 kcal; recipe energy at most 20,000 kcal. Text passes the existing forbidden-character check. URLs, e-mail addresses and phone numbers in title or caption are refused at submission as a validation error.
 - Never in a post: ids of the author's diary, logged times, meal types, goals, weight, the author's e-mail, the PlatePal plate's place, time or guests.
 
 **`post_media`**: `id` PK (22 random URL-safe chars), `owner_id`, `post_id` (nullable until attached), `sha256`, `width`, `height`, `bytes`, `colour` (average colour for placeholders), `encrypted` (1 for friends-only), `created_at`.
 
-**`moderation_events`** (append-only, never updated): `id`, `post_id` (no FK, survives post deletion), `author_id` (set to NULL on account erasure), `actor` (`author`, `system`, `llm`, `admin`), `admin_id`, `action` (`submitted`, `scan_result`, `approved`, `rejected`, `removed`, `restored`, `withdrawn`, `suspended`, `unsuspended`, `complaint_filed`, `complaint_decided`, `notice_filed`, `notice_decided`), `scope` (`showcase`, `everywhere`), `reason_code`, `note`, `automated_detection` (0/1), `model`, `content_hash`, `created_at`.
+**`moderation_events`** (append-only, never updated): `id`, `post_id` (no FK, survives post deletion), `author_id` (no FK, set to NULL on erasure), `actor` (`author`, `system`, `llm`, `admin`), `admin_id`, `action` (`submitted`, `scan_result`, `approved`, `rejected`, `removed`, `restored`, `withdrawn`, `suspended`, `unsuspended`, `complaint_filed`, `complaint_decided`, `notice_filed`, `notice_decided`, `profile_approved`, `profile_rejected`), `scope` (`showcase`, `everywhere`), `reason_code`, `note`, `automated_detection` (0/1), `model`, `content_hash`, `created_at`.
 
-**`statements`** (DSA Art. 17 record **[L]**): `id`, `event_id`, `user_id`, `post_id`, `restriction` (`not_published`, `removed`, `removed_everywhere`, `posting_suspended`), `ground` (`terms` or `law`), `clause`, `facts`, `automated_detection`, `automated_decision` (always 0), `redress_until`, `sent_at`, `locale`.
+**`statements`** (DSA Art. 17 record **[L]**): `id`, `event_id`, `author_id`, `post_id`, `restriction` (`not_published`, `removed`, `removed_everywhere`, `posting_suspended`, `name_not_published`), `ground` (`terms` or `law`), `clause`, `facts`, `automated_detection`, `automated_decision` (always 0), `redress_until`, `delivered_via` (`mail`, `platepal`), `sent_at`, `seen_at`, `locale`.
 
-**`notices`** (DSA Art. 16 **[L]**): `id`, `target_type` (`post`, `profile`), `target_id`, `reporter_user_id` (nullable), `reporter_email` (nullable, encrypted), `reporter_name` (nullable, encrypted), `category`, `explanation` (up to 2,000 chars), `good_faith` (1), `snapshot` (encrypted copy of the reported content at report time), `status` (`open`, `actioned`, `dismissed`), `created_at`, `decided_at`, `decision_event_id`, `complaint_token_hash`.
+**`notices`** (DSA Art. 16 **[L]**): `id`, `target_type` (`post`, `profile`; `comment` is reserved), `target_id`, `reporter_author_id` (nullable), `reporter_email` (nullable, encrypted), `reporter_name` (nullable, encrypted), `category`, `explanation` (up to 2,000 chars), `good_faith` (1), `snapshot` (encrypted copy of the reported content at report time), `status` (`open`, `actioned`, `dismissed`), `created_at`, `decided_at`, `decision_event_id`, `complaint_token_hash`.
 
-**`complaints`** (DSA Art. 20 **[L]**): `id`, `kind` (`author`, `reporter`), `event_id`, `user_id` (nullable), `text` (up to 2,000), `status` (`open`, `upheld`, `reversed`), `created_at`, `decided_at`, `admin_id`, `answer`.
+**`complaints`** (DSA Art. 20 **[L]**): `id`, `kind` (`author`, `reporter`), `event_id`, `author_id` (nullable), `text` (up to 2,000), `status` (`open`, `upheld`, `reversed`), `created_at`, `decided_at`, `admin_id`, `answer`.
 
 **`admin_accounts`**: `user_id` PK, `totp_secret` (encrypted), `totp_confirmed_at`, `created_at`. **`admin_recovery_codes`**: `user_id`, `code_hash`, `used_at`. **`admin_sessions`**: `token_hash` PK, `user_id`, `created_at`, `last_seen_at`, `ip_hash`.
 
@@ -267,7 +301,7 @@ Base `https://tracker.plate-pal.de/v1`. "Bearer" is the existing `pptr_` session
 
 | Method and path | Auth | Purpose |
 |---|---|---|
-| `POST /social/media` | Profile | raw image body (`image/jpeg`, `image/png`, `image/webp`), returns `{id, width, height}` |
+| `POST /social/media` | Profile | raw image body (`image/jpeg`, `image/png`, `image/webp`), returns `{id, width, height}`. PlatePal images arrive inside the signed post, not here. |
 | `GET /media/<id>/<variant>` | Public for posts published to everyone; otherwise Bearer and the same check as reading the post | `variant` is `card`, `full` or `og` |
 
 **Posts** (`showcase.py`)
@@ -281,13 +315,30 @@ Base `https://tracker.plate-pal.de/v1`. "Bearer" is the existing `pptr_` session
 | `POST /social/posts/<id>/audience` | Profile, author | `friends → everyone` submits for review; `everyone → friends` leaves the showcase |
 | `POST /social/posts/<id>/complaint` | Profile, author | internal complaint against a decision, within 6 months |
 | `GET /social/feed?cursor=` | Profile | friends' posts, newest first, 20 per page |
-| `POST /social/posts/platepal` | signed token `act=post` | post from PlatePal (5.8) |
+| `GET /social/authors/<public_id>` | Bearer | an author's profile as this user may see it: published recipes, plus friends posts and the streak when they are friends |
+
+**PlatePal authors** (`showcase.py`, called only by PlatePal's Cloud Function, never by the app; see 5.8)
+
+Every request body is `{"token": "<signed>", "body": {...}}`. The token is the existing format (`aud`, `act`, `sub`, `iat`, `exp`, `jti`, `v`) with `h` = SHA-256 of the canonical `body`, checked by `_verify_link_token`. No account link and no Tracker login are involved: the `sub` alone identifies the author.
+
+| Method and path | `act` | Purpose |
+|---|---|---|
+| `POST /platepal/author` | `author` | create or update the author: `{display_name, avatar, locale, rules_version, age_16}`. Returns `{public_id}` |
+| `POST /platepal/posts` | `post` | `{title, caption, ingredients, lang, ref, rights_confirmed, image}`, the image as base64 read by the function from Storage. Returns `{id, status}` |
+| `POST /platepal/status` | `status` | the author's posts with status, statements of reasons and complaint state; marks statements as seen |
+| `POST /platepal/withdraw` | `withdraw` | `{id}` or `{ref}`: delete one post |
+| `POST /platepal/complaint` | `complain` | `{post_id, text}` |
+| `POST /platepal/report` | `report` | a notice from inside PlatePal: `{target_type, target_id, category, explanation}`; the reporter is the `sub` |
+| `POST /platepal/erase` | `erase` | delete the author and everything they posted |
+
+(`POST /social/platepal/friends` with `act=friends`, listed above, is the eighth new action.)
 
 **Public showcase** (`showcase.py`)
 
 | Method and path | Auth | Purpose |
 |---|---|---|
-| `GET /showcase/posts?cursor=&lang=&origin=` | Public | published posts, newest first, 24 per page |
+| `GET /showcase/posts?cursor=&lang=&origin=` | Public | published posts, newest first, 24 per page. `origin=tracker\|platepal` is the platform filter. |
+| `GET /showcase/authors/<public_id>` | Public | approved name, avatar, platform and the author's published posts (paged). `404` when unknown or without published posts |
 | `GET /showcase/posts/<id>` | Public | one post. `410 Gone` after removal or withdrawal, `404` if it never existed or was never public |
 | `GET /showcase/search?q=&type=dish\|ingredient&lang=` | Public | FTS search, at most 20 results |
 | `POST /showcase/posts/<id>/imported` | Public, throttled | import counter |
@@ -302,15 +353,16 @@ Base `https://tracker.plate-pal.de/v1`. "Bearer" is the existing `pptr_` session
 | Method and path | Purpose |
 |---|---|
 | `POST /admin/login`, `POST /admin/logout` | e-mail, password, TOTP or recovery code |
-| `GET /admin/queue?lane=` | posts in review: `review`, `held`, `unscreened` |
+| `GET /admin/queue?lane=` | posts in review: `review`, `held`, `unscreened`; and `profiles` for name and avatar changes |
+| `POST /admin/authors/<public_id>/profile-decision` | approve or reject a pending public name or avatar |
 | `GET /admin/posts/<id>` | full content, image, scan result, history |
 | `POST /admin/posts/<id>/decision` | `{action, scope, reason_code, facts, content_hash}` |
 | `GET /admin/notices`, `POST /admin/notices/<id>/decision` | notices |
 | `GET /admin/complaints`, `POST /admin/complaints/<id>/decision` | complaints |
-| `POST /admin/users/<handle>/suspension` | suspend or lift, with reason |
+| `POST /admin/authors/<public_id>/suspension` | suspend or lift, with reason |
 | `GET /admin/log?cursor=`, `GET /admin/stats` | decision log, counts |
 
-CORS: the origins `https://plate-pal.de` and `https://www.plate-pal.de` are allowed for `/v1/showcase/*`, `/v1/reports`, `/v1/complaints`, `/v1/social/invite/*` and `/v1/admin/*`, extending the existing `PUBLIC_FORM_PATHS` idea to prefixes. No cookies are used anywhere, so there is no CSRF surface. Everything else keeps today's policy.
+CORS: no browser origin is allowed for `/v1/platepal/*`. The origins `https://plate-pal.de` and `https://www.plate-pal.de` are allowed for `/v1/showcase/*`, `/v1/reports`, `/v1/complaints`, `/v1/social/invite/*` and `/v1/admin/*`, extending the existing `PUBLIC_FORM_PATHS` idea to prefixes. No cookies are used anywhere, so there is no CSRF surface. Everything else keeps today's policy.
 
 Caching: public showcase JSON answers with `Cache-Control: public, max-age=60`. Admin and bearer answers are `no-store`.
 
@@ -342,35 +394,42 @@ Statuses: `live_friends`, `in_review`, `published`, `rejected`, `removed`, `with
 Rules:
 
 1. **Friends posts are not pre-moderated.** They go to people the author accepted, which is not dissemination to the public. **[L]** The admin cannot read them. Report and block exist on every post; a report carries a copy to the admin (5.5).
-2. **A post for everyone is a friends post plus a request to publish.** Friends see it immediately. This keeps one content model and makes "not suitable for the showcase" different from "must disappear".
+2. **A post for everyone is a friends post plus a request to publish.** Friends see it immediately. This keeps one content model and makes "not suitable for the showcase" different from "must disappear". A PlatePal author has no friends on this server, so a PlatePal post is visible to nobody but its author until it is approved.
 3. **Submission is immutable.** The payload and image are frozen at submit and hashed. The admin's decision names the hash; a mismatch is a 409. What the admin saw is what goes public.
 4. **Only `approved` by an admin moves a post to `published`.** The function that sets `status = published` takes an admin session and writes the event in the same transaction. There is no other caller. A test walks every endpoint and asserts this (5.16).
 5. **The LLM labels, a human decides.** **[L]** `held` is the label for "obvious prank or violation". Held posts sit in their own collapsed lane so they do not push real posts down, and they are never public, which is the "block" the brief asks for. Each still needs one tap from the admin to reject, with the reason prefilled. This keeps every decision a human one (outside GDPR Art. 22).
-6. **LLM unavailable.** The worker retries after 1, 5 and 15 minutes, then hourly for 24 hours, then sets `scan = unavailable`. The post is in the admin queue from the moment it is submitted, in the "not pre-screened" lane, and can be decided at any time. It never times out into publication.
+6. **LLM unavailable.** This is the normal case, not the exception: the model starts on demand (15 to 27 seconds) and is blocked while something else uses the GPU. The worker retries after 1, 5 and 15 minutes, then hourly for 24 hours, then sets `scan = unavailable`. The post is in the admin queue from the moment it is submitted, in the "not pre-screened" lane, and can be decided at any time. It never times out into publication.
 7. **The admin's own posts** skip the wait for the scan but still need the explicit approve tap in the queue, so the log has no special case.
-8. **Who may submit for everyone** is a server setting, `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS = admin | all`, default `admin`. With `admin`, the app shows only "Friends" as an audience to everyone else. This matches "by default only I publish" and lets the operator open it up without a release (Q1).
-9. **Reject and remove produce a statement of reasons** (5.5) by e-mail and in "My posts".
+8. **Everyone may submit from the first day of M3**, and the admin approves every post (operator's decision). The server setting `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS = all | admin` defaults to `all`. `admin` is the emergency brake: with it, only the admin can submit, the Tracker hides the "Everyone" audience and PlatePal's function gets `503 platepal_showcase_paused`. Posts already in review stay in the queue.
+9. **Reject and remove produce a statement of reasons** (5.5): by e-mail and in "My posts" for Tracker authors, inside PlatePal for PlatePal authors.
 10. **Rejected and removed content is kept hidden for 6 months** so a complaint can be handled, then deleted. If the author deletes the post or the account, the content goes at once and only the content-free event row stays.
 
 Reason codes (fixed list, each with de/en/es text for the author): `prank_or_nonsense`, `not_food`, `spam_or_ads`, `people_in_photo`, `not_own_photo`, `misleading_nutrition`, `dangerous_advice`, `hate_or_harassment`, `sexual_content`, `illegal_content`, `personal_data`, `duplicate`, `other` (free text required).
 
 ### 5.5 Moderation, notices and complaints (DSA) **[L]**
 
-**Notice and action (Art. 16).** One endpoint, two entry points: "Report" on every post and profile in the app, and a form at `plate-pal.de/recipes/report?post=<id>` linked from every public post and from the footer. Fields: category (same list as the reason codes, plus "illegal content" with a free-text legal reason), explanation, the exact URL or post id (prefilled), name and e-mail (required on the web form except for the category covering child sexual abuse material, optional in the app where the account identifies the reporter), and a confirmation that the notice is made in good faith. The reporter gets a confirmation of receipt by e-mail without delay and, after the decision, the decision with the redress options. Notices are decided by the admin. Target time: 48 hours; illegal-content categories are sorted first and trigger an immediate e-mail to the admin.
+**Notice and action (Art. 16).** One notice record and **one queue**, three entry points: "Report" on every post and profile in the Tracker, PlatePal's existing report dialog on showcase recipes (routed to this backend through the signed `report` action instead of PlatePal's own report collections), and a form at `plate-pal.de/recipes/report?post=<id>` linked from every public post, every author page and the footer. Fields: category (same list as the reason codes, plus "illegal content" with a free-text legal reason), explanation, the exact URL or post id (prefilled), name and e-mail (required on the web form except for the category covering child sexual abuse material, optional in the app where the account identifies the reporter), and a confirmation that the notice is made in good faith. The reporter gets a confirmation of receipt without delay and, after the decision, the decision with the redress options: by e-mail, or as a support-chat message inside PlatePal for a report filed there. Notices are decided by the admin. Target time: 48 hours; illegal-content categories are sorted first and trigger an immediate e-mail to the admin.
 
 For a friends post the server stores an encrypted snapshot of the post with the notice. That is the only way the admin ever sees friends content, and the privacy policy says so.
 
-**Statement of reasons (Art. 17).** Created for every reject, removal and suspension. Contents: what was restricted and where (showcase only, or everywhere), the facts, whether automated means were used to detect it (yes when the LLM or a deterministic check flagged it) and to decide it (always no), the ground (the clause of the community rules, or the law for illegal content), and the redress options: internal complaint within 6 months, out-of-court dispute settlement, court. Sent by e-mail in the account's language and shown in "My posts". The record is structured so it can be entered into the Commission's transparency database if that duty applies (Q6).
+**Statement of reasons (Art. 17).** Created for every reject, removal and suspension. Contents: what was restricted and where (showcase only, or everywhere), the facts, whether automated means were used to detect it (yes when the LLM or a deterministic check flagged it) and to decide it (always no), the ground (the clause of the community rules, or the law for illegal content), and the redress options: internal complaint within 6 months, out-of-court dispute settlement, court. The record is structured so it can be entered into the Commission's transparency database if that duty applies (8b).
 
-**Complaints (Art. 20).** Authors complain from "My posts", reporters through a single-use link in their decision mail. Free of charge, open for 6 months after the decision, decided by the admin "not solely by automated means", answered with reasons. Upholding or reversing writes an event; reversing restores the post.
+Delivery depends on the author's kind:
 
-**Misuse (Art. 23).** After a prior warning, the admin can suspend an account from posting to everyone for a stated period when it repeatedly posts manifestly illegal content, and can stop processing notices from a reporter who repeatedly files manifestly unfounded ones. Both are manual decisions with a statement of reasons. The rule and the criteria are in the community rules.
+- **Tracker authors:** by e-mail in the account's language, and in "My posts".
+- **PlatePal authors:** there is no e-mail channel (Firebase Auth cannot send custom mail, and the backend holds no address). The backend stores the statement with the post and calls PlatePal's webhook (5.8). The function then writes a message into the user's support chat (the existing "PlatePal Team" thread, `sendSupportMessage`) and sends a push. Support-chat messages expire after 12 months, so the **durable copy is the post record**: status, reason and redress options are shown in PlatePal under "My posts" for as long as the record exists, fetched through the signed `status` action, which also records `seen_at`. PlatePal also asks for the status on app start while the user has posts in review, so a lost webhook delays the notice but does not lose it.
+
+**Complaints (Art. 20).** Tracker authors complain from "My posts", PlatePal authors from "My posts" in PlatePal (signed `complain` action), reporters through a single-use link in their decision mail or, for reports filed in PlatePal, by answering in the support chat. Free of charge, open for 6 months after the decision, decided by the admin "not solely by automated means", answered with reasons. Upholding or reversing writes an event; reversing restores the post.
+
+**Names and avatars.** A display name is user text and, for PlatePal authors who opt in, the avatar is a photo. Both appear on public pages, so they follow the same rule as posts: nothing public without a human. `authors.public_name` and `public_avatar` hold the last approved values and are the only ones the public API and the website return. They are approved together with the author's first approved post (the queue card shows them). A later change goes into the `profiles` lane and the old values stay public until the admin decides. Friends in the Tracker see the current name at once, like any friends content. A rejected name produces a statement of reasons (`name_not_published`).
+
+**Misuse (Art. 23).** After a prior warning, the admin can suspend an author from posting to everyone for a stated period when it repeatedly posts manifestly illegal content, and can stop processing notices from a reporter who repeatedly files manifestly unfounded ones. Both are manual decisions with a statement of reasons. The rule and the criteria are in the community rules.
 
 **Terms (Art. 14).** The community rules at `plate-pal.de/recipes/rules` (and in the app) state what is not allowed, how moderation works (pre-screening by a self-hosted model, human decision), and the complaint path, in plain language.
 
 **Recommender transparency (Art. 27).** The public feed and the friends feed are newest first. Search results are ordered by text match, then date. Nothing is personalised. One paragraph in the rules says so.
 
-**Minors (Art. 28) and dark patterns (Art. 25).** The community is 16+. No profiling, no ads. Opt-ins are unticked, "No" is as easy as "Yes", leaving the community is one screen away from joining it.
+**Minors (Art. 28) and dark patterns (Art. 25).** The community is 16+. No profiling, no ads. Opt-ins start off (the one stated exception is the nutrition switch, 5.19), "No" is as easy as "Yes", leaving the community is one screen away from joining it.
 
 **Transparency reporting (Art. 15, 24).** `tools/transparency_report.py` counts from `moderation_events`, `notices`, `complaints`: notices by category, median handling time, decisions by reason, own-initiative actions, complaints and their outcome, suspensions, use of automated means with a description and an error indicator (share of `held` posts the admin approved, share of `clear` posts the admin rejected). The page `plate-pal.de/recipes/transparency` shows the last report and the average monthly active recipients.
 
@@ -390,7 +449,7 @@ For a friends post the server stores an encrypted snapshot of the post with the 
 
 **What is kept from the old wiki.** No code. Three ideas carry over, rebuilt on the Tracker backend: password plus TOTP with single-use recovery codes, lockout on failed attempts, and re-encoding every uploaded image on the server. The Argon2 and JWT machinery, the refresh cookie, the rich-text editor and the multi-locale content model are dropped.
 
-**Screens.** Queue (three lanes), post detail, notices, complaints, log, stats. Sketch in 5.18. The decision buttons are disabled until the image has loaded and the ingredient list has been scrolled into view once, a small guard against approving on the title alone.
+**Screens.** Queue (three post lanes and the profiles lane), post detail, notices, complaints, log, stats. The lanes are a list the server returns, so a later "comments" lane needs no layout change. Sketch in 5.18. The decision buttons are disabled until the image has loaded and the ingredient list has been scrolled into view once, a small guard against approving on the title alone.
 
 **Admin notifications.** One e-mail when the queue goes from empty to non-empty, then at most one digest per hour. Notices in an illegal-content category mail immediately.
 
@@ -411,8 +470,8 @@ A request is pending until accepted, declined (silently) or cancelled. Limits: 5
 **PlatePal friends import (M4).** Both apps stay in charge of their own friendships; the Tracker only gets suggestions.
 
 1. In the Tracker: "Find my PlatePal friends" (only shown when the accounts are linked). The Tracker opens `platepal://tracker-friends`.
-2. PlatePal shows what will happen and asks for confirmation.
-3. PlatePal calls the callable `mintTrackerAction` with `act: "friends"`. The function reads the caller's mutual friends, computes for each the same HMAC it uses as `sub`, and posts `{token, friends: [<64 hex>...]}` to `POST /v1/social/platepal/friends`. The token commits to the hash of the list, like `act=push` commits to the item hash. At most 500 entries.
+2. PlatePal shows what will happen and asks for confirmation. The confirmation happens in PlatePal; the suggestions appear in the Tracker.
+3. PlatePal calls its callable with the `friends` action. The function reads the caller's mutual friends and keeps only those who have themselves linked a Tracker account (a `TrackerLinks/{uid}` document exists) or joined the showcase. For those it computes the same HMAC it uses as `sub` and posts `{token, body: {friends: [<64 hex>...]}}` to `POST /v1/social/platepal/friends`. The token commits to the hash of the body, like `act=push` commits to the item hash. At most 500 entries. **The backend therefore never learns about PlatePal users who use neither.**
 4. The Tracker backend looks each value up in `platepal_links.pf_sub`. A match becomes a row in `friend_suggestions` only if **both** sides have a community profile with `platepal_suggestions = 1`, are not friends and have not blocked each other. Values without a match are discarded in memory and never stored or logged.
 5. The Tracker shows "People you know from PlatePal" with "Add" per person and "Add all". Each add is a normal friend request.
 
@@ -420,22 +479,48 @@ A suggestion shows the Tracker display name and handle. It does not say which Pl
 
 This is a one-shot import the user can repeat, not a continuous sync. Unfriending in one app changes nothing in the other.
 
-The existing e-mail based dish sharing stays as it is (Q9).
+The existing e-mail based dish sharing stays as it is (decided, section 8).
 
-### 5.8 PlatePal posts in the showcase (M4)
+### 5.8 PlatePal authors and posts (M4)
 
-On a past plate the host or a guest sees "Post to the showcase" (only when linked; otherwise the existing "Connect" row).
+PlatePal users post to the showcase from PlatePal, without a Tracker account. The PlatePal side is built in the `plate_pal` repository by the PlatePal session; this section is the contract between the two.
 
-1. PlatePal shows a composer prefilled from the plate: title, description, ingredient names, the plate photo. The user can edit the text and must confirm the rights and people-in-photo statement.
-2. PlatePal uploads the photo's bytes to `POST /v1/social/media` with a signed token `act=media` in the `Authorization` header (scheme `PlatePal`), committing to the SHA-256 of the body.
-3. PlatePal calls `mintTrackerAction` with `act: "post"`; the function posts `{token, item}` to `POST /v1/social/posts/platepal`, the token committing to the item hash. The item is: title, caption, ingredient names, `media_id`, `lang`, `audience`, `ref` (plate id, for de-duplication), `rights_confirmed`.
-4. The backend resolves `sub` to the linked Tracker account, requires a community profile there, and creates an ordinary post with `origin = platepal`.
+**Who the author is.** The backend knows a PlatePal author only as a `sub`: `HMAC-SHA256(TRACKER_LINK_HMAC_KEY, "uid:" + uid)`, computed by PlatePal's function, the same value the account link uses. Next to it sit a display name and an avatar that PlatePal pushes and updates on change, and a random `public_id`. The backend never receives the Firebase uid, the e-mail address or anything else from the PlatePal profile.
 
-What never crosses: place, area, time, guests, ratings, diet verification, the host's name. Ingredients arrive as names without amounts and there is no nutrition, because PlatePal has none. The card says so ("No amounts yet") and the import editor asks the user to fill them in, exactly as the existing "From PlatePal" import does.
+**Joining.** "Join the showcase" in PlatePal (reached from the composer the first time, and from the "My posts" row). One screen: what the showcase is, the rules and the licence, "I am 16 or older", and two choices: the name to show (prefilled with the PlatePal name, editable) and "Show my PlatePal photo" (off; a preset avatar otherwise). The function stores the acceptance server-side in Firestore, sends the `author` action and writes the returned `public_id` into the user's public profile document, where clients can read but not write it. A user who is suspended or unverified in PlatePal cannot join.
 
-If the link is removed from the PlatePal side (including PlatePal account deletion), posts with `origin = platepal` are withdrawn. That makes PlatePal's erasure reach the showcase.
+**Posting.** A PlatePal dish is a plate. The composer is launched from a past plate (the actions of `past_plate_card.dart` and the plate detail sheet) and only for the plate's host: the photo and the recipe are the host's.
 
-Functions work: one patch (`0008`) in `tool/security/functions/` adding the three actions `friends`, `media`, `post` to `mintTrackerAction`, with the existing key and per-user rate limits.
+1. The composer is prefilled from the plate: title, description as caption, ingredient names, the photo. The user can edit the text and must tick the rights box ("my own photo, no people").
+2. The app calls the callable with the plate id and the edited text. Nothing else comes from the client.
+3. The function checks that the caller is the host, has joined, and is within `rate_limit.js`. It reads the plate photo from Storage itself (no signed URLs, no client upload), runs PlatePal's existing checks on it (`image_check.js`, `image_provenance.js`) and refuses if they fail. It then sends the `post` action with the image bytes in the body.
+4. The backend runs the image through the same pipeline as any upload (5.15), validates the text like any post, and creates a post with `origin = platepal`, `audience = everyone`, `status = in_review`.
+5. From here the post is in the one queue: pre-screen, admin decision, statement of reasons.
+
+What never crosses: place, area, time, guests, ratings, diet verification, chat, the uid. Allergens and diet tags are not sent in this version (they are safety claims the showcase cannot stand behind).
+
+**No nutrition.** PlatePal has no nutrition data, so PlatePal posts carry ingredient names without amounts or values, and the composer has no nutrition switch (this is the "off for PlatePal" of the operator's decision; there is nothing to switch on). The website and the apps show "No nutrition values" on such posts. On import into the Tracker the editor marks every ingredient as incomplete and offers the existing per-ingredient lookup, Open Food Facts or the AI estimate, to fill them in (5.11).
+
+**My posts.** A row in PlatePal's Profil list. It calls the `status` action and shows each post with its state (In review, Public, Not published, Removed), the statement of reasons where there is one, and the actions Delete and "Complain about this decision". This list is the durable copy of every decision.
+
+**Being told about a decision.** The backend calls a webhook on PlatePal's side: `POST <PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_URL>` with `{sub, kind, post_ref}` and an HMAC-SHA256 signature over timestamp and body in a header, keyed with a secret both sides hold (`PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_SECRET`, a systemd credential on the VPS and a function secret in Firebase). `kind` is `decision`, `notice_decision`, `name_decision` or `inactive_soon`. The body carries no content. The function maps the `sub` back to the uid through a server-only document written at join time, fetches the details with `status`, writes a support-chat message from "PlatePal Team" (`sendSupportMessage`) and sends a push. The backend retries a failed webhook with backoff for 24 hours; the app's own status check on start covers the rest.
+
+**The author's profile in PlatePal.** A "Rezepte" section under the Deck: on the user's own profile in the Profil tab, for others in `other_profile_view.dart`. It appears when the profile document has a `public_id`, and loads `GET https://tracker.plate-pal.de/v1/showcase/authors/<public_id>`, a public, unauthenticated read, so only approved recipes and the approved name show. Each recipe opens a detail with "Eat this together" (the plate form prefilled) and Report. Images come from the backend's media URLs.
+
+**Report and block in PlatePal.** Report on a showcase recipe uses PlatePal's `report_dialog.dart` but sends the signed `report` action instead of writing to PlatePal's report collections, so there is one moderation queue for showcase content and PlatePal's `moderation.js` is not involved. Block is PlatePal's existing block (`block_service.dart`): a blocked user's profile, and with it their recipes, is hidden. No block data goes to the backend.
+
+**Erasure.** See 5.19: "Leave the showcase", account deletion through the new step in `account_cleanup.js`, delete in "My posts", and the question when a plate is deleted.
+
+**What the functions patch does** (`tool/security/functions/0008-*.patch` here, applied to the private functions repository; deployed by the PlatePal session once the operator has approved the final design)
+
+- `tracker_link.js`: `mintToken` learns the actions `author`, `post`, `status`, `withdraw`, `complain`, `report`, `erase`, `friends` next to `link`, `push`, `unlink`. Every token carries `h`, the hash of the body it travels with. TTL stays short.
+- One callable, `showcase`, with an `op` field: `join`, `updateProfile`, `post`, `status`, `withdraw`, `complain`, `report`, `leave`, `friends`. It authenticates with Firebase Auth, applies `rate_limit.js`, does the checks above, calls the backend and returns the backend's answer. The app never sees a token.
+- One HTTPS function, the webhook receiver: verifies the signature and timestamp, then support-chat message and push.
+- A Firestore trigger: when the PlatePal display name or photo changes and the user has joined, send `author` again.
+- `account_cleanup.js`: the `showcase-erase` step.
+- New server-written data: the acceptance record, the `sub` to uid map, `public_id` on the public profile. `firestore.rules` and `rules_test` get the matching read-only rules.
+
+**Release timing.** PlatePal has no Play production access until about January 2027. M4 can be built and deployed to closed testers before that, but the public gets PlatePal posts only afterwards. M3 therefore launches the showcase with Tracker posts, and the platform filter simply shows an empty state for PlatePal ("Coming with the next PlatePal release") until the first PlatePal post is approved. The backend endpoints and the function patch can ship early without harm: with nobody joined, nothing calls them.
 
 ### 5.9 Streak visibility
 
@@ -502,7 +587,7 @@ Functions work: one patch (`0008`) in `tool/security/functions/` adding the thre
 │ (•) Friends                              │
 │ ( ) Everyone · reviewed before it        │
 │     appears on plate-pal.de/recipes      │
-│ [ ] Include nutrition values             │
+│ [x] Include nutrition values             │
 │     Of the recipe. Never your diary.     │
 │ ▸ What others will see  (preview)        │
 │ [ ] This is my own photo and shows no    │
@@ -512,14 +597,17 @@ Functions work: one patch (`0008`) in `tool/security/functions/` adding the thre
 └──────────────────────────────────────────┘
 ```
 
-- The nutrition box is unticked the first time. The app remembers the last choice per audience on the device. **[L]** (Q3)
-- "Everyone" needs a photo and the rights box. It is hidden while the server says submissions are admin-only.
+- The nutrition switch is always shown and starts **on** in the Tracker (operator's decision). The line under it says what it covers. The app remembers a changed choice per audience on the device. The preview below shows the values, so the author sees them before sharing.
+- "Everyone" needs a photo and the rights box. It is hidden only while the emergency brake is on.
+- With "Everyone" selected, one line says: "Public posts also appear on your public profile page."
 - The first share ever shows the community rules with the licence text and needs "Accept" (version stored in the profile). **[L]**
 - The preview renders the card exactly as others get it, built from the same payload that is sent.
 - After sharing for everyone: "Sent for review. You'll get an e-mail when it is decided." Status is visible in "My posts".
 - The existing "Share to PlatePal" and file export stay, as secondary actions in the same sheet.
 
 **My posts.** List with status chips: With friends, In review, Public, Not published, Removed. A not-published or removed post opens the statement of reasons with "Complain about this decision" and "Delete post". Public and friends posts offer "Stop sharing" and "Delete".
+
+**Author profile.** Tapping an author anywhere (a card, a post, a friend row) opens their profile: avatar, name, handle or the PlatePal badge, and a grid of their recipes. For a stranger these are the published recipes from `GET /showcase/authors/<public_id>`. For a friend the same screen also shows their friends posts and the streak if shared (`GET /social/authors/<public_id>`). Actions: Add friend (Tracker authors only), Report, Block, each its own entry. The user's own profile is the same screen with "Edit" and "My posts". This is the trust signal the operator asked for: a post is never just a name, there is always a visible history behind it.
 
 **Friends.** Segments "Friends" and "Requests". Add by handle, "Invite" (link and QR), "Find my PlatePal friends". A friend row shows avatar, name, handle and the streak chip. Row menu: Remove, Block.
 
@@ -595,19 +683,20 @@ The import counter (`imports`) is shown on the website card as "Tracked N times"
 | `https://plate-pal.de/go/friend/<code>` | Tracker | friend invite |
 | `https://plate-pal.de/go/eat/<postId>?d=<payload>` | PlatePal (M4) | plate form prefilled |
 | `https://plate-pal.de/recipes/p/<postId>` | browser | the public post page; no app claims it |
+| `https://plate-pal.de/recipes/u/<publicId>` | browser | the public author page; no app claims it |
 
 The post page stays a web page on purpose: a shared link shows the post with both buttons, and the visitor chooses the app.
 
 **`assetlinks.json`.** New file `platepal-website/public/.well-known/assetlinks.json`, served as a static file at `https://plate-pal.de/.well-known/assetlinks.json` (status 200, no redirect, `application/json`). It lists both packages with `delegate_permission/common.handle_all_urls`:
 
-- `com.platepal.platepaltracker` with the SHA-256 fingerprints of its Play app signing key and its upload key (from the Play Console, Q10).
+- `com.platepal.platepaltracker` with the SHA-256 fingerprints of its Play app signing key and its upload key (the coordinating session obtains them from the Play Console).
 - `com.lappalis.plate_pal` with the two fingerprints already in PlatePal's `hosting/public/.well-known/assetlinks.json`.
 
 Path scoping is done in each app's manifest, not in this file.
 
 **Tracker manifest.** A second `VIEW` intent filter with `android:autoVerify="true"`, scheme `https`, host `plate-pal.de`, path prefixes `/go/track/` and `/go/friend/`. The custom scheme gets two more hosts as a fallback: `platepaltracker://post/<id>` and `platepaltracker://friend/<code>`. `platePalInitialLocation` and the go_router redirect learn the four forms. Routes: `/community/post/:id` and `/community/invite/:code`.
 
-**PlatePal manifest (M4).** `https`, host `plate-pal.de`, path prefix `/go/eat/`, added to the existing verified filter. The payload `d` is the existing create-plate v1 format with `source: "platepal-showcase"` and an optional `ref` (post id); `tracker_draft.dart` accepts the extra source. A new host `platepal://tracker-friends` for the friends import.
+**PlatePal manifest (M4).** PlatePal's verified links today cover only `plate-pal-dfecc.web.app` under `/p/` and `/g/`. `/go/eat/` needs the `assetlinks.json` above, a new intent filter and a new PlatePal release: `https`, host `plate-pal.de`, path prefix `/go/eat/`, added to the existing verified filter. The payload `d` is the existing create-plate v1 format with `source: "platepal-showcase"` and an optional `ref` (post id); `tracker_draft.dart` accepts the extra source. A new host `platepal://tracker-friends` for the friends import.
 
 **Website buttons.** Both buttons are plain links with one piece of logic:
 
@@ -615,7 +704,7 @@ Path scoping is done in each app's manifest, not in this file.
   - Track: `intent://plate-pal.de/go/track/<id>#Intent;scheme=https;package=com.platepal.platepaltracker;S.browser_fallback_url=<Play Store URL>;end`
   - Eat together, **before M4**: `intent://create-plate?d=<payload>#Intent;scheme=platepal;package=com.lappalis.plate_pal;S.browser_fallback_url=<Play Store URL>;end`. This uses the contract the released PlatePal already understands, so M3 needs no PlatePal release. The payload is built in the browser from the post: name (cut to 50), caption (cut to 300), ingredient names.
   - Eat together, from M4: the `https` form above.
-- On anything else they open a small panel with a QR code of the `https` link (the site already has `QrCode.vue`), the Play Store badge, and for PlatePal a link to the web app.
+- On anything else they open a small panel with a QR code of the `https` link (the site already has `QrCode.vue`) and the Play Store badge. For PlatePal the panel's main button is "Open PlatePal on the web": `https://use.plate-pal.de` is the same Flutter app and takes the create-plate payload, so the invitation works on a desktop or an iPhone without any install. Until PlatePal is publicly on Play (about January 2027) this web link is also the Android fallback instead of the Play Store page.
 
 The `/go/*` routes also exist as SPA pages for when no app takes the link: the post summary or inviter name, "Open in the app" and the Play Store link.
 
@@ -631,6 +720,7 @@ In the Tracker, a post opened by link before the community is turned on shows on
 |---|---|
 | `/recipes` | the feed |
 | `/recipes/p/:id` | a post |
+| `/recipes/u/:publicId` | an author's page |
 | `/recipes/rules` | community rules, moderation, feed order, contact point |
 | `/recipes/report` | notice form |
 | `/recipes/transparency` | transparency report |
@@ -639,7 +729,7 @@ In the Tracker, a post opened by link before the community is turned on shows on
 
 **Look.** The showcase uses the Tracker's own look from the redesigned legal pages: "Cream kitchen" in light mode, "Midnight kitchen" in dark, Archivo and JetBrains Mono (already self-hosted), radii of 0 to 4 px, 45° cut corners, hairline borders instead of shadows, uppercase mono labels ending in `//`, tabular numbers. The tokens in `src/assets/tracker-legal.css` (`--tl-*`) move into a shared file both pages import; the showcase styles are namespaced `.sc`. PlatePal posts carry a small origin badge in PlatePal's colour so the bridge is visible. No new fonts, no icon font beyond what the site has, no external assets.
 
-**Feed.** A dark hero ("What people cook and track"), then a responsive grid: one column on phones, two from 640 px, three from 1024 px. Filter chips: All, From Tracker, From PlatePal, language. A search field. "Load more" at the end (a button, not endless scroll, so the footer with the legal links stays reachable).
+**Feed.** A dark hero ("What people cook and track"), then a responsive grid: one column on phones, two from 640 px, three from 1024 px. The **platform filter** is the first control, a three-way switch: All, Tracker, PlatePal. It is kept in the URL (`/recipes?from=platepal`) so a filtered feed can be linked. Next to it: language. A search field. "Load more" at the end (a button, not endless scroll, so the footer with the legal links stays reachable).
 
 ```
 ┌───────────────────────────────┐
@@ -655,7 +745,9 @@ In the Tracker, a post opened by link before the community is turned on shows on
 └───────────────────────────────┘
 ```
 
-**Post page.** Large photo, title, author, origin, caption, ingredient table with amounts, nutrition block (or the "no values shared" line), the note that values are the author's, then the two buttons side by side: "Track in PlatePal Tracker" and "Eat this together in PlatePal". Below: "Report this post", share link, and three more posts.
+**Author page.** The website gets author pages too. Arguments for: it is the trust signal the operator wants (a visitor deciding whether to track a stranger's recipe sees their history), both apps have it and the site would otherwise be the odd one out, and it shows nothing that is not already public and approved. Arguments against: it aggregates a person's posts under one address, and a name becomes searchable. The design takes the benefit and removes the search risk: the page shows only the approved name, avatar, platform badge and the grid of published recipes (no join date, no counts beyond the number of recipes, no streak, no friends), it carries `noindex, follow`, and it is not in the sitemap. Posts stay indexable; people are not. The author is told at share time that public posts appear on this page, and removing the last public post makes the page a 404.
+
+**Post page.** Large photo, title, author (linking to the author page), origin, caption, ingredient table with amounts, nutrition block (or the "no values shared" line), the note that values are the author's, then the two buttons side by side: "Track in PlatePal Tracker" and "Eat this together in PlatePal". Below: "Report this post", share link, and three more posts.
 
 **Head injection.** `/recipes/p/<id>` is proxied to `GET /v1/showcase/page/<id>`. The backend reads the deployed `index.html` (path from `PLATEPAL_TRACKER_SITE_INDEX`, re-read when its modification time changes), replaces `<title>` and the description and Open Graph tags, and adds:
 
@@ -665,7 +757,7 @@ In the Tracker, a post opened by link before the community is turned on shows on
 
 Every injected value is HTML-escaped; inside the JSON-LD block `<`, `>` and `&` are written as `\u003c`, `\u003e`, `\u0026`. For a removed post the same route answers `410` with the shell and `X-Robots-Tag: noindex`. If the backend is down, the web server falls back to the plain `index.html`, so the page still works without the tags.
 
-**Web server.** One location for `/recipes/p/` and one for `/recipes/sitemap.xml`, both proxied to the backend with a 60-second cache and the fallback. Which server terminates `plate-pal.de` must be confirmed first: the repository carries an nginx config for it, while the Tracker's deploy notes describe Caddy in front of the backend. The builder writes the snippet for the one in use; the operator applies it (Q4).
+**Web server.** One location for `/recipes/p/` and one for `/recipes/sitemap.xml`, both proxied to the backend with a 60-second cache and the fallback. Which server terminates `plate-pal.de` must be confirmed first: the repository carries an nginx config for it, while the Tracker's deploy notes describe Caddy in front of the backend. The builder writes the snippet for the one in use; the operator applies it (decided, 6.1).
 
 **SEO.** `robots.txt` gets the sitemap line. `noindex` on admin, report and `/go/*` pages. The feed and rules pages get their own titles and descriptions per locale through the router.
 
@@ -716,7 +808,13 @@ All use the existing persisted throttles (`_throttle_check`, keyed hashes), so t
 | Import counter | 1 per post per IP per day |
 | Admin login | 5 failures per 15 min per IP and per account |
 | PlatePal friends import | 5 per day per link |
-| PlatePal posts | counted against the linked account's post limits |
+| PlatePal posts | 3 per day per `sub`, at most 5 in review at once, 300 stored |
+| PlatePal author update | 5 per day per `sub` |
+| PlatePal status | 60 per hour per `sub` |
+| PlatePal reports, complaints | 10 and 5 per day per `sub` |
+| All `/v1/platepal/*` | 600 per 10 min per source IP (they all come from Google's function egress) |
+
+PlatePal has no App Check. Its callables rely on Firebase Auth and its own `rate_limit.js`; the limits above are the backend's second line, keyed by `sub`, and they hold even if the function's limits fail.
 
 Further protection:
 
@@ -729,9 +827,19 @@ Further protection:
 
 ### 5.17 The moderation LLM and prompt injection
 
-**Connection.** OpenAI-compatible chat completions. Settings: `PLATEPAL_TRACKER_MOD_BASE_URL`, `PLATEPAL_TRACKER_MOD_API_KEY`, `PLATEPAL_TRACKER_MOD_MODEL`, `PLATEPAL_TRACKER_MOD_VISION` (0/1), `PLATEPAL_TRACKER_MOD_TIMEOUT` (default 60 s). Nothing in the code names a model. Without a base URL the worker does not start and every post is `unavailable`, which is a valid operating mode. The model runs on the operator's own hardware in Germany; no processor is involved. Which model it is, and whether it sees images, is Q2.
+**Connection (decided).** The model is Gemma 4, text only for now, reached at `ai.plate-pal.de` through its OpenAI-compatible chat completions endpoint. **Only the backend calls it.** The website and both apps never call the model and never see the key: the key is not in the repository, not in any API response, not in `/healthz`, not in logs, and `ai.plate-pal.de` is not in the website's CSP.
 
-**What is sent.** Title, caption, ingredient names, origin. With vision on, also a 512 px JPEG of the image. Never the author, handle, e-mail, ids or nutrition numbers.
+| Setting | Value | Where |
+|---|---|---|
+| `PLATEPAL_TRACKER_MOD_BASE_URL` | `https://ai.plate-pal.de/v1` | `.env` |
+| `PLATEPAL_TRACKER_MOD_MODEL` | the model id exactly as the endpoint lists it under `/v1/models` | `.env` |
+| `PLATEPAL_TRACKER_MOD_API_KEY` | the API key | preferably the systemd credential `moderation_api_key` (`$CREDENTIALS_DIRECTORY/moderation_api_key`, like `storage_key`); the env var is the fallback |
+| `PLATEPAL_TRACKER_MOD_VISION` | `0` | `.env`; `1` later, if a vision model is served |
+| `PLATEPAL_TRACKER_MOD_TIMEOUT` | `90` seconds | `.env`; covers the 15 to 27 second cold start |
+
+Nothing in the code names a model. Without a base URL or key the worker does not start and every post is `unavailable`, which is a valid operating mode. The model runs on the operator's own hardware in Germany; no processor is involved.
+
+**What is sent.** Title, caption, ingredient names, origin. The image is not sent while vision is off; the admin checks every photo by eye in any case. (With vision on later: a 512 px JPEG.) Never the author, handle, e-mail, ids or nutrition numbers.
 
 **What comes back.** A JSON object, enforced with `response_format` (JSON schema) where the server supports it and validated strictly either way:
 
@@ -762,13 +870,14 @@ Further protection:
 ┌──────────────────────────────────────────┐
 │ MODERATION //                  log  stats│
 │ REVIEW 4   HELD 2   NOT PRE-SCREENED 1   │
-│ NOTICES 1 ●            COMPLAINTS 0      │
+│ PROFILES 1   NOTICES 1 ●   COMPLAINTS 0  │
 │ ──────────────────────────────────────── │
 │ ┌──────────────────────────────────────┐ │
 │ │ [photo, full width, tap to zoom]     │ │
 │ ├──────────────────────────────────────┤ │
 │ │ Linsen-Dal mit Reis        de · 2 srv│ │
-│ │ @mara · Tracker · waiting 3 h        │ │
+│ │ @mara "Mara" · Tracker · waiting 3 h │ │
+
 │ │ pre-screen: clear                    │ │
 │ │ "Schnell, günstig, sättigend."       │ │
 │ │ ▾ 6 ingredients                      │ │
@@ -800,13 +909,14 @@ Further protection:
 |---|---|
 | Community profile, friends, friends posts | contract, Art. 6(1)(b) |
 | Publishing a post for everyone | consent, Art. 6(1)(a), given per post, withdrawn by "Stop sharing" or delete |
-| Nutrition values on a public post | explicit opt-in per post; where it could reveal health information, Art. 9(2)(a) and the user making it public themselves, Art. 9(2)(e) |
+| Nutrition values on a public post | part of the same per-post consent. **Operator's decision:** the switch starts on for Tracker posts, because the values describe the dish (what is in 100 g of lentils, what the recipe adds up to), not the person; nothing in a post says who ate it, when or how much. The switch is visible on the share sheet, the preview shows the values, and the author can turn it off for any post. The checklist's stricter reading (opt-in, Art. 9) is recorded as a point for the lawyer in 8b. **[L]** |
 | Streak sharing | consent, the switch |
-| Pre-screening, moderation, notices, complaints, the decision log | legal obligation (DSA), Art. 6(1)(c), and legitimate interest, Art. 6(1)(f) |
+| Pre-screening, moderation, notices, complaints, the decision log | legal obligation (DSA), Art. 6(1)(c), and legitimate interest, Art. 6(1)(f). Not consent: PlatePal's existing AI consent covers only suggestions in the plate form and is not stretched to cover this. |
+| PlatePal author (pseudonymous `sub`, name, optional photo), PlatePal posts | contract (showcase rules accepted in PlatePal), Art. 6(1)(b); publication: consent per post |
 | PlatePal friends import | consent in both apps |
 | Rate limiting, abuse protection, recipient counting | legitimate interest |
 
-**Privacy by default.** Community off; profile not created; streak not shared; nutrition not included; PlatePal suggestions off. Handle lookup is on once a profile exists, because a profile nobody can add is pointless, and it can be switched off.
+**Privacy by default.** Community off; profile not created; streak not shared; PlatePal suggestions off; PlatePal photo as avatar off; nothing public without the author choosing "Everyone" for that post. The one deliberate exception is the nutrition switch on Tracker posts, which starts on (see the table). Handle lookup is on once a profile exists, because a profile nobody can add is pointless, and it can be switched off.
 
 **Export** (`GET /v1/account/export` gains): the profile, friends (handles and dates), requests, blocks, the streak snapshot, every post with payload, status and dates, media as ids the app downloads with the session, statements of reasons received, notices filed, complaints, and PlatePal suggestions.
 
@@ -820,6 +930,14 @@ Further protection:
 
 "Leave the community" does the same for the social data and keeps the account. Deleting a single post deletes its content and files at once.
 
+**PlatePal authors.** The same rights, exercised inside PlatePal:
+
+- *Erasure of everything:* "Leave the showcase" in PlatePal, and PlatePal account deletion. `account_cleanup.js` has a step list (the Tracker unlink is one entry); a `showcase-erase` step is added next to it and sends the signed `erase` action. The backend deletes the author row, which cascades to posts, media, index rows and statements, and clears `author_id` in the content-free events. The step is retried by the cleanup job until the backend answers; a `404` (no such author) counts as done.
+- *Erasure of one post:* "Delete" in "My posts" (signed `withdraw`).
+- *Deleting the source plate:* a post is its own publication with its own copy of text and photo, so it does not silently depend on the plate. When the user deletes a plate that has a showcase post, PlatePal asks "Also remove it from the showcase?", with removal preselected. Plates that expire or are anonymised by PlatePal's own retention leave the post alone.
+- *Access and export:* "My posts" shows every post, its status and every statement; PlatePal's data export adds the result of the `status` action.
+- *Inactivity:* a PlatePal author without a signed action for 24 months is deleted with their posts, mirroring the inactive-account rule. 30 days before, the webhook lets PlatePal tell the user.
+
 **Retention**
 
 | Data | Kept |
@@ -830,36 +948,39 @@ Further protection:
 | PlatePal suggestions | 30 days |
 | Streak snapshot | until sharing is switched off; ignored after 48 hours, deleted after 30 days without update |
 | Posts | until deleted by the author or the account ends |
+| PlatePal author row | until "Leave the showcase", PlatePal account deletion, or 24 months without a signed action; 30 days when it never had a post |
 | Rejected or removed post content | 6 months after the decision, then deleted |
 | Unattached uploads | 24 hours |
 | Decision log (no content) | 3 years after the decision |
 | Notices and complaints | 12 months after the decision; reporter name and e-mail cleared after 6 months |
 | Recipient counting rows | until the month closes, then only the number |
 
-**Documents to change.** `docs/legal/privacy.*.md` (new sections: community profile and friends, posts and the public showcase, moderation with self-hosted pre-screening and human decision, notices, PlatePal friends and posts, streak sharing, retention rows, the IP processing when browsing the showcase without an account), `terms.*.md` (section 7 rewritten: licence, community rules by reference, moderation, complaints, suspension; minimum age for the community), a new `community-rules.*.md`, `delete-account.*.md` (what happens to posts), `docs/play/data-safety.md` (photos and user-generated content collected and shared, optional), `NOTES.md` (decisions and open points). PlatePal's privacy policy gets the paragraph for the two new actions. The record of processing gets the new activities, and a DPIA is recommended before submissions open to all. **[L]** Version strings move together as `NOTES.md` section 6 requires.
+**Documents to change.** `docs/legal/privacy.*.md` (new sections: community profile and friends, posts and the public showcase, moderation with self-hosted pre-screening and human decision, notices, PlatePal friends and posts, streak sharing, retention rows, the IP processing when browsing the showcase without an account), `terms.*.md` (section 7 rewritten: licence, community rules by reference, moderation, complaints, suspension; minimum age for the community), a new `community-rules.*.md`, `delete-account.*.md` (what happens to posts), `docs/play/data-safety.md` (photos and user-generated content collected and shared, optional), `NOTES.md` (decisions and open points). PlatePal's privacy policy gets its own showcase section (the pseudonymous reference, what a post contains, the optional photo, publication, pre-screening by the self-hosted model on legitimate interest and the human decision, notices, retention, the unauthenticated read of public recipes from `tracker.plate-pal.de`), and PlatePal's terms get the showcase rules by reference, the 16+ requirement, the licence and the photo-rights clause. The record of processing gets the new activities, and a DPIA is recommended before submissions open to all. **[L]** Version strings move together as `NOTES.md` section 6 requires.
 
 **Licence in the terms.** **[L]** A simple, non-exclusive, royalty-free right, limited to operating the service: to store, reproduce, resize, display and make publicly available the post in the apps and on `plate-pal.de`, including link previews. It ends for the future when the post is deleted; copies others already imported are not affected. The author confirms they hold the rights.
 
 ### 5.20 Google Play UGC policy **[L]**
 
-| Requirement | Where it is met |
-|---|---|
-| Users accept terms before creating or uploading UGC | community rules acceptance on join and before the first post |
-| Objectionable content is defined and prohibited | community rules |
-| Ongoing moderation | pre-moderation of public posts, notices for all posts |
-| In-app report for content and users | Report on every post and profile |
-| In-app block | Block on every post and profile, separate from Report |
-| Action against abusive users | suspension, account removal |
-| Account deletion in-app and by web link | exists; now also covers community data |
-| Declarations | content rating questionnaire answered with UGC; Data safety updated; store listing mentions the community as optional |
+Both apps publish user content through this feature, so both must meet the policy on their own.
 
-The app must keep working for a reviewer without an account: Discover is readable after turning the community on, and the review notes explain how to reach report and block.
+| Requirement | Tracker | PlatePal |
+|---|---|---|
+| Terms accepted before creating UGC | community rules on join and before the first post | showcase rules on "Join the showcase" |
+| Objectionable content defined and prohibited | community rules | same rules, linked from PlatePal's terms |
+| Ongoing moderation | pre-moderation of public posts, notices for all posts | same queue; PlatePal's own photo checks run before sending |
+| In-app report for content and users | Report on every post and profile | PlatePal's report dialog on showcase recipes, routed to the backend queue |
+| In-app block | Block on every post and profile | PlatePal's existing block; a blocked user's profile and recipes are hidden |
+| Action against abusive users | suspension, removal | suspension by `sub`; PlatePal's own account measures stay available |
+| Account deletion in-app and by web link | exists; covers community data | exists; the cleanup gains the erase step |
+| Declarations | content rating with UGC; Data safety updated | Data safety says "UGC collected, not shared" today and must be re-declared for public posts; content rating re-checked |
+
+Report and block are separate, labelled entries in both apps. The Tracker must keep working for a reviewer without an account: Discover is readable after turning the community on, and the review notes explain how to reach report and block.
 
 ### 5.21 Localisation
 
 - **App:** every new string in `app_en.arb`, `app_de.arb`, `app_es.arb`, following the existing key naming by screen. Reason-code texts and status names are app strings keyed by code, so the server sends codes, not sentences.
 - **Backend:** statement-of-reasons, notice receipt and decision e-mails in de, en, es through `pages.py`, chosen by the account's stored locale (a new nullable `users.locale`, set from the app's language header on login). Unknown falls back to English.
-- **Website:** new strings under a `showcase` key in all four locale files (`en`, `de`, `cs`, `jp`), English and German written by hand, Czech and Japanese translated and marked for review. The old `wiki` key is removed from all four. The site has no Spanish; adding it is Q8. The rules and transparency pages are Markdown per language like the legal pages, in German and English, with English shown for other locales.
+- **Website:** new strings under a `showcase` key in all four locale files (`en`, `de`, `cs`, `jp`), English and German written by hand, Czech and Japanese translated and marked for review. The old `wiki` key is removed from all four. The site has no Spanish and stays that way (decided, section 8). The rules and transparency pages are Markdown per language like the legal pages, in German and English, with English shown for other locales.
 - **Posts** are not translated. Each has a `lang` (from the app language at share time, changeable in the share sheet). Cards show the language; the feed defaults to all languages with a filter.
 
 ### 5.22 Removing the old wiki
@@ -893,14 +1014,16 @@ Until M3 ships, `/recipes` shows a short "coming soon" page in the new look, so 
 - `test_admin.py`: no web path to become admin; TOTP window, reuse, recovery codes single use; throttles; session expiry; app sessions are refused on admin routes and the other way round.
 - `test_showcase_public.py`: only published posts in feed, search, sitemap, ingredient index; `410` after removal; head injection escapes hostile titles (`</title><script>`, quotes, `</script>` in JSON-LD); cache headers.
 - `test_reports_export_delete.py` (extended): export contains every new record type **[L]**; erasure removes rows, files and index entries and leaves only content-free events; leaving the community keeps the account.
-- `test_platepal_link.py` (extended): `act=friends`, `act=media`, `act=post` signature, hash commitment, replay; unmatched friend values are not stored; suggestions need both opt-ins; unlink withdraws PlatePal posts.
+- `test_platepal_link.py` (extended): `act=friends` signature, hash commitment, replay; unmatched friend values are not stored; suggestions need both opt-ins.
+- `test_platepal_showcase.py`: every action works from a bare `sub` with no link and no Tracker account; a token for one action is refused on another path; the body hash must match; author create needs rules version and the 16+ flag **[L]**; a post is invisible everywhere until approved; `status` returns statements and sets `seen_at`; a webhook failure does not roll back a decision and is retried; `withdraw`, `complain`, `report`; `erase` removes rows, files and index entries and is idempotent; the brake answers `503`; limits per `sub`; a pending name or photo never appears in the public API.
+- `test_authors.py`: one author per account and per `sub`; `public_id` rules and collisions; the public author endpoint returns only approved values and published posts; blocks against PlatePal authors.
 - `test_migration.py` (extended): a database from the current release gains the new tables untouched.
 - `test_abuse_limits.py` (extended): the table in 5.16.
 
 **App** (`flutter analyze`, `flutter test`)
 
 - Unit: payload builder from a `Dish` (limits, nutrition only with opt-in, nothing from the diary); link parsing for the four new forms plus hostile input; local friends search; streak upload gate.
-- Widget: import editor (amount change recalculates, delete, add, scaling, the totals rule with missing values, discard prompt); share sheet (defaults unticked, Everyone hidden when admin-only, rights box required); report and block are separate entries; community off means zero calls on a recording HTTP client across app start, search and dish screens (A4); under-16 path cannot join.
+- Widget: import editor (amount change recalculates, delete, add, scaling, the totals rule with missing values, discard prompt); share sheet (nutrition switch visible and on, turning it off removes every nutrition key from the payload, Everyone hidden when the brake is on, rights box required); author profile (stranger versus friend); report and block are separate entries; community off means zero calls on a recording HTTP client across app start, search and dish screens (A4); under-16 path cannot join.
 - Golden or screenshot tests for feed card and editor in both themes, following the existing brand tests.
 
 **Website** (new: Vitest; the site has no tests today)
@@ -910,9 +1033,36 @@ Until M3 ships, `/recipes` shows a short "coming soon" page in the new look, so 
 
 **PlatePal**
 
-- Dart tests for the new link forms and payload source; `rules_test` unchanged (no new client-writable data); function tests for the three actions in the functions repository.
+- In the `plate_pal` repository, by the PlatePal session: Dart tests for the new link forms, the composer and "My posts"; `rules_test` for the new server-written fields (clients cannot write them); function tests for the eight actions, the webhook receiver and the cleanup step in the functions repository.
+
 
 **End to end, on the staging data directory, before each milestone ships:** the checklist's list **[L]**: under-16 blocked; report, block and delete; a deleted post is gone from site and API within the hour (measured); export complete; a private profile is invisible to non-friends; nothing is public without an approval event; the LLM evaluation set run with its two error rates written down.
+
+### 5.24 Kept open: likes and comments
+
+Neither is built in this version (operator's decision). The following is in place from the start so both can be added without a migration of existing data, a breaking API change or a redesign.
+
+**Data**
+
+- `posts.like_count`, `posts.comment_count` and `posts.comments_open` exist from the first schema, default 0, written by nothing.
+- Two table names and shapes are reserved and not created: `post_likes(post_id, author_id, created_at)` with primary key `(post_id, author_id)`, and `post_comments(id, post_id, author_id, parent_id, body, status, scan, created_at)`.
+- Both are keyed by `author_id`. That is the reason the `authors` table exists for both kinds: a PlatePal author can like and comment later without getting a Tracker account.
+- `notices.target_type` already reserves `comment`; `moderation_events`, `statements` and `complaints` reference a post id and an action and need only new action values. A comment is user text shown to others, so when it comes it goes through the same notice, statement and complaint flow, and the decision on pre- or post-moderation for comments is taken then.
+
+**API**
+
+- Every post object, public and friends, carries `"stats": {"imports": 12}` and `"can": []`. Clients must ignore unknown keys in `stats` and unknown strings in `can`. Later the server adds `likes`, `comments`, and `"can": ["like", "comment"]`, and only clients that know those words show the controls. Old clients keep working.
+- The paths `/v1/social/posts/<id>/likes` and `/v1/social/posts/<id>/comments` (and the PlatePal actions `like`, `comment`) are reserved. Nothing answers there now.
+- The admin queue returns its lanes as a list, so a `comments` lane is data, not layout.
+
+**Screens**
+
+- The post card's action row (Tracker feed and website card) is built as a row of slots: the primary action on the left, a free slot before the overflow menu on the right. The like control and the comment count go into that slot.
+- The post detail (Tracker, PlatePal, website) ends with the action buttons and then a region that is empty today. The comment thread goes there, below the ingredients and nutrition, never between the recipe and the "Track" button.
+- The author profile's grid tiles leave the bottom-right corner free for a like count.
+- "Tracked N times" stays where it is; it is the one social number of this version and shows where a second one would sit.
+
+Not prepared, on purpose: ranking by likes. The feed order stays chronological unless the recommender section of the rules (5.5, Art. 27) is changed with it.
 
 ---
 
@@ -922,18 +1072,51 @@ Each milestone ships alone and leaves the product in a coherent state. Server fe
 
 | | Milestone | Contains | Depends on | Shippable result |
 |---|---|---|---|---|
-| **M0** | Wiki removal | 5.22 steps 1 to 3, "coming soon" at `/recipes`, `assetlinks.json` | Q10 for the fingerprints | The dead wiki is gone; links on `plate-pal.de` can open the apps |
-| **M1** | Friends | `social.py`; profile, join flow, rules acceptance, friends by handle and invite link, block, streak sharing; community settings; `/go/friend` page; export and erasure for these; legal text updates for friends | M0 for invite links (handles work without) | Friends and streaks, nothing public |
-| **M2** | Sharing with friends | `media.py`, posts with friends audience, Friends feed, post detail, share sheet, My posts, the import editor, report with snapshot and the admin notice e-mail, block on posts | M1 | Share a dish with friends and import it with all ingredients |
-| **M3** | Public showcase | audience Everyone behind the admin-only setting, `moderation.py`, `admin.py`, admin UI, public API, website feed and post pages, head injection, sitemap, rules, report form, complaints, statements of reasons, transparency page, Discover segment, `/go/track`, both buttons (PlatePal one through the existing custom scheme), Play declarations | M2; operator applies the web server snippet (Q4); Q2 for the model | The showcase is live with the operator's posts |
-| **M4** | PlatePal bridge | functions patch `0008`; PlatePal: post composer, friends import confirmation, `https` link for `/go/eat`; Tracker: suggestions, PlatePal origin handling | M3 (posts), M1 (suggestions) | PlatePal users post and find their friends |
+| **M0** | Wiki removal | 5.22 steps 1 to 3, "coming soon" at `/recipes`, `assetlinks.json` | the fingerprints | The dead wiki is gone; links on `plate-pal.de` can open the apps |
+| **M1** | Friends | `authors` and `social.py`; profile, join flow, rules acceptance, friends by handle and invite link, block, streak sharing; community settings; `/go/friend` page; **profile reports with the notice backbone** (below); export and erasure for these; legal text updates for friends | M0 for invite links (handles work without) | Friends and streaks, nothing public |
+| **M2** | Sharing with friends | `media.py`, posts with friends audience, Friends feed, post detail, author profile, share sheet, My posts, the import editor, report on posts with snapshot, block on posts; **admin login and the minimal admin page** (below) | M1 | Share a dish with friends and import it with all ingredients |
+| **M3** | Public showcase | audience Everyone, open to all authors from day one; `moderation.py`, the full admin queue with post and profile lanes, public API, website feed with platform filter, post and author pages, head injection, sitemap, rules, report form, transparency page, Discover segment, `/go/track`, both buttons (PlatePal one through the existing custom scheme and the web app), Play declarations for the Tracker | M2; operator steps in 6.1 | The showcase is live with Tracker posts |
+| **M4** | PlatePal bridge | backend: `/v1/platepal/*`, webhook sender; functions patch `0008`; PlatePal: join, composer, My posts, Rezepte on profiles, report routing, cleanup step, friends import confirmation, `https` link for `/go/eat`; Tracker: suggestions, PlatePal authors in profiles and blocks; PlatePal's legal texts and Play declarations | M3 (posts), M1 (suggestions); PlatePal's Play production access for public reach (about January 2027) | PlatePal users post without a Tracker account and find their friends |
 | **M5** | Search | FTS and ingredient index, `GET /showcase/search`, the two new sections in the search screen and the ingredient picker, website search field | M3 (public), M2 (friends, local) | The search bar finds community and friends' dishes |
+
+**Notices and the admin before M3.** Users can report from M1 on, so the means to decide a report must exist from M1 on.
+
+- **M1** has one kind of user content: handles and display names, seen only by friends and by someone who looks up an exact handle. It ships *with* profile reports, because a name is user content and Play's policy wants report and block wherever such content is shown. M1 therefore brings the backbone: the `notices`, `statements`, `complaints` and `moderation_events` tables, the mail templates (receipt, decision, statement of reasons) in de, en and es, the immediate mail to the admin for every notice, and suspension. Deciding happens on the server shell with `tools/moderation.py` (`list`, `show <id>`, `decide <id> ...`, `complaints`), which writes the same events and sends the same mails the web UI will. With profile names as the only content, the volume is a handful at most, and a shell tool keeps M1 free of any web admin surface.
+- **M2** adds posts, and reports now carry a snapshot with a photo, which needs a screen. M2 therefore brings admin authentication (password plus TOTP, recovery codes, `tools/admin.py enroll`, `admin_accounts`, `admin_sessions`) and a minimal admin page at `plate-pal.de/recipes/admin`: login, the list of notices with snapshot and image, decide, complaints, the log. The shell tool stays as a fallback.
+- **M3** adds the review queue, the lanes and the stats to that page.
 
 Notes:
 
 - M5 does not depend on M4 and can come first.
-- Opening submissions to everyone (`SHOWCASE_SUBMISSIONS=all`) is a switch after M3, not a milestone. Do it once the moderation flow has run on the operator's own posts for a while and the DPIA is written.
-- M3 is the large one. Inside it, the backend lifecycle with its invariant test comes first, then the admin UI, then the public pages.
+- M4's backend part and the functions patch can be deployed before PlatePal's public release without effect (5.8, "Release timing").
+- M3 is the large one. Inside it, the backend lifecycle with its invariant test comes first, then the admin queue, then the public pages.
+- The DPIA is written before M3 goes live, since M3 opens publication to everyone.
+
+### 6.1 Operator steps that need root or an operator account
+
+Everything else deploys through the existing scripts and the site's timer. These do not.
+
+| Milestone | Step | Why |
+|---|---|---|
+| **M0** | Stop and disable `platepal-recipe-backend` (and its container, if one exists) | the old wiki service |
+| M0 | Remove the `/wiki-api/` location from the web server config of `plate-pal.de`, reload | dead route |
+| M0 | Delete `recipe-backend/` on the VPS including `data/recipes.db` | it holds the old admin's hash, TOTP secret and recovery codes |
+| M0 | Provide the Tracker's signing fingerprints (done by the coordinating session from the Play Console) | `assetlinks.json` |
+| **M1** | Set `PLATEPAL_TRACKER_SOCIAL=friends` in the backend's `.env`, restart | switches the feature on |
+| M1 | Know how to run `tools/moderation.py` on the VPS; make sure notice mails reach the admin's mailbox | deciding profile reports |
+| **M2** | `sudo apt install python3-pil`, then restart the backend | image re-encoding; the backend refuses to start the media feature without it |
+| M2 | Run `python3 tools/admin.py enroll --email <the admin account>` as the service user; store the TOTP secret in an authenticator and the recovery codes offline | admin login |
+| M2 | Check that the backup cron still runs after `backup.sh` gained `data/media`, and that the disk has room | backups now include images |
+| **M3** | Add the web server locations for `/recipes/p/` and `/recipes/sitemap.xml` (snippet from the builder), validate, reload | link previews and SEO |
+| M3 | `sudo install -m 600 -o root -g root <keyfile> /etc/platepal-tracker/moderation_api_key`, add `LoadCredential=moderation_api_key:/etc/platepal-tracker/moderation_api_key` to the unit, `daemon-reload`, restart | the model key, held only by the backend |
+| M3 | Set `PLATEPAL_TRACKER_MOD_BASE_URL`, `PLATEPAL_TRACKER_MOD_MODEL`, `PLATEPAL_TRACKER_SITE_INDEX=/var/www/platepal/index.html` and `PLATEPAL_TRACKER_SOCIAL=showcase` in `.env`; confirm the service user can read the site's `index.html` | pre-screening, head injection |
+| M3 | Play Console, Tracker: content rating questionnaire with user-generated content, Data safety, store listing | Play UGC policy |
+| M3 | Publish the revised legal texts and the community rules on the site (they deploy with the site; the operator approves the wording) | terms before the first post |
+| **M4** | Generate the webhook secret; install it as the credential `platepal_webhook_secret` on the VPS and as a function secret in Firebase; set `PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_URL` | decisions reach PlatePal authors |
+| M4 | Approve the final design so the PlatePal session can apply patch `0008` and deploy the functions and rules | the functions live in the private repository |
+| M4 | Play Console, PlatePal: Data safety (user content is now shared publicly), content rating; publish PlatePal's revised privacy policy and terms | Play UGC policy, GDPR Art. 13 |
+| **M5** | none | |
+| any time | Emergency brake: `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin` (no new public submissions) or `PLATEPAL_TRACKER_SHOWCASE=off` (public endpoints answer 503), then restart | incident response |
 
 ## 7. Left to the builder
 
@@ -949,22 +1132,52 @@ Notes:
 - Whether the admin token lives in memory or `sessionStorage`.
 - Vitest and Playwright setup for the site.
 - The LLM evaluation set and its runner.
-- How the app learns that submissions are open (a field in `GET /social/me` is expected).
+- The exact canonical form of the signed body and the webhook signature header, agreed with the PlatePal session and written into `ai_backend/README.md` before either side builds against it.
+- In the `plate_pal` repository (PlatePal session): the screens named in 5.8, the callable's internals, the Firestore document names, and whether `use.plate-pal.de` needs a change to take the create-plate payload from a link.
 
-Not left to the builder: anything in the anti-goals, the rule that only an admin decision publishes, the defaults in 5.19, the retention table, and the split between report and block.
+Not left to the builder: anything in the anti-goals, the rule that only an admin decision publishes, the defaults in 5.19, the retention table, the split between report and block, the rule that only the backend holds the model key, and the rule that PlatePal's function is the only caller of `/v1/platepal/*`.
 
-## 8. Open questions for the operator
+## 8. Decisions
 
-Most important first. Each has the assumption the design runs on if there is no answer.
+Taken by the operator on 2026-12-22, unless marked otherwise. The numbers are those of the questions in the first version of this document.
 
-1. **When may people other than the admin post for everyone?** The two requests differ ("only I publish by default" and "people share globally, I approve"). *Assumed:* everything is built, the server starts in admin-only mode, and the operator flips the switch later without a release.
-2. **Which model pre-screens, and can it see images?** The brief says Qwen; the PlatePal side reports Gemma 4 behind `ai.plate-pal.de`. The design is model-agnostic. Needed: the model name, whether it accepts images, and how the VPS authenticates to it. *Assumed:* text only until told otherwise; the admin checks every photo by eye in any case.
-3. **Nutrition on public posts: opt-in or prefilled?** The legal checklist wants an explicit opt-in because nutrition can count as health data. The product idea is "all values already prefilled". A recipe's values describe the food, not the person, so a lawyer may accept default-on. *Assumed:* unticked the first time, the choice is remembered per audience, and the operator's own posts include values.
-4. **Web server change for link previews.** `/recipes/p/<id>` needs one proxied location on the server that fronts `plate-pal.de`, which only the operator can apply (no passwordless `sudo`), plus stopping the old wiki service. *Assumed:* yes. Otherwise shared links use `tracker.plate-pal.de/p/<id>` and the site URL has no preview.
-5. **Must PlatePal users be able to post without a Tracker account?** *Assumed:* no; a linked Tracker account with a community profile is required (approach 4.2 A). Saying yes adds a second kind of author and moderation mail inside PlatePal.
-6. **DSA scope and the formal duties.** The design implements notices, statements of reasons, complaints and a transparency page. Still to be settled with a lawyer: whether the exemption for small providers applies to a private operator; if not, whether statements of reasons must be submitted to the Commission's database and which out-of-court dispute body to name; whether a legal representative or further registration is needed. *Assumed:* full duties, with the records structured so they can be submitted.
-7. **Is 16+ without a parental-consent route acceptable for the community?** The account itself allows under-16 with consent. *Assumed:* yes, the community is strictly 16+ by self-declaration.
-8. **Website languages.** The site has en, de, cs, jp; the app has de, en, es. *Assumed:* new strings in the four existing site languages (cs and jp translated and marked for review), no Spanish on the site.
-9. **The existing share-by-e-mail for dishes.** It works on addresses, not friends. *Assumed:* it stays as it is, next to the new sharing, and is revisited after M2.
-10. **Signing fingerprints.** The SHA-256 fingerprints of the Tracker's Play app signing key and upload key are needed for `assetlinks.json`. *Assumed:* the operator supplies them from the Play Console before M0.
-11. **Likes.** A feed without any reaction may feel quiet. *Assumed:* none in this version; the only number shown is "Tracked N times".
+| # | Question | Decision | Where it lands |
+|---|---|---|---|
+| 1 | When may people other than the admin post for everyone? | **From the start of M3.** Every post is approved by the admin. `SHOWCASE_SUBMISSIONS` defaults to `all`; the switch stays as an emergency brake. | 5.4 rule 8, 6.1 |
+| 2 | Which model pre-screens? | **Gemma 4, text only for now.** The backend calls `ai.plate-pal.de` with an API key that only the backend holds (systemd credential or env var). The website and the apps never call the model. | 5.17, 6.1 |
+| 3 | Nutrition on public posts | **On by default for posts from the Tracker, off for posts from PlatePal.** In the Tracker it is a visible switch the author can change. PlatePal has no nutrition data, so its posts carry none and its composer has no switch. The reasoning for "on": the values describe the dish, not the person. | 5.2, 5.8, 5.10, 5.19 |
+| 4 | Web server change, old wiki service, Pillow | **Yes.** The operator applies the location for head injection, installs `python3-pil` and stops the old wiki service. | 6.1 |
+| 5 | Must PlatePal users be able to post without a Tracker account? | **Yes** (approach 4.2 B). Also: the website feed is filterable by platform, and in both apps an author's profile shows their published recipes, because that builds trust. | 4.2, 5.2 `authors`, 5.8, 5.10, 5.14 |
+| 6 | Minimum age for the community | **Strictly 16+ by self-declaration**, no parental-consent route, in both apps. | 5.2, 5.8 |
+| 7 | Likes and comments | **Not in this version, but kept open** in data model, API and screens. | 5.24 |
+
+Decisions taken by the coordinating session and accepted by the operator:
+
+- **Notices and admin before M3.** Profile reports and the notice backbone ship in M1 with a shell tool; admin login and a minimal admin page ship in M2 (section 6).
+- **Who builds what.** The PlatePal side is built by the PlatePal session in the `plate_pal` repository. The functions patch goes to the private functions repository and is deployed by the PlatePal session after the operator has approved the final design.
+- **Website languages** stay en, de, cs, jp, with no Spanish.
+- **Share-by-e-mail** for dishes stays as it is for now.
+- **Signing fingerprints** for `assetlinks.json` are obtained by the coordinating session from the Play Console.
+
+Decisions taken in this design, following from the above (say so if any is wrong):
+
+- **The website gets author pages**, limited to approved name, avatar, platform and published recipes, with `noindex` and outside the sitemap (argued in 5.14).
+- **Names and avatars are pre-moderated for public surfaces** like posts (5.5).
+- **A PlatePal author's photo is public only if they switch it on**; the default is a preset avatar (5.8).
+- **Only the host of a plate can post it** (5.8).
+- **Deleting a plate asks** whether to remove its showcase post, with removal preselected; automatic expiry of a plate leaves the post (5.19).
+- **PlatePal and Tracker authors are not merged**, even for one person with a linked account (section 2).
+- **Allergens and diet tags are not sent** from PlatePal in this version (5.8).
+
+## 8b. Still open (for the lawyer)
+
+None of these blocks M0 to M2. All should be settled before M3 opens publication to everyone.
+
+1. **DSA scope.** Does the exemption for micro and small enterprises apply to a private, non-commercial operator? The design assumes it does not and implements notices, statements of reasons, complaints and a transparency page.
+2. **DSA formalities if the full duties apply.** Must statements of reasons be submitted to the Commission's transparency database? Which certified out-of-court dispute settlement body is named in the statements and the rules? Is any registration or legal representative needed?
+3. **Nutrition switch on by default.** The operator decided "on" for Tracker posts because the values describe the dish. The checklist's stricter reading treats public nutrition as potentially health-related (Art. 9 GDPR) and asks for an explicit opt-in. Confirm that a visible, pre-set switch with a preview is enough, or change the default to off.
+4. **Delivery of statements of reasons to PlatePal authors.** There is no e-mail channel; delivery is in-app (support chat, push, and the durable record under "My posts"). Confirm this satisfies Art. 17 DSA.
+5. **Authors aged 16 and 17.** Whether accepting the rules and granting the licence is effective without a parent (§§ 107, 108 BGB).
+6. **UrhDaG.** Confirm that a small non-commercial showcase is not a service provider under § 2 UrhDaG.
+7. **Legitimate interest for the pre-screening** in both privacy policies, and whether the DPIA should be formal.
+8. **The wording** of the community rules, the licence clause, the photo-rights clause and the revised privacy policies and terms of both apps.
