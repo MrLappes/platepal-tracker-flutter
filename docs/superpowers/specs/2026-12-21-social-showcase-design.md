@@ -1177,7 +1177,7 @@ Neither app has Play production access. PlatePal Tracker and PlatePal each need 
 
 **The launch slice ships first and alone.** It is M0 plus the part of M3 that one author needs:
 
-- M0 as described: wiki removal, the `/recipes` shell, `assetlinks.json`.
+- M0 as described: wiki removal, the `/recipes` shell, `assetlinks.json` (the fingerprints are in hand: the Tracker's app signing key and its upload key, because the GitHub release APKs are signed with the upload key, and PlatePal's app signing key).
 - Authors of kind `tracker`, the profile needed to be one, posts with audience `everyone`, media, the full lifecycle (submit, pre-screen, admin approve or reject), admin login and a minimal admin page, the public API, the website feed, post and author pages with the platform filter, head injection, the sitemap, both buttons, and in the Tracker: "Share to showcase", the Discover view and the import editor.
 - The legal minimum for a public site: the notice form on the web and in the app with the `notices` table and its mails, the community rules, a transparency page, and the privacy policy and terms updates.
 - Tester recruitment (6.3).
@@ -1193,43 +1193,59 @@ Neither app has Play production access. PlatePal Tracker and PlatePal each need 
 
 The milestone order after the slice: friends (M1), sharing with friends (M2), opening submissions to all (the rest of M3, with the DPIA), the PlatePal bridge (M4, public only after PlatePal production access), search (M5).
 
-Until the PlatePal web app accepts `/create-plate?d=` (5.13), "Eat this together" uses the custom scheme on Android, with PlatePal's tester link as its fallback, and the same tester link on other devices.
+Until the PlatePal web app accepts `/create-plate?d=` (5.13), "Eat this together" uses the custom scheme on Android, with PlatePal's tester steps page (6.3) as its fallback, and the same page on other devices.
 
 ### 6.3 Tester recruitment (launch addition)
 
-Every showcase surface asks visitors to become testers of both apps for as long as an app has no production access.
+Every showcase surface asks visitors to become closed testers of both apps for as long as an app has no production access.
 
-**Configuration.** No link is written into a component. The website has one module, `platepal-website/src/config/appLinks.js`, that holds every app link, and the home page and the showcase both import it. It takes over the three constants the home page carries today:
+**How a visitor becomes a tester.** Three steps, shown as numbered steps and not as one button, because each step fails without the one before it:
 
-| Key | Value today | Meaning |
+1. Join the tester group (a Google Group). This step exists only when the operator has set a group link.
+2. Open the app's opt-in link with the same Google account and confirm.
+3. Install the app from its store page, which works once the account is a tester.
+
+**Configuration.** No link is written into a component. The website has one module, `platepal-website/src/config/appLinks.js`, that holds every app link, and the home page and the showcase both import it. It replaces the three constants the home page carries today, including the old internal-test link of the Tracker.
+
+| Key | Value | Meaning |
 |---|---|---|
-| `tracker.testerUrl` | `https://play.google.com/apps/internaltest/4700881650618782450` | the Tracker's test opt-in link. Today this is the **internal** test, which does not count toward the 12 closed testers; the operator replaces it with the closed-testing opt-in link. |
-| `platepal.testerUrl` | `https://play.google.com/store/apps/details?id=com.lappalis.plate_pal` | PlatePal's link; replaced by its closed-testing opt-in link when the operator supplies it |
+| `testerGroupUrl` | `null` | optional: the Google Group to join first. Step 1 is not shown while it is `null`. |
+| `tracker.testing` | `true` | the Tracker is in closed testing; `false` once it has production access |
+| `tracker.optInUrl` | `https://play.google.com/apps/testing/com.platepal.platepaltracker` | closed-testing opt-in |
+| `tracker.storeUrl` | `https://play.google.com/store/apps/details?id=com.platepal.platepaltracker` | store page |
+| `platepal.testing` | `true` | as above, for PlatePal |
+| `platepal.optInUrl` | `https://play.google.com/apps/testing/com.lappalis.plate_pal` | closed-testing opt-in |
+| `platepal.storeUrl` | `https://play.google.com/store/apps/details?id=com.lappalis.plate_pal` | store page |
 | `platepal.webUrl` | `https://use.plate-pal.de` | the PlatePal web app |
 | `platepal.webCreatePlate` | `false` | `true` once the web app accepts `/create-plate?d=` (5.13) |
 
-Changing a link is a one-line commit to that file; the site deploys itself from `main`. A `testerUrl` of `null` hides that app's button, and with both `null` the whole block disappears; that is how the operator ends the call when an app reaches production. A value must be an `https` URL on `play.google.com` or `plate-pal.de`; a unit test checks the file.
+Changing a value is a one-line commit to that file; the site deploys itself from `main`. Setting `testing` to `false` removes that app from the call, and with both `false` the block disappears. A link must be an `https` URL on `play.google.com`, `groups.google.com` or a `plate-pal.de` host; a unit test checks the file.
 
-The Tracker app holds no Play link at all. Its buttons open `https://plate-pal.de/go/test/tracker` and `https://plate-pal.de/go/test/platepal`, two site routes that forward to the configured link (or to `/recipes` when it is `null`). The app therefore never needs a release when a link changes.
+The steps for one app also have their own page, `https://plate-pal.de/go/test/tracker` and `https://plate-pal.de/go/test/platepal`. The Tracker app holds no Play link at all: its buttons open these two pages, so the app never needs a release when a link changes. While an app is in testing, these pages are also where a visitor without the app is sent; afterwards the store page takes over.
 
 **Where it sits.**
 
-- Website feed `/recipes`: a band between the hero and the grid.
-- Website post page: a card directly under the two action buttons.
-- Website author page: the same card under the header. `/go/track` and `/go/eat`: the card is the main content when no app took the link.
-- "Track in PlatePal Tracker" for a visitor without the app: the `intent://` fallback and the panel on other devices point to the Tracker's tester link, "Eat this together" to PlatePal's.
-- Tracker, Discover: a card above the first post, which can be closed and then stays closed on that device. Tracker, post detail: one line under the buttons. Someone using the Tracker is already a tester, so the card asks them to test PlatePal and to pass the Tracker's tester link on through the system share sheet.
+- Website feed `/recipes`: a band between the hero and the grid, with the two apps side by side and the steps under each.
+- Website post page: a compact card directly under the two action buttons, one line per app linking to its steps page.
+- Website author page: the same card under the header. `/go/track` and `/go/eat`: the steps of the matching app are the main content when no app took the link.
+- "Track in PlatePal Tracker" for a visitor without the app: the `intent://` fallback and the panel on other devices point to `/go/test/tracker`, "Eat this together" to `/go/test/platepal`.
+- Tracker, Discover: a card above the first post, which can be closed and then stays closed on that device. Tracker, post detail: one line under the buttons. Someone using the Tracker is already a tester, so the card asks them to test PlatePal and to pass the Tracker's steps page on through the system share sheet.
 
-The block states that it is Android only and needs a Google account. It sets no cookie and counts nothing.
+The block states that it is Android only. It sets no cookie and counts nothing.
 
 **Copy, website**
 
-| | Title | Text | Buttons | Note |
+| | en | de | cs | jp |
 |---|---|---|---|---|
-| en | Help us launch: become a tester | PlatePal Tracker and PlatePal are not public on Google Play yet. Each app needs 12 testers for 14 days. Join the test on Android. It is free and takes a minute. | Test PlatePal Tracker · Test PlatePal | Android only. You need a Google account. You can leave the test at any time. |
-| de | Hilf uns beim Start: werde Tester | PlatePal Tracker und PlatePal sind noch nicht öffentlich bei Google Play. Jede App braucht 12 Tester für 14 Tage. Mach beim Test auf Android mit. Das ist kostenlos und dauert eine Minute. | PlatePal Tracker testen · PlatePal testen | Nur Android. Du brauchst ein Google-Konto. Du kannst den Test jederzeit verlassen. |
-| cs | Pomoz nám se startem: staň se testerem | PlatePal Tracker a PlatePal zatím nejsou na Google Play veřejně dostupné. Každá aplikace potřebuje 12 testerů na 14 dní. Zapoj se do testu na Androidu. Je to zdarma a zabere to minutu. | Testovat PlatePal Tracker · Testovat PlatePal | Pouze Android. Potřebuješ účet Google. Test můžeš kdykoli opustit. |
-| jp | リリースにご協力ください：テスターになる | PlatePal Tracker と PlatePal は、まだ Google Play で一般公開されていません。どちらのアプリにも、14日間参加する12人のテスターが必要です。Android のテストに参加してください。無料で、1分で完了します。 | PlatePal Tracker をテストする · PlatePal をテストする | Android のみ。Google アカウントが必要です。テストはいつでもやめられます。 |
+| Title | Help us launch: become a tester | Hilf uns beim Start: werde Tester | Pomoz nám se startem: staň se testerem | リリースにご協力ください：テスターになる |
+| Text | PlatePal Tracker and PlatePal are not public on Google Play yet. Each app needs 12 testers for 14 days. It is free and takes a few short steps on Android. | PlatePal Tracker und PlatePal sind noch nicht öffentlich bei Google Play. Jede App braucht 12 Tester für 14 Tage. Es ist kostenlos und auf Android in wenigen kurzen Schritten erledigt. | PlatePal Tracker a PlatePal zatím nejsou na Google Play veřejně dostupné. Každá aplikace potřebuje 12 testerů na 14 dní. Je to zdarma a na Androidu to zabere pár krátkých kroků. | PlatePal Tracker と PlatePal は、まだ Google Play で一般公開されていません。どちらのアプリにも、14日間参加する12人のテスターが必要です。無料で、Android でいくつかの短いステップで完了します。 |
+| Step: group | Join the tester group | Tritt der Testergruppe bei | Přidej se do skupiny testerů | テスターグループに参加する |
+| Hint | Use the Google account of your phone. | Nimm das Google-Konto deines Handys. | Použij účet Google ze svého telefonu. | スマートフォンの Google アカウントを使ってください。 |
+| Step: opt-in | Become a tester | Werde Tester | Staň se testerem | テスターになる |
+| Hint | Open the link with the same Google account and confirm. | Öffne den Link mit demselben Google-Konto und bestätige. | Otevři odkaz se stejným účtem Google a potvrď. | 同じ Google アカウントでリンクを開いて確定します。 |
+| Step: install | Install from Google Play | Installiere die App aus Google Play | Nainstaluj aplikaci z Google Play | Google Play からインストールする |
+| Hint | The store page works once you are a tester. | Die Store-Seite funktioniert, sobald du Tester bist. | Stránka v obchodě funguje, jakmile jsi tester. | テスターになると、ストアページが使えるようになります。 |
+| Note | Android only. You can leave the test at any time. | Nur Android. Du kannst den Test jederzeit verlassen. | Pouze Android. Test můžeš kdykoli opustit. | Android のみ。テストはいつでもやめられます。 |
 
 Czech and Japanese are translated and marked for review, like the other showcase strings (5.21).
 
