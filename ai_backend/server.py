@@ -51,6 +51,7 @@ import social_schema
 from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerifier,
                        PlayIntegrityVerifier, request_hash_for)
 from admin import AdminMixin
+from media import MediaMixin
 from platepal_link import PlatePalLinkMixin
 from social import SocialMixin
 
@@ -474,7 +475,7 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin):
+class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin):
     APIError = APIError
     ConfigError = ConfigError
     _iso = staticmethod(iso)
@@ -605,6 +606,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin):
         self.prices = price_book
         self._init_link(env)
         self._init_social(env)
+        self._init_media(env)
         self._init_db()
 
     # -- web access policy -------------------------------------------------
@@ -2499,8 +2501,9 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, status: int, headers: dict[str, str], body: bytes) -> None:
         self.send_response(status)
         self.send_header("Content-Length", str(len(body)))
-        # only public showcase answers may be cached; any other Cache-Control stays no-store
-        cacheable = headers.get("Cache-Control", "").startswith("public")
+        # only public showcase answers and the owner's private media may be cached;
+        # any other Cache-Control stays no-store
+        cacheable = headers.get("Cache-Control", "").startswith(("public", "private, max-age="))
         self._security_headers(cacheable=cacheable)
         for key, value in headers.items():
             if key.lower() == "cache-control" and not cacheable:

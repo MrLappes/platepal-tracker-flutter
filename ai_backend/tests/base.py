@@ -140,6 +140,37 @@ class ServerTestCase(unittest.TestCase):
 
 
 
+def jpeg(width=800, height=600, exif=False, orientation=None) -> bytes:
+    """A JPEG built with Pillow (imported lazily: only media tests need it).
+
+    ``exif=True`` adds GPS, a camera make, a comment, an XMP packet and an ICC profile;
+    ``orientation`` sets the EXIF orientation tag.
+    """
+    import io
+    from PIL import Image, ImageCms
+    image = Image.new("RGB", (width, height))
+    pixels = image.load()
+    for x in range(0, width, 7):  # a gradient, so the average colour is not a corner case
+        for y in range(0, height, 7):
+            pixels[x, y] = (x * 255 // max(1, width - 1), y * 255 // max(1, height - 1), 90)
+    save: dict = {"format": "JPEG", "quality": 90}
+    tags = Image.Exif()
+    if orientation is not None:
+        tags[0x0112] = orientation
+    if exif:
+        tags[0x010F] = "SecretCam"
+        gps = tags.get_ifd(0x8825)
+        gps[1], gps[2], gps[3], gps[4] = "N", (52.0, 31.0, 12.0), "E", (13.0, 24.0, 18.0)
+        save["comment"] = b"secret-comment"
+        save["xmp"] = b"<x:xmpmeta>secret-xmp</x:xmpmeta>"
+        save["icc_profile"] = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    if orientation is not None or exif:
+        save["exif"] = tags
+    out = io.BytesIO()
+    image.save(out, **save)
+    return out.getvalue()
+
+
 class ShowcaseTestCase(ServerTestCase):
     FAKE_CLOCK = True
     MAILER = FakeMailer
@@ -199,3 +230,10 @@ class ShowcaseTestCase(ServerTestCase):
             "code": admin.totp_code(self.admin_secret, int(self.now.timestamp() // 30))})
         self.assertEqual(status, 200, body)
         return bearer, body["token"]
+
+    def upload_image(self, token, raw=None) -> str:
+        """Upload ``raw`` (default: a small JPEG) as the account of ``token``; returns the media id."""
+        status, _headers, body = self.raw("POST", "/v1/social/media", data=raw or jpeg(),
+                                          headers={"Content-Type": "image/jpeg"}, token=token)
+        self.assertEqual(status, 200, body)
+        return json.loads(body)["id"]
