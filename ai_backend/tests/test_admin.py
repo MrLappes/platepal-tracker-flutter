@@ -157,6 +157,28 @@ class AdminLoginTests(ShowcaseTestCase):
         self.assertEqual((status, body["error"]["code"]), (401, "platepal_admin_unauthorized"))
         self.assertEqual(self.count("admin_sessions"), 0)
 
+    def last_active(self):
+        with self.app._connect() as conn:
+            return conn.execute("SELECT last_active_at FROM users WHERE email=?",
+                                (self.admin_email,)).fetchone()[0]
+
+    def test_admin_requests_and_logins_count_as_account_activity(self):
+        _, token = self.make_admin()
+        old = "2020-01-01T00:00:00Z"
+        with self.app._connect() as conn:
+            conn.execute("UPDATE users SET last_active_at=?, inactivity_notice_at=?", (old, old))
+            conn.commit()
+        self.assertEqual(self.req("GET", "/v1/admin/queue", token=token)[0], 200)
+        self.assertGreater(self.last_active(), old)
+        self.assertEqual(self.app.run_retention()["inactive_deleted"], 0)
+        with self.app._connect() as conn:
+            conn.execute("UPDATE users SET last_active_at=?, inactivity_notice_at=?", (old, old))
+            conn.commit()
+        self.next_step()
+        self.assertEqual(self.login()[0], 200)
+        self.assertGreater(self.last_active(), old)
+        self.assertEqual(self.app.run_retention()["inactive_deleted"], 0)
+
     def test_session_ends_after_12_hours(self):
         _, token = self.make_admin()
         for _ in range(35):  # touched every 20 minutes for 11 h 40 min

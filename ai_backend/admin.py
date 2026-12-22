@@ -270,7 +270,18 @@ class AdminMixin:
             "INSERT INTO admin_sessions(token_hash, user_id, created_at, last_seen_at, ip_hash) "
             "VALUES (?,?,?,?,?)",
             (self.token_hash(token), user_id, self._iso(now), self._iso(now), ip_key))
+        self._touch_account_activity(conn, user_id, now)
         return token
+
+    def _touch_account_activity(self, conn: sqlite3.Connection, user_id: int, now: Any) -> None:
+        """Admin sessions are account activity: inactivity expiry must never purge the admin."""
+        row = conn.execute("SELECT last_active_at FROM users WHERE id=?", (user_id,)).fetchone()
+        if row is None:
+            return
+        active = self._parse_iso(row["last_active_at"])
+        if active is None or now - active > timedelta(hours=1):
+            conn.execute("UPDATE users SET last_active_at=?, inactivity_notice_at=NULL WHERE id=?",
+                         (self._iso(now), user_id))
 
     # -- sessions ---------------------------------------------------------------
     def _admin_for_token(self, token: str | None) -> sqlite3.Row:
@@ -294,6 +305,7 @@ class AdminMixin:
                 raise self._admin_error()
             conn.execute("UPDATE admin_sessions SET last_seen_at=? WHERE token_hash=?",
                          (self._iso(now), token_hash))
+            self._touch_account_activity(conn, row["user_id"], now)
             conn.commit()
             return conn.execute("SELECT * FROM admin_sessions WHERE token_hash=?",
                                 (token_hash,)).fetchone()
