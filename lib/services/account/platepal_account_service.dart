@@ -298,6 +298,13 @@ class PlatePalAccountService {
     return token;
   }
 
+  /// The signed-in account's bearer token, or null when signed out. Community
+  /// calls use it to act as the account (reports, profile, own posts).
+  Future<String?> sessionToken() async {
+    final token = await SecureKeyStore.readAccountToken();
+    return token == null || token.isEmpty ? null : token;
+  }
+
   Future<void> _storeSession(String token, String email) async {
     await SecureKeyStore.writeAccountToken(token);
     final prefs = await SharedPreferences.getInstance();

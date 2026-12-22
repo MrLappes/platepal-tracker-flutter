@@ -370,4 +370,14 @@ void main() {
     expect(await service.isCloudSyncEnabled('alice@example.com'), isFalse);
     expect(requests.length, 4);
   });
+
+  test('sessionToken is null when signed out and the stored token otherwise', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final service = PlatePalAccountService();
+    expect(await service.sessionToken(), isNull);
+    await SecureKeyStore.writeAccountToken('ppt_abc');
+    expect(await service.sessionToken(), 'ppt_abc');
+    await SecureKeyStore.deleteAccountToken();
+    expect(await service.sessionToken(), isNull);
+  });
 }
