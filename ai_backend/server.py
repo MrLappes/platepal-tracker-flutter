@@ -46,9 +46,17 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import guard
 import pages
+import routes
+import social_schema
 from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerifier,
                        PlayIntegrityVerifier, request_hash_for)
+from admin import AdminMixin
+from media import MediaMixin
+from moderation import ModerationMixin
+from notices import NoticesMixin
 from platepal_link import PlatePalLinkMixin
+from showcase import ShowcaseMixin
+from social import SocialMixin
 
 try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -470,15 +478,22 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp(PlatePalLinkMixin):
+class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, ShowcaseMixin, ModerationMixin,
+                   NoticesMixin):
     APIError = APIError
+    ConfigError = ConfigError
     _iso = staticmethod(iso)
+    _parse_iso = staticmethod(parse_iso)
+    _verify_password = staticmethod(verify_password)
+    _burn_password_check = staticmethod(burn_password_check)
 
     def __init__(self, root: Path, env: dict[str, str] | None = None,
                  client: Any | None = None, price_book: PriceBook | None = None,
                  clock: Callable[[], datetime] | None = None,
                  mailer: Mailer | None = None,
-                 integrity_verifier: IntegrityVerifier | None = None):
+                 integrity_verifier: IntegrityVerifier | None = None,
+                 moderation_client: Any | None = None,
+                 local_storage_key: bool = True):
         self.root = Path(root)
         env = env if env is not None else os.environ
         self.clock = clock or utcnow
@@ -556,6 +571,8 @@ class TrackerAIApp(PlatePalLinkMixin):
             self.integrity = DisabledIntegrityVerifier()
         self.public_base_url = env.get("PLATEPAL_TRACKER_PUBLIC_BASE_URL",
                                        "https://tracker.plate-pal.de").rstrip("/")
+        self.site_url = env.get("PLATEPAL_TRACKER_SITE_URL", "https://plate-pal.de").rstrip("/")
+        self.site_index = env.get("PLATEPAL_TRACKER_SITE_INDEX", "").strip()
         self.email_token_ttl = timedelta(hours=24)
         self.guard_limits = guard.Limits(
             max_messages=int(env.get("PLATEPAL_TRACKER_MAX_MESSAGES", "60")),
@@ -586,7 +603,7 @@ class TrackerAIApp(PlatePalLinkMixin):
         self._enc_prefix = "enc:v2:"
         self._enc_prefix_v1 = "enc:v1:"
         self._enc_aad_v1 = b"platepal-dish-v1"
-        self._aes = self._load_storage_cipher(env)
+        self._aes = self._load_storage_cipher(env, local_storage_key)
         self.password_reset_ttl_minutes = int(
             env.get("PLATEPAL_TRACKER_PASSWORD_RESET_TTL_MINUTES", "30"))
         self.mailer = mailer or Mailer.from_env(env)
@@ -596,30 +613,40 @@ class TrackerAIApp(PlatePalLinkMixin):
             price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
         self.prices = price_book
         self._init_link(env)
+        self._init_social(env)
+        self._init_media(env)
+        self._init_moderation(env, moderation_client)
         self._init_db()
 
     # -- web access policy -------------------------------------------------
     PUBLIC_FORM_ORIGINS = frozenset({"https://plate-pal.de", "https://www.plate-pal.de"})
     PUBLIC_FORM_PATHS = frozenset({"/v1/auth/delete-request"})
+    CORS_PUBLIC_PREFIXES = ("/v1/showcase/", "/v1/reports", "/v1/admin/")
 
     def cors_allows(self, origin: str, path: str) -> bool:
         """No wildcard CORS: only configured origins, plus the website's deletion form."""
         origin = origin.rstrip("/")
         if origin in self.cors_origins:
             return True
-        return path in self.PUBLIC_FORM_PATHS and origin in self.PUBLIC_FORM_ORIGINS
+        if origin not in self.PUBLIC_FORM_ORIGINS:
+            return False
+        return path in self.PUBLIC_FORM_PATHS or path.startswith(self.CORS_PUBLIC_PREFIXES)
 
     def is_admin(self, token: str | None) -> bool:
         return bool(self._admin_token and token and
                     hmac.compare_digest(token.encode("utf-8"), self._admin_token.encode("utf-8")))
 
     # -- encrypted storage -------------------------------------------------
-    def _load_storage_cipher(self, env: dict[str, str]) -> Any:
+    def _load_storage_cipher(self, env: dict[str, str], local_storage_key: bool = True) -> Any:
         """Load the AES-256-GCM key.
 
         Order: PLATEPAL_TRACKER_STORAGE_KEY, ``$CREDENTIALS_DIRECTORY/storage_key``
         (systemd credentials), then the legacy ``data/storage.key`` file (created on
         first start, with a warning because it sits next to the database).
+
+        With ``local_storage_key=False`` (the admin command line tools) only the first
+        two sources count: a tool must never generate a key or fall back to a file
+        that the service may not be using.
         """
         if AESGCM is None:
             raise ConfigError("python3-cryptography is required for encrypted storage")
@@ -640,6 +667,10 @@ class TrackerAIApp(PlatePalLinkMixin):
                 key = decode(credential_path.read_text(encoding="utf-8").strip(), "storage_key credential")
             except OSError as exc:
                 raise ConfigError("Unreadable storage_key credential") from exc
+        elif not local_storage_key:
+            raise ConfigError(
+                "No storage key available: set PLATEPAL_TRACKER_STORAGE_KEY or run the tool under "
+                "the service's systemd credential (see deploy/README.md). Refusing to create a key.")
         else:
             key_path = self.data_dir / "storage.key"
             if key_path.exists():
@@ -671,10 +702,28 @@ class TrackerAIApp(PlatePalLinkMixin):
     def _dish_aad(self, owner_id: int, dish_id: str) -> bytes:
         return f"platepal-dish-v2:{int(owner_id)}:{dish_id}".encode("utf-8")
 
-    def _encrypt_text(self, text: str, owner_id: int, dish_id: str) -> str:
+    def _seal(self, data: bytes, aad: str) -> bytes:
+        """AES-256-GCM with the storage key; 12-byte nonce prefix. ``aad`` binds the blob to its row."""
         nonce = secrets.token_bytes(12)
-        ciphertext = self._aes.encrypt(nonce, text.encode("utf-8"), self._dish_aad(owner_id, dish_id))
-        return self._enc_prefix + base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
+        return nonce + self._aes.encrypt(nonce, data, aad.encode("utf-8"))
+
+    def _open(self, blob: bytes, aad: str) -> bytes:
+        if len(blob) < 13:
+            raise ValueError("sealed value is truncated")
+        return self._aes.decrypt(blob[:12], blob[12:], aad.encode("utf-8"))
+
+    def _seal_text(self, text: str, aad: str) -> str:
+        return self._enc_prefix + base64.urlsafe_b64encode(
+            self._seal(text.encode("utf-8"), aad)).decode("ascii")
+
+    def _open_text(self, value: str, aad: str) -> str:
+        if not value.startswith(self._enc_prefix):
+            raise ValueError("not an enc:v2 value")
+        body = value[len(self._enc_prefix):]
+        return self._open(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)), aad).decode("utf-8")
+
+    def _encrypt_text(self, text: str, owner_id: int, dish_id: str) -> str:
+        return self._seal_text(text, self._dish_aad(owner_id, dish_id).decode("utf-8"))
 
     def _decrypt_text(self, value: Any, owner_id: int, dish_id: str) -> str:
         """Decrypt a stored payload. ``enc:v2`` binds ciphertext to its row; ``enc:v1`` is read-only legacy."""
@@ -834,6 +883,7 @@ class TrackerAIApp(PlatePalLinkMixin):
                 """
             )
             conn.executescript(self.LINK_SCHEMA)
+            social_schema.init_schema(conn)
             self._add_columns(conn, "users", (
                 ("email", "TEXT"),
                 ("password_hash", "TEXT"),
@@ -1245,6 +1295,7 @@ class TrackerAIApp(PlatePalLinkMixin):
             conn.execute("UPDATE users SET password_hash=? WHERE id=?",
                          (hash_password(new_password), user["id"]))
             conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+            conn.execute("DELETE FROM admin_sessions WHERE user_id=?", (user["id"],))
             conn.execute("UPDATE password_resets SET used_at=? WHERE user_id=? AND used_at IS NULL",
                          (iso(now), user["id"]))
             new_token = self._create_session(conn, int(user["id"]), now)
@@ -1352,6 +1403,7 @@ class TrackerAIApp(PlatePalLinkMixin):
             conn.execute("UPDATE password_resets SET used_at=? WHERE user_id=?",
                          (iso(now_utc), user["id"]))
             conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+            conn.execute("DELETE FROM admin_sessions WHERE user_id=?", (user["id"],))
             conn.commit()
         return {"ok": True}
 
@@ -1363,8 +1415,9 @@ class TrackerAIApp(PlatePalLinkMixin):
         if not verify_password(password, user["password_hash"]):
             raise APIError(400, "Password is wrong.", "platepal_invalid_current_password")
         with self.db_lock, self._connect() as conn:
-            self._purge_user(conn, user)
+            media_ids = self._purge_user(conn, user)
             conn.commit()
+        self._media_delete_all(media_ids)
         return {"ok": True}
 
     def _inherit_ledger(self, conn: sqlite3.Connection, user_id: int, email: str,
@@ -1379,8 +1432,16 @@ class TrackerAIApp(PlatePalLinkMixin):
                 "VALUES (?,?,?,?,?,?)",
                 (user_id, month_key(now), iso(now), LEDGER_MODEL, "settled", float(row["spent_usd"])))
 
-    def _purge_user(self, conn: sqlite3.Connection, user: sqlite3.Row) -> None:
-        """Delete an account and everything tied to it, keeping only the pseudonymous usage ledger."""
+    def _purge_user(self, conn: sqlite3.Connection, user: sqlite3.Row) -> list[str]:
+        """Delete an account and everything tied to it, keeping only the pseudonymous usage ledger.
+
+        Returns the media ids of the community content; the caller deletes their files after the commit.
+        """
+        media_ids: list[str] = []
+        author = conn.execute("SELECT id FROM authors WHERE user_id=?", (user["id"],)).fetchone()
+        if author is not None:
+            media_ids = self._erase_author(conn, author["id"])
+        self._erase_reporter(conn, user)
         now = self.clock()
         email = str(user["email"] or "")
         if email:
@@ -1397,10 +1458,14 @@ class TrackerAIApp(PlatePalLinkMixin):
                     "spent_usd=MAX(spent_usd, excluded.spent_usd), updated_at=excluded.updated_at",
                     (self._ledger_key(email), row["month"], float(row["spent"]), iso(now)))
             conn.execute("DELETE FROM dish_shares WHERE recipient_email=?", (email,))
+        conn.execute("DELETE FROM admin_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
         self._delete_link(conn, int(user["id"]))
+        conn.execute("DELETE FROM admin_recovery_codes WHERE user_id=?", (user["id"],))
+        conn.execute("DELETE FROM admin_accounts WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
+        return media_ids
 
     # -- AI malfunction reports ---------------------------------------------
     REPORT_CATEGORIES = ("incorrect_nutrition", "harmful_advice", "offensive", "other")
@@ -1477,6 +1542,7 @@ class TrackerAIApp(PlatePalLinkMixin):
                 "locale, created_at FROM ai_reports WHERE user_id=? ORDER BY created_at",
                 (user["id"],)).fetchall()
             platepal = self.link_export(conn, int(user["id"]))
+            community = self.social_export(conn, int(user["id"]))
         finally:
             conn.close()
         return {
@@ -1504,6 +1570,7 @@ class TrackerAIApp(PlatePalLinkMixin):
             },
             "reports": [dict(row) for row in reports],
             "platepal_link": platepal,
+            "community": community,
         }
 
     # -- web account deletion (enumeration safe) ---------------------------------
@@ -1590,8 +1657,9 @@ class TrackerAIApp(PlatePalLinkMixin):
             if row:
                 user = conn.execute("SELECT * FROM users WHERE id=?", (row["user_id"],)).fetchone()
                 if user:
-                    self._purge_user(conn, user)
+                    media_ids = self._purge_user(conn, user)
                     conn.commit()
+                    self._media_delete_all(media_ids)
                     return True
         self._throttle_hit("delete_fail:ip", ip_key)
         return False
@@ -1624,9 +1692,13 @@ class TrackerAIApp(PlatePalLinkMixin):
             purge("throttle_events", "DELETE FROM throttle_events WHERE ts<?",
                   now.timestamp() - 2 * 86400)
             counts.update(self.link_retention(conn))
+            doomed: list[str] = []
+            counts.update(self.social_retention(conn, now, doomed))
             purge("registration_log", "DELETE FROM registration_log WHERE ts<?",
                   iso(now - timedelta(days=7)))
             conn.commit()
+        self._media_delete_all(doomed)
+        counts.update(self.social_sweep_files(now))
         counts["sessions"] = self.prune_sessions()
         counts.update(self._expire_inactive_accounts(now))
         return counts
@@ -1659,10 +1731,12 @@ class TrackerAIApp(PlatePalLinkMixin):
                 "email IS NULL OR ? = 0 OR (inactivity_notice_at IS NOT NULL AND inactivity_notice_at<=?))",
                 (cutoff, 1 if self.mailer.configured else 0,
                  iso(now - timedelta(days=self.inactive_notice_days)))).fetchall()
+            media_ids: list[str] = []
             for user in due:
-                self._purge_user(conn, user)
+                media_ids += self._purge_user(conn, user)
                 deleted += 1
             conn.commit()
+            self._media_delete_all(media_ids)
         return {"inactive_notified": notified, "inactive_deleted": deleted}
 
     def start_retention_thread(self, interval_seconds: float = 86400.0) -> threading.Thread:
@@ -2448,24 +2522,35 @@ class Handler(BaseHTTPRequestHandler):
     def version_string(self) -> str:
         return "PlatePal"
 
-    def _security_headers(self) -> None:
+    def _security_headers(self, cacheable: bool = False, cache_control: str = "no-store") -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-        self.send_header("Cache-Control", "no-store")
+        if not cacheable:
+            self.send_header("Cache-Control", cache_control)
         origin = self.headers.get("Origin", "")
         path = urlsplit(self.path).path
-        if origin and self.app.cors_allows(origin, path):
-            self.send_header("Access-Control-Allow-Origin", origin)
+        allowed = bool(origin) and self.app.cors_allows(origin, path)
+        if allowed or cacheable:
+            # a cached public answer must not be reused for an origin the CORS check treats differently
             self.send_header("Vary", "Origin")
+        if allowed:
+            self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 
     def _send(self, status: int, headers: dict[str, str], body: bytes) -> None:
         self.send_response(status)
         self.send_header("Content-Length", str(len(body)))
-        self._security_headers()
+        # only public showcase answers and the owner's private media may be cached;
+        # any other Cache-Control stays no-store
+        cacheable = headers.get("Cache-Control", "").startswith(("public", "private, max-age="))
+        # the preview's answers say so: a shared cache must never keep them
+        control = "private, no-store" if headers.get("Cache-Control") == "private, no-store" else "no-store"
+        self._security_headers(cacheable=cacheable, cache_control=control)
         for key, value in headers.items():
+            if key.lower() == "cache-control" and not cacheable:
+                continue
             self.send_header(key, value)
         self.end_headers()
         if self.command != "HEAD":
@@ -2492,6 +2577,22 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: Any) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self._send(status, {"Content-Type": "application/json; charset=utf-8"}, body)
+
+    def _json_public(self, status: int, payload: Any, max_age: int = 60) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        cache = ("private, no-store" if getattr(self.app, "showcase_preview", None)
+                 else f"public, max-age={int(max_age)}")
+        self._send(status, {"Content-Type": "application/json; charset=utf-8",
+                            "Cache-Control": cache}, body)
+
+    def _dispatch(self, method: str) -> bool:
+        """Run a route-table handler; False when no route matches (old if-chains follow)."""
+        found = routes.match(method, urlsplit(self.path).path)
+        if found is None:
+            return False
+        fn, params = found
+        fn(self, **params)
+        return True
 
     def _error(self, error: APIError) -> None:
         self._json(error.status, {"error": {
@@ -2571,6 +2672,8 @@ class Handler(BaseHTTPRequestHandler):
         started = time.monotonic()
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("GET"):
+                return
             if path == "/healthz":
                 payload: dict[str, Any] = {"status": "ok"}
                 if self.app.is_admin(self._bearer()):
@@ -2640,6 +2743,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("POST"):
+                return
             if path == "/v1/register":
                 self._read_json()
                 self._json(200, self.app.register(self._client_ip()))
@@ -2755,6 +2860,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self) -> None:
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("PUT"):
+                return
             match = re.fullmatch(r"/v1/dishes/([^/]+)", path)
             if match:
                 dish_id = unquote(match.group(1))
@@ -2771,6 +2878,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("DELETE"):
+                return
             match = re.fullmatch(r"/v1/dishes/([^/]+)", path)
             if match:
                 dish_id = unquote(match.group(1))
@@ -2842,6 +2951,8 @@ def main() -> None:
     app = TrackerAIApp(Path(__file__).resolve().parent)
     server = create_server(args.host, args.port, app)
     app.start_retention_thread()
+    if app.social_mode == "showcase":
+        app.start_moderation_thread()
     LOG.info("PlatePal Tracker AI listening on http://%s:%d (model=%s, free=$%.2f/month, configured=%s)",
              args.host, args.port, app.default_model, app.free_usd, bool(app.api_key))
     try:

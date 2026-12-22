@@ -127,3 +127,85 @@ def inactivity_mail(days: int) -> tuple[str, str]:
         "days because of inactivity. Sign in to the app to keep it.\n"
     )
     return subject, body
+
+
+def admin_login_mail(success: bool, ip_bucket: str) -> tuple[str, str]:
+    """Notice to the admin about every sign-in attempt (the code itself is never included)."""
+    if success:
+        subject = "PlatePal Tracker: Admin-Anmeldung / Admin sign-in"
+        de = "Eine Admin-Anmeldung war erfolgreich."
+        en = "An admin sign-in succeeded."
+    else:
+        subject = "PlatePal Tracker: fehlgeschlagene Admin-Anmeldung / failed admin sign-in"
+        de = "Eine Admin-Anmeldung ist fehlgeschlagen."
+        en = "An admin sign-in failed."
+    body = (
+        f"Deutsch\n{de}\nNetzwerk: {ip_bucket}\n"
+        "Warst du das nicht, ändere dein Passwort und prüfe den Server.\n\n"
+        f"English\n{en}\nNetwork: {ip_bucket}\n"
+        "If this was not you, change your password and check the server.\n"
+    )
+    return subject, body
+
+
+def _mail_lang(lang: str) -> str:
+    return lang if lang in ("de", "en", "es") else "en"
+
+
+def notice_receipt_mail(lang: str, notice_id: int) -> tuple[str, str]:
+    """Receipt for a notice (DSA Art. 16(4)): the reference number and what happens next."""
+    texts = {
+        "de": ("PlatePal Tracker: Deine Meldung ist eingegangen",
+               f"Danke für deine Meldung. Sie hat die Nummer {notice_id}.\n"
+               "Wir prüfen sie und schreiben dir, sobald entschieden ist.\n"),
+        "en": ("PlatePal Tracker: we received your report",
+               f"Thank you for your report. Its reference number is {notice_id}.\n"
+               "We will review it and write to you once it is decided.\n"),
+        "es": ("PlatePal Tracker: hemos recibido tu aviso",
+               f"Gracias por tu aviso. Su número de referencia es {notice_id}.\n"
+               "Lo revisaremos y te escribiremos cuando haya una decisión.\n"),
+    }
+    return texts[_mail_lang(lang)]
+
+
+def notice_decision_mail(lang: str, outcome: str, redress_until: str) -> tuple[str, str]:
+    """The decision on a notice (DSA Art. 16(5)) with the ways to contest it (Art. 20, 21)."""
+    day = redress_until[:10]
+    done = outcome == "actioned"
+    gone = outcome == "unpublished"
+    texts = {
+        "de": ("PlatePal Tracker: Entscheidung zu deiner Meldung",
+               ("Wir haben den gemeldeten Inhalt entfernt.\n" if done
+                else "Der gemeldete Inhalt ist bereits nicht mehr veröffentlicht.\n" if gone
+                else "Wir haben den gemeldeten Inhalt geprüft und nicht entfernt.\n")
+               + "Diese Entscheidung wurde von einem Menschen getroffen.\n\n"
+               f"Du kannst bis {day} (6 Monate) kostenlos Beschwerde einlegen: schreibe an {CONTACT}.\n"
+               "Außerdem kannst du eine außergerichtliche Streitbeilegungsstelle nach Art. 21 DSA "
+               "anrufen oder die Gerichte einschalten.\n"),
+        "en": ("PlatePal Tracker: decision on your report",
+               ("We removed the reported content.\n" if done
+                else "The reported content is no longer published.\n" if gone
+                else "We reviewed the reported content and did not remove it.\n")
+               + "A person made this decision.\n\n"
+               f"You can complain free of charge for 6 months, until {day}: write to {CONTACT}.\n"
+               "You can also turn to an out-of-court dispute settlement body under Art. 21 DSA "
+               "or go to the courts.\n"),
+        "es": ("PlatePal Tracker: decisión sobre tu aviso",
+               ("Hemos retirado el contenido denunciado.\n" if done
+                else "El contenido denunciado ya no está publicado.\n" if gone
+                else "Hemos revisado el contenido denunciado y no lo hemos retirado.\n")
+               + "Una persona tomó esta decisión.\n\n"
+               f"Puedes reclamar gratis durante 6 meses, hasta el {day}: escribe a {CONTACT}.\n"
+               "También puedes acudir a un organismo de resolución extrajudicial de litigios "
+               "según el art. 21 DSA o a los tribunales.\n"),
+    }
+    return texts[_mail_lang(lang)]
+
+
+def admin_notice_mail(category: str, urgent: bool) -> tuple[str, str]:
+    """Alert to an admin about a new notice; never carries the reporter's text or identity."""
+    tag = "URGENT " if urgent else ""
+    subject = f"PlatePal Tracker: {tag}new report ({category})"
+    body = (f"Neue Meldung / New report\nKategorie / category: {category}\n"
+            "Öffne die Admin-Oberfläche, um sie zu prüfen. / Open the admin page to review it.\n")
+    return subject, body

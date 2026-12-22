@@ -200,6 +200,16 @@ class _LegalScreenState extends State<LegalScreen> {
                       () => LinkHandler.openUrl(context, LegalLinks.termsUrl),
                 ),
                 tile(
+                  icon: AppIcons.document,
+                  title: l10n.communityIntroRules,
+                  external: true,
+                  onTap:
+                      () => LinkHandler.openUrl(
+                        context,
+                        LegalLinks.communityRulesUrl,
+                      ),
+                ),
+                tile(
                   icon: AppIcons.sparkles,
                   title: l10n.screensLegalAiNotice,
                   subtitle: l10n.screensLegalAiNoticeSubtitle,

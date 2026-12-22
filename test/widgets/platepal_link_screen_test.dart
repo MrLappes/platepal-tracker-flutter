@@ -266,7 +266,10 @@ void main() {
         find.byType(DishCreateScreenAdvanced),
       );
       expect(form.dish, isNull);
-      expect(form.importedDraft!.ingredients, ['Rice', 'Chickpeas']);
+      expect(form.importedDraft!.ingredients.map((i) => i.name), [
+        'Rice',
+        'Chickpeas',
+      ]);
       expect(find.text('Fill in nutrition with AI'), findsOneWidget);
       expect(
         service.calls,

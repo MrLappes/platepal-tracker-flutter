@@ -28,7 +28,7 @@ void main() {
         final draft = decodePlatePalDish(_d(c['uri'] as String));
         expect(draft.name, payload['name']);
         expect(draft.description, payload['description']);
-        expect(draft.ingredients, payload['ingredients']);
+        expect(draft.ingredients.map((i) => i.name), payload['ingredients']);
       });
     }
 
@@ -38,7 +38,7 @@ void main() {
         final draft = decodePlatePalDish(_d(c['uri'] as String));
         expect(draft.name, c['name']);
         expect(draft.description, c['description']);
-        expect(draft.ingredients, c['ingredients']);
+        expect(draft.ingredients.map((i) => i.name), c['ingredients']);
       });
     }
 

@@ -124,3 +124,56 @@ class ImageUtils {
     return base64Image;
   }
 }
+
+/// Longest edge of a showcase photo, and the size the server accepts.
+const int showcasePhotoMaxEdge = 1600;
+const int showcasePhotoMaxBytes = 3 * 1024 * 1024;
+
+/// Re-encodes a photo for the showcase: rotated upright, centre-cropped to
+/// 4:3 (landscape), at most [showcasePhotoMaxEdge] px on the long edge, JPEG
+/// quality 85 and at most [showcasePhotoMaxBytes]. Re-encoding drops all
+/// metadata (GPS position, camera, time), which never leaves the device.
+///
+/// Throws [FormatException] when [source] cannot be decoded. Synchronous and
+/// heavy: run it with `compute` for real photos.
+Uint8List prepareShowcaseJpeg(Uint8List source) {
+  img.Image? decoded;
+  try {
+    decoded = img.decodeImage(source);
+  } on Object {
+    decoded = null;
+  }
+  if (decoded == null || decoded.width < 1 || decoded.height < 1) {
+    throw const FormatException('The photo cannot be read.');
+  }
+  var image = img.bakeOrientation(decoded);
+  var cropWidth = image.width;
+  var cropHeight = (cropWidth * 3 / 4).round();
+  if (cropHeight > image.height) {
+    cropHeight = image.height;
+    cropWidth = (cropHeight * 4 / 3).round();
+  }
+  cropWidth = cropWidth.clamp(1, image.width);
+  cropHeight = cropHeight.clamp(1, image.height);
+  image = img.copyCrop(
+    image,
+    x: (image.width - cropWidth) ~/ 2,
+    y: (image.height - cropHeight) ~/ 2,
+    width: cropWidth,
+    height: cropHeight,
+  );
+  if (image.width > showcasePhotoMaxEdge) {
+    image = img.copyResize(
+      image,
+      width: showcasePhotoMaxEdge,
+      height: (showcasePhotoMaxEdge * image.height / image.width).round(),
+      interpolation: img.Interpolation.average,
+    );
+  }
+  image.exif.clear();
+  for (final quality in const [85, 75, 65, 55, 45]) {
+    final bytes = Uint8List.fromList(img.encodeJpg(image, quality: quality));
+    if (bytes.length <= showcasePhotoMaxBytes) return bytes;
+  }
+  throw const FormatException('The photo is too large.');
+}

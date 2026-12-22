@@ -9,7 +9,7 @@ import 'package:platepal_tracker/screens/dish_create_screen.dart';
 import 'package:platepal_tracker/services/ai/ai_consent_service.dart';
 import 'package:platepal_tracker/services/ai/dish_nutrition_estimator.dart';
 import 'package:platepal_tracker/services/chat/openai_service.dart';
-import 'package:platepal_tracker/services/data/platepal_dish_import.dart';
+import 'package:platepal_tracker/services/data/dish_import_draft.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeEstimator extends DishNutritionEstimator {
@@ -72,10 +72,11 @@ Future<void> _pump(WidgetTester tester, DishNutritionEstimator estimator) {
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: DishCreateScreenAdvanced(
-        importedDraft: const PlatePalDishDraft(
+        importedDraft: DishImportDraft.namesOnly(
           name: 'Veggie Curry',
           description: 'Mild',
-          ingredients: ['Rice', 'Chickpeas'],
+          ingredientNames: const ['Rice', 'Chickpeas'],
+          source: 'inbox',
         ),
         nutritionEstimator: estimator,
       ),

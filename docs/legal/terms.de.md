@@ -1,7 +1,9 @@
 # Nutzungsbedingungen – PlatePal Tracker (Konto und verwaltete KI)
 
-Version 2026-12-19 (gültig ab 19.12.2026)
+Version 2026-12-22 (gültig ab 22.12.2026)
 English version: https://plate-pal.de/tracker/terms (die deutsche Fassung ist maßgeblich)
+
+<!-- DRAFT: Wortlaut noch nicht vom Betreiber oder einem Anwalt freigegeben; nicht vor der Freigabe veröffentlichen (NOTES.md Abschnitt 5). -->
 
 ## 1. Geltungsbereich und Vertragspartner
 
@@ -9,7 +11,7 @@ English version: https://plate-pal.de/tracker/terms (die deutsche Fassung ist ma
 
 (2) PlatePal Tracker ist eine kostenlose Open-Source-App unter der GNU General Public License Version 2 (GPL-2.0). Die lokale Nutzung der App – Tagebuch, Gerichte, Profil, Ziele, Statistiken, Export und Import auf dem Gerät – erfordert kein Konto und unterliegt nur der GPL-2.0.
 
-(3) Diese Bedingungen gelten für die **optionalen Online-Dienste**: das Benutzerkonto und die verwaltete KI-Funktion („PlatePal AI“), einschließlich der Freigabe von Gerichten. Die GPL-2.0 wird durch diese Bedingungen nicht eingeschränkt; Nutzungsrechte am Quellcode ergeben sich allein aus der Lizenz.
+(3) Diese Bedingungen gelten für die **optionalen Online-Dienste**: das Benutzerkonto und die verwaltete KI-Funktion („PlatePal AI“), einschließlich der Freigabe von Gerichten, sowie die optionale Community und das öffentliche Schaufenster. Die GPL-2.0 wird durch diese Bedingungen nicht eingeschränkt; Nutzungsrechte am Quellcode ergeben sich allein aus der Lizenz.
 
 (4) Entgegenstehende oder abweichende Bedingungen von Nutzern gelten nicht.
 
@@ -18,6 +20,8 @@ English version: https://plate-pal.de/tracker/terms (die deutsche Fassung ist ma
 (1) Ein Konto ist freiwillig. Sie können die App ohne Konto vollständig lokal nutzen.
 
 (2) Für ein Konto und die verwaltete KI-Funktion müssen Sie **mindestens 16 Jahre alt** sein oder die Einwilligung eines Erziehungsberechtigten haben. Sie bestätigen dies bei der Registrierung.
+
+(2a) Die Community und das öffentliche Schaufenster sind streng nur für Personen, die **mindestens 16 Jahre alt** sind. Es gibt keinen Weg über Eltern oder Erziehungsberechtigte, und Sie bestätigen Ihr Alter beim Anlegen eines Community-Profils erneut.
 
 (3) Sie müssen eine gültige E-Mail-Adresse angeben und diese bestätigen. Ohne bestätigte E-Mail-Adresse ist die verwaltete KI-Funktion gesperrt.
 
@@ -68,17 +72,27 @@ g) falsche oder missbräuchliche Meldungen über KI-Antworten abzugeben.
 
 (3) Gesetzliche Rechte, insbesondere Ihr Recht auf Auskunft und Löschung nach der DSGVO, bleiben unberührt.
 
-## 7. Nutzerinhalte und Freigaben
+## 7. Nutzerinhalte, Freigaben und Community
 
 (1) Ihre Inhalte (Chatnachrichten, Fotos, Gerichte, Notizen) bleiben Ihr Eigentum bzw. unterliegen Ihren Rechten.
 
-(2) Sie räumen uns ein einfaches, nicht ausschließliches, unentgeltliches Recht ein, diese Inhalte zu speichern, zu übertragen und zu verarbeiten, soweit dies zum Betrieb der Dienste erforderlich ist (einschließlich der Weitergabe an KI-Anbieter nach der Datenschutzerklärung und der Anzeige für Empfänger bei einer Freigabe). Das Recht endet mit der Löschung der Inhalte bzw. des Kontos, soweit keine Aufbewahrungsfrist gilt.
+(2) Sie räumen uns ein einfaches, nicht ausschließliches, unentgeltliches Recht ein, diese Inhalte zu speichern, zu übertragen und zu verarbeiten, soweit dies zum Betrieb der Dienste erforderlich ist (einschließlich der Weitergabe an KI-Anbieter nach der Datenschutzerklärung und der Anzeige für Empfänger bei einer Freigabe). Das Recht endet mit der Löschung der Inhalte bzw. des Kontos, soweit keine Aufbewahrungsfrist gilt. Für Beiträge in der Community gilt stattdessen Absatz (7).
 
 (3) Freigaben: Wenn Sie ein Gericht per E-Mail mit einer Person teilen, erhält diese eine Kopie. Sie bestimmen die Empfänger und können die Freigabe aufheben. Eine aufgehobene Freigabe entfernt die Kopie beim Empfänger nicht, sofern dieser sie bereits gespeichert hat.
 
 (4) Sie dürfen nur Inhalte einstellen und freigeben, für die Sie die Rechte besitzen. Fotos von Personen dürfen Sie nur mit deren Zustimmung hochladen; personenbezogene Gesundheitsangaben Dritter dürfen Sie nicht ohne deren Einwilligung weitergeben.
 
-(5) Wir dürfen Inhalte entfernen oder sperren, die offensichtlich rechtswidrig sind oder gegen diese Bedingungen verstoßen.
+(5) Wir dürfen Inhalte entfernen oder sperren, die offensichtlich rechtswidrig sind oder gegen diese Bedingungen oder die Community-Regeln verstoßen.
+
+(6) **Community-Regeln.** Die Community-Regeln (https://plate-pal.de/recipes/rules) sind Teil dieser Bedingungen und werden durch Verweis einbezogen. Sie akzeptieren sie, bevor Sie ein Community-Profil anlegen und bevor Sie Ihren ersten Beitrag veröffentlichen. Die Community und das öffentliche Schaufenster sind streng nur für Personen ab 16 Jahren.
+
+(7) **Lizenz für Beiträge.** Wenn Sie einen Beitrag für alle freigeben, räumen Sie uns ein einfaches, nicht ausschließliches, unentgeltliches Recht ein, begrenzt auf den Betrieb des Dienstes, den Beitrag in den Apps und auf plate-pal.de zu speichern, zu vervielfältigen, in der Größe anzupassen, anzuzeigen und öffentlich zugänglich zu machen, einschließlich Link-Vorschauen. Das Recht endet für die Zukunft, wenn Sie den Beitrag oder Ihr Community-Profil löschen. Kopien, die andere bereits in ihre eigene App übernommen haben, bleiben unberührt und können nicht zurückgeholt werden. Sie bestätigen, dass Sie die Rechte an dem Beitrag einschließlich des Fotos besitzen.
+
+(8) **Moderation.** Ein Beitrag ist privat, bis Sie ihn für alle freigeben, und ein Beitrag für alle wird erst veröffentlicht, nachdem ein Mensch ihn freigegeben hat. Vorher kann ihn ein selbst betriebenes Modell auf der eigenen Hardware des Betreibers markieren; es entscheidet nie. Wir dürfen Beiträge aus den in den Community-Regeln genannten Gründen ablehnen oder entfernen und ein Profil einschränken.
+
+(9) **Begründung und Beschwerde.** Wenn wir Inhalte oder ein Profil einschränken, senden wir Ihnen eine Begründung mit den Tatsachen, der zugrunde liegenden Regel, der Angabe, ob automatisierte Mittel eingesetzt wurden, und Ihren Möglichkeiten. Sie können kostenlos innerhalb von 6 Monaten nach der Entscheidung per E-Mail an info@plate-pal.de Beschwerde einlegen. Über die Beschwerde entscheidet ein Mensch, der mit Begründung antwortet. Die Community-Regeln nennen außerdem die außergerichtliche Streitbeilegung und den Rechtsweg, die Ihnen weiter offenstehen.
+
+(10) **Verlassen.** Sie können jederzeit einen Beitrag löschen oder die Community verlassen; das Verlassen löscht Ihr Community-Profil und Ihre Beiträge und lässt Ihr Konto bestehen (siehe Community-Regeln, Abschnitt 11).
 
 ## 8. KI-Funktionen
 

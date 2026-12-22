@@ -4636,15 +4636,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recipe URL consent has been reset.';
 
   @override
-  String get screensSettingsImportUrlPerServing => 'Per serving';
+  String get screensSettingsImportShowcaseTitle =>
+      'Import from a showcase link';
 
   @override
-  String get screensSettingsImportUrlWholeRecipe => 'Whole recipe';
+  String get screensSettingsImportShowcaseHint =>
+      'Paste a link to a post from the PlatePal showcase. The post opens in the app and nothing is imported until you choose to import it there.';
 
   @override
-  String screensSettingsImportUrlImported(String name) {
-    return 'Imported \"$name\"';
-  }
+  String get screensSettingsImportShowcaseLabel => 'Showcase link';
+
+  @override
+  String get screensSettingsImportShowcaseFieldHint =>
+      'https://plate-pal.de/recipes/p/…';
+
+  @override
+  String get screensSettingsImportShowcaseOpen => 'Open post';
+
+  @override
+  String get screensSettingsImportShowcaseInvalid =>
+      'That is not a showcase post link. Paste a link like https://plate-pal.de/recipes/p/…';
 
   @override
   String get componentsAiNoticeData =>
@@ -5664,6 +5675,719 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dishFormScaleAmounts => 'Scale amounts with servings';
+
+  @override
+  String get dishFormSomeValuesMissing =>
+      'Some ingredients have no values. The total may be too low.';
+
+  @override
+  String get dishFormValuesNotChecked =>
+      'These values are as the author stated them and have not been checked.';
+
+  @override
+  String get dishFormValuesScaledNotChecked =>
+      'Scaled from the author\'s values and not checked.';
+
+  @override
+  String get communityMenuTitle => 'Community';
+
+  @override
+  String get communityMenuSubtitle => 'Browse meals other people shared';
+
+  @override
+  String get communityTabLabel => 'Community';
+
+  @override
+  String get communityTitle => 'Community';
+
+  @override
+  String get communityIntroLine1 => 'Browse shared meals without an account.';
+
+  @override
+  String get communityIntroLine2 =>
+      'Join later to add friends and share your own.';
+
+  @override
+  String get communityIntroLine3 => 'Everything here is optional.';
+
+  @override
+  String get communityIntroBrowse => 'Browse';
+
+  @override
+  String get communityIntroNotNow => 'Not now';
+
+  @override
+  String get communityIntroRules => 'Community rules';
+
+  @override
+  String get communityIntroPrivacy => 'Privacy';
+
+  @override
+  String get communityDiscover => 'Discover';
+
+  @override
+  String get communityEmptyTitle => 'Nothing here yet';
+
+  @override
+  String get communityEmptyText =>
+      'No one has shared a meal yet. Check back soon.';
+
+  @override
+  String get communityOfflineBanner =>
+      'You are offline. Showing the last saved posts.';
+
+  @override
+  String get communityLoadFailed => 'Posts could not be loaded.';
+
+  @override
+  String get communityRetry => 'Try again';
+
+  @override
+  String get communityLoadMore => 'Load more';
+
+  @override
+  String get communityFromTracker => 'from Tracker';
+
+  @override
+  String get communityFromPlatePal => 'from PlatePal';
+
+  @override
+  String get communityNoAmounts => 'No amounts yet';
+
+  @override
+  String communityCardNutrition(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return '$calories kcal · P $protein · C $carbs · F $fat per serving';
+  }
+
+  @override
+  String get communityAddToDishes => 'Add to my dishes';
+
+  @override
+  String get communityPostMenuTooltip => 'More';
+
+  @override
+  String get communityMenuEatTogether => 'Eat together in PlatePal';
+
+  @override
+  String get communityMenuShareLink => 'Share link';
+
+  @override
+  String get communityMenuReport => 'Report';
+
+  @override
+  String communityMenuBlock(String name) {
+    return 'Block @$name';
+  }
+
+  @override
+  String communityBlocked(String name) {
+    return 'Blocked @$name. Their posts are hidden.';
+  }
+
+  @override
+  String get communityUnblock => 'Undo';
+
+  @override
+  String get communityAgoNow => 'just now';
+
+  @override
+  String communityAgoMinutes(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String communityAgoHours(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String communityAgoDays(int count) {
+    return '$count d ago';
+  }
+
+  @override
+  String get communityTesterTitle => 'Help us launch: become a tester';
+
+  @override
+  String get communityTesterText =>
+      'PlatePal is not public on Google Play yet. It needs 12 testers for 14 days. It is free and takes a few short steps on Android.';
+
+  @override
+  String get communityTesterTestPlatePal => 'Test PlatePal';
+
+  @override
+  String get communityTesterInvite => 'Invite someone to test the Tracker';
+
+  @override
+  String communityTesterInviteText(String url) {
+    return 'Help PlatePal Tracker launch: become a tester. $url';
+  }
+
+  @override
+  String get communityTesterDismiss => 'Close';
+
+  @override
+  String get communityPostGone => 'This post is no longer public.';
+
+  @override
+  String get communityPostNotFound => 'This post was not found.';
+
+  @override
+  String get communityIngredients => 'Ingredients';
+
+  @override
+  String communityPerServing(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Per serving: $calories kcal · P $protein g · C $carbs g · F $fat g';
+  }
+
+  @override
+  String communityWholeRecipe(
+    String servings,
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Whole recipe ($servings servings): $calories kcal · P $protein g · C $carbs g · F $fat g';
+  }
+
+  @override
+  String get communityNoNutritionShared =>
+      'The author shared no nutrition values';
+
+  @override
+  String get communityValuesNotChecked =>
+      'Values come from the author and are not checked.';
+
+  @override
+  String get communityLogNow => 'Log now';
+
+  @override
+  String communityImportAttribution(String name) {
+    return 'From @$name on plate-pal.de/recipes';
+  }
+
+  @override
+  String get communityImportAgainTitle => 'You already added this';
+
+  @override
+  String get communityImportAgainText =>
+      'Update your copy or add it as a new dish?';
+
+  @override
+  String get communityImportUpdateCopy => 'Update my copy';
+
+  @override
+  String get communityImportAddAsNew => 'Add as new';
+
+  @override
+  String get communityEatTogetherFailed => 'PlatePal could not be opened.';
+
+  @override
+  String get communityLinkPromptTitle => 'Load this post?';
+
+  @override
+  String get communityLinkPromptText =>
+      'You opened a link to a post. Loading it contacts the PlatePal server. The community stays off.';
+
+  @override
+  String get communityLinkLoad => 'Load';
+
+  @override
+  String get communityLinkCancel => 'Cancel';
+
+  @override
+  String get communityReportTitle => 'Report';
+
+  @override
+  String get communityReportReasonLabel => 'Why are you reporting this?';
+
+  @override
+  String get communityReportExplanation => 'Explanation (optional)';
+
+  @override
+  String get communityReportLegalReason =>
+      'Which law does it break? (optional)';
+
+  @override
+  String get communityReportGoodFaith =>
+      'I confirm that my report is accurate and made in good faith.';
+
+  @override
+  String get communityReportName => 'Your name';
+
+  @override
+  String get communityReportEmail => 'Your e-mail';
+
+  @override
+  String get communityReportSubmit => 'Send report';
+
+  @override
+  String get communityReportSent => 'Thank you. We will review your report.';
+
+  @override
+  String get communityReportFailed => 'The report could not be sent.';
+
+  @override
+  String get communityReportRateLimit =>
+      'Too many reports today. Try again tomorrow.';
+
+  @override
+  String get communityReportInvalidEmail => 'Enter a valid e-mail address.';
+
+  @override
+  String get communityReasonPrankOrNonsense => 'Prank or nonsense';
+
+  @override
+  String get communityReasonNotFood => 'Not food';
+
+  @override
+  String get communityReasonSpamOrAds => 'Spam or ads';
+
+  @override
+  String get communityReasonPeopleInPhoto => 'People in the photo';
+
+  @override
+  String get communityReasonNotOwnPhoto => 'Not the author\'s own photo';
+
+  @override
+  String get communityReasonMisleadingNutrition =>
+      'Misleading nutrition values';
+
+  @override
+  String get communityReasonDangerousAdvice => 'Dangerous advice';
+
+  @override
+  String get communityReasonHateOrHarassment => 'Hate or harassment';
+
+  @override
+  String get communityReasonSexualContent => 'Sexual content';
+
+  @override
+  String get communityReasonIllegalContent => 'Illegal content';
+
+  @override
+  String get communityReasonPersonalData => 'Personal data';
+
+  @override
+  String get communityReasonDuplicate => 'Duplicate';
+
+  @override
+  String get communityReasonOther => 'Something else';
+
+  @override
+  String get communityStatusInReview => 'In review';
+
+  @override
+  String get communityStatusPublished => 'Published';
+
+  @override
+  String get communityStatusRejected => 'Not published';
+
+  @override
+  String get communityStatusRemoved => 'Removed';
+
+  @override
+  String get shareMenuEntry => 'Share to showcase';
+
+  @override
+  String get shareTitle => 'Share to the showcase';
+
+  @override
+  String get shareAudienceEveryone =>
+      'Everyone · reviewed before it appears on plate-pal.de/recipes';
+
+  @override
+  String get shareReviewNote =>
+      'An admin checks every post before it appears. Until then it shows as \"In review\" in My posts and only you can see it.';
+
+  @override
+  String get shareProfileLine =>
+      'Public posts also appear on your public profile page.';
+
+  @override
+  String get sharePreview => 'Preview';
+
+  @override
+  String get sharePreviewUnavailable =>
+      'No preview: this dish cannot be posted yet.';
+
+  @override
+  String get shareAddPhoto => 'Add a photo';
+
+  @override
+  String get shareChangePhoto => 'Change photo';
+
+  @override
+  String get sharePhotoCamera => 'Camera';
+
+  @override
+  String get sharePhotoGallery => 'Gallery';
+
+  @override
+  String get sharePhotoRequired => 'A photo of your meal is required.';
+
+  @override
+  String get sharePhotoUnreadable =>
+      'This photo could not be read. Pick a different one.';
+
+  @override
+  String get shareCaptionLabel => 'Caption (optional)';
+
+  @override
+  String get shareIncludeNutrition => 'Share nutrition values';
+
+  @override
+  String get shareIncludeNutritionHint =>
+      'Calories and macros are shown on the post. Turn off to hide them.';
+
+  @override
+  String get shareRights =>
+      'This is my own photo. Nobody can be recognised in it, or they agreed that it is shown publicly.';
+
+  @override
+  String get shareSubmit => 'Share';
+
+  @override
+  String get shareSending => 'Sending…';
+
+  @override
+  String get shareSentTitle => 'Sent for review';
+
+  @override
+  String get shareSentText =>
+      'An admin checks every post before it appears on plate-pal.de/recipes. Nothing is public yet. You can follow the status in My posts.';
+
+  @override
+  String get shareOpenMyPosts => 'Open My posts';
+
+  @override
+  String get shareDone => 'Done';
+
+  @override
+  String get shareMobileData =>
+      'You are on mobile data. The photo and recipe are uploaded only if you allow it.';
+
+  @override
+  String get shareUseMobileOnce => 'Use mobile data once';
+
+  @override
+  String get shareOffline => 'No connection. Try again when you are online.';
+
+  @override
+  String get sharePausedTitle => 'Sharing is paused';
+
+  @override
+  String get sharePausedText =>
+      'Sharing to the showcase is not open for your account right now.';
+
+  @override
+  String get shareClose => 'Close';
+
+  @override
+  String get payloadErrEmptyTitle => 'Give the dish a name first.';
+
+  @override
+  String get payloadErrTitleTooLong =>
+      'The dish name is too long (80 characters at most).';
+
+  @override
+  String get payloadErrCaptionTooLong =>
+      'The caption is too long (600 characters at most).';
+
+  @override
+  String get payloadErrNoIngredients =>
+      'Add at least one ingredient to the dish first.';
+
+  @override
+  String get payloadErrTooManyIngredients =>
+      'The dish has too many ingredients (50 at most).';
+
+  @override
+  String get payloadErrContainsLink =>
+      'Names and captions cannot contain a link, e-mail address or phone number.';
+
+  @override
+  String get payloadErrTooLarge => 'This dish is too large to share.';
+
+  @override
+  String get payloadErrInvalidText =>
+      'The name or caption has characters that cannot be shown. Remove them and try again.';
+
+  @override
+  String get payloadErrInvalidIngredient =>
+      'An ingredient has an empty or too long name or unit, or characters that cannot be shown.';
+
+  @override
+  String get payloadErrValueTooLarge =>
+      'An amount or nutrition value is too large to share. Check the numbers of the dish.';
+
+  @override
+  String get showcaseErrGeneric => 'Sharing did not work. Try again later.';
+
+  @override
+  String get showcaseErrNetwork =>
+      'The server could not be reached. Check your connection and try again.';
+
+  @override
+  String get showcaseErrImageTooLarge =>
+      'The photo is too large. Pick a smaller one.';
+
+  @override
+  String get showcaseErrBadImage =>
+      'This photo cannot be used. Pick a JPEG or PNG photo of your meal.';
+
+  @override
+  String get showcaseErrRateLimit =>
+      'Too many requests. Try again in a little while.';
+
+  @override
+  String get showcaseErrPostLimit =>
+      'You have reached the limit of posts for now. Try again later.';
+
+  @override
+  String get showcaseErrPaused =>
+      'Sharing to the showcase is not open for your account right now.';
+
+  @override
+  String get showcaseErrProfileRequired =>
+      'Create your community profile first.';
+
+  @override
+  String get showcaseErrPostExists =>
+      'This dish is already waiting for review or is public. Withdraw that post in My posts first.';
+
+  @override
+  String get showcaseErrHandleTaken =>
+      'That handle is taken. Pick another one.';
+
+  @override
+  String get showcaseErrBadProfile =>
+      'Your profile details were not accepted. Check the handle and name.';
+
+  @override
+  String get showcaseErrRulesRequired =>
+      'The rules could not be accepted. Update the app and try again.';
+
+  @override
+  String get showcaseErrEmailUnverified =>
+      'Confirm your e-mail address in your PlatePal account first.';
+
+  @override
+  String get showcaseErrLoginRequired =>
+      'Sign in to your PlatePal account first.';
+
+  @override
+  String get showcaseErrQueueFull =>
+      'The review queue is full right now. Try again later.';
+
+  @override
+  String get showcaseErrBadPost =>
+      'This post was not accepted. Check the name, caption and ingredients for links, contact details or odd characters.';
+
+  @override
+  String get showcaseErrOff => 'The showcase is switched off at the moment.';
+
+  @override
+  String get joinTitle => 'Join the community';
+
+  @override
+  String get joinIntro =>
+      'Pick the name that is shown on your posts. Nothing is public until an admin approves a post.';
+
+  @override
+  String get joinHandle => 'Handle';
+
+  @override
+  String get joinHandleHelp =>
+      '3 to 20 characters: a to z, 0 to 9 and _, starting with a letter';
+
+  @override
+  String get joinHandleInvalid =>
+      'Use 3 to 20 characters: a to z, 0 to 9 and _, starting with a letter.';
+
+  @override
+  String get joinDisplayName => 'Display name';
+
+  @override
+  String get joinDisplayNameInvalid => 'Use 1 to 30 visible characters.';
+
+  @override
+  String get joinAvatar => 'Avatar';
+
+  @override
+  String get joinRules =>
+      'I accept the community rules and have read the privacy policy.';
+
+  @override
+  String get joinNoPeople =>
+      'Post only photos of your own meals. Do not show people without their consent.';
+
+  @override
+  String get joinAgeTitle => 'Are you 16 or older?';
+
+  @override
+  String get joinAgeYes => 'Yes, I am 16 or older';
+
+  @override
+  String get joinAgeNo => 'No, I am younger';
+
+  @override
+  String get joinUnderAge =>
+      'You need to be 16 or older to post. You can still browse the community.';
+
+  @override
+  String get joinSubmit => 'Join and continue';
+
+  @override
+  String get joinRulesLink => 'Read the rules';
+
+  @override
+  String get joinPrivacyLink => 'Privacy policy';
+
+  @override
+  String get myPostsTitle => 'My posts';
+
+  @override
+  String get myPostsOpen => 'My posts';
+
+  @override
+  String get myPostsEmpty => 'You have not shared a meal yet.';
+
+  @override
+  String get myPostsLoadFailed => 'Your posts could not be loaded.';
+
+  @override
+  String get myPostsStatusPublic => 'Public';
+
+  @override
+  String get myPostsInReviewHint =>
+      'Waiting for an admin. Only you can see it.';
+
+  @override
+  String get myPostsDelete => 'Delete';
+
+  @override
+  String get myPostsDeleteTitle => 'Delete this post?';
+
+  @override
+  String get myPostsDeleteText =>
+      'The post and its photo are removed from the showcase. Your dish stays in the app.';
+
+  @override
+  String get myPostsDeleteConfirm => 'Delete';
+
+  @override
+  String get myPostsDeleteFailed => 'The post could not be deleted.';
+
+  @override
+  String get myPostsReasonsTitle => 'Why this post is not public';
+
+  @override
+  String myPostsRestriction(String value) {
+    return 'What happened: $value';
+  }
+
+  @override
+  String get myPostsGround => 'Reason';
+
+  @override
+  String get myPostsClause => 'Rule';
+
+  @override
+  String get myPostsFacts => 'Facts';
+
+  @override
+  String myPostsRedress(String date) {
+    return 'You can object until $date.';
+  }
+
+  @override
+  String get myPostsRestrictionNotPublished => 'Not published';
+
+  @override
+  String get myPostsRestrictionRemoved => 'Removed';
+
+  @override
+  String get myPostsRestrictionRemovedEverywhere => 'Removed everywhere';
+
+  @override
+  String get myPostsMenu => 'More';
+
+  @override
+  String get myPostsTurnOff => 'Turn community off';
+
+  @override
+  String get myPostsTurnOffTitle => 'Turn the community off?';
+
+  @override
+  String get myPostsTurnOffText =>
+      'This only hides the community on this phone and stops all contact with it. Your profile and posts stay on the server and public posts stay public. To remove them, use \"Leave community\" instead.';
+
+  @override
+  String get myPostsTurnOffConfirm => 'Turn off';
+
+  @override
+  String get myPostsCancel => 'Cancel';
+
+  @override
+  String get myPostsRetry => 'Try again';
+
+  @override
+  String get myPostsLeave => 'Leave community and delete my posts';
+
+  @override
+  String get myPostsLeaveTitle => 'Leave the community?';
+
+  @override
+  String get myPostsLeaveText =>
+      'Your community profile and all your posts and photos are deleted from the server. Your PlatePal account and your own dishes in the app stay. This cannot be undone.';
+
+  @override
+  String get myPostsLeaveConfirm => 'Delete and leave';
+
+  @override
+  String get myPostsLeaveFailed =>
+      'Leaving did not work. Nothing was changed. Try again later.';
+
+  @override
+  String get myPostsAutomatedYes => 'Automated detection: yes';
+
+  @override
+  String get myPostsAutomatedNo => 'Automated detection: no';
+
+  @override
+  String get myPostsDecidedByPerson => 'Decided by a person';
+
+  @override
+  String get myPostsDecidedAutomatically => 'Decided automatically';
+
+  @override
+  String get myPostsRedressTitle => 'How you can object';
+
+  @override
+  String get myPostsRedressComplaint =>
+      '1. Complaint to us, within 6 months: write to info@plate-pal.de and name the post. A person decides on it.';
+
+  @override
+  String get myPostsRedressOutOfCourt =>
+      '2. Out-of-court dispute settlement: you can turn to a certified body of your choice (Art. 21 DSA).';
+
+  @override
+  String get myPostsRedressCourt => '3. Court: you can always go to court.';
+
+  @override
   String get screensAppIconTitle => 'App icon';
 
   @override
@@ -5694,4 +6418,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screensAppIconPixel => '8-bit';
+
+  @override
+  String get communitySoonTitle => 'Community opens soon';
+
+  @override
+  String get communitySoonText =>
+      'The community feed is not open yet. We are still getting it ready, so check back in a little while.';
 }

@@ -24,7 +24,7 @@ storage of cloud dishes).
   delete (`POST /v1/auth/delete-request` always answers 202; the mailed link opens
   a confirmation page, only its POST deletes; 24 h, single use) and
   `GET /v1/account/export` (profile, usage per month, decrypted dishes, shares,
-  reports). Deleting an account keeps only a pseudonymous usage ledger
+  reports, and under `community` the showcase profile, posts, statements and filed notices). Deleting an account keeps only a pseudonymous usage ledger
   (HMAC of the email, month, spend) for 13 months so deleting and re-registering
   cannot reset the free budget.
 - **Free monthly usage:** $2.00 per UTC month per account
@@ -138,6 +138,31 @@ base64url raw Ed25519 public key whose private half signs the Firebase function
   50 pushes per day, 30 days retention, encrypted at rest.
 - Stored: tracker user id, HMAC of the Firebase uid, timestamps, inbox items.
   Account deletion and unlinking remove all of it; included in the export.
+
+### Showcase (optional, `PLATEPAL_TRACKER_SOCIAL=showcase`)
+
+Off by default; the routes answer 404 until switched on. `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin`
+is required for this slice, `PLATEPAL_TRACKER_SHOWCASE=off` pauses the public side, and
+`PLATEPAL_TRACKER_SITE_URL` / `_SITE_INDEX` feed the post pages.
+`PLATEPAL_TRACKER_SHOWCASE_PREVIEW=admin` is the preview: the public reads (feed, post, author, transparency,
+sitemap, page head, imported counter) answer only to an admin web session or an app account linked to an admin
+(`Authorization: Bearer`); everyone else gets the "switched off" answer (503 `platepal_showcase_off`), the page route
+serves the plain site shell with `X-Robots-Tag: noindex` and the sitemap answers 404. Unset it and restart to go public.
+Any other value stops the start-up. The pre-screen reads
+`PLATEPAL_TRACKER_MOD_BASE_URL`, `_MOD_MODEL`, `_MOD_API_KEY` (or the credential `moderation_api_key`),
+`_MOD_VISION` and `_MOD_TIMEOUT`. Only an admin approval publishes.
+
+- Account: `GET /v1/social/me`, `PUT` and `DELETE /v1/social/profile`
+- Posts: `POST /v1/social/media`, `POST /v1/social/posts`, `GET /v1/social/posts/mine`,
+  `GET` and `DELETE /v1/social/posts/<id>`
+- Public: `GET /v1/showcase/posts`, `/posts/<id>`, `/authors/<handle>`, `/transparency`,
+  `/sitemap.xml`, `/page/<id>`, `POST /posts/<id>/imported`, `GET /v1/media/<id>/<variant>`
+- Notices: `POST /v1/reports`
+- Admin (`ppad_` session, TOTP): `POST /v1/admin/login`, `/logout`, `GET /queue`, `/posts/<id>`,
+  `/log`, `/notices`, `POST /posts/<id>/decision`, `/notices/<id>/decision`; `tools/admin.py` enrols
+- Erasure: deleting the account or leaving the community removes profile, posts, photos and
+  statements; the decision log keeps no author link. Retention: unattached uploads 24 hours, rejected or
+  removed content 6 months, notices 12 months (reporter cleared after 6), decision log 3 years.
 
 ### Trusted proxy
 

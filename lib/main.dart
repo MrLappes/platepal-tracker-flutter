@@ -5,6 +5,11 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/diagnostic_log_service.dart';
 import 'services/health_service.dart';
+import 'screens/community/community_intro_screen.dart';
+import 'models/showcase_post.dart';
+import 'screens/community/community_screen.dart';
+import 'screens/community/my_posts_screen.dart';
+import 'screens/community/post_detail_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/onboarding/onboarding_gate.dart';
 import 'services/onboarding_service.dart';
@@ -36,6 +41,7 @@ import 'screens/settings/platepal_inbox_screen.dart';
 import 'screens/settings/platepal_link_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
+import 'services/community/showcase_links.dart';
 import 'services/data/platepal_dish_import.dart';
 import 'providers/meal_provider.dart';
 import 'providers/locale_provider.dart';
@@ -154,7 +160,8 @@ GoRouter createAppRouter({
   redirect:
       (context, state) =>
           platePalImportRedirect(state.uri) ??
-          platePalConnectRedirect(state.uri),
+          platePalConnectRedirect(state.uri) ??
+          showcaseRedirect(state.uri),
   routes: [
     GoRoute(
       path: '/',
@@ -187,6 +194,32 @@ GoRouter createAppRouter({
       builder: (context, state) => const DishCreateScreenAdvanced(),
     ),
     GoRoute(path: '/menu', builder: (context, state) => const MenuScreen()),
+    GoRoute(
+      path: '/community',
+      builder: (context, state) => const CommunityGate(),
+      routes: [
+        GoRoute(
+          path: 'intro',
+          builder: (context, state) => const CommunityIntroScreen(),
+        ),
+        GoRoute(
+          path: 'my-posts',
+          builder: (context, state) => const MyPostsScreen(),
+        ),
+        GoRoute(
+          path: 'post/:id',
+          builder:
+              (context, state) => PostDetailScreen(
+                postId: state.pathParameters['id']!,
+                preloaded:
+                    state.extra is ShowcasePost
+                        ? state.extra! as ShowcasePost
+                        : null,
+                openedByLink: state.uri.queryParameters['link'] == '1',
+              ),
+        ),
+      ],
+    ),
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingReplayScreen(),

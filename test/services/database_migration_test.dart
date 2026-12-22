@@ -8,7 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Re-creates the schema of every released database version, fills it with
 /// sample rows, lets [DatabaseService] upgrade it and checks nothing is lost.
 
-const _latestVersion = 7;
+const _latestVersion = 8;
 
 Future<void> _createBase(Database db, int version) async {
   await db.execute('''
@@ -108,6 +108,19 @@ Future<void> _createBase(Database db, int version) async {
         carbs REAL, fat REAL, fiber REAL, notes TEXT,
         source TEXT NOT NULL DEFAULT 'user', logged_log_id TEXT,
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL)''');
+  }
+  if (version >= 8) {
+    await db.execute('''
+      CREATE TABLE showcase_cache (
+        id TEXT PRIMARY KEY, json TEXT NOT NULL, position INTEGER NOT NULL)''');
+    await db.execute('''
+      CREATE TABLE blocked_authors (
+        public_id TEXT PRIMARY KEY, name TEXT NOT NULL,
+        blocked_at TEXT NOT NULL)''');
+    await db.execute('''
+      CREATE TABLE imported_posts (
+        post_id TEXT PRIMARY KEY, dish_id TEXT NOT NULL,
+        imported_at TEXT NOT NULL)''');
   }
 }
 
@@ -334,6 +347,10 @@ void main() {
         } else {
           expect(planned, isEmpty);
         }
+        // v8 adds the community tables, empty; the dishes stay intact.
+        expect(await db.query('showcase_cache'), isEmpty);
+        expect(await db.query('blocked_authors'), isEmpty);
+        expect(await db.query('imported_posts'), isEmpty);
         final planColumns = await db.rawQuery(
           'PRAGMA table_info(meal_plan_items)',
         );
@@ -344,6 +361,33 @@ void main() {
       },
     );
   }
+
+  test('upgrading v7 to v8 again after a downgrade keeps the tables', () async {
+    final path = p.join(dir.path, 'redo.db');
+    await DatabaseService.useFactoryForTesting(
+      databaseFactoryFfiNoIsolate,
+      path: path,
+    );
+    final first = await DatabaseService.instance.database;
+    await first.insert('blocked_authors', {
+      'public_id': 'rita',
+      'name': 'Rita',
+      'blocked_at': '2026-12-22T10:00:00Z',
+    });
+    await first.close();
+    // An older build ran on this file and left the version behind.
+    final raw = await databaseFactoryFfiNoIsolate.openDatabase(path);
+    await raw.setVersion(7);
+    await raw.close();
+
+    await DatabaseService.useFactoryForTesting(
+      databaseFactoryFfiNoIsolate,
+      path: path,
+    );
+    final db = await DatabaseService.instance.database;
+    expect(await db.getVersion(), _latestVersion);
+    expect((await db.query('blocked_authors')).single['public_id'], 'rita');
+  });
 
   test('fresh install creates the latest schema', () async {
     await DatabaseService.useFactoryForTesting(
@@ -361,5 +405,12 @@ void main() {
     );
     expect(await db.query('rest_days'), isEmpty);
     expect(await db.query('meal_plan_items'), isEmpty);
+    for (final table in [
+      'showcase_cache',
+      'blocked_authors',
+      'imported_posts',
+    ]) {
+      expect(await db.query(table), isEmpty, reason: table);
+    }
   });
 }

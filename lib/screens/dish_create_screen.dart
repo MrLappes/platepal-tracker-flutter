@@ -12,11 +12,13 @@ import 'package:uuid/uuid.dart';
 import '../models/dish.dart';
 import '../models/product.dart';
 import '../services/storage/dish_service.dart';
+import '../components/community/share_to_showcase_sheet.dart';
+import '../services/community/community_settings.dart';
 import '../services/ai/ai_consent_service.dart';
 import '../services/ai/dish_nutrition_estimator.dart';
 import '../components/ai/ai_consent_sheet.dart';
 import '../components/ai/ai_notice.dart';
-import '../services/data/platepal_dish_import.dart';
+import '../services/data/dish_import_draft.dart';
 import '../themes/app_theme.dart';
 import '../utils/number_parsing.dart';
 import '../utils/unit_conversion.dart';
@@ -25,6 +27,9 @@ import '../components/dishes/dish_form/smart_nutrition_card.dart';
 import '../components/scanner/barcode_scanner_screen.dart';
 import '../components/scanner/product_search_screen.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+
+/// Largest amount of an ingredient, as the backend accepts it.
+const double maxIngredientAmount = 100000;
 
 /// How a new dish starts when opened from a shortcut.
 enum DishCreateEntry { scanBarcode, searchProduct }
@@ -46,6 +51,9 @@ Future<String> persistDishImage(
   return destination.path;
 }
 
+/// How long a product or post image download may stall.
+const Duration productImageTimeout = Duration(seconds: 20);
+
 /// Returns null if a product image fails to load or exceeds 5 MB.
 Future<File?> downloadProductImage(
   Uri url, {
@@ -53,14 +61,21 @@ Future<File?> downloadProductImage(
   required http.Client client,
 }) async {
   const maxBytes = 5 * 1024 * 1024;
-  final response = await client.send(http.Request('GET', url));
+  final response = await client
+      .send(http.Request('GET', url))
+      .timeout(productImageTimeout);
+  final contentType = response.headers['content-type'];
+  if (contentType != null &&
+      !contentType.toLowerCase().trimLeft().startsWith('image/')) {
+    return null;
+  }
   if (response.statusCode != 200 ||
       (response.contentLength != null && response.contentLength! > maxBytes)) {
     return null;
   }
 
   final bytes = BytesBuilder(copy: false);
-  await for (final chunk in response.stream) {
+  await for (final chunk in response.stream.timeout(productImageTimeout)) {
     if (bytes.length + chunk.length > maxBytes) return null;
     bytes.add(chunk);
   }
@@ -87,8 +102,14 @@ class DishCreateScreenAdvanced extends StatefulWidget {
   /// Opens the scanner or product search right away.
   final DishCreateEntry? entry;
 
-  /// A dish shared from PlatePal; prefills a new, unsaved dish.
-  final PlatePalDishDraft? importedDraft;
+  /// A dish shared from PlatePal or the community; prefills a new, unsaved
+  /// dish.
+  final DishImportDraft? importedDraft;
+
+  /// With [importedDraft]: save over this existing dish instead of adding a
+  /// new one. Its id, creation date, favorite flag, category and photo are
+  /// kept; the community's "Update my copy".
+  final Dish? replaceDish;
 
   /// Estimates nutrition for an imported dish when the user taps the button.
   final DishNutritionEstimator? nutritionEstimator;
@@ -102,6 +123,7 @@ class DishCreateScreenAdvanced extends StatefulWidget {
     this.dishService,
     this.entry,
     this.importedDraft,
+    this.replaceDish,
     this.nutritionEstimator,
   });
 
@@ -138,15 +160,50 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
 
   /// Imported ingredients that still need an amount and nutrition.
   final Set<String> _incompleteIngredientIds = {};
+
+  /// Inline amount fields of an imported draft, by ingredient id.
+  final Map<String, TextEditingController> _amountControllers = {};
+  final List<TextEditingController> _retiredAmountControllers = [];
+
+  /// True while the totals are the ones the author stated (draft with rows
+  /// that have no values). The first ingredient edit clears it.
+  bool _totalsFromSource = false;
+
+  /// True while the totals are the sum of the rows (not typed or AI-filled).
+  bool _totalsFromRows = false;
+  bool _writingTotals = false;
+
+  /// True once the stated totals were scaled with the servings.
+  bool _totalsScaled = false;
+
+  /// What scaling starts from, so repeated servings edits never compound:
+  /// the amounts and stated totals that belong to [_baseServings].
+  double? _baseServings;
+  final Map<String, double> _baseAmounts = {};
+  NutritionInfo? _statedTotals;
+
+  /// Servings change the amounts too (imported drafts only).
+  bool _scaleAmounts = true;
   File? _selectedImage;
   bool _removeExistingImage = false;
   bool _justRecalculated = false;
   bool _didLoadDishData = false;
 
   String? get _existingImageUrl =>
-      _removeExistingImage || widget.dish?.imageUrl?.isEmpty == true
+      _removeExistingImage || _baseDish?.imageUrl?.isEmpty == true
           ? null
-          : widget.dish?.imageUrl;
+          : _baseDish?.imageUrl;
+
+  /// Whether the community is on; only then the dish can be shared to it.
+  bool _communityOn = false;
+
+  Future<void> _loadCommunity() async {
+    final on = await const CommunitySettings().enabled();
+    if (mounted && on != _communityOn) setState(() => _communityOn = on);
+  }
+
+  /// The dish being edited, or the one an import replaces.
+  Dish? get _baseDish => widget.dish ?? widget.replaceDish;
 
   // Animation controllers
   late AnimationController _recalculatedAnimationController;
@@ -155,6 +212,8 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   @override
   void initState() {
     super.initState();
+    CommunitySettings.changes.addListener(_loadCommunity);
+    _loadCommunity();
     _recalculatedAnimationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -178,6 +237,20 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     ]) {
       controller.addListener(_markDirty);
     }
+    for (final controller in [
+      _caloriesController,
+      _proteinController,
+      _carbsController,
+      _fatController,
+      _fiberController,
+    ]) {
+      controller.addListener(() {
+        if (_writingTotals) return;
+        // A total the user typed replaces the author's stated totals too.
+        _totalsFromRows = false;
+        _totalsFromSource = false;
+      });
+    }
     final entry = widget.entry;
     if (entry != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -196,6 +269,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
 
   @override
   void dispose() {
+    CommunitySettings.changes.removeListener(_loadCommunity);
     _nameController.dispose();
     _descriptionController.dispose();
     _caloriesController.dispose();
@@ -204,6 +278,12 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     _fatController.dispose();
     _fiberController.dispose();
     _servingsController.dispose();
+    for (final controller in [
+      ..._amountControllers.values,
+      ..._retiredAmountControllers,
+    ]) {
+      controller.dispose();
+    }
     _recalculatedAnimationController.dispose();
     super.dispose();
   }
@@ -215,13 +295,49 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     if (widget.dish == null && draft != null) {
       _nameController.text = draft.name;
       _descriptionController.text = draft.description ?? '';
+      final attribution = draft.attribution?.trim();
+      if (attribution != null && attribution.isNotEmpty) {
+        final text = _descriptionController.text.trimRight();
+        _descriptionController.text =
+            text.isEmpty ? attribution : '$text\n$attribution';
+      }
       _ingredients = [
-        for (final name in draft.ingredients)
-          Ingredient(id: const Uuid().v4(), name: name, amount: 0, unit: 'g'),
+        for (final source in draft.ingredients)
+          Ingredient(
+            id: const Uuid().v4(),
+            name: source.name,
+            amount: source.amount,
+            unit: source.unit,
+            nutrition: source.nutrition,
+            barcode: source.barcode,
+          ),
       ];
-      _incompleteIngredientIds.addAll(_ingredients.map((i) => i.id));
+      for (final ingredient in _ingredients) {
+        if (ingredient.amount == 0 || ingredient.nutrition == null) {
+          _incompleteIngredientIds.add(ingredient.id);
+        }
+        _amountControllers[ingredient.id] = TextEditingController(
+          text: formatAmount(ingredient.amount, locale),
+        );
+      }
+      final stated = draft.nutrition;
+      final hasMissingValues = _incompleteIngredientIds.isNotEmpty;
+      if (stated != null && hasMissingValues) {
+        _totalsFromSource = true;
+        _statedTotals = stated;
+        _writeTotals(stated, locale);
+      } else {
+        _writeSumIfKnown(locale);
+      }
+      _baseServings = draft.servings;
+      _rebaseScaling();
       // Never saved without the user: leaving asks to discard.
       _isDirty = true;
+      final replaced = widget.replaceDish;
+      if (replaced != null) {
+        _isFavorite = replaced.isFavorite;
+        _selectedCategory = replaced.category ?? 'breakfast';
+      }
     }
     if (widget.dish != null) {
       final dish = widget.dish!;
@@ -292,7 +408,99 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         return;
       }
       _servingsError = null;
+      final previous = _servings;
       _servings = value;
+      if (widget.importedDraft != null && _baseServings != null) {
+        if (_scaleAmounts) {
+          _scaleFromBase(value, locale);
+        } else if (value != previous) {
+          // Only the yield changes: what is shown becomes the new base.
+          _rebaseScaling(shownTotalsServings: previous);
+        }
+      }
+    });
+  }
+
+  /// Amounts and stated totals for [servings], always computed from the
+  /// base values.
+  void _scaleFromBase(double servings, String locale) {
+    final factor = servings / _baseServings!;
+    _ingredients = [
+      for (final ingredient in _ingredients)
+        Ingredient(
+          id: ingredient.id,
+          name: ingredient.name,
+          amount: (_baseAmounts[ingredient.id] ?? ingredient.amount) * factor,
+          unit: ingredient.unit,
+          nutrition: ingredient.nutrition,
+          barcode: ingredient.barcode,
+        ),
+    ];
+    for (final ingredient in _ingredients) {
+      _amountControllers[ingredient.id]?.text = formatAmount(
+        ingredient.amount,
+        locale,
+      );
+    }
+    final stated = _statedTotals;
+    if (_totalsFromSource && stated != null) {
+      _writeTotals(stated.scaled(factor), locale);
+      if (factor != 1) _totalsScaled = true;
+    } else {
+      _writeSumIfKnown(locale);
+    }
+    _isDirty = true;
+  }
+
+  /// The totals are the sum of the rows, unless no row has values: then they
+  /// stay as they are (empty, typed or filled in by AI).
+  void _writeSumIfKnown(String locale) {
+    if (_ingredients.any((i) => i.nutrition != null)) {
+      _writeTotals(_sumNutrition(), locale, fromRows: true);
+    } else if (_totalsFromRows) {
+      _clearTotals();
+    }
+  }
+
+  /// Makes the current amounts the base for scaling at [_servings]. With
+  /// [shownTotalsServings] the stated totals are re-based as shown there.
+  void _rebaseScaling({double? shownTotalsServings}) {
+    final stated = _statedTotals;
+    if (shownTotalsServings != null && stated != null && _baseServings != null) {
+      _statedTotals = stated.scaled(shownTotalsServings / _baseServings!);
+    }
+    _baseServings = widget.importedDraft?.servings == null ? null : _servings;
+    _baseAmounts
+      ..clear()
+      ..addEntries(_ingredients.map((i) => MapEntry(i.id, i.amount)));
+  }
+
+  void _onAmountChanged(int index, String text) {
+    var amount = parseLocalizedDouble(text) ?? 0;
+    final current = _ingredients[index];
+    final locale = Localizations.localeOf(context).toString();
+    if (amount > maxIngredientAmount) {
+      amount = maxIngredientAmount;
+      _amountControllers[current.id]?.text = formatAmount(amount, locale);
+    }
+    setState(() {
+      _ingredients[index] = Ingredient(
+        id: current.id,
+        name: current.name,
+        amount: amount,
+        unit: current.unit,
+        nutrition: current.nutrition,
+        barcode: current.barcode,
+      );
+      if (amount > 0 && current.nutrition != null) {
+        _incompleteIngredientIds.remove(current.id);
+      } else {
+        _incompleteIngredientIds.add(current.id);
+      }
+      _isDirty = true;
+      _totalsFromSource = false;
+      _writeSumIfKnown(locale);
+      _rebaseScaling();
     });
   }
 
@@ -370,7 +578,9 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       );
 
       final dishData = Dish(
-        id: widget.dish?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        id:
+            _baseDish?.id ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         description:
             _descriptionController.text.trim().isEmpty
@@ -379,7 +589,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         imageUrl: imageUrl,
         ingredients: _ingredients,
         nutrition: nutrition,
-        createdAt: widget.dish?.createdAt ?? DateTime.now(),
+        createdAt: _baseDish?.createdAt ?? DateTime.now(),
         updatedAt: DateTime.now(),
         isFavorite: _isFavorite,
         category: _selectedCategory,
@@ -546,7 +756,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     setState(() {
       _ingredients.add(ingredient);
       _isDirty = true;
-      _recalculateNutrition();
+      _ingredientsChanged();
     });
     _showSuccessSnackBar(
       AppLocalizations.of(context).screensDishCreateProductAddedSuccessfully,
@@ -595,7 +805,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         setState(() {
           _ingredients.add(ingredient);
           _isDirty = true;
-          _recalculateNutrition();
+          _ingredientsChanged();
         });
         _showSuccessSnackBar(
           AppLocalizations.of(
@@ -618,7 +828,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         setState(() {
           _ingredients.add(ingredient);
           _isDirty = true;
-          _recalculateNutrition();
+          _ingredientsChanged();
         });
         _showSuccessSnackBar(
           AppLocalizations.of(
@@ -678,8 +888,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     }
   }
 
-  void _recalculateNutrition() {
-    final locale = Localizations.localeOf(context).toString();
+  NutritionInfo _sumNutrition() {
     double totalCalories = 0;
     double totalProtein = 0;
     double totalCarbs = 0;
@@ -699,13 +908,73 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         totalFiber += ingredient.nutrition!.fiber * multiplier;
       }
     }
+    return NutritionInfo(
+      calories: totalCalories,
+      protein: totalProtein,
+      carbs: totalCarbs,
+      fat: totalFat,
+      fiber: totalFiber,
+    );
+  }
+
+  void _writeTotals(
+    NutritionInfo total,
+    String locale, {
+    bool fromRows = false,
+  }) {
+    _writingTotals = true;
+    _caloriesController.text = formatDecimal(total.calories, locale);
+    _proteinController.text = formatDecimal(total.protein, locale);
+    _carbsController.text = formatDecimal(total.carbs, locale);
+    _fatController.text = formatDecimal(total.fat, locale);
+    _fiberController.text = formatDecimal(total.fiber, locale);
+    _writingTotals = false;
+    _totalsFromRows = fromRows;
+  }
+
+  /// Empty fields, as before any value was known.
+  void _clearTotals() {
+    _writingTotals = true;
+    for (final controller in [
+      _caloriesController,
+      _proteinController,
+      _carbsController,
+      _fatController,
+      _fiberController,
+    ]) {
+      controller.clear();
+    }
+    _writingTotals = false;
+    _totalsFromRows = false;
+  }
+
+  /// The "Recalculate" button: the user asks for the sum of the rows.
+  void _recalculateFromIngredients() {
+    _totalsFromSource = false;
+    _recalculateNutrition();
+  }
+
+  /// Any edit of the ingredients ends the author's stated totals.
+  void _ingredientsChanged() {
+    _totalsFromSource = false;
+    _rebaseScaling();
+    // Totals typed or filled in by AI stay while no row has values; totals
+    // that were the sum of the rows end with the last row that had values.
+    if (widget.importedDraft != null &&
+        _ingredients.every((i) => i.nutrition == null)) {
+      if (_totalsFromRows) _clearTotals();
+      return;
+    }
+    _recalculateNutrition();
+  }
+
+  void _recalculateNutrition() {
+    if (_totalsFromSource) return;
+    final locale = Localizations.localeOf(context).toString();
+    final total = _sumNutrition();
 
     setState(() {
-      _caloriesController.text = formatDecimal(totalCalories, locale);
-      _proteinController.text = formatDecimal(totalProtein, locale);
-      _carbsController.text = formatDecimal(totalCarbs, locale);
-      _fatController.text = formatDecimal(totalFat, locale);
-      _fiberController.text = formatDecimal(totalFiber, locale);
+      _writeTotals(total, locale, fromRows: true);
       _justRecalculated = true;
     });
 
@@ -731,7 +1000,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         setState(() {
           _ingredients.add(ingredient);
           _isDirty = true;
-          _recalculateNutrition();
+          _ingredientsChanged();
         });
       },
     );
@@ -745,8 +1014,12 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         setState(() {
           _incompleteIngredientIds.remove(_ingredients[index].id);
           _ingredients[index] = ingredient;
+          _amountControllers[ingredient.id]?.text = formatAmount(
+            ingredient.amount,
+            Localizations.localeOf(context).toString(),
+          );
           _isDirty = true;
-          _recalculateNutrition();
+          _ingredientsChanged();
         });
       },
     );
@@ -777,9 +1050,12 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
               TextButton(
                 onPressed: () {
                   setState(() {
-                    _ingredients.removeAt(index);
+                    final removed = _ingredients.removeAt(index);
+                    _incompleteIngredientIds.remove(removed.id);
+                    final retired = _amountControllers.remove(removed.id);
+                    if (retired != null) _retiredAmountControllers.add(retired);
                     _isDirty = true;
-                    _recalculateNutrition();
+                    _ingredientsChanged();
                   });
                   Navigator.pop(context);
                   _showSuccessSnackBar(
@@ -1205,6 +1481,22 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                 ),
                 onChanged: _onServingsChanged,
               ),
+              if (widget.importedDraft?.servings != null)
+                Row(
+                  children: [
+                    Checkbox(
+                      value: _scaleAmounts,
+                      onChanged:
+                          (value) =>
+                              setState(() => _scaleAmounts = value ?? true),
+                    ),
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context).dishFormScaleAmounts,
+                      ),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 decoration: InputDecoration(
@@ -1277,8 +1569,19 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
           fiberController: _fiberController,
           justRecalculated: _justRecalculated,
           recalculatedAnimation: _recalculatedAnimation,
-          onRecalculate: _recalculateNutrition,
+          onRecalculate: _recalculateFromIngredients,
         ),
+        if (widget.importedDraft != null && _totalsFromSource)
+          _buildImportNote(
+            _totalsScaled
+                ? AppLocalizations.of(context).dishFormValuesScaledNotChecked
+                : AppLocalizations.of(context).dishFormValuesNotChecked,
+          )
+        else if (widget.importedDraft != null &&
+            _ingredients.any(
+              (i) => i.amount == 0 || i.nutrition == null,
+            ))
+          _buildImportNote(AppLocalizations.of(context).dishFormSomeValuesMissing),
         if (_servings != 1 && _servingsError == null)
           ListenableBuilder(
             listenable: Listenable.merge([
@@ -1290,6 +1593,19 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
             builder: (context, _) => _buildPerServingSummary(),
           ),
       ],
+    );
+  }
+
+  Widget _buildImportNote(String text) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 
@@ -1479,6 +1795,33 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     );
   }
 
+  Widget _buildAmountField(Ingredient ingredient, int index) {
+    final controller = _amountControllers.putIfAbsent(
+      ingredient.id,
+      () => TextEditingController(
+        text: formatAmount(
+          ingredient.amount,
+          Localizations.localeOf(context).toString(),
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: TextField(
+        key: ValueKey('ingredient-amount-$index'),
+        controller: controller,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [decimalInputFormatter],
+        decoration: InputDecoration(
+          isDense: true,
+          suffixText: ingredient.unit,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+        ),
+        onChanged: (text) => _onAmountChanged(index, text),
+      ),
+    );
+  }
+
   Widget _buildIngredientCard(Ingredient ingredient, int index) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -1530,6 +1873,8 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
+                    if (widget.importedDraft != null)
+                      _buildAmountField(ingredient, index),
                     if (_incompleteIngredientIds.contains(ingredient.id))
                       Text(
                         AppLocalizations.of(
@@ -1540,7 +1885,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                           fontWeight: FontWeight.w600,
                         ),
                       )
-                    else
+                    else if (widget.importedDraft == null)
                       Text(
                         '${formatDecimal(ingredient.amount, locale)} ${ingredient.unit}',
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -1715,6 +2060,13 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                 : '${AppLocalizations.of(context).screensDishCreateCreateDish.toUpperCase()} //',
           ),
           actions: [
+            if (widget.dish != null && _communityOn)
+              IconButton(
+                key: const Key('dishFormShareToCommunity'),
+                tooltip: AppLocalizations.of(context).shareMenuEntry,
+                icon: const Icon(AppIcons.share),
+                onPressed: () => showShareToShowcase(context, widget.dish!),
+              ),
             if (_isLoading)
               const Padding(
                 padding: EdgeInsets.all(16),

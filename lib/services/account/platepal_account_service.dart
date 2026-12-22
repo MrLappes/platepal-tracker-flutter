@@ -298,6 +298,13 @@ class PlatePalAccountService {
     return token;
   }
 
+  /// The signed-in account's bearer token, or null when signed out. Community
+  /// calls use it to act as the account (reports, profile, own posts).
+  Future<String?> sessionToken() async {
+    final token = await SecureKeyStore.readAccountToken();
+    return token == null || token.isEmpty ? null : token;
+  }
+
   Future<void> _storeSession(String token, String email) async {
     await SecureKeyStore.writeAccountToken(token);
     final prefs = await SharedPreferences.getInstance();
@@ -528,6 +535,7 @@ class PlatePalAccountService {
     await SecureKeyStore.deleteAccountToken();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_emailKey);
+    await _forgetShowcasePreview(prefs);
     if (email != null) {
       await prefs.remove(_cloudSyncKey(email));
     }
@@ -542,6 +550,7 @@ class PlatePalAccountService {
       await SecureKeyStore.deleteAccountToken();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_emailKey);
+      await _forgetShowcasePreview(prefs);
       return null;
     }
     final data = _decodeObject(response, '/auth/me');
@@ -624,7 +633,17 @@ class PlatePalAccountService {
     await SecureKeyStore.deleteAccountToken();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_emailKey);
+    await _forgetShowcasePreview(prefs);
     await OpenAIService().setIsManagedMode(false);
+  }
+
+  /// What the server said about the preview belongs to the signed-in
+  /// account; it must not outlive the session.
+  Future<void> _forgetShowcasePreview(SharedPreferences prefs) async {
+    // The keys of CommunitySettings, spelled out: the community code stays
+    // out of this file (see community_silence_test).
+    await prefs.remove('community_showcase_preview');
+    await prefs.remove('community_can_view_showcase');
   }
 
   Future<ManagedUsage> refreshUsage() async {

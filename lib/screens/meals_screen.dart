@@ -8,7 +8,9 @@ import '../components/modals/log_food_sheet.dart';
 import '../models/dish.dart';
 import '../services/account/platepal_account_service.dart';
 import '../services/storage/dish_service.dart';
+import '../components/community/share_to_showcase_sheet.dart';
 import '../components/dishes/share_to_platepal.dart';
+import '../services/community/community_settings.dart';
 import 'dish_create_screen.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 import 'package:platepal_tracker/widgets/brand/tilli.dart';
@@ -45,17 +47,28 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
   /// Plates waiting in the PlatePal inbox; 0 unless the account is linked.
   int _inboxCount = 0;
 
+  /// Whether the community is on; only then a dish can be shared to it.
+  bool _communityOn = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadDishes();
     _loadInboxCount();
+    CommunitySettings.changes.addListener(_loadCommunity);
+    _loadCommunity();
+  }
+
+  Future<void> _loadCommunity() async {
+    final on = await const CommunitySettings().enabled();
+    if (mounted && on != _communityOn) setState(() => _communityOn = on);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    CommunitySettings.changes.removeListener(_loadCommunity);
     _searchController.dispose();
     super.dispose();
   }
@@ -556,6 +569,9 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                         case 'share':
                           shareDishToPlatePal(context, dish);
                           break;
+                        case 'shareToCommunity':
+                          showShareToShowcase(context, dish);
+                          break;
                         case 'delete':
                           _deleteDish(dish);
                           break;
@@ -605,6 +621,23 @@ class _MealsScreenState extends State<MealsScreen> with WidgetsBindingObserver {
                               ],
                             ),
                           ),
+                          if (_communityOn)
+                            PopupMenuItem(
+                              value: 'shareToCommunity',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    AppIcons.share,
+                                    size: 18,
+                                    color: colorScheme.onSurface,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    AppLocalizations.of(context).shareMenuEntry,
+                                  ),
+                                ],
+                              ),
+                            ),
                           PopupMenuItem(
                             value: 'share',
                             child: Row(

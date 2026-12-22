@@ -328,7 +328,7 @@ void main() {
         path: path,
       );
       final db = await DatabaseService.instance.database;
-      expect(await db.getVersion(), 7);
+      expect(await db.getVersion(), 8);
 
       final logs = {
         for (final row in await db.query('dish_logs')) row['id'] as String: row,
@@ -420,7 +420,7 @@ void main() {
           path: path,
         );
         final db = await DatabaseService.instance.database;
-        expect(await db.getVersion(), 7);
+        expect(await db.getVersion(), 8);
         final ledger = await db.query('dish_logs');
         expect(ledger.single['calories'], 400);
         expect(ledger.single['dish_name'], 'Oats');
@@ -445,6 +445,9 @@ void main() {
       await fresh.execute('DROP TABLE water_logs');
       await fresh.execute('DROP TABLE rest_days');
       await fresh.execute('DROP TABLE meal_plan_items');
+      await fresh.execute('DROP TABLE showcase_cache');
+      await fresh.execute('DROP TABLE blocked_authors');
+      await fresh.execute('DROP TABLE imported_posts');
       await fresh.insert('dishes', {
         'id': 'oats',
         'name': 'Oats',
@@ -467,7 +470,7 @@ void main() {
       );
 
       final db = await DatabaseService.instance.database;
-      expect(await db.getVersion(), 7);
+      expect(await db.getVersion(), 8);
       expect(await _schema(db), freshSchema);
       final dish = await DishService().getDishById('oats');
       expect(dish!.servings, 1);

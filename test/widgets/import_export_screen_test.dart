@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
@@ -348,5 +349,77 @@ void main() {
     expect(find.text('Formato: JSON'), findsOneWidget);
     expect(find.text('Tipos de datos seleccionados: 2 tipos'), findsOneWidget);
     expect(find.text('Listo para exportar'), findsOneWidget);
+  });
+
+  group('showcase link import', () {
+    Future<List<String>> pumpWithRouter(WidgetTester tester) async {
+      final opened = <String>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const ImportDataScreen(),
+          ),
+          GoRoute(
+            path: '/community/post/:id',
+            builder: (context, state) {
+              opened.add(state.uri.toString());
+              return const Scaffold(body: Text('post screen'));
+            },
+          ),
+        ],
+      );
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Open post'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      return opened;
+    }
+
+    testWidgets('the wiki field and portion switch are gone', (tester) async {
+      await pumpWithRouter(tester);
+      expect(find.text('Import from a showcase link'), findsOneWidget);
+      expect(find.textContaining('wiki', findRichText: true), findsNothing);
+      expect(find.text('Per serving'), findsNothing);
+    });
+
+    testWidgets('a pasted post link opens the post detail', (tester) async {
+      final opened = await pumpWithRouter(tester);
+      await tester.enterText(
+        find.byType(TextField).first,
+        ' https://plate-pal.de/recipes/p/abcdefghijkl ',
+      );
+      await tester.ensureVisible(find.text('Open post'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open post'));
+      await tester.pumpAndSettle();
+      expect(find.text('post screen'), findsOneWidget);
+      expect(opened, ['/community/post/abcdefghijkl?link=1']);
+    });
+
+    testWidgets('a wiki link is not a showcase link', (tester) async {
+      final opened = await pumpWithRouter(tester);
+      await tester.enterText(
+        find.byType(TextField).first,
+        'https://plate-pal.de/wiki/recipes/dal',
+      );
+      await tester.ensureVisible(find.text('Open post'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open post'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('not a showcase post link'), findsOneWidget);
+      expect(find.text('post screen'), findsNothing);
+      expect(opened, isEmpty);
+    });
   });
 }

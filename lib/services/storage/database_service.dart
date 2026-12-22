@@ -10,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 /// and `dish_logs` is a self-contained ledger that must outlive its dish.
 class DatabaseService {
   static const String _databaseName = 'platepal.db';
-  static const int _databaseVersion = 7;
+  static const int _databaseVersion = 8;
 
   // Private constructor for singleton pattern
   DatabaseService._();
@@ -249,6 +249,7 @@ class DatabaseService {
 
     await _createHabitTables(db);
     await _createMealPlanItems(db);
+    await _createCommunityTables(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -306,6 +307,37 @@ class DatabaseService {
     if (oldVersion < 7) {
       await _createMealPlanItems(db);
     }
+
+    if (oldVersion < 8) {
+      await _createCommunityTables(db);
+    }
+  }
+
+  /// v8 community: the last feed page, blocked authors and imported posts.
+  /// Local only; the tables stay empty until the community is turned on. Created
+  /// with `IF NOT EXISTS`: after a downgrade the next upgrade finds them again.
+  static Future<void> _createCommunityTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS showcase_cache (
+        id TEXT PRIMARY KEY,
+        json TEXT NOT NULL,
+        position INTEGER NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS blocked_authors (
+        public_id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        blocked_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS imported_posts (
+        post_id TEXT PRIMARY KEY,
+        dish_id TEXT NOT NULL,
+        imported_at TEXT NOT NULL
+      )
+    ''');
   }
 
   /// v6: water log (ml, local time) and the days the user marked as rest

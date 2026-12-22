@@ -12,13 +12,17 @@
 # Crontab (user lappy), 03:17 every day:
 #   17 3 * * * /home/lappy/all_projects/platepal-tracker-ai/deploy/backup.sh >> /home/lappy/all_projects/platepal-tracker-ai/data/backup.log 2>&1
 #
-# Environment overrides: DB, BACKUP_DIR, KEEP_DAILY (14), KEEP_MONTHLY (0)
+# The showcase photos (data/media, sealed files plus the published plain ones) are copied
+# next to the database copy into daily/media-<stamp>/ and pruned with the same rule.
+#
+# Environment overrides: DB, MEDIA_DIR, BACKUP_DIR, KEEP_DAILY (14), KEEP_MONTHLY (0)
 set -euo pipefail
 umask 077
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DB="${DB:-${PLATEPAL_TRACKER_DB:-$APP_DIR/data/usage.sqlite3}}"
 BACKUP_DIR="${BACKUP_DIR:-$APP_DIR/data/backups}"
+MEDIA_DIR="${MEDIA_DIR:-${PLATEPAL_TRACKER_DATA_DIR:-$APP_DIR/data}/media}"
 KEEP_DAILY="${KEEP_DAILY:-14}"
 KEEP_MONTHLY="${KEEP_MONTHLY:-0}"
 
@@ -46,6 +50,12 @@ PY
 gzip -9 "$target"
 chmod 600 "$target.gz"
 
+# showcase photos: a plain copy of the media tree, if there is one
+if [ -d "$MEDIA_DIR" ]; then
+  cp -a "$MEDIA_DIR" "$BACKUP_DIR/daily/media-$stamp"
+  chmod -R go-rwx "$BACKUP_DIR/daily/media-$stamp"
+fi
+
 # first backup of a month becomes the monthly backup (only if enabled)
 if [ "$KEEP_MONTHLY" -gt 0 ] && ! ls "$BACKUP_DIR/monthly/usage-$month".sqlite3.gz >/dev/null 2>&1; then
   cp "$target.gz" "$BACKUP_DIR/monthly/usage-$month.sqlite3.gz"
@@ -54,6 +64,8 @@ fi
 
 # retention: newest N kept
 ls -1t "$BACKUP_DIR"/daily/usage-*.sqlite3.gz 2>/dev/null | tail -n +"$((KEEP_DAILY + 1))" | xargs -r rm -f -- || true
+# cp -a keeps the source mtime, so order by the stamp in the name instead
+ls -1d "$BACKUP_DIR"/daily/media-* 2>/dev/null | sort -r | tail -n +"$((KEEP_DAILY + 1))" | xargs -r rm -rf -- || true
 ls -1t "$BACKUP_DIR"/monthly/usage-*.sqlite3.gz 2>/dev/null | tail -n +"$((KEEP_MONTHLY + 1))" | xargs -r rm -f -- || true
 
 echo "$(date -u +%FT%TZ) backup ok: $target.gz"

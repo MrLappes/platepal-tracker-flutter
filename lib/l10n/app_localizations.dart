@@ -7661,23 +7661,41 @@ abstract class AppLocalizations {
   /// **'Recipe URL consent has been reset.'**
   String get screensSettingsChatAgentSettingsUrlConsentResetDone;
 
-  /// Segment
+  /// Card title
   ///
   /// In en, this message translates to:
-  /// **'Per serving'**
-  String get screensSettingsImportUrlPerServing;
+  /// **'Import from a showcase link'**
+  String get screensSettingsImportShowcaseTitle;
 
-  /// Segment
+  /// Card hint
   ///
   /// In en, this message translates to:
-  /// **'Whole recipe'**
-  String get screensSettingsImportUrlWholeRecipe;
+  /// **'Paste a link to a post from the PlatePal showcase. The post opens in the app and nothing is imported until you choose to import it there.'**
+  String get screensSettingsImportShowcaseHint;
 
-  /// Snackbar
+  /// Field label
   ///
   /// In en, this message translates to:
-  /// **'Imported \"{name}\"'**
-  String screensSettingsImportUrlImported(String name);
+  /// **'Showcase link'**
+  String get screensSettingsImportShowcaseLabel;
+
+  /// Field hint
+  ///
+  /// In en, this message translates to:
+  /// **'https://plate-pal.de/recipes/p/…'**
+  String get screensSettingsImportShowcaseFieldHint;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Open post'**
+  String get screensSettingsImportShowcaseOpen;
+
+  /// Error under the field
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a showcase post link. Paste a link like https://plate-pal.de/recipes/p/…'**
+  String get screensSettingsImportShowcaseInvalid;
 
   /// AI notice point about data flow
   ///
@@ -9321,6 +9339,1246 @@ abstract class AppLocalizations {
   /// **'{kcal} kcal'**
   String componentsChatMealPlanProposalDayTotal(String kcal);
 
+  /// Checkbox next to the servings field: scale ingredient amounts when servings change
+  ///
+  /// In en, this message translates to:
+  /// **'Scale amounts with servings'**
+  String get dishFormScaleAmounts;
+
+  /// Warning when an imported dish has ingredients without nutrition values
+  ///
+  /// In en, this message translates to:
+  /// **'Some ingredients have no values. The total may be too low.'**
+  String get dishFormSomeValuesMissing;
+
+  /// Note under the totals of an imported dish that still shows the author's figures
+  ///
+  /// In en, this message translates to:
+  /// **'These values are as the author stated them and have not been checked.'**
+  String get dishFormValuesNotChecked;
+
+  /// Note under the totals of an imported dish after the servings scaled the author's figures
+  ///
+  /// In en, this message translates to:
+  /// **'Scaled from the author\'s values and not checked.'**
+  String get dishFormValuesScaledNotChecked;
+
+  /// Menu row that opens the community
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityMenuTitle;
+
+  /// Subtitle of the community menu row
+  ///
+  /// In en, this message translates to:
+  /// **'Browse meals other people shared'**
+  String get communityMenuSubtitle;
+
+  /// Bottom tab label of the community
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityTabLabel;
+
+  /// Title of the community screen
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityTitle;
+
+  /// Community intro, first line
+  ///
+  /// In en, this message translates to:
+  /// **'Browse shared meals without an account.'**
+  String get communityIntroLine1;
+
+  /// Community intro, second line
+  ///
+  /// In en, this message translates to:
+  /// **'Join later to add friends and share your own.'**
+  String get communityIntroLine2;
+
+  /// Community intro, third line
+  ///
+  /// In en, this message translates to:
+  /// **'Everything here is optional.'**
+  String get communityIntroLine3;
+
+  /// Intro button that turns the community on
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get communityIntroBrowse;
+
+  /// Intro button that leaves the community off
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get communityIntroNotNow;
+
+  /// Link to the community rules
+  ///
+  /// In en, this message translates to:
+  /// **'Community rules'**
+  String get communityIntroRules;
+
+  /// Link to the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get communityIntroPrivacy;
+
+  /// Name of the public feed
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get communityDiscover;
+
+  /// Empty community feed title
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get communityEmptyTitle;
+
+  /// Empty community feed text
+  ///
+  /// In en, this message translates to:
+  /// **'No one has shared a meal yet. Check back soon.'**
+  String get communityEmptyText;
+
+  /// Shown above cached posts when the device is offline
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Showing the last saved posts.'**
+  String get communityOfflineBanner;
+
+  /// Feed could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Posts could not be loaded.'**
+  String get communityLoadFailed;
+
+  /// Retry button of the feed
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get communityRetry;
+
+  /// Button that loads the next page of the feed
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get communityLoadMore;
+
+  /// Origin badge of a post made in PlatePal Tracker
+  ///
+  /// In en, this message translates to:
+  /// **'from Tracker'**
+  String get communityFromTracker;
+
+  /// Origin badge of a post made in PlatePal
+  ///
+  /// In en, this message translates to:
+  /// **'from PlatePal'**
+  String get communityFromPlatePal;
+
+  /// Shown on a card when the author shared no nutrition values
+  ///
+  /// In en, this message translates to:
+  /// **'No amounts yet'**
+  String get communityNoAmounts;
+
+  /// Nutrition line of a card, per serving
+  ///
+  /// In en, this message translates to:
+  /// **'{calories} kcal · P {protein} · C {carbs} · F {fat} per serving'**
+  String communityCardNutrition(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Button on a card that adds the post to the own dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my dishes'**
+  String get communityAddToDishes;
+
+  /// Tooltip of the card menu button
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get communityPostMenuTooltip;
+
+  /// Card menu entry that opens the post in PlatePal
+  ///
+  /// In en, this message translates to:
+  /// **'Eat together in PlatePal'**
+  String get communityMenuEatTogether;
+
+  /// Card menu entry that shares the link of the post
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get communityMenuShareLink;
+
+  /// Card menu entry that reports the post
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get communityMenuReport;
+
+  /// Card menu entry that blocks the author
+  ///
+  /// In en, this message translates to:
+  /// **'Block @{name}'**
+  String communityMenuBlock(String name);
+
+  /// Snack bar after blocking an author
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked @{name}. Their posts are hidden.'**
+  String communityBlocked(String name);
+
+  /// Snack bar action that undoes a block
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get communityUnblock;
+
+  /// Age of a post under a minute
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get communityAgoNow;
+
+  /// Age of a post in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String communityAgoMinutes(int count);
+
+  /// Age of a post in hours
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String communityAgoHours(int count);
+
+  /// Age of a post in days
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d ago'**
+  String communityAgoDays(int count);
+
+  /// Tester card title
+  ///
+  /// In en, this message translates to:
+  /// **'Help us launch: become a tester'**
+  String get communityTesterTitle;
+
+  /// Tester card text, for someone who already uses the Tracker
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal is not public on Google Play yet. It needs 12 testers for 14 days. It is free and takes a few short steps on Android.'**
+  String get communityTesterText;
+
+  /// Tester card button that opens the PlatePal steps page
+  ///
+  /// In en, this message translates to:
+  /// **'Test PlatePal'**
+  String get communityTesterTestPlatePal;
+
+  /// Tester card button that shares the Tracker steps page
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone to test the Tracker'**
+  String get communityTesterInvite;
+
+  /// Text shared with the Tracker steps page link
+  ///
+  /// In en, this message translates to:
+  /// **'Help PlatePal Tracker launch: become a tester. {url}'**
+  String communityTesterInviteText(String url);
+
+  /// Tooltip of the close button of the tester card
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get communityTesterDismiss;
+
+  /// Shown when a post was removed
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer public.'**
+  String get communityPostGone;
+
+  /// Shown when a post does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'This post was not found.'**
+  String get communityPostNotFound;
+
+  /// Heading of the ingredient list of a post
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get communityIngredients;
+
+  /// Per-serving nutrition line of the post page
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving: {calories} kcal · P {protein} g · C {carbs} g · F {fat} g'**
+  String communityPerServing(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Whole-recipe nutrition line of the post page
+  ///
+  /// In en, this message translates to:
+  /// **'Whole recipe ({servings} servings): {calories} kcal · P {protein} g · C {carbs} g · F {fat} g'**
+  String communityWholeRecipe(
+    String servings,
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Shown on the post page when the post has no nutrition values
+  ///
+  /// In en, this message translates to:
+  /// **'The author shared no nutrition values'**
+  String get communityNoNutritionShared;
+
+  /// Note under the nutrition values of a post
+  ///
+  /// In en, this message translates to:
+  /// **'Values come from the author and are not checked.'**
+  String get communityValuesNotChecked;
+
+  /// Post page button that adds the dish and opens the log sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Log now'**
+  String get communityLogNow;
+
+  /// Line added to the description of an imported dish
+  ///
+  /// In en, this message translates to:
+  /// **'From @{name} on plate-pal.de/recipes'**
+  String communityImportAttribution(String name);
+
+  /// Title of the question when a post is imported a second time
+  ///
+  /// In en, this message translates to:
+  /// **'You already added this'**
+  String get communityImportAgainTitle;
+
+  /// Question when a post is imported a second time
+  ///
+  /// In en, this message translates to:
+  /// **'Update your copy or add it as a new dish?'**
+  String get communityImportAgainText;
+
+  /// Answer that updates the earlier copy
+  ///
+  /// In en, this message translates to:
+  /// **'Update my copy'**
+  String get communityImportUpdateCopy;
+
+  /// Answer that adds a second copy
+  ///
+  /// In en, this message translates to:
+  /// **'Add as new'**
+  String get communityImportAddAsNew;
+
+  /// Snack bar when neither the app nor the web page opened
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal could not be opened.'**
+  String get communityEatTogetherFailed;
+
+  /// Title of the question when a post link is opened with the community off
+  ///
+  /// In en, this message translates to:
+  /// **'Load this post?'**
+  String get communityLinkPromptTitle;
+
+  /// Text of the question when a post link is opened with the community off
+  ///
+  /// In en, this message translates to:
+  /// **'You opened a link to a post. Loading it contacts the PlatePal server. The community stays off.'**
+  String get communityLinkPromptText;
+
+  /// Button that loads the linked post
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get communityLinkLoad;
+
+  /// Button that closes the linked post without loading it
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get communityLinkCancel;
+
+  /// Title of the report sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get communityReportTitle;
+
+  /// Label above the report reasons
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this?'**
+  String get communityReportReasonLabel;
+
+  /// Label of the report explanation field
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation (optional)'**
+  String get communityReportExplanation;
+
+  /// Label of the legal reason field, shown for illegal content
+  ///
+  /// In en, this message translates to:
+  /// **'Which law does it break? (optional)'**
+  String get communityReportLegalReason;
+
+  /// Checkbox that must be ticked before a report is sent
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that my report is accurate and made in good faith.'**
+  String get communityReportGoodFaith;
+
+  /// Label of the reporter name field, shown when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get communityReportName;
+
+  /// Label of the reporter e-mail field, shown when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Your e-mail'**
+  String get communityReportEmail;
+
+  /// Button that sends the report
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get communityReportSubmit;
+
+  /// Snack bar after a report was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. We will review your report.'**
+  String get communityReportSent;
+
+  /// Snack bar when a report failed
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be sent.'**
+  String get communityReportFailed;
+
+  /// Snack bar when the report limit is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Too many reports today. Try again tomorrow.'**
+  String get communityReportRateLimit;
+
+  /// Error under the reporter e-mail field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid e-mail address.'**
+  String get communityReportInvalidEmail;
+
+  /// Report reason prank_or_nonsense
+  ///
+  /// In en, this message translates to:
+  /// **'Prank or nonsense'**
+  String get communityReasonPrankOrNonsense;
+
+  /// Report reason not_food
+  ///
+  /// In en, this message translates to:
+  /// **'Not food'**
+  String get communityReasonNotFood;
+
+  /// Report reason spam_or_ads
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or ads'**
+  String get communityReasonSpamOrAds;
+
+  /// Report reason people_in_photo
+  ///
+  /// In en, this message translates to:
+  /// **'People in the photo'**
+  String get communityReasonPeopleInPhoto;
+
+  /// Report reason not_own_photo
+  ///
+  /// In en, this message translates to:
+  /// **'Not the author\'s own photo'**
+  String get communityReasonNotOwnPhoto;
+
+  /// Report reason misleading_nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'Misleading nutrition values'**
+  String get communityReasonMisleadingNutrition;
+
+  /// Report reason dangerous_advice
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous advice'**
+  String get communityReasonDangerousAdvice;
+
+  /// Report reason hate_or_harassment
+  ///
+  /// In en, this message translates to:
+  /// **'Hate or harassment'**
+  String get communityReasonHateOrHarassment;
+
+  /// Report reason sexual_content
+  ///
+  /// In en, this message translates to:
+  /// **'Sexual content'**
+  String get communityReasonSexualContent;
+
+  /// Report reason illegal_content
+  ///
+  /// In en, this message translates to:
+  /// **'Illegal content'**
+  String get communityReasonIllegalContent;
+
+  /// Report reason personal_data
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data'**
+  String get communityReasonPersonalData;
+
+  /// Report reason duplicate
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get communityReasonDuplicate;
+
+  /// Report reason other
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get communityReasonOther;
+
+  /// Status of a post that waits for approval
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get communityStatusInReview;
+
+  /// Status of a public post
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get communityStatusPublished;
+
+  /// Status of a post that was declined
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get communityStatusRejected;
+
+  /// Status of a post that was taken down
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get communityStatusRemoved;
+
+  /// Dish menu entry that shares the dish to the public showcase
+  ///
+  /// In en, this message translates to:
+  /// **'Share to showcase'**
+  String get shareMenuEntry;
+
+  /// Title of the share sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Share to the showcase'**
+  String get shareTitle;
+
+  /// The only audience choice
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone · reviewed before it appears on plate-pal.de/recipes'**
+  String get shareAudienceEveryone;
+
+  /// Explains the review before publishing
+  ///
+  /// In en, this message translates to:
+  /// **'An admin checks every post before it appears. Until then it shows as \"In review\" in My posts and only you can see it.'**
+  String get shareReviewNote;
+
+  /// Tells the user that posts show on the public profile
+  ///
+  /// In en, this message translates to:
+  /// **'Public posts also appear on your public profile page.'**
+  String get shareProfileLine;
+
+  /// Label above the preview card
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get sharePreview;
+
+  /// Shown instead of the preview when the dish cannot be posted
+  ///
+  /// In en, this message translates to:
+  /// **'No preview: this dish cannot be posted yet.'**
+  String get sharePreviewUnavailable;
+
+  /// Button that picks the photo of the post
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get shareAddPhoto;
+
+  /// Button that picks another photo
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get shareChangePhoto;
+
+  /// Photo source
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get sharePhotoCamera;
+
+  /// Photo source
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get sharePhotoGallery;
+
+  /// Hint under the photo button
+  ///
+  /// In en, this message translates to:
+  /// **'A photo of your meal is required.'**
+  String get sharePhotoRequired;
+
+  /// Error when the picked photo cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be read. Pick a different one.'**
+  String get sharePhotoUnreadable;
+
+  /// Caption field
+  ///
+  /// In en, this message translates to:
+  /// **'Caption (optional)'**
+  String get shareCaptionLabel;
+
+  /// Switch label
+  ///
+  /// In en, this message translates to:
+  /// **'Share nutrition values'**
+  String get shareIncludeNutrition;
+
+  /// Switch hint
+  ///
+  /// In en, this message translates to:
+  /// **'Calories and macros are shown on the post. Turn off to hide them.'**
+  String get shareIncludeNutritionHint;
+
+  /// Checkbox: photo rights and people in the photo
+  ///
+  /// In en, this message translates to:
+  /// **'This is my own photo. Nobody can be recognised in it, or they agreed that it is shown publicly.'**
+  String get shareRights;
+
+  /// Button that sends the post
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareSubmit;
+
+  /// Button label while sending
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get shareSending;
+
+  /// Title after the post was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for review'**
+  String get shareSentTitle;
+
+  /// Explains what happens after sending
+  ///
+  /// In en, this message translates to:
+  /// **'An admin checks every post before it appears on plate-pal.de/recipes. Nothing is public yet. You can follow the status in My posts.'**
+  String get shareSentText;
+
+  /// Button to My posts
+  ///
+  /// In en, this message translates to:
+  /// **'Open My posts'**
+  String get shareOpenMyPosts;
+
+  /// Button that closes the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get shareDone;
+
+  /// Shown when only mobile data is available
+  ///
+  /// In en, this message translates to:
+  /// **'You are on mobile data. The photo and recipe are uploaded only if you allow it.'**
+  String get shareMobileData;
+
+  /// Button that allows one upload on mobile data
+  ///
+  /// In en, this message translates to:
+  /// **'Use mobile data once'**
+  String get shareUseMobileOnce;
+
+  /// Shown when there is no connection
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again when you are online.'**
+  String get shareOffline;
+
+  /// Title of the paused dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing is paused'**
+  String get sharePausedTitle;
+
+  /// Dialog when the account cannot submit
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing to the showcase is not open for your account right now.'**
+  String get sharePausedText;
+
+  /// Close button
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get shareClose;
+
+  /// Dish cannot be posted: no name
+  ///
+  /// In en, this message translates to:
+  /// **'Give the dish a name first.'**
+  String get payloadErrEmptyTitle;
+
+  /// Dish cannot be posted: name too long
+  ///
+  /// In en, this message translates to:
+  /// **'The dish name is too long (80 characters at most).'**
+  String get payloadErrTitleTooLong;
+
+  /// Caption too long
+  ///
+  /// In en, this message translates to:
+  /// **'The caption is too long (600 characters at most).'**
+  String get payloadErrCaptionTooLong;
+
+  /// No ingredients
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one ingredient to the dish first.'**
+  String get payloadErrNoIngredients;
+
+  /// Too many ingredients
+  ///
+  /// In en, this message translates to:
+  /// **'The dish has too many ingredients (50 at most).'**
+  String get payloadErrTooManyIngredients;
+
+  /// Link, e-mail or phone number in text
+  ///
+  /// In en, this message translates to:
+  /// **'Names and captions cannot contain a link, e-mail address or phone number.'**
+  String get payloadErrContainsLink;
+
+  /// Payload too large
+  ///
+  /// In en, this message translates to:
+  /// **'This dish is too large to share.'**
+  String get payloadErrTooLarge;
+
+  /// Invisible characters in text
+  ///
+  /// In en, this message translates to:
+  /// **'The name or caption has characters that cannot be shown. Remove them and try again.'**
+  String get payloadErrInvalidText;
+
+  /// Ingredient problem
+  ///
+  /// In en, this message translates to:
+  /// **'An ingredient has an empty or too long name or unit, or characters that cannot be shown.'**
+  String get payloadErrInvalidIngredient;
+
+  /// A number is too large
+  ///
+  /// In en, this message translates to:
+  /// **'An amount or nutrition value is too large to share. Check the numbers of the dish.'**
+  String get payloadErrValueTooLarge;
+
+  /// Generic failure
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing did not work. Try again later.'**
+  String get showcaseErrGeneric;
+
+  /// No connection or timeout
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached. Check your connection and try again.'**
+  String get showcaseErrNetwork;
+
+  /// Photo too large
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is too large. Pick a smaller one.'**
+  String get showcaseErrImageTooLarge;
+
+  /// Photo refused
+  ///
+  /// In en, this message translates to:
+  /// **'This photo cannot be used. Pick a JPEG or PNG photo of your meal.'**
+  String get showcaseErrBadImage;
+
+  /// Too many requests
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Try again in a little while.'**
+  String get showcaseErrRateLimit;
+
+  /// Post limit reached
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit of posts for now. Try again later.'**
+  String get showcaseErrPostLimit;
+
+  /// Submissions paused
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing to the showcase is not open for your account right now.'**
+  String get showcaseErrPaused;
+
+  /// No community profile yet
+  ///
+  /// In en, this message translates to:
+  /// **'Create your community profile first.'**
+  String get showcaseErrProfileRequired;
+
+  /// Duplicate post of the same dish
+  ///
+  /// In en, this message translates to:
+  /// **'This dish is already waiting for review or is public. Withdraw that post in My posts first.'**
+  String get showcaseErrPostExists;
+
+  /// Handle taken
+  ///
+  /// In en, this message translates to:
+  /// **'That handle is taken. Pick another one.'**
+  String get showcaseErrHandleTaken;
+
+  /// Profile refused
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile details were not accepted. Check the handle and name.'**
+  String get showcaseErrBadProfile;
+
+  /// Rules not accepted or outdated app
+  ///
+  /// In en, this message translates to:
+  /// **'The rules could not be accepted. Update the app and try again.'**
+  String get showcaseErrRulesRequired;
+
+  /// E-mail not verified
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your e-mail address in your PlatePal account first.'**
+  String get showcaseErrEmailUnverified;
+
+  /// Not signed in
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your PlatePal account first.'**
+  String get showcaseErrLoginRequired;
+
+  /// Review queue full
+  ///
+  /// In en, this message translates to:
+  /// **'The review queue is full right now. Try again later.'**
+  String get showcaseErrQueueFull;
+
+  /// Post refused by the server
+  ///
+  /// In en, this message translates to:
+  /// **'This post was not accepted. Check the name, caption and ingredients for links, contact details or odd characters.'**
+  String get showcaseErrBadPost;
+
+  /// Showcase switched off on the server
+  ///
+  /// In en, this message translates to:
+  /// **'The showcase is switched off at the moment.'**
+  String get showcaseErrOff;
+
+  /// Title of the join sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Join the community'**
+  String get joinTitle;
+
+  /// Intro of the join sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the name that is shown on your posts. Nothing is public until an admin approves a post.'**
+  String get joinIntro;
+
+  /// Handle field
+  ///
+  /// In en, this message translates to:
+  /// **'Handle'**
+  String get joinHandle;
+
+  /// Handle help
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 20 characters: a to z, 0 to 9 and _, starting with a letter'**
+  String get joinHandleHelp;
+
+  /// Handle invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 20 characters: a to z, 0 to 9 and _, starting with a letter.'**
+  String get joinHandleInvalid;
+
+  /// Display name field
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get joinDisplayName;
+
+  /// Display name invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Use 1 to 30 visible characters.'**
+  String get joinDisplayNameInvalid;
+
+  /// Avatar choice label
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get joinAvatar;
+
+  /// Checkbox: community rules and privacy
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the community rules and have read the privacy policy.'**
+  String get joinRules;
+
+  /// Rule line about people in photos
+  ///
+  /// In en, this message translates to:
+  /// **'Post only photos of your own meals. Do not show people without their consent.'**
+  String get joinNoPeople;
+
+  /// Age question
+  ///
+  /// In en, this message translates to:
+  /// **'Are you 16 or older?'**
+  String get joinAgeTitle;
+
+  /// Age: yes
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I am 16 or older'**
+  String get joinAgeYes;
+
+  /// Age: no
+  ///
+  /// In en, this message translates to:
+  /// **'No, I am younger'**
+  String get joinAgeNo;
+
+  /// Message for under 16
+  ///
+  /// In en, this message translates to:
+  /// **'You need to be 16 or older to post. You can still browse the community.'**
+  String get joinUnderAge;
+
+  /// Join button
+  ///
+  /// In en, this message translates to:
+  /// **'Join and continue'**
+  String get joinSubmit;
+
+  /// Link to the rules
+  ///
+  /// In en, this message translates to:
+  /// **'Read the rules'**
+  String get joinRulesLink;
+
+  /// Link to privacy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get joinPrivacyLink;
+
+  /// My posts title
+  ///
+  /// In en, this message translates to:
+  /// **'My posts'**
+  String get myPostsTitle;
+
+  /// Entry that opens My posts
+  ///
+  /// In en, this message translates to:
+  /// **'My posts'**
+  String get myPostsOpen;
+
+  /// Empty list
+  ///
+  /// In en, this message translates to:
+  /// **'You have not shared a meal yet.'**
+  String get myPostsEmpty;
+
+  /// List failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your posts could not be loaded.'**
+  String get myPostsLoadFailed;
+
+  /// Status of a public post
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get myPostsStatusPublic;
+
+  /// Hint for a post in review
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an admin. Only you can see it.'**
+  String get myPostsInReviewHint;
+
+  /// Delete action
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get myPostsDelete;
+
+  /// Delete dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get myPostsDeleteTitle;
+
+  /// Delete dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'The post and its photo are removed from the showcase. Your dish stays in the app.'**
+  String get myPostsDeleteText;
+
+  /// Delete confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get myPostsDeleteConfirm;
+
+  /// Delete failed
+  ///
+  /// In en, this message translates to:
+  /// **'The post could not be deleted.'**
+  String get myPostsDeleteFailed;
+
+  /// Statement of reasons heading
+  ///
+  /// In en, this message translates to:
+  /// **'Why this post is not public'**
+  String get myPostsReasonsTitle;
+
+  /// Statement field: restriction
+  ///
+  /// In en, this message translates to:
+  /// **'What happened: {value}'**
+  String myPostsRestriction(String value);
+
+  /// Statement field: ground
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get myPostsGround;
+
+  /// Statement field: rule
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get myPostsClause;
+
+  /// Statement field: facts
+  ///
+  /// In en, this message translates to:
+  /// **'Facts'**
+  String get myPostsFacts;
+
+  /// Statement: appeal deadline
+  ///
+  /// In en, this message translates to:
+  /// **'You can object until {date}.'**
+  String myPostsRedress(String date);
+
+  /// Restriction value
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get myPostsRestrictionNotPublished;
+
+  /// Restriction value
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get myPostsRestrictionRemoved;
+
+  /// Restriction value
+  ///
+  /// In en, this message translates to:
+  /// **'Removed everywhere'**
+  String get myPostsRestrictionRemovedEverywhere;
+
+  /// Overflow menu tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get myPostsMenu;
+
+  /// Menu entry that turns the community off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn community off'**
+  String get myPostsTurnOff;
+
+  /// Turn off dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the community off?'**
+  String get myPostsTurnOffTitle;
+
+  /// Turn off dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'This only hides the community on this phone and stops all contact with it. Your profile and posts stay on the server and public posts stay public. To remove them, use \"Leave community\" instead.'**
+  String get myPostsTurnOffText;
+
+  /// Turn off confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get myPostsTurnOffConfirm;
+
+  /// Cancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get myPostsCancel;
+
+  /// Retry
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get myPostsRetry;
+
+  /// Menu entry that leaves the community
+  ///
+  /// In en, this message translates to:
+  /// **'Leave community and delete my posts'**
+  String get myPostsLeave;
+
+  /// Leave dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the community?'**
+  String get myPostsLeaveTitle;
+
+  /// Leave dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'Your community profile and all your posts and photos are deleted from the server. Your PlatePal account and your own dishes in the app stay. This cannot be undone.'**
+  String get myPostsLeaveText;
+
+  /// Leave confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete and leave'**
+  String get myPostsLeaveConfirm;
+
+  /// Leave failed
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving did not work. Nothing was changed. Try again later.'**
+  String get myPostsLeaveFailed;
+
+  /// Statement: automated detection yes
+  ///
+  /// In en, this message translates to:
+  /// **'Automated detection: yes'**
+  String get myPostsAutomatedYes;
+
+  /// Statement: automated detection no
+  ///
+  /// In en, this message translates to:
+  /// **'Automated detection: no'**
+  String get myPostsAutomatedNo;
+
+  /// Statement: decided by a person
+  ///
+  /// In en, this message translates to:
+  /// **'Decided by a person'**
+  String get myPostsDecidedByPerson;
+
+  /// Statement: decided automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Decided automatically'**
+  String get myPostsDecidedAutomatically;
+
+  /// Statement: how to object
+  ///
+  /// In en, this message translates to:
+  /// **'How you can object'**
+  String get myPostsRedressTitle;
+
+  /// Statement: internal complaint
+  ///
+  /// In en, this message translates to:
+  /// **'1. Complaint to us, within 6 months: write to info@plate-pal.de and name the post. A person decides on it.'**
+  String get myPostsRedressComplaint;
+
+  /// Statement: out-of-court settlement
+  ///
+  /// In en, this message translates to:
+  /// **'2. Out-of-court dispute settlement: you can turn to a certified body of your choice (Art. 21 DSA).'**
+  String get myPostsRedressOutOfCourt;
+
+  /// Statement: court
+  ///
+  /// In en, this message translates to:
+  /// **'3. Court: you can always go to court.'**
+  String get myPostsRedressCourt;
+
   /// Settings: title of the launcher icon picker
   ///
   /// In en, this message translates to:
@@ -9380,6 +10638,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'8-bit'**
   String get screensAppIconPixel;
+
+  /// Community tab headline while the showcase is not open to this account yet
+  ///
+  /// In en, this message translates to:
+  /// **'Community opens soon'**
+  String get communitySoonTitle;
+
+  /// Community tab text while the showcase is not open to this account yet
+  ///
+  /// In en, this message translates to:
+  /// **'The community feed is not open yet. We are still getting it ready, so check back in a little while.'**
+  String get communitySoonText;
 }
 
 class _AppLocalizationsDelegate

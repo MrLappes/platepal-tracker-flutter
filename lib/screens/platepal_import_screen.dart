@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 
+import '../services/data/dish_import_draft.dart';
 import '../services/data/platepal_dish_import.dart';
 import 'dish_create_screen.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
@@ -15,7 +16,7 @@ class PlatePalImportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final PlatePalDishDraft draft;
+    final DishImportDraft draft;
     try {
       draft = decodePlatePalDish(payload);
     } on PlatePalImportException catch (e) {

@@ -1,11 +1,14 @@
 # Konto und Daten löschen – PlatePal Tracker
 
+<!-- DRAFT: Wortlaut noch nicht vom Betreiber oder einem Anwalt freigegeben; nicht vor der Freigabe veröffentlichen (NOTES.md Abschnitt 5). -->
+
 Diese Seite erklärt, wie Sie Ihr PlatePal-Konto und Ihre Daten löschen können. Die Datenschutzerklärung finden Sie unter https://plate-pal.de/tracker/privacy.
 
 ## Vorab: Welche Daten wo liegen
 
 - **Lokale Daten auf Ihrem Gerät** (Gerichte, Mahlzeiten, Profil, Chatverlauf, Einstellungen, Fotos) liegen nur auf Ihrem Gerät. Wir können sie nicht einsehen oder löschen. Sie löschen sie mit einer der unten genannten Methoden.
 - **Konto und Serverdaten** (E-Mail-Adresse, Passwort-Hash, Anmeldesitzungen, verschlüsselte Cloud-Gerichte, Freigaben) liegen auf unserem Server. Die Löschung entfernt sie dort.
+- **Community-Daten** (Profil, Beiträge und deren Fotos) liegen auf unserem Server; freigegebene Beiträge sind außerdem öffentlich unter plate-pal.de/recipes sichtbar. Die Löschung entfernt sie dort (siehe unten).
 
 ## Methode 1: In der App
 
@@ -36,7 +39,8 @@ Mit der Löschung des Kontos werden gelöscht:
 
 - Ihre E-Mail-Adresse, Ihr Passwort-Hash und alle Anmeldesitzungen;
 - Ihre Cloud-Gerichte und alle Freigaben (Empfänger verlieren den Zugriff);
-- offene Bestätigungs- und Löschtoken.
+- offene Bestätigungs- und Löschtoken;
+- Ihr Community-Profil und alle Ihre Beiträge samt Fotos, auch die öffentlichen. Der Inhalt wird sofort gelöscht, und die Beiträge sind innerhalb einer Stunde von der Seite und aus der API verschwunden. Suchmaschinen wird mitgeteilt, dass die Seite nicht mehr existiert.
 
 ## Was aufbewahrt wird, und wie lange
 
@@ -44,13 +48,19 @@ Mit der Löschung des Kontos werden gelöscht:
 |---|---|---|
 | Pseudonymisierter Nutzungsnachweis (Kosten- und Anfragesummen je Monat) | bis zu 13 Monate nach dem Monat der Nutzung | Abrechnung des kostenlosen Kontingents und Missbrauchsschutz |
 | KI-Meldungen (falls Sie welche gesendet haben) | bis zu 6 Monate (bei Kontolöschung sofort gelöscht) | Prüfung von Fehlern und Missbrauch |
-| Server-Sicherungen | 14 Tage; danach sind die Daten aus allen Sicherungen entfernt | Wiederherstellung nach Störungen |
+| Entscheidungsprotokoll zu Beiträgen (ohne Inhalt, ohne Bezug zu Ihnen, nachdem das Konto gelöscht wurde) | 3 Jahre nach der Entscheidung | Nachweis der Moderationsentscheidungen (Digital Services Act) |
+| Meldungen, die Sie abgegeben haben (ohne Ihren Namen und Ihre E-Mail-Adresse) | 12 Monate nach der Entscheidung | Nachweis der Bearbeitung von Meldungen |
+| Server-Sicherungen | 14 Tage (einschließlich des Medienverzeichnisses mit Beitragsfotos); danach sind die Daten aus allen Sicherungen entfernt | Wiederherstellung nach Störungen |
 
-Lokale Daten auf Ihrem Gerät, exportierte Dateien, bereits geteilte Kopien, Einträge in Health Connect bzw. Apple Health und Android-Systemsicherungen sind davon **nicht** betroffen. Diese löschen Sie selbst über die jeweiligen Einstellungen.
+Lokale Daten auf Ihrem Gerät, exportierte Dateien, bereits geteilte Kopien und Kopien von Beiträgen, die andere in ihre eigene App übernommen haben (sie können nicht zurückgeholt werden), Einträge in Health Connect bzw. Apple Health und Android-Systemsicherungen sind davon **nicht** betroffen. Diese löschen Sie selbst über die jeweiligen Einstellungen.
+
+## Nur die Community verlassen, das Konto behalten
+
+Öffnen Sie in der App Community → „Meine Beiträge“ → Menü „Mehr“ und wählen Sie „Community verlassen und meine Beiträge löschen“. Das löscht Ihr Community-Profil und alle Ihre Beiträge samt Fotos mit denselben Fristen wie oben und lässt Ihr Konto bestehen. Einen einzelnen Beitrag löschen Sie unter „Meine Beiträge“; sein Inhalt und sein Foto werden sofort gelöscht.
 
 ## Daten vorab exportieren
 
-Vor der Löschung können Sie Ihre Kontodaten exportieren (Kontoeinstellungen → **Daten exportieren**). Der Export ist eine JSON-Datei mit Ihrem Kontoprofil, der Nutzungsübersicht je Monat, Ihren Cloud-Gerichten, Freigaben und gesendeten Meldungen.
+Vor der Löschung können Sie Ihre Kontodaten exportieren (Kontoeinstellungen → **Daten exportieren**). Der Export ist eine JSON-Datei mit Ihrem Kontoprofil, der Nutzungsübersicht je Monat, Ihren Cloud-Gerichten, Freigaben und gesendeten Meldungen sowie, falls vorhanden, Ihrem Community-Profil, Ihren Beiträgen mit Status und Daten und den erhaltenen Begründungen.
 
 ## Fragen
 

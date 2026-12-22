@@ -41,6 +41,47 @@ Files on the VPS:
      (`journalctl --disk-usage` and `journalctl -u platepal-tracker-ai --since "15 days ago"` to check).
      The backend itself writes no log files; `run_retention` only cleans database tables.
 
+## Showcase launch slice
+
+Operator steps, in order. The showcase stays dark until step 6.
+
+1. Install `python3-pil` (`sudo apt install python3-pil`); the service refuses to start the showcase without it.
+2. Deploy the code as usual. New tables are created at start-up; nothing to migrate by hand.
+3. Enrol the admin. The tool needs the same storage key as the service and refuses to run without it
+   (it never creates one). Run it as a transient unit that gets the unit's credential and `.env`:
+   ```
+   sudo systemd-run --pty --wait --collect --uid=lappy --gid=lappy \
+     -p WorkingDirectory=/home/lappy/all_projects/platepal-tracker-ai \
+     -p EnvironmentFile=/home/lappy/all_projects/platepal-tracker-ai/.env \
+     -p LoadCredential=storage_key:/etc/platepal-tracker/storage_key \
+     /usr/bin/python3 tools/admin.py enroll --email <the admin account>
+   ```
+   (`--email` account must have a verified e-mail address. If the key is set as
+   `PLATEPAL_TRACKER_STORAGE_KEY` in `.env` instead, drop the `LoadCredential` line.) Store the secret in
+   an authenticator and the ten recovery codes offline.
+4. Optional pre-screen: install the key as the credential `moderation_api_key` (see the commented
+   `LoadCredential` line in the unit file), set `PLATEPAL_TRACKER_MOD_BASE_URL=https://ai.plate-pal.de/v1`
+   and `PLATEPAL_TRACKER_MOD_MODEL` to the id listed under `/v1/models`. Without them every post is
+   `unavailable` and still decidable by hand.
+5. Post pages: confirm nginx serves `plate-pal.de`, add `deploy/plate-pal.de.showcase.nginx.conf`,
+   `sudo nginx -t`, reload. Set `PLATEPAL_TRACKER_SITE_INDEX=/var/www/platepal/index.html` and check the
+   service user can read it. No nginx location may serve `data/media` directly.
+6. Switch on: `PLATEPAL_TRACKER_SOCIAL=showcase` with `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin`
+   (`all` is refused at start-up), restart, then check `GET /v1/showcase/posts` answers 200.
+   To test before the public opening, also set `PLATEPAL_TRACKER_SHOWCASE_PREVIEW=admin`: the showcase is fully
+   live, but only an admin session (or an app account linked to the admin) sees it; everyone else gets the
+   "switched off" answer, and the check above answers 503 without a bearer. Install the nginx snippet first:
+   its `proxy_cache_bypass`/`proxy_no_cache $http_authorization` lines keep preview answers out of the cache.
+   Going public = remove `PLATEPAL_TRACKER_SHOWCASE_PREVIEW` from the environment and restart the service.
+7. Back-up and retention: `backup.sh` already covers `data/`, which now includes `data/media` (sealed
+   files). The daily retention run also removes unattached uploads after 24 hours, media files without a
+   row, public files of posts that are not published, rejected or removed content after 6 months, notices
+   after 12 months (reporter name and e-mail after 6), the decision log after 3 years, expired admin
+   sessions, and collapses closed months of visitors into one number.
+8. Admin self-erasure: if the admin account is erased, recover by registering again and re-enrolling with the same `systemd-run` command as in step 3 (`tools/moderation.py` needs it too).
+9. Erasure: deleting the account (or `DELETE /v1/social/profile` for the community only) removes the
+   profile, posts, photos and statements at once; the decision log stays without the author link.
+
 ## Deploying a new version
 
 ```

@@ -193,7 +193,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
     await tester.pumpAndSettle();
-    expect(registerBody!['accepted_terms_version'], '2026-12-19');
+    expect(registerBody!['accepted_terms_version'], '2026-12-22');
     expect(registerBody!['age_confirmed'], true);
     expect(find.text('Confirm your email'), findsOneWidget);
   });

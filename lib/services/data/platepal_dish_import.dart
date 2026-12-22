@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import '../community/showcase_links.dart';
+import 'dish_import_draft.dart';
+
 /// Deep link the PlatePal app sends to share a dish:
 /// `platepaltracker://import-dish?d=<base64url(UTF-8 JSON) without padding>`.
 const String platePalLinkScheme = 'platepaltracker';
@@ -27,22 +30,6 @@ class PlatePalImportException implements Exception {
 
   @override
   String toString() => 'PlatePalImportException(${error.name})';
-}
-
-/// A dish shared from PlatePal. Ingredients are names only; the user adds
-/// amounts and nutrition before saving.
-class PlatePalDishDraft {
-  const PlatePalDishDraft({
-    required this.name,
-    this.description,
-    required this.ingredients,
-    this.servings,
-  });
-
-  final String name;
-  final String? description;
-  final List<String> ingredients;
-  final int? servings;
 }
 
 /// Limits of payload format version 1.
@@ -99,12 +86,14 @@ String? platePalConnectRedirect(Uri uri) =>
 String? platePalInitialLocation(String defaultRouteName) {
   final uri = Uri.tryParse(defaultRouteName);
   if (uri == null) return null;
-  return platePalImportRedirect(uri) ?? platePalConnectRedirect(uri);
+  return platePalImportRedirect(uri) ??
+      platePalConnectRedirect(uri) ??
+      showcaseRedirect(uri);
 }
 
 /// Decodes and strictly validates the `d` parameter of an import link.
 /// Throws [PlatePalImportException].
-PlatePalDishDraft decodePlatePalDish(String? link) {
+DishImportDraft decodePlatePalDish(String? link) {
   // The contract has no padding; tolerate it anyway.
   final payload = link?.replaceFirst(RegExp(r'={1,2}$'), '');
   if (payload == null || payload.isEmpty) {
@@ -181,13 +170,14 @@ PlatePalDishDraft decodePlatePalDish(String? link) {
   }
 
   final trimmedDescription = (description as String?)?.trim();
-  return PlatePalDishDraft(
+  return DishImportDraft.namesOnly(
     name: name.trim(),
     description:
         trimmedDescription == null || trimmedDescription.isEmpty
             ? null
             : trimmedDescription,
-    ingredients: names,
+    ingredientNames: names,
     servings: servings as int?,
+    source: 'platepalLink',
   );
 }
