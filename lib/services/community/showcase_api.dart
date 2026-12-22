@@ -49,6 +49,7 @@ class ReportDraft {
     this.legalReason,
     this.name,
     this.email,
+    this.lang,
   });
 
   /// `post` or `profile`.
@@ -66,6 +67,10 @@ class ReportDraft {
   /// Required by the server when the reporter is not signed in.
   final String? name;
   final String? email;
+
+  /// The language of the reporter's app (`de`, `en` or `es`); the server
+  /// answers in it and falls back to English.
+  final String? lang;
 }
 
 /// Public showcase reads, the import counter and reports.
@@ -156,6 +161,7 @@ class ShowcaseApi {
         'target_id': draft.targetId,
         'category': draft.category,
         'good_faith': draft.goodFaith,
+        if (draft.lang != null) 'lang': draft.lang,
         if (clean(draft.explanation) != null)
           'explanation': clean(draft.explanation),
         if (clean(draft.legalReason) != null)

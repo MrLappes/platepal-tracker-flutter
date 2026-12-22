@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -122,7 +123,7 @@ Future<Dish?> importPost(
   final previousId = await store.importedDishId(post.id);
   final previous =
       previousId == null ? null : await _dishOrNull(service, previousId);
-  String? replaceId;
+  Dish? replaceDish;
   if (previous != null) {
     if (!context.mounted) return null;
     final choice = await showDialog<_AgainChoice>(
@@ -146,7 +147,7 @@ Future<Dish?> importPost(
           ),
     );
     if (choice == null) return null;
-    if (choice == _AgainChoice.update) replaceId = previous.id;
+    if (choice == _AgainChoice.update) replaceDish = previous;
   }
   if (!context.mounted) return null;
 
@@ -159,13 +160,13 @@ Future<Dish?> importPost(
               post,
               attribution: l10n.communityImportAttribution(post.author.name),
             ),
-            replaceDishId: replaceId,
+            replaceDish: replaceDish,
             dishService: service,
             onDishCreated: (dish) => saved = dish,
           ),
     ),
   );
-  var dish = saved;
+  final dish = saved;
   if (dish == null) return null;
 
   await store.recordImport(post.id, dish.id);
@@ -178,16 +179,29 @@ Future<Dish?> importPost(
   }
   final photo = post.image?.full;
   if (photo != null && (dish.imageUrl == null || dish.imageUrl!.isEmpty)) {
-    final path = await imageSaver(photo);
-    if (path != null) {
-      try {
-        dish = await service.updateDish(dish.copyWith(imageUrl: path));
-      } on Object {
-        // Keep the dish as saved; only the photo is missing.
-      }
-    }
+    // In the background: a slow server must not hold the user up.
+    unawaited(_attachPhoto(service, dish.id, photo, imageSaver));
   }
   return dish;
+}
+
+/// Saves the photo and adds it to the dish when it arrives, unless the dish
+/// got a photo of its own meanwhile. Any failure leaves the dish as it is.
+Future<void> _attachPhoto(
+  DishService service,
+  String dishId,
+  String url,
+  PostImageSaver imageSaver,
+) async {
+  try {
+    final path = await imageSaver(url).timeout(productImageTimeout);
+    if (path == null) return;
+    final current = await service.getDishById(dishId);
+    if (current == null || (current.imageUrl?.isNotEmpty ?? false)) return;
+    await service.updateDish(current.copyWith(imageUrl: path));
+  } on Object {
+    // The dish stays without a photo.
+  }
 }
 
 Future<Dish?> _dishOrNull(DishService service, String id) async {

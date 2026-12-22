@@ -69,7 +69,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     _start();
   }
 
+  /// Post ids are short URL-safe strings; anything else never reaches the API.
+  static final RegExp _validId = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
+
   Future<void> _start() async {
+    if (!_validId.hasMatch(widget.postId)) {
+      setState(() => _phase = _Phase.notFound);
+      return;
+    }
     final preloaded = widget.preloaded;
     if (preloaded != null) {
       setState(() {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +67,62 @@ void main() {
     expect(path.extension(image!.path), '.png');
     expect(await image.readAsBytes(), [1, 2, 3]);
   });
+
+  test('refuses an answer that is not an image', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'dish-download-test-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    for (final type in ['text/html', 'application/json']) {
+      final image = await downloadProductImage(
+        Uri.parse('https://example.org/product.jpg'),
+        temporaryDirectory: directory,
+        client: _TypedClient(type),
+      );
+      expect(image, isNull);
+    }
+    final ok = await downloadProductImage(
+      Uri.parse('https://example.org/product.jpg'),
+      temporaryDirectory: directory,
+      client: _TypedClient('image/jpeg'),
+    );
+    expect(ok, isNotNull);
+  });
+
+  testWidgets('a download that stalls gives up after 20 seconds', (
+    tester,
+  ) async {
+    // The download gives up before it touches the directory.
+    final directory = Directory('unused-by-a-stalled-download');
+    Object? error;
+    final done = downloadProductImage(
+      Uri.parse('https://example.org/product.jpg'),
+      temporaryDirectory: directory,
+      client: _StalledClient(),
+    ).then<void>((_) {}, onError: (Object e) => error = e);
+    await tester.pump(const Duration(seconds: 21));
+    await done;
+    expect(error, isA<TimeoutException>());
+  });
+}
+
+class _StalledClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) =>
+      Completer<http.StreamedResponse>().future;
+}
+
+class _TypedClient extends http.BaseClient {
+  _TypedClient(this.type);
+  final String type;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async =>
+      http.StreamedResponse(
+        Stream.value([1, 2, 3]),
+        200,
+        headers: {'content-type': type},
+      );
 }
 
 class _ImageClient extends http.BaseClient {

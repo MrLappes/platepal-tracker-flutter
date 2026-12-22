@@ -113,7 +113,8 @@ class _ReportSheetState extends State<ReportSheet> {
   String? _category;
   bool _goodFaith = false;
   bool _sending = false;
-  bool _signedIn = true;
+  bool _sessionKnown = false;
+  bool _signedIn = false;
   String? _token;
 
   @override
@@ -134,6 +135,7 @@ class _ReportSheetState extends State<ReportSheet> {
     setState(() {
       _token = token;
       _signedIn = token != null;
+      _sessionKnown = true;
     });
   }
 
@@ -151,6 +153,7 @@ class _ReportSheetState extends State<ReportSheet> {
 
   bool get _ready =>
       !_sending &&
+      _sessionKnown &&
       _category != null &&
       _goodFaith &&
       (_signedIn || (_name.text.trim().isNotEmpty && _emailLooksValid));
@@ -172,6 +175,7 @@ class _ReportSheetState extends State<ReportSheet> {
               _category == 'illegal_content' ? _legalReason.text : null,
           name: _name.text,
           email: _email.text,
+          lang: Localizations.localeOf(context).languageCode,
         ),
         bearer: _token,
         openedFromLink: widget.openedFromLink,
@@ -246,7 +250,7 @@ class _ReportSheetState extends State<ReportSheet> {
                 labelText: l10n.communityReportExplanation,
               ),
             ),
-            if (!_signedIn) ...[
+            if (_sessionKnown && !_signedIn) ...[
               TextField(
                 controller: _name,
                 onChanged: (_) => setState(() {}),

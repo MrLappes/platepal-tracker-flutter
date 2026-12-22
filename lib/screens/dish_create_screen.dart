@@ -49,6 +49,9 @@ Future<String> persistDishImage(
   return destination.path;
 }
 
+/// How long a product or post image download may stall.
+const Duration productImageTimeout = Duration(seconds: 20);
+
 /// Returns null if a product image fails to load or exceeds 5 MB.
 Future<File?> downloadProductImage(
   Uri url, {
@@ -56,14 +59,21 @@ Future<File?> downloadProductImage(
   required http.Client client,
 }) async {
   const maxBytes = 5 * 1024 * 1024;
-  final response = await client.send(http.Request('GET', url));
+  final response = await client
+      .send(http.Request('GET', url))
+      .timeout(productImageTimeout);
+  final contentType = response.headers['content-type'];
+  if (contentType != null &&
+      !contentType.toLowerCase().trimLeft().startsWith('image/')) {
+    return null;
+  }
   if (response.statusCode != 200 ||
       (response.contentLength != null && response.contentLength! > maxBytes)) {
     return null;
   }
 
   final bytes = BytesBuilder(copy: false);
-  await for (final chunk in response.stream) {
+  await for (final chunk in response.stream.timeout(productImageTimeout)) {
     if (bytes.length + chunk.length > maxBytes) return null;
     bytes.add(chunk);
   }
@@ -94,9 +104,10 @@ class DishCreateScreenAdvanced extends StatefulWidget {
   /// dish.
   final DishImportDraft? importedDraft;
 
-  /// With [importedDraft]: save over this existing dish (its id) instead of
-  /// adding a new one. The community's "Update my copy".
-  final String? replaceDishId;
+  /// With [importedDraft]: save over this existing dish instead of adding a
+  /// new one. Its id, creation date, favorite flag, category and photo are
+  /// kept; the community's "Update my copy".
+  final Dish? replaceDish;
 
   /// Estimates nutrition for an imported dish when the user taps the button.
   final DishNutritionEstimator? nutritionEstimator;
@@ -110,7 +121,7 @@ class DishCreateScreenAdvanced extends StatefulWidget {
     this.dishService,
     this.entry,
     this.importedDraft,
-    this.replaceDishId,
+    this.replaceDish,
     this.nutritionEstimator,
   });
 
@@ -177,9 +188,12 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   bool _didLoadDishData = false;
 
   String? get _existingImageUrl =>
-      _removeExistingImage || widget.dish?.imageUrl?.isEmpty == true
+      _removeExistingImage || _baseDish?.imageUrl?.isEmpty == true
           ? null
-          : widget.dish?.imageUrl;
+          : _baseDish?.imageUrl;
+
+  /// The dish being edited, or the one an import replaces.
+  Dish? get _baseDish => widget.dish ?? widget.replaceDish;
 
   // Animation controllers
   late AnimationController _recalculatedAnimationController;
@@ -303,6 +317,11 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       _rebaseScaling();
       // Never saved without the user: leaving asks to discard.
       _isDirty = true;
+      final replaced = widget.replaceDish;
+      if (replaced != null) {
+        _isFavorite = replaced.isFavorite;
+        _selectedCategory = replaced.category ?? 'breakfast';
+      }
     }
     if (widget.dish != null) {
       final dish = widget.dish!;
@@ -544,8 +563,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
 
       final dishData = Dish(
         id:
-            widget.dish?.id ??
-            widget.replaceDishId ??
+            _baseDish?.id ??
             DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         description:
@@ -555,7 +573,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         imageUrl: imageUrl,
         ingredients: _ingredients,
         nutrition: nutrition,
-        createdAt: widget.dish?.createdAt ?? DateTime.now(),
+        createdAt: _baseDish?.createdAt ?? DateTime.now(),
         updatedAt: DateTime.now(),
         isFavorite: _isFavorite,
         category: _selectedCategory,

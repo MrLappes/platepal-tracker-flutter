@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -111,6 +112,7 @@ Future<void> pumpDetail(
   bool community = true,
   Map<String, dynamic>? post,
   String? token,
+  String id = postId,
 }) async {
   await prepare(community: community);
   tester.view.physicalSize = const Size(900, 3000);
@@ -128,7 +130,7 @@ Future<void> pumpDetail(
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: PostDetailScreen(
-        postId: postId,
+        postId: id,
         preloaded: preload ? ShowcasePost.fromJson(json) : null,
         openedByLink: openedByLink,
         api: ShowcaseApi(httpClient: client),
@@ -266,7 +268,7 @@ void main() {
     final editor = tester.widget<DishCreateScreenAdvanced>(
       find.byType(DishCreateScreenAdvanced),
     );
-    expect(editor.replaceDishId, firstId);
+    expect(editor.replaceDish!.id, firstId);
     await tester.tap(find.text(l10n.screensDishCreateCreateDish));
     await tester.pumpAndSettle();
     expect(dishes.dishes.keys.single, firstId, reason: 'updated, not added');
@@ -345,6 +347,7 @@ void main() {
       expect(body['target_id'], postId);
       expect(body['category'], 'not_food');
       expect(body['good_faith'], true);
+      expect(body['lang'], 'en');
       expect(
         client.requestsTo('/v1/reports').single.headers['Authorization'],
         'Bearer tok',
@@ -528,6 +531,83 @@ class _FeedHarness {
 }
 
 void feedTests() {
+  testWidgets('a stalled photo download does not hold up "Log now"', (
+    tester,
+  ) async {
+    await pumpDetail(tester, post: postJson(image: true));
+    final stalled = Completer<String?>();
+    final screen = tester.widget<PostDetailScreen>(
+      find.byType(PostDetailScreen),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PostDetailScreen(
+          postId: postId,
+          preloaded: screen.preloaded,
+          api: screen.api,
+          store: screen.store,
+          dishService: dishes,
+          imageSaver: (_) => stalled.future,
+          sessionToken: () async => null,
+        ),
+      ),
+    );
+    await tapText(tester, l10n.communityLogNow);
+    await tester.tap(find.text(l10n.screensDishCreateCreateDish));
+    await tester.pumpAndSettle();
+    expect(find.byType(DishLogModal), findsOneWidget);
+    expect(dishes.dishes.values.single.imageUrl, isNull);
+    // The photo gives up after 20 s and the dish stays without one.
+    await tester.pump(const Duration(seconds: 21));
+    expect(dishes.dishes.values.single.imageUrl, isNull);
+  });
+
+  testWidgets('a photo that arrives later is attached to the dish', (
+    tester,
+  ) async {
+    await pumpDetail(tester, post: postJson(image: true));
+    await importAndSave(tester);
+    expect(dishes.dishes.values.single.imageUrl, '/dish_images/photo.jpg');
+  });
+
+  testWidgets(
+    '"Update my copy" keeps favorite, createdAt, category and the own photo',
+    (tester) async {
+      await pumpDetail(tester, post: postJson(image: true));
+      await importAndSave(tester);
+      final id = dishes.dishes.keys.single;
+      final created = DateTime(2020, 1, 2);
+      dishes.dishes[id] = dishes.dishes[id]!.copyWith(
+        isFavorite: true,
+        createdAt: created,
+        category: 'dinner',
+        imageUrl: '/own/photo.jpg',
+      );
+      savedImages.clear();
+      await tapText(tester, l10n.communityAddToDishes);
+      await tapText(tester, l10n.communityImportUpdateCopy);
+      await tester.tap(find.text(l10n.screensDishCreateCreateDish));
+      await tester.pumpAndSettle();
+      final updated = dishes.dishes[id]!;
+      expect(dishes.dishes, hasLength(1));
+      expect(updated.isFavorite, isTrue);
+      expect(updated.createdAt, created);
+      expect(updated.category, 'dinner');
+      expect(updated.imageUrl, '/own/photo.jpg');
+      expect(savedImages, isEmpty);
+    },
+  );
+
+  testWidgets('an id that is not a post id shows not found and sends nothing', (
+    tester,
+  ) async {
+    await pumpDetail(tester, id: '../../v1/me', preload: false);
+    expect(find.text(l10n.communityPostNotFound), findsOneWidget);
+    expect(client.requests, isEmpty);
+  });
+
   testWidgets(
     'the route /community/post/:id?link=1 asks first while the community is off',
     (tester) async {
