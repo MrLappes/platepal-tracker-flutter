@@ -37,7 +37,11 @@ void main() {
       final draft = decodePlatePalDish(_encode(_valid()));
       expect(draft.name, "Grandma's Lasagne");
       expect(draft.description, 'Layered,\nbaked for 45 min.');
-      expect(draft.ingredients, ['Pasta sheets', 'Minced beef', 'Tomatoes']);
+      expect(draft.ingredients.map((i) => i.name), [
+        'Pasta sheets',
+        'Minced beef',
+        'Tomatoes',
+      ]);
       expect(draft.servings, 6);
     });
 

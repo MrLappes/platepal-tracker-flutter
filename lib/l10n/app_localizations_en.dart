@@ -5662,4 +5662,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String componentsChatMealPlanProposalDayTotal(String kcal) {
     return '$kcal kcal';
   }
+
+  @override
+  String get dishFormScaleAmounts => 'Scale amounts with servings';
+
+  @override
+  String get dishFormSomeValuesMissing =>
+      'Some ingredients have no values. The total may be too low.';
+
+  @override
+  String get dishFormValuesNotChecked =>
+      'These values are as the author stated them and have not been checked.';
 }

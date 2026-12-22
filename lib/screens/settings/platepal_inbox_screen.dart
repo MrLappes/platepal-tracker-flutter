@@ -3,7 +3,7 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 
 import '../../services/account/platepal_account_service.dart';
 import '../../services/ai/dish_nutrition_estimator.dart';
-import '../../services/data/platepal_dish_import.dart';
+import '../../services/data/dish_import_draft.dart';
 import '../dish_create_screen.dart';
 
 /// Plates sent from PlatePal. "Add as dish" opens the normal dish form,
@@ -64,10 +64,11 @@ class _PlatePalInboxScreenState extends State<PlatePalInboxScreen> {
       MaterialPageRoute<void>(
         builder:
             (context) => DishCreateScreenAdvanced(
-              importedDraft: PlatePalDishDraft(
+              importedDraft: DishImportDraft.namesOnly(
                 name: item.name,
                 description: item.description,
-                ingredients: item.ingredients,
+                ingredientNames: item.ingredients,
+                source: 'inbox',
               ),
               nutritionEstimator: widget.nutritionEstimator,
               onDishCreated: (_) => _remove(item),

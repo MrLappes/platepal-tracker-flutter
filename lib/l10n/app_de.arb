@@ -3979,5 +3979,11 @@
   "componentsChatMealPlanProposalInvalid": "Dieser Planvorschlag konnte nicht gelesen werden.",
   "@componentsChatMealPlanProposalInvalid": {"description": "Proposal could not be read"},
   "componentsChatMealPlanProposalDayTotal": "{kcal} kcal",
-  "@componentsChatMealPlanProposalDayTotal": {"description": "Total of a proposed day", "placeholders": {"kcal": {"type": "String"}}}
+  "@componentsChatMealPlanProposalDayTotal": {"description": "Total of a proposed day", "placeholders": {"kcal": {"type": "String"}}},
+  "dishFormScaleAmounts": "Mengen mit den Portionen skalieren",
+  "@dishFormScaleAmounts": {"description": "Checkbox next to the servings field: scale ingredient amounts when servings change"},
+  "dishFormSomeValuesMissing": "Bei einigen Zutaten fehlen Werte. Die Summe kann zu niedrig sein.",
+  "@dishFormSomeValuesMissing": {"description": "Warning when an imported dish has ingredients without nutrition values"},
+  "dishFormValuesNotChecked": "Diese Werte stammen so vom Autor und wurden nicht geprüft.",
+  "@dishFormValuesNotChecked": {"description": "Note under the totals of an imported dish that still shows the author's figures"}
 }

@@ -9320,6 +9320,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{kcal} kcal'**
   String componentsChatMealPlanProposalDayTotal(String kcal);
+
+  /// Checkbox next to the servings field: scale ingredient amounts when servings change
+  ///
+  /// In en, this message translates to:
+  /// **'Scale amounts with servings'**
+  String get dishFormScaleAmounts;
+
+  /// Warning when an imported dish has ingredients without nutrition values
+  ///
+  /// In en, this message translates to:
+  /// **'Some ingredients have no values. The total may be too low.'**
+  String get dishFormSomeValuesMissing;
+
+  /// Note under the totals of an imported dish that still shows the author's figures
+  ///
+  /// In en, this message translates to:
+  /// **'These values are as the author stated them and have not been checked.'**
+  String get dishFormValuesNotChecked;
 }
 
 class _AppLocalizationsDelegate
