@@ -44,3 +44,20 @@ def match(method: str, path: str) -> tuple[Callable, dict[str, str]] | None:
         if found:
             return fn, found.groupdict()
     return None
+
+
+def all_routes() -> list[tuple[str, str]]:
+    """Every registered (method, template), for tests that walk the whole surface."""
+    return [(method, template) for method, template, _pattern, _fn in _ROUTES]
+
+
+def fill(template: str, **params: str) -> str:
+    """The template with each placeholder replaced; ``id`` stands in for any ``*_id`` placeholder."""
+    def value(found: "re.Match[str]") -> str:
+        name = found.group(1)
+        if name in params:
+            return params[name]
+        if name.endswith("_id") and "id" in params:
+            return params["id"]
+        raise KeyError(name)
+    return _PLACEHOLDER.sub(value, template)

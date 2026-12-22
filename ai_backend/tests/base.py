@@ -274,6 +274,25 @@ class ShowcaseTestCase(ServerTestCase):
         with self.app._connect() as conn:
             return conn.execute("SELECT status FROM posts WHERE id=?", (post_id,)).fetchone()[0]
 
+    def decide(self, admin_token, post_id, action, **over) -> tuple[int, dict]:
+        """POST a decision with the post's current content hash; ``over`` replaces body keys."""
+        with self.app._connect() as conn:
+            digest = conn.execute("SELECT content_hash FROM posts WHERE id=?", (post_id,)).fetchone()[0]
+        body = {"action": action, "content_hash": digest, **over}
+        return self.req("POST", f"/v1/admin/posts/{post_id}/decision", body, token=admin_token)
+
+    def approve(self, admin_token, post_id) -> None:
+        status, body = self.decide(admin_token, post_id, "approve")
+        self.assertEqual(status, 200, body)
+
+    def published_post(self) -> tuple[str, str, str]:
+        """An admin joins, posts and approves: (bearer, admin token, post id)."""
+        bearer, admin_token = self.make_admin()
+        self.join(bearer)
+        post = self.submit(bearer)["id"]
+        self.approve(admin_token, post)
+        return bearer, admin_token, post
+
     def upload_image(self, token, raw=None) -> str:
         """Upload ``raw`` (default: a small JPEG) as the account of ``token``; returns the media id."""
         status, _headers, body = self.raw("POST", "/v1/social/media", data=raw or jpeg(),

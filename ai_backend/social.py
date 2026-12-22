@@ -277,10 +277,3 @@ def social_delete_profile_route(handler) -> None:
 def showcase_posts(handler) -> None:
     handler.app._require_social("showcase")
     handler._json_public(200, {"posts": []})
-
-
-@routes.route("GET", "/v1/admin/queue")
-def admin_queue(handler) -> None:
-    handler.app._require_admin_surface()
-    handler.app._admin_for_token(handler._bearer())
-    handler._json(200, {"posts": []})

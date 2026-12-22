@@ -206,6 +206,31 @@ class ShowcaseMixin:
             self._media_delete(media_id)
         return media_ids
 
+    def _set_published(self, conn: sqlite3.Connection, post: sqlite3.Row, admin: sqlite3.Row,
+                       action: str) -> None:
+        """The only code that writes the status ``published``.
+
+        Needs an admin session row. Stores the payload as plain JSON, fills the columns the public
+        feed reads, copies the author's name and avatar as approved and writes the event, all on
+        ``conn``: the caller commits, then publishes the media files.
+        """
+        if (action, post["status"]) not in (("approved", "in_review"), ("restored", "rejected"),
+                                            ("restored", "removed")):
+            raise self.APIError(409, "This post has already been decided.", "platepal_already_decided")
+        payload = self._post_payload(post)
+        allowed = conn.execute(
+            "UPDATE posts SET status='published', payload=?, title=?, lang=?, published_at=?, "
+            "closed_at=NULL, friends_visible=1 WHERE id=? AND status=?",
+            (canonical_json(payload), payload["title"], payload["lang"],
+             self._iso(self.clock()), post["id"], post["status"]))
+        if allowed.rowcount != 1:
+            raise self.APIError(409, "This post has already been decided.", "platepal_already_decided")
+        conn.execute("UPDATE authors SET public_name=display_name, public_avatar=avatar WHERE id=?",
+                     (post["author_id"],))
+        self._event(conn, post["id"], post["author_id"], "admin", action,
+                    admin_id=admin["user_id"], scope="showcase", content_hash=post["content_hash"],
+                    automated_detection=1 if post["scan"] in ("flagged", "held") else 0)
+
     # -- submit ----------------------------------------------------------------
     def post_submit(self, token: str | None, body: Any, ip: str = "") -> dict:
         user, author = self._require_author(token)
@@ -289,8 +314,11 @@ class ShowcaseMixin:
         return row
 
     def _statement(self, conn: sqlite3.Connection, post_id: str) -> dict | None:
-        row = conn.execute("SELECT * FROM statements WHERE post_id=? ORDER BY id DESC LIMIT 1",
-                           (post_id,)).fetchone()
+        """The latest statement of reasons; none once the post is public again."""
+        row = conn.execute(
+            "SELECT s.* FROM statements s JOIN posts p ON p.id = s.post_id "
+            "WHERE s.post_id=? AND p.status IN ('rejected','removed') ORDER BY s.id DESC LIMIT 1",
+            (post_id,)).fetchone()
         if row is None:
             return None
         return {key: row[key] for key in ("restriction", "ground", "clause", "facts", "redress_until",

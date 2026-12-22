@@ -9,15 +9,20 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import json
+import logging
 import re
 import secrets
 import sqlite3
 import struct
 from datetime import datetime, timedelta
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pages
 import routes
+from moderation import REASON_CODES
+from showcase import canonical_json
 from social import SOCIAL_LEVELS
 
 ADMIN_TOKEN_PREFIX = "ppad_"
@@ -31,6 +36,38 @@ RECOVERY_COUNT = 10
 RECOVERY_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
 ISSUER = "PlatePal Tracker"
 _CODE_RE = re.compile(r"^[0-9]{6}$")
+LOG = logging.getLogger("platepal-tracker-ai")
+
+LANES = ("review", "held", "unscreened", "published")
+LANE_WHERE = {
+    "review": "status='in_review' AND scan IN ('clear','flagged')",
+    "held": "status='in_review' AND scan='held'",
+    "unscreened": "status='in_review' AND scan IN ('queued','unavailable')",
+    "published": "status='published'",
+}
+LANE_ORDER = {"published": "published_at DESC, rowid DESC"}
+LANE_LIMIT = 100
+LOG_PAGE = 50
+ACTIONS = ("approve", "reject", "remove", "restore")
+SCOPES = ("showcase", "everywhere")
+FACTS_MAX = 1000
+REDRESS_MONTHS = 6
+
+
+VARIANTS = ("full", "card", "og")  # the image variants of media.py (it imports this module)
+CONTENT_TYPES = {"full": "image/webp", "card": "image/webp", "og": "image/jpeg"}
+
+
+def add_months(moment: datetime, months: int) -> datetime:
+    index = moment.year * 12 + (moment.month - 1) + months
+    year, month = divmod(index, 12)
+    month += 1
+    for day in (moment.day, 30, 29, 28):  # clamp to the end of a short month
+        try:
+            return moment.replace(year=year, month=month, day=day)
+        except ValueError:
+            continue
+    raise ValueError("unreachable")
 
 
 def totp_code(secret: bytes, counter: int) -> str:
@@ -267,6 +304,200 @@ class AdminMixin:
                 conn.commit()
         return {"ok": True}
 
+    # -- queue, posts and decisions -----------------------------------------------
+    def _bad_decision(self, message: str) -> Any:
+        return self.APIError(400, message, "platepal_bad_decision")
+
+    def _admin_post_view(self, conn: sqlite3.Connection, row: sqlite3.Row, history: bool = True) -> dict:
+        payload = self._post_payload(row)
+        author = conn.execute("SELECT * FROM authors WHERE id=?", (row["author_id"],)).fetchone()
+        media = conn.execute("SELECT * FROM post_media WHERE post_id=? ORDER BY rowid LIMIT 1",
+                             (row["id"],)).fetchone()
+        base = f"{self.public_base_url}/v1/admin/posts/{row['id']}/image/"
+        nutrition = payload.get("nutrition")
+        energy = None
+        if isinstance(nutrition, dict):
+            energy = round(4 * nutrition["protein"] + 4 * nutrition["carbs"] + 9 * nutrition["fat"], 1)
+            energy = int(energy) if energy == int(energy) else energy
+        counts = {action: conn.execute(
+            "SELECT COUNT(*) FROM moderation_events WHERE author_id=? AND action=?",
+            (row["author_id"], action)).fetchone()[0] for action in ("approved", "rejected")}
+        view = {
+            "id": row["id"], "origin": row["origin"], "status": row["status"], "scan": row["scan"],
+            "scan_categories": json.loads(row["scan_categories"] or "[]"),
+            "scan_note": row["scan_note"], "content_hash": row["content_hash"],
+            "created_at": row["created_at"], "submitted_at": row["submitted_at"],
+            "published_at": row["published_at"], "payload": payload,
+            "image": None if media is None else {
+                **{variant: base + variant for variant in VARIANTS},
+                "width": media["width"], "height": media["height"], "colour": media["colour"]},
+            "author": None if author is None else {
+                "public_id": author["public_id"], "display_name": author["display_name"],
+                "avatar": author["avatar"], "approved": counts["approved"],
+                "rejected": counts["rejected"]},
+            "energy_check": energy,
+        }
+        if history:
+            view["history"] = [dict(event) for event in conn.execute(
+                "SELECT * FROM moderation_events WHERE post_id=? ORDER BY id", (row["id"],))]
+        return view
+
+    def admin_queue(self, token: str | None, lane: str = "review") -> dict:
+        self._admin_for_token(token)
+        if lane not in LANES:
+            raise self.APIError(400, "Unknown lane.", "platepal_bad_request")
+        with self.db_lock, self._connect() as conn:
+            lanes = [{"id": name, "count": conn.execute(
+                f"SELECT COUNT(*) FROM posts WHERE {LANE_WHERE[name]}").fetchone()[0]} for name in LANES]
+            rows = conn.execute(
+                f"SELECT * FROM posts WHERE {LANE_WHERE[lane]} "
+                f"ORDER BY {LANE_ORDER.get(lane, 'submitted_at, rowid')} LIMIT {LANE_LIMIT}").fetchall()
+            return {"lanes": lanes, "posts": [self._admin_post_view(conn, row, history=False)
+                                              for row in rows]}
+
+    def _admin_post_row(self, conn: sqlite3.Connection, post_id: str) -> sqlite3.Row:
+        row = conn.execute("SELECT * FROM posts WHERE id=?", (post_id,)).fetchone()
+        if row is None:
+            raise self.APIError(404, "Post not found.", "platepal_post_not_found")
+        return row
+
+    def admin_post(self, token: str | None, post_id: str) -> dict:
+        self._admin_for_token(token)
+        with self.db_lock, self._connect() as conn:
+            return self._admin_post_view(conn, self._admin_post_row(conn, post_id))
+
+    def admin_post_image(self, token: str | None, post_id: str, variant: str) -> tuple[bytes, str]:
+        """An unpublished photo for the admin's review; the sealed file, never a public one."""
+        self._admin_for_token(token)
+        not_found = self.APIError(404, "Not found.", "platepal_not_found")
+        if variant not in VARIANTS:
+            raise not_found
+        with self.db_lock, self._connect() as conn:
+            row = conn.execute("SELECT id FROM post_media WHERE post_id=? ORDER BY rowid LIMIT 1",
+                               (post_id,)).fetchone()
+        if row is None:
+            raise not_found
+        try:
+            return self._media_read_sealed(row["id"], variant), CONTENT_TYPES[variant]
+        except OSError:
+            raise not_found from None
+
+    def _parse_decision(self, body: Any) -> dict:
+        if not isinstance(body, dict):
+            raise self._bad_decision("Request body must be a JSON object.")
+        action = body.get("action")
+        if action not in ACTIONS:
+            raise self._bad_decision("Unknown action.")
+        scope = body.get("scope", "showcase")
+        if scope not in SCOPES:
+            raise self._bad_decision("Unknown scope.")
+        facts = body.get("facts")
+        if facts is not None and not (isinstance(facts, str) and len(facts.strip()) <= FACTS_MAX):
+            raise self._bad_decision(f"facts: up to {FACTS_MAX} characters.")
+        facts = (facts or "").strip() or None
+        reason = body.get("reason_code")
+        if action in ("reject", "remove"):
+            if reason not in REASON_CODES:
+                raise self._bad_decision("A reason code from the fixed list is required.")
+            if reason == "other" and not facts:
+                raise self._bad_decision("The reason 'other' needs a written explanation.")
+        else:
+            reason = None
+        digest = body.get("content_hash")
+        return {"action": action, "scope": scope, "reason_code": reason, "facts": facts,
+                "content_hash": digest if isinstance(digest, str) else None}
+
+    def _decide_post(self, conn: sqlite3.Connection, admin: sqlite3.Row, post: sqlite3.Row,
+                     decision: dict, check_hash: bool = True) -> str:
+        """Apply one decision on ``conn`` inside the caller's transaction; returns the new status.
+
+        ``decision`` is the validated body (see ``_parse_decision``). The caller opens the
+        transaction (``BEGIN IMMEDIATE``), re-reads ``post`` in it, commits, then calls
+        ``_apply_media_state``. A status that does not allow the action is a 409.
+        """
+        action = decision["action"]
+        needed = {"approve": ("in_review",), "reject": ("in_review",), "remove": ("published",),
+                  "restore": ("rejected", "removed")}[action]
+        if post["status"] not in needed:
+            raise self.APIError(409, "This post has already been decided.", "platepal_already_decided")
+        if check_hash and decision["content_hash"] != post["content_hash"]:
+            raise self.APIError(409, "The post changed since you opened it.", "platepal_stale_content")
+        if action == "approve":
+            self._set_published(conn, post, admin, "approved")
+            return "published"
+        if action == "restore":
+            self._set_published(conn, post, admin, "restored")
+            return "published"
+        now = self.clock()
+        everywhere = decision["scope"] == "everywhere"
+        if action == "reject":
+            changed = conn.execute(
+                "UPDATE posts SET status='rejected', closed_at=?, friends_visible=? "
+                "WHERE id=? AND status='in_review'",
+                (self._iso(now), 0 if everywhere else post["friends_visible"], post["id"])).rowcount
+            event, restriction = "rejected", "removed_everywhere" if everywhere else "not_published"
+        else:
+            sealed = self._seal_text(canonical_json(self._post_payload(post)), f"post:{post['id']}")
+            changed = conn.execute(
+                "UPDATE posts SET status='removed', payload=?, closed_at=?, friends_visible=? "
+                "WHERE id=? AND status='published'",
+                (sealed, self._iso(now), 0 if everywhere else post["friends_visible"], post["id"])).rowcount
+            event, restriction = "removed", "removed_everywhere" if everywhere else "removed"
+        if changed != 1:
+            raise self.APIError(409, "This post has already been decided.", "platepal_already_decided")
+        detected = 1 if post["scan"] in ("flagged", "held") else 0
+        event_id = self._event(conn, post["id"], post["author_id"], "admin", event,
+                               admin_id=admin["user_id"], scope=decision["scope"],
+                               reason_code=decision["reason_code"], automated_detection=detected,
+                               content_hash=post["content_hash"])
+        author = conn.execute("SELECT locale FROM authors WHERE id=?", (post["author_id"],)).fetchone()
+        conn.execute(
+            "INSERT INTO statements(event_id, author_id, post_id, restriction, ground, clause, facts, "
+            "automated_detection, automated_decision, redress_until, delivered_via, locale) "
+            "VALUES (?,?,?,?,?,?,?,?,0,?,NULL,?)",
+            (event_id, post["author_id"], post["id"], restriction,
+             "law" if decision["reason_code"] == "illegal_content" else "terms",
+             decision["reason_code"], decision["facts"], detected,
+             self._iso(add_months(now, REDRESS_MONTHS)), author["locale"] if author else None))
+        return "rejected" if action == "reject" else "removed"
+
+    def _apply_media_state(self, post_id: str, status: str) -> None:
+        """After the commit: plain files for a published post, none for any other state."""
+        with self.db_lock, self._connect() as conn:
+            ids = [r["id"] for r in conn.execute("SELECT id FROM post_media WHERE post_id=?", (post_id,))]
+        for media_id in ids:
+            try:
+                if status == "published":
+                    self._media_publish(media_id)
+                else:
+                    self._media_unpublish(media_id)
+            except OSError as error:
+                LOG.error("media state of %s not applied: %s", media_id, type(error).__name__)
+
+    def admin_post_decision(self, token: str | None, post_id: str, body: Any) -> dict:
+        admin = self._admin_for_token(token)
+        decision = self._parse_decision(body)
+        if decision["content_hash"] is None:
+            raise self._bad_decision("content_hash is required.")
+        with self.db_lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            status = self._decide_post(conn, admin, self._admin_post_row(conn, post_id), decision)
+            conn.commit()
+        self._apply_media_state(post_id, status)
+        return {"status": status}
+
+    def admin_log(self, token: str | None, cursor: str | None = None) -> dict:
+        self._admin_for_token(token)
+        if cursor is not None and not re.fullmatch(r"[0-9]{1,12}", cursor):
+            raise self.APIError(400, "Bad cursor.", "platepal_bad_request")
+        with self.db_lock, self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM moderation_events WHERE id < ? ORDER BY id DESC LIMIT ?",
+                (int(cursor) if cursor else 2 ** 62, LOG_PAGE + 1)).fetchall()
+        page = rows[:LOG_PAGE]
+        return {"events": [dict(row) for row in page],
+                "next_cursor": str(page[-1]["id"]) if len(rows) > LOG_PAGE else None}
+
 
 @routes.route("POST", "/v1/admin/login")
 def admin_login_route(handler) -> None:
@@ -278,3 +509,37 @@ def admin_login_route(handler) -> None:
 def admin_logout_route(handler) -> None:
     handler.app._require_admin_surface()
     handler._json(200, handler.app.admin_logout(handler._bearer()))
+
+
+@routes.route("GET", "/v1/admin/queue")
+def admin_queue_route(handler) -> None:
+    handler.app._require_admin_surface()
+    lane = parse_qs(urlsplit(handler.path).query).get("lane", ["review"])[0]
+    handler._json(200, handler.app.admin_queue(handler._bearer(), lane))
+
+
+@routes.route("GET", "/v1/admin/posts/<post_id>")
+def admin_post_route(handler, post_id: str) -> None:
+    handler.app._require_admin_surface()
+    handler._json(200, handler.app.admin_post(handler._bearer(), post_id))
+
+
+@routes.route("GET", "/v1/admin/posts/<post_id>/image/<variant>")
+def admin_post_image_route(handler, post_id: str, variant: str) -> None:
+    handler.app._require_admin_surface()
+    data, content_type = handler.app.admin_post_image(handler._bearer(), post_id, variant)
+    handler._send(200, {"Content-Type": content_type,  # no Cache-Control: answered no-store
+                        "Content-Security-Policy": "default-src 'none'; sandbox"}, data)
+
+
+@routes.route("POST", "/v1/admin/posts/<post_id>/decision")
+def admin_post_decision_route(handler, post_id: str) -> None:
+    handler.app._require_admin_surface()
+    handler._json(200, handler.app.admin_post_decision(handler._bearer(), post_id, handler._read_json()))
+
+
+@routes.route("GET", "/v1/admin/log")
+def admin_log_route(handler) -> None:
+    handler.app._require_admin_surface()
+    cursor = parse_qs(urlsplit(handler.path).query).get("cursor", [None])[0]
+    handler._json(200, handler.app.admin_log(handler._bearer(), cursor))
