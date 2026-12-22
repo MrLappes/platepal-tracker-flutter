@@ -5677,4 +5677,147 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dishFormValuesScaledNotChecked =>
       'Scaled from the author\'s values and not checked.';
+
+  @override
+  String get communityMenuTitle => 'Community';
+
+  @override
+  String get communityMenuSubtitle => 'Browse meals other people shared';
+
+  @override
+  String get communityTabLabel => 'Community';
+
+  @override
+  String get communityTitle => 'Community';
+
+  @override
+  String get communityIntroLine1 => 'Browse shared meals without an account.';
+
+  @override
+  String get communityIntroLine2 =>
+      'Join later to add friends and share your own.';
+
+  @override
+  String get communityIntroLine3 => 'Everything here is optional.';
+
+  @override
+  String get communityIntroBrowse => 'Browse';
+
+  @override
+  String get communityIntroNotNow => 'Not now';
+
+  @override
+  String get communityIntroRules => 'Community rules';
+
+  @override
+  String get communityIntroPrivacy => 'Privacy';
+
+  @override
+  String get communityDiscover => 'Discover';
+
+  @override
+  String get communityEmptyTitle => 'Nothing here yet';
+
+  @override
+  String get communityEmptyText =>
+      'No one has shared a meal yet. Check back soon.';
+
+  @override
+  String get communityOfflineBanner =>
+      'You are offline. Showing the last saved posts.';
+
+  @override
+  String get communityLoadFailed => 'Posts could not be loaded.';
+
+  @override
+  String get communityRetry => 'Try again';
+
+  @override
+  String get communityLoadMore => 'Load more';
+
+  @override
+  String get communityFromTracker => 'from Tracker';
+
+  @override
+  String get communityFromPlatePal => 'from PlatePal';
+
+  @override
+  String get communityNoAmounts => 'No amounts yet';
+
+  @override
+  String communityCardNutrition(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return '$calories kcal · P $protein · C $carbs · F $fat per serving';
+  }
+
+  @override
+  String get communityAddToDishes => 'Add to my dishes';
+
+  @override
+  String get communityPostMenuTooltip => 'More';
+
+  @override
+  String get communityMenuEatTogether => 'Eat together in PlatePal';
+
+  @override
+  String get communityMenuShareLink => 'Share link';
+
+  @override
+  String get communityMenuReport => 'Report';
+
+  @override
+  String communityMenuBlock(String name) {
+    return 'Block @$name';
+  }
+
+  @override
+  String communityBlocked(String name) {
+    return 'Blocked @$name. Their posts are hidden.';
+  }
+
+  @override
+  String get communityUnblock => 'Undo';
+
+  @override
+  String get communityAgoNow => 'just now';
+
+  @override
+  String communityAgoMinutes(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String communityAgoHours(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String communityAgoDays(int count) {
+    return '$count d ago';
+  }
+
+  @override
+  String get communityTesterTitle => 'Help us launch: become a tester';
+
+  @override
+  String get communityTesterText =>
+      'PlatePal is not public on Google Play yet. It needs 12 testers for 14 days. It is free and takes a few short steps on Android.';
+
+  @override
+  String get communityTesterTestPlatePal => 'Test PlatePal';
+
+  @override
+  String get communityTesterInvite => 'Invite someone to test the Tracker';
+
+  @override
+  String communityTesterInviteText(String url) {
+    return 'Help PlatePal Tracker launch: become a tester. $url';
+  }
+
+  @override
+  String get communityTesterDismiss => 'Close';
 }

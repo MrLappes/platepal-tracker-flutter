@@ -271,6 +271,22 @@ class MenuScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          // Community: always listed, silent until the user opens it.
+          _buildSettingsSection(
+            context,
+            title: AppLocalizations.of(context).communityMenuTitle,
+            icon: AppIcons.people,
+            children: [
+              _buildSettingsTile(
+                context,
+                title: AppLocalizations.of(context).communityMenuTitle,
+                subtitle: AppLocalizations.of(context).communityMenuSubtitle,
+                icon: AppIcons.globe,
+                onTap: () => context.push('/community'),
+              ),
+            ],
+          ),
         ],
       ),
     );

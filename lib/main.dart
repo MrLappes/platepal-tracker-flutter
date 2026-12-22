@@ -5,6 +5,8 @@ import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/diagnostic_log_service.dart';
 import 'services/health_service.dart';
+import 'screens/community/community_intro_screen.dart';
+import 'screens/community/community_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/onboarding/onboarding_gate.dart';
 import 'services/onboarding_service.dart';
@@ -186,6 +188,16 @@ GoRouter createAppRouter({
       builder: (context, state) => const DishCreateScreenAdvanced(),
     ),
     GoRoute(path: '/menu', builder: (context, state) => const MenuScreen()),
+    GoRoute(
+      path: '/community',
+      builder: (context, state) => const CommunityGate(),
+      routes: [
+        GoRoute(
+          path: 'intro',
+          builder: (context, state) => const CommunityIntroScreen(),
+        ),
+      ],
+    ),
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingReplayScreen(),

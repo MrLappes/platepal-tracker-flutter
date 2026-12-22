@@ -124,6 +124,13 @@ class ShowcaseAuthor {
       kind: _optString(json, 'kind') ?? 'user',
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'public_id': publicId,
+    'name': name,
+    'avatar': avatar,
+    'kind': kind,
+  };
 }
 
 /// The three image URLs the app uses. The server also sends an `og` variant
@@ -164,6 +171,14 @@ class ShowcaseImage {
               : null,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'card': card,
+    'full': full,
+    'width': width,
+    'height': height,
+    'colour': colour,
+  };
 }
 
 class ShowcasePost {
@@ -243,6 +258,32 @@ class ShowcasePost {
       imports: _count(imports, fallback: 0),
     );
   }
+
+  /// The shape [ShowcasePost.fromJson] reads, used by the local feed cache.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'origin': origin,
+    'lang': lang,
+    'title': title,
+    'caption': caption,
+    'servings': servings,
+    'category': category,
+    'ingredients': [
+      for (final ingredient in ingredients)
+        {
+          'name': ingredient.name,
+          'amount': ingredient.amount,
+          'unit': ingredient.unit,
+          'nutrition': ingredient.nutrition?.toJson(),
+          'barcode': ingredient.barcode,
+        },
+    ],
+    'nutrition': nutrition?.toJson(),
+    'author': author.toJson(),
+    'image': image?.toJson(),
+    'published_at': publishedAt.toUtc().toIso8601String(),
+    'stats': {'imports': imports},
+  };
 }
 
 class ShowcasePage {

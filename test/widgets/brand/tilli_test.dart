@@ -5,6 +5,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/components/chat/chat_welcome.dart';
+import 'package:platepal_tracker/components/community/post_card.dart';
+import 'package:platepal_tracker/models/showcase_post.dart';
 import 'package:platepal_tracker/components/ui/empty_state_widget.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/widgets/brand/tilli_snack_bar.dart';
@@ -257,6 +259,50 @@ void main() {
         matchesGoldenFile('goldens/poses_$mode.png'),
       );
       _copyShot('poses_$mode.png');
+    });
+
+    testWidgets('community post card $mode', (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(360 * 2, 420 * 2);
+      addTearDown(tester.view.reset);
+      final ShowcasePost post = ShowcasePost.fromJson(<String, dynamic>{
+        'id': 'aaaaaaaaaaaa',
+        'origin': 'tracker',
+        'title': 'Linsen-Dal mit Reis',
+        'servings': 2,
+        'ingredients': <Object>[],
+        'nutrition': <String, dynamic>{
+          'calories': 1130,
+          'protein': 52,
+          'carbs': 190,
+          'fat': 14,
+        },
+        'author': <String, dynamic>{'public_id': 'mara', 'name': 'mara'},
+        'published_at': '2026-12-22T08:00:00Z',
+      });
+      await tester.pumpWidget(
+        _app(
+          theme,
+          ListView(
+            padding: const EdgeInsets.all(16),
+            children: <Widget>[
+              PostCard(
+                post: post,
+                now: DateTime.utc(2026, 12, 22, 10),
+                onOpen: () {},
+                onAdd: () {},
+                onMenu: (_) {},
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/post_card_$mode.png'),
+      );
+      _copyShot('post_card_$mode.png');
     });
   }
 }

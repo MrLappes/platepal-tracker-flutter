@@ -6,10 +6,14 @@ class CustomTabBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
 
+  /// Adds the Community tab before Menu; only after the user turned it on.
+  final bool showCommunity;
+
   const CustomTabBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.showCommunity = false,
   });
 
   @override
@@ -35,6 +39,11 @@ class CustomTabBar extends StatelessWidget {
           icon: const Icon(AppIcons.chatDots),
           label: AppLocalizations.of(context).componentsUiCustomTabBarChat,
         ),
+        if (showCommunity)
+          BottomNavigationBarItem(
+            icon: const Icon(AppIcons.people),
+            label: AppLocalizations.of(context).communityTabLabel,
+          ),
         BottomNavigationBarItem(
           icon: const Icon(AppIcons.menu),
           label: AppLocalizations.of(context).componentsUiCustomTabBarMenu,

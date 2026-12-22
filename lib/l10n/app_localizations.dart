@@ -9344,6 +9344,251 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scaled from the author\'s values and not checked.'**
   String get dishFormValuesScaledNotChecked;
+
+  /// Menu row that opens the community
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityMenuTitle;
+
+  /// Subtitle of the community menu row
+  ///
+  /// In en, this message translates to:
+  /// **'Browse meals other people shared'**
+  String get communityMenuSubtitle;
+
+  /// Bottom tab label of the community
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityTabLabel;
+
+  /// Title of the community screen
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityTitle;
+
+  /// Community intro, first line
+  ///
+  /// In en, this message translates to:
+  /// **'Browse shared meals without an account.'**
+  String get communityIntroLine1;
+
+  /// Community intro, second line
+  ///
+  /// In en, this message translates to:
+  /// **'Join later to add friends and share your own.'**
+  String get communityIntroLine2;
+
+  /// Community intro, third line
+  ///
+  /// In en, this message translates to:
+  /// **'Everything here is optional.'**
+  String get communityIntroLine3;
+
+  /// Intro button that turns the community on
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get communityIntroBrowse;
+
+  /// Intro button that leaves the community off
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get communityIntroNotNow;
+
+  /// Link to the community rules
+  ///
+  /// In en, this message translates to:
+  /// **'Community rules'**
+  String get communityIntroRules;
+
+  /// Link to the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get communityIntroPrivacy;
+
+  /// Name of the public feed
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get communityDiscover;
+
+  /// Empty community feed title
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get communityEmptyTitle;
+
+  /// Empty community feed text
+  ///
+  /// In en, this message translates to:
+  /// **'No one has shared a meal yet. Check back soon.'**
+  String get communityEmptyText;
+
+  /// Shown above cached posts when the device is offline
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Showing the last saved posts.'**
+  String get communityOfflineBanner;
+
+  /// Feed could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Posts could not be loaded.'**
+  String get communityLoadFailed;
+
+  /// Retry button of the feed
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get communityRetry;
+
+  /// Button that loads the next page of the feed
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get communityLoadMore;
+
+  /// Origin badge of a post made in PlatePal Tracker
+  ///
+  /// In en, this message translates to:
+  /// **'from Tracker'**
+  String get communityFromTracker;
+
+  /// Origin badge of a post made in PlatePal
+  ///
+  /// In en, this message translates to:
+  /// **'from PlatePal'**
+  String get communityFromPlatePal;
+
+  /// Shown on a card when the author shared no nutrition values
+  ///
+  /// In en, this message translates to:
+  /// **'No amounts yet'**
+  String get communityNoAmounts;
+
+  /// Nutrition line of a card, per serving
+  ///
+  /// In en, this message translates to:
+  /// **'{calories} kcal · P {protein} · C {carbs} · F {fat} per serving'**
+  String communityCardNutrition(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Button on a card that adds the post to the own dishes
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my dishes'**
+  String get communityAddToDishes;
+
+  /// Tooltip of the card menu button
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get communityPostMenuTooltip;
+
+  /// Card menu entry that opens the post in PlatePal
+  ///
+  /// In en, this message translates to:
+  /// **'Eat together in PlatePal'**
+  String get communityMenuEatTogether;
+
+  /// Card menu entry that shares the link of the post
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get communityMenuShareLink;
+
+  /// Card menu entry that reports the post
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get communityMenuReport;
+
+  /// Card menu entry that blocks the author
+  ///
+  /// In en, this message translates to:
+  /// **'Block @{name}'**
+  String communityMenuBlock(String name);
+
+  /// Snack bar after blocking an author
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked @{name}. Their posts are hidden.'**
+  String communityBlocked(String name);
+
+  /// Snack bar action that undoes a block
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get communityUnblock;
+
+  /// Age of a post under a minute
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get communityAgoNow;
+
+  /// Age of a post in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String communityAgoMinutes(int count);
+
+  /// Age of a post in hours
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String communityAgoHours(int count);
+
+  /// Age of a post in days
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d ago'**
+  String communityAgoDays(int count);
+
+  /// Tester card title
+  ///
+  /// In en, this message translates to:
+  /// **'Help us launch: become a tester'**
+  String get communityTesterTitle;
+
+  /// Tester card text, for someone who already uses the Tracker
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal is not public on Google Play yet. It needs 12 testers for 14 days. It is free and takes a few short steps on Android.'**
+  String get communityTesterText;
+
+  /// Tester card button that opens the PlatePal steps page
+  ///
+  /// In en, this message translates to:
+  /// **'Test PlatePal'**
+  String get communityTesterTestPlatePal;
+
+  /// Tester card button that shares the Tracker steps page
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone to test the Tracker'**
+  String get communityTesterInvite;
+
+  /// Text shared with the Tracker steps page link
+  ///
+  /// In en, this message translates to:
+  /// **'Help PlatePal Tracker launch: become a tester. {url}'**
+  String communityTesterInviteText(String url);
+
+  /// Tooltip of the close button of the tester card
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get communityTesterDismiss;
 }
 
 class _AppLocalizationsDelegate
