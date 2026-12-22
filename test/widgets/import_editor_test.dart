@@ -29,10 +29,9 @@ Ingredient ingredient(
   name: name,
   amount: amount,
   unit: unit,
-  nutrition:
-      kcalPer100 == null
-          ? null
-          : NutritionInfo(calories: kcalPer100, protein: 10, carbs: 20, fat: 1),
+  nutrition: kcalPer100 == null
+      ? null
+      : NutritionInfo(calories: kcalPer100, protein: 10, carbs: 20, fat: 1),
 );
 
 DishImportDraft draft({
@@ -75,19 +74,16 @@ Future<void> pumpEditor(
     MaterialApp(
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home:
-          viaRoute
-              ? Builder(
-                builder:
-                    (context) => TextButton(
-                      onPressed:
-                          () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => editor),
-                          ),
-                      child: const Text('open'),
-                    ),
-              )
-              : editor,
+      home: viaRoute
+          ? Builder(
+              builder: (context) => TextButton(
+                onPressed: () =>
+                    Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => editor)),
+                child: const Text('open'),
+              ),
+            )
+          : editor,
     ),
   );
   if (viaRoute) {
@@ -99,13 +95,12 @@ Future<void> pumpEditor(
 }
 
 double totalCalories(WidgetTester tester) {
-  final field =
-      find
-          .descendant(
-            of: find.byType(SmartNutritionCard),
-            matching: find.byType(TextField),
-          )
-          .first;
+  final field = find
+      .descendant(
+        of: find.byType(SmartNutritionCard),
+        matching: find.byType(TextField),
+      )
+      .first;
   return double.tryParse(tester.widget<TextField>(field).controller!.text) ?? 0;
 }
 
@@ -212,7 +207,7 @@ void main() {
       expect(find.text(l10n.dishFormSomeValuesMissing), findsOneWidget);
       expect(find.text(l10n.dishFormValuesNotChecked), findsNothing);
       expect(totalCalories(tester), closeTo(353, 1));
-      await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 5));
     },
   );
 
@@ -352,7 +347,7 @@ void main() {
       await pumpEditor(
         tester,
         draft(
-          ingredients: [lentils160g, coconutMilkNoValues],
+          ingredients: [ingredient('Reis'), ingredient('Salz')],
           nutrition: stated,
           servings: 4,
         ),
@@ -459,9 +454,7 @@ void main() {
     });
 
     Future<void> deleteRow(WidgetTester tester, int index) async {
-      await tester.ensureVisible(
-        find.byType(PopupMenuButton<String>).at(index),
-      );
+      await tester.ensureVisible(find.byType(PopupMenuButton<String>).at(index));
       await tester.tap(find.byType(PopupMenuButton<String>).at(index));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.componentsDishesDishCardDelete).last);
