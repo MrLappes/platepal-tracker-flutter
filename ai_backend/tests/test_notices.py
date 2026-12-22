@@ -1,3 +1,4 @@
+import base64
 import os
 import subprocess
 import sys
@@ -268,6 +269,42 @@ class NoticeDecisionTests(NoticeCase):
         self.assertEqual(self.events()[-2:], ["restored", "complaint_decided"])
         self.assertIn("complaint_filed", self.events())
 
+    def removed_event_ids(self):
+        with self.app._connect() as conn:
+            return [r[0] for r in conn.execute(
+                "SELECT id FROM moderation_events WHERE action='removed' ORDER BY id")]
+
+    def reverse(self, kind, event):
+        with self.app._connect() as conn:
+            admin_id = conn.execute("SELECT user_id FROM admin_accounts").fetchone()[0]
+        complaint = self.app.complaint_record(kind, event, "Please look again.")
+        self.app.complaint_decide(complaint, "reversed", "Checked.", admin_id)
+
+    def test_a_reversed_reporter_complaint_does_not_restore_the_post(self):
+        self.decide_notice(self.notice())
+        self.reverse("reporter", self.removed_event_ids()[-1])
+        self.assertEqual(self.status_of(self.post), "removed")
+        self.assertNotIn("restored", self.events())
+        self.assertEqual(self.count("complaints", "status='reversed'"), 1)
+
+    def test_a_reversed_complaint_against_an_older_decision_does_not_restore(self):
+        self.decide_notice(self.notice())
+        old = self.removed_event_ids()[-1]
+        self.assertEqual(self.decide(self.admin_token, self.post, "restore")[0], 200)
+        self.assertEqual(self.decide(self.admin_token, self.post, "remove", reason_code="not_food")[0], 200)
+        self.assertEqual(self.status_of(self.post), "removed")
+        self.reverse("author", old)
+        self.assertEqual(self.status_of(self.post), "removed")
+        self.assertEqual(self.events().count("restored"), 1)
+
+    def test_a_reversed_complaint_against_an_unrelated_event_does_not_restore(self):
+        self.decide_notice(self.notice())
+        with self.app._connect() as conn:
+            filed = conn.execute("SELECT id FROM moderation_events WHERE action='approved' "
+                                 "AND post_id=?", (self.post,)).fetchone()[0]
+        self.reverse("author", filed)
+        self.assertEqual(self.status_of(self.post), "removed")
+
     def test_a_bogus_admin_cannot_decide_a_complaint(self):
         self.decide_notice(self.notice())
         self.register_account("plain@example.com")
@@ -335,7 +372,8 @@ class ComplaintToolTests(ShowcaseTestCase):
         with self.app._connect() as conn:
             event = conn.execute("SELECT id FROM moderation_events WHERE action='removed'").fetchone()[0]
         tool = Path(__file__).resolve().parent.parent / "tools" / "moderation.py"
-        env = {**os.environ, **BASE_ENV, "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name}
+        env = {**os.environ, **BASE_ENV, "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name,
+               "PLATEPAL_TRACKER_STORAGE_KEY": base64.urlsafe_b64encode(self.app._storage_key).decode()}
 
         def run(*args):
             return subprocess.run([sys.executable, str(tool), *args], env=env,

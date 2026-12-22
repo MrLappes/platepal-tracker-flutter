@@ -217,14 +217,19 @@ class NoticesMixin:
             if row["status"] != "open":
                 raise self.APIError(409, "This complaint has already been decided.",
                                     "platepal_already_decided")
-            event = conn.execute("SELECT post_id, author_id FROM moderation_events WHERE id=?",
+            event = conn.execute("SELECT post_id, author_id, action FROM moderation_events WHERE id=?",
                                  (row["event_id"],)).fetchone()
             row_post = event["post_id"] if event else None
             row_author = event["author_id"] if event else row["author_id"]
-            if outcome == "reversed":
-                post = None if event is None or not event["post_id"] else conn.execute(
-                    "SELECT * FROM posts WHERE id=?", (event["post_id"],)).fetchone()
-                if post is not None and post["status"] in ("rejected", "removed"):
+            if outcome == "reversed" and row["kind"] == "author" and event is not None and event["post_id"]:
+                # only the author's complaint against the post's latest rejection or removal
+                # brings the post back; any other reversal is recorded and nothing more
+                latest = conn.execute(
+                    "SELECT MAX(id) FROM moderation_events WHERE post_id=? "
+                    "AND action IN ('rejected','removed')", (event["post_id"],)).fetchone()[0]
+                post = conn.execute("SELECT * FROM posts WHERE id=?", (event["post_id"],)).fetchone()
+                if (post is not None and post["status"] in ("rejected", "removed")
+                        and event["action"] in ("rejected", "removed") and latest == row["event_id"]):
                     restore = {"action": "restore", "scope": "showcase", "reason_code": None,
                                "facts": None, "content_hash": None}
                     self._decide_post(conn, admin, post, restore, check_hash=False)
