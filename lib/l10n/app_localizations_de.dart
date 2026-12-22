@@ -6500,4 +6500,37 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get myPostsRedressCourt =>
       '3. Gericht: Du kannst jederzeit den Rechtsweg beschreiten.';
+
+  @override
+  String get screensAppIconTitle => 'App-Icon';
+
+  @override
+  String get screensAppIconSubtitle =>
+      'Wähle das Icon auf deinem Startbildschirm';
+
+  @override
+  String get screensAppIconHint =>
+      'Dein neues Icon erscheint, sobald du die App verlässt. Auf manchen Handys musst du es danach neu auf den Startbildschirm legen.';
+
+  @override
+  String get screensAppIconChangeFailed =>
+      'Das Icon konnte nicht geändert werden. Versuch es bitte noch einmal.';
+
+  @override
+  String get screensAppIconClassic => 'Klassisch';
+
+  @override
+  String get screensAppIconNeon => 'Neon';
+
+  @override
+  String get screensAppIconBeast => 'Beast-Modus';
+
+  @override
+  String get screensAppIconNinja => 'Ninja';
+
+  @override
+  String get screensAppIconLift => 'Schwergewicht';
+
+  @override
+  String get screensAppIconPixel => '8-Bit';
 }

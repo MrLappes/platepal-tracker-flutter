@@ -89,4 +89,24 @@ void main() {
     );
     expect(manifest, isNot(contains('/recipes/p/"')));
   });
+
+  test('every link filter lives in the real activity, never in an alias', () {
+    final manifest =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    final activity = RegExp(
+      r'<activity\s+android:name="\.TrackerActivity"[\s\S]*?</activity>',
+    ).firstMatch(manifest);
+    expect(activity, isNotNull);
+    final body = activity!.group(0)!;
+    expect(body, contains('android:pathPrefix="/go/track/"'));
+    expect(body, contains('android:autoVerify="true"'));
+    expect(body, contains('android:scheme="platepaltracker"'));
+    final aliases = RegExp(
+      r'<activity-alias[\s\S]*?</activity-alias>',
+    ).allMatches(manifest);
+    for (final alias in aliases) {
+      expect(alias.group(0), isNot(contains('android:scheme')));
+      expect(alias.group(0), isNot(contains('/go/track/')));
+    }
+  });
 }

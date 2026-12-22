@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../providers/theme_provider.dart';
+import '../services/app_icon_service.dart';
 import '../providers/locale_provider.dart';
 import '../services/diagnostic_log_service.dart';
 import '../services/health_service.dart';
@@ -74,6 +75,14 @@ class MenuScreen extends StatelessWidget {
             icon: AppIcons.palette,
             children: [
               _buildThemeSelector(context),
+              if (AppIconService.isSupported)
+                _buildSettingsTile(
+                  context,
+                  title: AppLocalizations.of(context).screensAppIconTitle,
+                  subtitle: AppLocalizations.of(context).screensAppIconSubtitle,
+                  icon: AppIcons.plate,
+                  onTap: () => context.push('/settings/app-icon'),
+                ),
               _buildLanguageSelector(context),
             ],
           ),

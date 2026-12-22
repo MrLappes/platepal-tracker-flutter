@@ -10578,6 +10578,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'3. Court: you can always go to court.'**
   String get myPostsRedressCourt;
+
+  /// Settings: title of the launcher icon picker
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get screensAppIconTitle;
+
+  /// Settings: subtitle of the launcher icon picker row
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the icon on your home screen'**
+  String get screensAppIconSubtitle;
+
+  /// Launcher icon picker: when the change shows and what may be needed
+  ///
+  /// In en, this message translates to:
+  /// **'Your new icon appears once you leave the app. On some phones you have to put it back on the home screen yourself.'**
+  String get screensAppIconHint;
+
+  /// Launcher icon picker: error message
+  ///
+  /// In en, this message translates to:
+  /// **'The icon couldn\'t be changed. Please try again.'**
+  String get screensAppIconChangeFailed;
+
+  /// Launcher icon picker: name of an icon
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get screensAppIconClassic;
+
+  /// Launcher icon picker: name of an icon
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get screensAppIconNeon;
+
+  /// Launcher icon picker: name of an icon
+  ///
+  /// In en, this message translates to:
+  /// **'Beast mode'**
+  String get screensAppIconBeast;
+
+  /// Launcher icon picker: name of an icon
+  ///
+  /// In en, this message translates to:
+  /// **'Ninja'**
+  String get screensAppIconNinja;
+
+  /// Launcher icon picker: name of an icon
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy lifter'**
+  String get screensAppIconLift;
+
+  /// Launcher icon picker: name of an icon
+  ///
+  /// In en, this message translates to:
+  /// **'8-bit'**
+  String get screensAppIconPixel;
 }
 
 class _AppLocalizationsDelegate

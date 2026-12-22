@@ -4166,5 +4166,45 @@
   "myPostsRedressTitle": "Cómo puedes recurrir",
   "myPostsRedressComplaint": "1. Reclamación ante nosotros, en un plazo de 6 meses: escribe a info@plate-pal.de e indica la publicación. La decide una persona.",
   "myPostsRedressOutOfCourt": "2. Resolución extrajudicial de litigios: puedes acudir a un organismo certificado de tu elección (art. 21 DSA).",
-  "myPostsRedressCourt": "3. Tribunales: siempre puedes acudir a los tribunales."
+  "myPostsRedressCourt": "3. Tribunales: siempre puedes acudir a los tribunales.",
+  "screensAppIconTitle": "Icono de la app",
+  "@screensAppIconTitle": {
+    "description": "Settings: title of the launcher icon picker"
+  },
+  "screensAppIconSubtitle": "Elige el icono de tu pantalla de inicio",
+  "@screensAppIconSubtitle": {
+    "description": "Settings: subtitle of the launcher icon picker row"
+  },
+  "screensAppIconHint": "Tu nuevo icono aparece en cuanto sales de la app. En algunos móviles tendrás que volver a ponerlo en la pantalla de inicio.",
+  "@screensAppIconHint": {
+    "description": "Launcher icon picker: when the change shows and what may be needed"
+  },
+  "screensAppIconChangeFailed": "No se pudo cambiar el icono. Inténtalo de nuevo.",
+  "@screensAppIconChangeFailed": {
+    "description": "Launcher icon picker: error message"
+  },
+  "screensAppIconClassic": "Clásico",
+  "@screensAppIconClassic": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconNeon": "Neón",
+  "@screensAppIconNeon": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconBeast": "Modo bestia",
+  "@screensAppIconBeast": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconNinja": "Ninja",
+  "@screensAppIconNinja": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconLift": "Peso pesado",
+  "@screensAppIconLift": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconPixel": "8 bits",
+  "@screensAppIconPixel": {
+    "description": "Launcher icon picker: name of an icon"
+  }
 }

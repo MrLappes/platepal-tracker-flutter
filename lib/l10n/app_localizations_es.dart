@@ -6503,4 +6503,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get myPostsRedressCourt =>
       '3. Tribunales: siempre puedes acudir a los tribunales.';
+
+  @override
+  String get screensAppIconTitle => 'Icono de la app';
+
+  @override
+  String get screensAppIconSubtitle =>
+      'Elige el icono de tu pantalla de inicio';
+
+  @override
+  String get screensAppIconHint =>
+      'Tu nuevo icono aparece en cuanto sales de la app. En algunos móviles tendrás que volver a ponerlo en la pantalla de inicio.';
+
+  @override
+  String get screensAppIconChangeFailed =>
+      'No se pudo cambiar el icono. Inténtalo de nuevo.';
+
+  @override
+  String get screensAppIconClassic => 'Clásico';
+
+  @override
+  String get screensAppIconNeon => 'Neón';
+
+  @override
+  String get screensAppIconBeast => 'Modo bestia';
+
+  @override
+  String get screensAppIconNinja => 'Ninja';
+
+  @override
+  String get screensAppIconLift => 'Peso pesado';
+
+  @override
+  String get screensAppIconPixel => '8 bits';
 }

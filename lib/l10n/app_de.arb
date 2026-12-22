@@ -4193,5 +4193,45 @@
   "myPostsRedressTitle": "So kannst du widersprechen",
   "myPostsRedressComplaint": "1. Beschwerde bei uns, innerhalb von 6 Monaten: Schreibe an info@plate-pal.de und nenne den Beitrag. Eine Person entscheidet darüber.",
   "myPostsRedressOutOfCourt": "2. Außergerichtliche Streitbeilegung: Du kannst dich an eine zertifizierte Stelle deiner Wahl wenden (Art. 21 DSA).",
-  "myPostsRedressCourt": "3. Gericht: Du kannst jederzeit den Rechtsweg beschreiten."
+  "myPostsRedressCourt": "3. Gericht: Du kannst jederzeit den Rechtsweg beschreiten.",
+  "screensAppIconTitle": "App-Icon",
+  "@screensAppIconTitle": {
+    "description": "Settings: title of the launcher icon picker"
+  },
+  "screensAppIconSubtitle": "Wähle das Icon auf deinem Startbildschirm",
+  "@screensAppIconSubtitle": {
+    "description": "Settings: subtitle of the launcher icon picker row"
+  },
+  "screensAppIconHint": "Dein neues Icon erscheint, sobald du die App verlässt. Auf manchen Handys musst du es danach neu auf den Startbildschirm legen.",
+  "@screensAppIconHint": {
+    "description": "Launcher icon picker: when the change shows and what may be needed"
+  },
+  "screensAppIconChangeFailed": "Das Icon konnte nicht geändert werden. Versuch es bitte noch einmal.",
+  "@screensAppIconChangeFailed": {
+    "description": "Launcher icon picker: error message"
+  },
+  "screensAppIconClassic": "Klassisch",
+  "@screensAppIconClassic": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconNeon": "Neon",
+  "@screensAppIconNeon": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconBeast": "Beast-Modus",
+  "@screensAppIconBeast": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconNinja": "Ninja",
+  "@screensAppIconNinja": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconLift": "Schwergewicht",
+  "@screensAppIconLift": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconPixel": "8-Bit",
+  "@screensAppIconPixel": {
+    "description": "Launcher icon picker: name of an icon"
+  }
 }
