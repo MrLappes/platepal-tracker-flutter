@@ -161,6 +161,33 @@ class PageRouteTests(ShowcaseTestCase):
         post = self.submit(bearer)["id"]
         self.assertEqual(self.page(post)[0], 404)
 
+    def test_rate_limited_read_is_429_with_the_shell(self):
+        for _ in range(120):
+            self.page("zzzzzzzzzzzz")
+        status, headers, body = self.page("zzzzzzzzzzzz")
+        self.assertEqual(status, 429)
+        self.assertTrue(headers["Content-Type"].startswith("text/html"))
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertIn("Retry-After", headers)
+        self.assertEqual(body, INDEX.encode())
+
+    def test_social_off_is_404_with_the_shell(self):
+        self.app.social_mode = "off"
+        status, headers, body = self.page("abcdefghijkl")
+        self.assertEqual(status, 404)
+        self.assertTrue(headers["Content-Type"].startswith("text/html"))
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertEqual(body, INDEX.encode())
+
+    def test_unexpected_error_is_500_with_the_shell(self):
+        def boom(*_args):
+            raise RuntimeError("x")
+        self.app.showcase_post = boom
+        status, headers, body = self.page("abcdefghijkl")
+        self.assertEqual(status, 500)
+        self.assertTrue(headers["Content-Type"].startswith("text/html"))
+        self.assertEqual(body, INDEX.encode())
+
     def test_missing_index_file_is_503(self):
         os.remove(self.index)
         self.assertEqual(self.page("abcdefghijkl")[0], 503)

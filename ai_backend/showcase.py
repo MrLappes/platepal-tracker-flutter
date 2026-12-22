@@ -505,17 +505,30 @@ class ShowcaseMixin:
             return 503, {"Content-Type": "text/plain; charset=utf-8"}, b"The site shell is not available."
         html_type = "text/html; charset=utf-8"
         cache = "public, max-age=60"
+
+        def plain(status: int, extra: dict | None = None) -> tuple[int, dict[str, str], bytes]:
+            return (status, {"Content-Type": html_type, "Cache-Control": "no-store", **(extra or {})},
+                    shell.encode("utf-8"))
+
         try:
+            self._require_social("showcase")
             post = self.showcase_post(post_id, ip)
         except self.APIError as error:
             if error.status == 410:
                 return (410, {"Content-Type": html_type, "Cache-Control": cache, "X-Robots-Tag": "noindex"},
                         showcase_page.gone_head(shell).encode("utf-8"))
-            if error.status == 404:
+            if error.status == 404 and error.code == "platepal_post_not_found":
                 return 404, {"Content-Type": html_type, "Cache-Control": cache}, shell.encode("utf-8")
-            raise
-        return (200, {"Content-Type": html_type, "Cache-Control": cache},
-                showcase_page.inject_head(shell, post, self.site_url).encode("utf-8"))
+            if error.status == 429:
+                return plain(429, {"Retry-After": str(READ_WINDOW_SECONDS)})
+            return plain(error.status)         # showcase off or switched off: the SPA still loads
+        except Exception:
+            return plain(500)
+        try:
+            body = showcase_page.inject_head(shell, post, self.site_url).encode("utf-8")
+        except Exception:
+            return plain(500)
+        return 200, {"Content-Type": html_type, "Cache-Control": cache}, body
 
     def showcase_sitemap(self, ip: str) -> bytes:
         self._read_gate(ip)
@@ -678,7 +691,6 @@ def showcase_transparency_route(handler) -> None:
 
 @routes.route("GET", "/v1/showcase/page/<post_id>")
 def showcase_page_route(handler, post_id: str) -> None:
-    handler.app._require_social("showcase")
     handler._send(*handler.app.showcase_page(post_id, handler._client_ip()))
 
 
