@@ -245,7 +245,10 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       _fiberController,
     ]) {
       controller.addListener(() {
-        if (!_writingTotals) _totalsFromRows = false;
+        if (_writingTotals) return;
+        // A total the user typed replaces the author's stated totals too.
+        _totalsFromRows = false;
+        _totalsFromSource = false;
       });
     }
     final entry = widget.entry;
@@ -463,7 +466,9 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   /// [shownTotalsServings] the stated totals are re-based as shown there.
   void _rebaseScaling({double? shownTotalsServings}) {
     final stated = _statedTotals;
-    if (shownTotalsServings != null && stated != null && _baseServings != null) {
+    if (shownTotalsServings != null &&
+        stated != null &&
+        _baseServings != null) {
       _statedTotals = stated.scaled(shownTotalsServings / _baseServings!);
     }
     _baseServings = widget.importedDraft?.servings == null ? null : _servings;
@@ -575,9 +580,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       );
 
       final dishData = Dish(
-        id:
-            _baseDish?.id ??
-            DateTime.now().millisecondsSinceEpoch.toString(),
+        id: _baseDish?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         description:
             _descriptionController.text.trim().isEmpty
@@ -1575,10 +1578,10 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                 : AppLocalizations.of(context).dishFormValuesNotChecked,
           )
         else if (widget.importedDraft != null &&
-            _ingredients.any(
-              (i) => i.amount == 0 || i.nutrition == null,
-            ))
-          _buildImportNote(AppLocalizations.of(context).dishFormSomeValuesMissing),
+            _ingredients.any((i) => i.amount == 0 || i.nutrition == null))
+          _buildImportNote(
+            AppLocalizations.of(context).dishFormSomeValuesMissing,
+          ),
         if (_servings != 1 && _servingsError == null)
           ListenableBuilder(
             listenable: Listenable.merge([
