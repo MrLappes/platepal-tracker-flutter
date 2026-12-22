@@ -151,6 +151,10 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   /// that have no values). The first ingredient edit clears it.
   bool _totalsFromSource = false;
 
+  /// True while the totals are the sum of the rows (not typed or AI-filled).
+  bool _totalsFromRows = false;
+  bool _writingTotals = false;
+
   /// True once the stated totals were scaled with the servings.
   bool _totalsScaled = false;
 
@@ -201,6 +205,17 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       _servingsController,
     ]) {
       controller.addListener(_markDirty);
+    }
+    for (final controller in [
+      _caloriesController,
+      _proteinController,
+      _carbsController,
+      _fatController,
+      _fiberController,
+    ]) {
+      controller.addListener(() {
+        if (!_writingTotals) _totalsFromRows = false;
+      });
     }
     final entry = widget.entry;
     if (entry != null) {
@@ -401,7 +416,9 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   /// stay as they are (empty, typed or filled in by AI).
   void _writeSumIfKnown(String locale) {
     if (_ingredients.any((i) => i.nutrition != null)) {
-      _writeTotals(_sumNutrition(), locale);
+      _writeTotals(_sumNutrition(), locale, fromRows: true);
+    } else if (_totalsFromRows) {
+      _clearTotals();
     }
   }
 
@@ -858,12 +875,35 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     );
   }
 
-  void _writeTotals(NutritionInfo total, String locale) {
+  void _writeTotals(
+    NutritionInfo total,
+    String locale, {
+    bool fromRows = false,
+  }) {
+    _writingTotals = true;
     _caloriesController.text = formatDecimal(total.calories, locale);
     _proteinController.text = formatDecimal(total.protein, locale);
     _carbsController.text = formatDecimal(total.carbs, locale);
     _fatController.text = formatDecimal(total.fat, locale);
     _fiberController.text = formatDecimal(total.fiber, locale);
+    _writingTotals = false;
+    _totalsFromRows = fromRows;
+  }
+
+  /// Empty fields, as before any value was known.
+  void _clearTotals() {
+    _writingTotals = true;
+    for (final controller in [
+      _caloriesController,
+      _proteinController,
+      _carbsController,
+      _fatController,
+      _fiberController,
+    ]) {
+      controller.clear();
+    }
+    _writingTotals = false;
+    _totalsFromRows = false;
   }
 
   /// The "Recalculate" button: the user asks for the sum of the rows.
@@ -876,9 +916,11 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   void _ingredientsChanged() {
     _totalsFromSource = false;
     _rebaseScaling();
-    // Totals typed or filled in by AI stay while no row has values.
+    // Totals typed or filled in by AI stay while no row has values; totals
+    // that were the sum of the rows end with the last row that had values.
     if (widget.importedDraft != null &&
         _ingredients.every((i) => i.nutrition == null)) {
+      if (_totalsFromRows) _clearTotals();
       return;
     }
     _recalculateNutrition();
@@ -890,7 +932,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
     final total = _sumNutrition();
 
     setState(() {
-      _writeTotals(total, locale);
+      _writeTotals(total, locale, fromRows: true);
       _justRecalculated = true;
     });
 

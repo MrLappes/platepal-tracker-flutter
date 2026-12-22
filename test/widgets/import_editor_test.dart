@@ -421,5 +421,62 @@ void main() {
       await tester.pump();
       expect(nutritionText(tester, 0), '565.0');
     });
+
+    Future<void> deleteRow(WidgetTester tester, int index) async {
+      await tester.ensureVisible(find.byType(PopupMenuButton<String>).at(index));
+      await tester.tap(find.byType(PopupMenuButton<String>).at(index));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.componentsDishesDishCardDelete).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.componentsDishesDishCardDelete).last);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+    }
+
+    testWidgets('deleting the only row with values clears the totals', (
+      tester,
+    ) async {
+      await pumpEditor(
+        tester,
+        draft(ingredients: [lentils160g, ingredient('Salz', amount: 1)]),
+      );
+      expect(totalCalories(tester), closeTo(565, 1));
+      await deleteRow(tester, 0);
+      expect(nutritionText(tester, 0), isEmpty);
+    });
+
+    testWidgets('deleting every row clears the totals', (tester) async {
+      await pumpEditor(tester, draft(ingredients: [lentils160g]));
+      await deleteRow(tester, 0);
+      expect(nutritionText(tester, 0), isEmpty);
+    });
+
+    testWidgets('deleting one of two rows leaves the other as the total', (
+      tester,
+    ) async {
+      await pumpEditor(tester, draft(ingredients: [lentils160g, rice150g]));
+      await deleteRow(tester, 1);
+      expect(totalCalories(tester), closeTo(565, 1));
+    });
+
+    testWidgets('typed totals stay when a names-only row is deleted', (
+      tester,
+    ) async {
+      await pumpEditor(
+        tester,
+        draft(ingredients: [ingredient('Reis'), ingredient('Salz')]),
+      );
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(SmartNutritionCard),
+              matching: find.byType(TextField),
+            )
+            .first,
+        '800',
+      );
+      await deleteRow(tester, 0);
+      expect(nutritionText(tester, 0), '800');
+    });
   });
 }
