@@ -10,7 +10,6 @@ import '../../models/dish.dart';
 import '../chat/openai_service.dart' show ManagedUsage, OpenAIService;
 import '../integrity/play_integrity_service.dart';
 import '../secure_key_store.dart';
-import '../community/community_settings.dart';
 
 /// Whether this account is connected with a PlatePal account (optional,
 /// voluntary; the server stores only the pairing and its time).
@@ -638,11 +637,13 @@ class PlatePalAccountService {
     await OpenAIService().setIsManagedMode(false);
   }
 
-  /// What `/social/me` said about the preview belongs to the signed-in
+  /// What the server said about the preview belongs to the signed-in
   /// account; it must not outlive the session.
   Future<void> _forgetShowcasePreview(SharedPreferences prefs) async {
-    await prefs.remove(CommunitySettings.showcasePreviewKey);
-    await prefs.remove(CommunitySettings.canViewShowcaseKey);
+    // The keys of CommunitySettings, spelled out: the community code stays
+    // out of this file (see community_silence_test).
+    await prefs.remove('community_showcase_preview');
+    await prefs.remove('community_can_view_showcase');
   }
 
   Future<ManagedUsage> refreshUsage() async {
