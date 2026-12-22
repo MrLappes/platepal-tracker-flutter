@@ -50,6 +50,7 @@ import routes
 import social_schema
 from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerifier,
                        PlayIntegrityVerifier, request_hash_for)
+from admin import AdminMixin
 from platepal_link import PlatePalLinkMixin
 from social import SocialMixin
 
@@ -473,10 +474,13 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp(PlatePalLinkMixin, SocialMixin):
+class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin):
     APIError = APIError
     ConfigError = ConfigError
     _iso = staticmethod(iso)
+    _parse_iso = staticmethod(parse_iso)
+    _verify_password = staticmethod(verify_password)
+    _burn_password_check = staticmethod(burn_password_check)
 
     def __init__(self, root: Path, env: dict[str, str] | None = None,
                  client: Any | None = None, price_book: PriceBook | None = None,

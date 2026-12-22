@@ -1,4 +1,5 @@
 import atexit
+import base64
 import json
 import re
 import shutil
@@ -168,3 +169,24 @@ class ShowcaseTestCase(ServerTestCase):
     def count(self, table, where="1"):
         with self.app._connect() as conn:
             return conn.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}").fetchone()[0]
+
+    def make_admin(self, email="admin@example.com"):
+        """Register, verify, enrol and log in an admin: returns (bearer, ppad_ token).
+
+        Keeps ``admin_secret`` (bytes), ``admin_recovery`` (codes), ``admin_email`` and
+        ``admin_password`` on the test case for tests that log in again.
+        """
+        from urllib.parse import parse_qs, urlsplit
+        import admin
+        bearer = self.register_account(email)
+        self.verify(email)
+        enrolled = self.app.admin_enroll(email)
+        secret_b32 = parse_qs(urlsplit(enrolled["otpauth_uri"]).query)["secret"][0]
+        self.admin_secret = base64.b32decode(secret_b32 + "=" * (-len(secret_b32) % 8))
+        self.admin_recovery = enrolled["recovery_codes"]
+        self.admin_email, self.admin_password = email, "password123"
+        status, body = self.req("POST", "/v1/admin/login", {
+            "email": email, "password": self.admin_password,
+            "code": admin.totp_code(self.admin_secret, int(self.now.timestamp() // 30))})
+        self.assertEqual(status, 200, body)
+        return bearer, body["token"]

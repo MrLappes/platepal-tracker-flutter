@@ -127,3 +127,22 @@ def inactivity_mail(days: int) -> tuple[str, str]:
         "days because of inactivity. Sign in to the app to keep it.\n"
     )
     return subject, body
+
+
+def admin_login_mail(success: bool, ip_bucket: str) -> tuple[str, str]:
+    """Notice to the admin about every sign-in attempt (the code itself is never included)."""
+    if success:
+        subject = "PlatePal Tracker: Admin-Anmeldung / Admin sign-in"
+        de = "Eine Admin-Anmeldung war erfolgreich."
+        en = "An admin sign-in succeeded."
+    else:
+        subject = "PlatePal Tracker: fehlgeschlagene Admin-Anmeldung / failed admin sign-in"
+        de = "Eine Admin-Anmeldung ist fehlgeschlagen."
+        en = "An admin sign-in failed."
+    body = (
+        f"Deutsch\n{de}\nNetzwerk: {ip_bucket}\n"
+        "Warst du das nicht, ändere dein Passwort und prüfe den Server.\n\n"
+        f"English\n{en}\nNetwork: {ip_bucket}\n"
+        "If this was not you, change your password and check the server.\n"
+    )
+    return subject, body

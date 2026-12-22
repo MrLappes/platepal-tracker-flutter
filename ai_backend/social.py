@@ -41,8 +41,7 @@ class SocialMixin:
                                 "server_error")
 
 
-# Placeholders: later tasks replace the bodies. The admin one must call
-# ``_admin_for_token`` once the admin session exists (task 2).
+# Placeholders: later tasks replace the bodies.
 @routes.route("GET", "/v1/social/me")
 def social_me(handler) -> None:
     handler.app._require_social("showcase")
@@ -57,5 +56,6 @@ def showcase_posts(handler) -> None:
 
 @routes.route("GET", "/v1/admin/queue")
 def admin_queue(handler) -> None:
-    handler.app._require_social("showcase")
+    handler.app._require_admin_surface()
+    handler.app._admin_for_token(handler._bearer())
     handler._json(200, {"posts": []})
