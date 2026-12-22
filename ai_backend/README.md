@@ -143,7 +143,12 @@ base64url raw Ed25519 public key whose private half signs the Firebase function
 
 Off by default; the routes answer 404 until switched on. `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin`
 is required for this slice, `PLATEPAL_TRACKER_SHOWCASE=off` pauses the public side, and
-`PLATEPAL_TRACKER_SITE_URL` / `_SITE_INDEX` feed the post pages. The pre-screen reads
+`PLATEPAL_TRACKER_SITE_URL` / `_SITE_INDEX` feed the post pages.
+`PLATEPAL_TRACKER_SHOWCASE_PREVIEW=admin` is the preview: the public reads (feed, post, author, transparency,
+sitemap, page head, imported counter) answer only to an admin web session or an app account linked to an admin
+(`Authorization: Bearer`); everyone else gets the "switched off" answer (503 `platepal_showcase_off`), the page route
+serves the plain site shell with `X-Robots-Tag: noindex` and the sitemap answers 404. Unset it and restart to go public.
+Any other value stops the start-up. The pre-screen reads
 `PLATEPAL_TRACKER_MOD_BASE_URL`, `_MOD_MODEL`, `_MOD_API_KEY` (or the credential `moderation_api_key`),
 `_MOD_VISION` and `_MOD_TIMEOUT`. Only an admin approval publishes.
 

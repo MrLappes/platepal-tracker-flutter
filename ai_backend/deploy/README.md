@@ -68,6 +68,11 @@ Operator steps, in order. The showcase stays dark until step 6.
    service user can read it. No nginx location may serve `data/media` directly.
 6. Switch on: `PLATEPAL_TRACKER_SOCIAL=showcase` with `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin`
    (`all` is refused at start-up), restart, then check `GET /v1/showcase/posts` answers 200.
+   To test before the public opening, also set `PLATEPAL_TRACKER_SHOWCASE_PREVIEW=admin`: the showcase is fully
+   live, but only an admin session (or an app account linked to the admin) sees it; everyone else gets the
+   "switched off" answer, and the check above answers 503 without a bearer. Install the nginx snippet first:
+   its `proxy_cache_bypass`/`proxy_no_cache $http_authorization` lines keep preview answers out of the cache.
+   Going public = remove `PLATEPAL_TRACKER_SHOWCASE_PREVIEW` from the environment and restart the service.
 7. Back-up and retention: `backup.sh` already covers `data/`, which now includes `data/media` (sealed
    files). The daily retention run also removes unattached uploads after 24 hours, media files without a
    row, public files of posts that are not published, rejected or removed content after 6 months, notices
