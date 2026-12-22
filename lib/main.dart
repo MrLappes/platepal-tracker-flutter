@@ -15,6 +15,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/meal_plan_screen.dart';
 import 'screens/settings/about_screen.dart';
+import 'screens/settings/app_icon_screen.dart';
 import 'screens/settings/api_key_settings_screen.dart';
 import 'screens/settings/macro_customization_screen.dart';
 import 'screens/settings/profile_settings_screen.dart';
@@ -203,6 +204,10 @@ GoRouter createAppRouter({
       path: '/settings/statistics',
       builder: (context, state) => const StatisticsScreen(),
     ), // Settings routes
+    GoRoute(
+      path: '/settings/app-icon',
+      builder: (context, state) => const AppIconScreen(),
+    ),
     GoRoute(
       path: '/settings/about',
       builder: (context, state) => const AboutScreen(),

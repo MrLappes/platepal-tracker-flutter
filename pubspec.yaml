@@ -107,6 +107,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/mascot/
+    - assets/app_icons/
     - assets/mascot/dark/
     - assets/avatars/
     - assets/avatars/dark/
