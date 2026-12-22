@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import unicodedata
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import routes
-from platepal_link import _forbidden
 
 SOCIAL_LEVELS = {"off": 0, "friends": 1, "showcase": 2}
 _OFF_VALUES = ("0", "false", "no", "off")
@@ -46,19 +46,59 @@ def reserved_handles() -> frozenset[str]:
 
 
 def validate_handle(value: Any) -> str:
-    if not isinstance(value, str) or not _HANDLE_RE.match(value):
+    if not isinstance(value, str) or not _HANDLE_RE.fullmatch(value):
         raise ValueError("Handle: 3 to 20 characters, a to z, 0 to 9 and _, starting with a letter.")
     if value in reserved_handles():
         raise ValueError("That handle is reserved.")
     return value
 
 
+# Characters that take space but draw nothing (Hangul fillers, Braille blank, Mongolian vowel separator).
+_BLANK_LOOKING = frozenset("\u115f\u1160\u17b4\u17b5\u180e\u2800\u3164\uffa0")
+_ZWJ, _VS16 = "\u200d", "\ufe0f"
+
+
+def _visible(ch: str) -> bool:
+    if ch in _BLANK_LOOKING:
+        return False
+    return unicodedata.category(ch)[0] in "LNPS"  # letters, numbers, punctuation, symbols
+
+
 def validate_display_name(value: Any) -> str:
+    """1 to 30 characters with at least one visible one and nothing invisible or bidi-changing.
+
+    Format characters (category Cf), controls and line or paragraph separators are refused.
+    Exceptions that keep emoji working: U+FE0F after a visible character, and U+200D between
+    two visible characters (or after U+FE0F). Combining marks (Mn, Mc, Me) are kept.
+    """
     if not isinstance(value, str):
         raise ValueError("Display name must be text.")
     name = value.strip()
-    if not 1 <= len(name) <= 30 or _forbidden(name):
-        raise ValueError("Display name: 1 to 30 characters, no control characters.")
+    problem = ValueError("Display name: 1 to 30 visible characters, no control or invisible characters.")
+    if not 1 <= len(name) <= 30:
+        raise problem
+    seen_visible = False
+    for index, ch in enumerate(name):
+        category = unicodedata.category(ch)
+        before = name[index - 1] if index else ""
+        after = name[index + 1] if index + 1 < len(name) else ""
+        if ch == " ":
+            continue
+        if ch == _VS16:
+            if not (before and (_visible(before) or before in "\u20e3")):
+                raise problem
+        elif ch == _ZWJ:
+            if not (before and (_visible(before) or before == _VS16) and after and _visible(after)):
+                raise problem
+        elif category in ("Mn", "Mc", "Me"):
+            if not before or "\ufe00" <= ch <= "\ufe0f" or "\U000e0100" <= ch <= "\U000e01ef":
+                raise problem  # a mark with nothing to attach to, or a stray variation selector
+        elif not _visible(ch):
+            raise problem  # Cc, Cf, Zs, Zl, Zp, Cn, Co, Cs and blank-looking letters
+        else:
+            seen_visible = True
+    if not seen_visible:
+        raise problem
     return name
 
 
@@ -145,7 +185,7 @@ class SocialMixin:
         if avatar not in AVATARS:
             raise self._bad_profile("Pick one of the avatars.")
         locale = body.get("locale")
-        if locale is not None and not (isinstance(locale, str) and _LOCALE_RE.match(locale)):
+        if locale is not None and not (isinstance(locale, str) and _LOCALE_RE.fullmatch(locale)):
             raise self._bad_profile("locale is invalid.")
         now = self.clock()
         stamp = self._iso(now)

@@ -8,7 +8,7 @@ from base import ShowcaseTestCase
 
 HANDLES_OK = ("abc", "mara_92", "a" * 20)
 HANDLES_BAD = ("ab", "a" * 21, "1abc", "Mara", "ma-ra", "ma ra", "admin", "platepal", "tilli",
-               "support", "_abc", "", None, 5)
+               "support", "_abc", "", None, 5, "admin\n", "abc\n", "platepal\n", "support\n")
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -23,7 +23,14 @@ class HandleTests(unittest.TestCase):
     def test_display_name(self):
         self.assertEqual(social.validate_display_name("  Mike "), "Mike")
         self.assertEqual(social.validate_display_name("Zoë 🍝"), "Zoë 🍝")
-        for bad in ("", "   ", "x" * 31, "a\u202eb", "a\nb", None, 3):
+        blank = ("\u3164", "\u2800", "\u200d", "\ufe0f", "\u2060", "\u00ad", "\u2028", "\u2029",
+                 "\U000e0041", "\ufe0e", "\u00a0", "\u0301", " \u3164 ", "\u200d\u200d",
+                 "a\u2028b", "a\u00adb", "a\U000e0041", "\u200da", "a\u200d", "a\u200d\u200db",
+                 "a\ufe0eb")
+        for ok in ("Zoe\u0301", "\U0001f468\U0001f3fd\u200d\U0001f373", "\u2764\ufe0f\u200d\U0001f525",
+                   "\U0001f469\u200d\U0001f469\u200d\U0001f467 Fam", "\u2764\ufe0f", "Mara Lee"):
+            self.assertEqual(social.validate_display_name(ok), ok)
+        for bad in ("", "   ", "x" * 31, "a\u202eb", "a\nb", None, 3) + blank:
             with self.assertRaises(ValueError, msg=repr(bad)):
                 social.validate_display_name(bad)
 
@@ -50,6 +57,13 @@ class HandleTests(unittest.TestCase):
             social._reserved_cache = None
 
 
+class LocalePatternTests(unittest.TestCase):
+    def test_trailing_newline_is_not_a_locale(self):
+        self.assertTrue(social._LOCALE_RE.fullmatch("en"))
+        self.assertTrue(social._LOCALE_RE.fullmatch("pt-BR"))
+        self.assertIsNone(social._LOCALE_RE.fullmatch("en\n"))
+
+
 class ProfileTests(ShowcaseTestCase):
     def body(self, **over):
         body = {"handle": "mike", "display_name": "Mike", "avatar": "tilli-1", "locale": "en",
@@ -70,6 +84,19 @@ class ProfileTests(ShowcaseTestCase):
         self.assertEqual(status, 200)
         self.assertEqual(me, {"joined": False, "can_submit": False, "submissions": "admin",
                               "rules_version": social.RULES_VERSION})
+
+    def test_join_helper(self):
+        token = self.admin_bearer()
+        me = self.join(token, "mara_92", "Mara")
+        self.assertEqual(me["profile"]["handle"], "mara_92")
+        self.assertEqual(me["profile"]["display_name"], "Mara")
+
+    def test_newline_handle_and_locale_are_refused_over_http(self):
+        token = self.admin_bearer()
+        for over in ({"handle": "abc\n"}, {"handle": "admin\n"}, {"locale": "en\n"}):
+            status, body = self.put(token, **over)
+            self.assertEqual((status, body["error"]["code"]), (400, "platepal_bad_profile"), over)
+        self.assertEqual(self.count("authors"), 0)
 
     def test_me_needs_a_login(self):
         self.assertEqual(self.req("GET", "/v1/social/me")[0], 401)

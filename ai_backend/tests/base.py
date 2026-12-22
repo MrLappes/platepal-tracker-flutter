@@ -170,6 +170,15 @@ class ShowcaseTestCase(ServerTestCase):
         with self.app._connect() as conn:
             return conn.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}").fetchone()[0]
 
+    def join(self, token, handle="mike", name="Mike"):
+        """Create the community profile of an account that may join; returns the /me payload."""
+        import social
+        status, body = self.req("PUT", "/v1/social/profile", {
+            "handle": handle, "display_name": name, "avatar": "tilli-1", "locale": "en",
+            "rules_version": social.RULES_VERSION, "age_16": True}, token=token)
+        self.assertEqual(status, 200, body)
+        return body
+
     def make_admin(self, email="admin@example.com"):
         """Register, verify, enrol and log in an admin: returns (bearer, ppad_ token).
 
