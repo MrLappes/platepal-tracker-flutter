@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -10,7 +11,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from base import FakeMailer, ServerTestCase
+from base import FakeMailer, ServerTestCase, ShowcaseTestCase
 
 REPORT = {"request_id": "req_abc", "model": "google/gemini-3.5-flash-lite",
           "category": "incorrect_nutrition", "comment": "Banana has 900 kcal?",
@@ -187,6 +188,132 @@ class WebDeletionTests(ServerTestCase):
                  headers={"Content-Type": "application/x-www-form-urlencoded"})
         with sqlite3.connect(self.app.db_path) as conn:
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM usage_ledger").fetchone()[0], 1)
+
+
+class CommunityExportEraseTests(ShowcaseTestCase):
+    def setUp(self):
+        super().setUp()
+        index = os.path.join(self.tmp.name, "index.html")
+        with open(index, "w", encoding="utf-8") as handle:
+            handle.write("<!doctype html><html><head><title>PlatePal</title></head><body></body></html>")
+        self.app.site_index = index
+        self.bearer, self.admin_token, self.post = self.published_post()
+        with self.app._connect() as conn:
+            self.media = conn.execute("SELECT id FROM post_media").fetchone()[0]
+        self.erase = lambda token: self.req("POST", "/v1/auth/delete",
+                                            {"password": "password123"}, token=token)
+
+    def media_files(self):
+        return [p for p in (self.app.media_dir.rglob("*")) if p.is_file()]
+
+    def test_export_contains_profile_posts_and_statements(self):
+        second = self.submit(self.bearer)["id"]
+        self.assertEqual(self.decide(self.admin_token, self.post, "remove",
+                                     reason_code="not_food")[0], 200)
+        status, body = self.req("GET", "/v1/account/export", token=self.bearer)
+        self.assertEqual(status, 200, body)
+        community = body["community"]
+        self.assertEqual(community["profile"]["handle"], "mike")
+        posts = {p["id"]: p for p in community["posts"]}
+        self.assertEqual(set(posts), {self.post, second})
+        self.assertEqual(set(posts[self.post]), {"id", "status", "payload", "created_at",
+                                                 "published_at", "media_id"})
+        self.assertEqual(posts[self.post]["payload"]["title"], "Linsen-Dal mit Reis")
+        self.assertEqual(posts[self.post]["status"], "removed")
+        self.assertEqual(len(community["statements"]), 1)
+        self.assertEqual(community["notices_filed"], [])
+
+    def test_export_of_an_account_without_community(self):
+        token = self.register_account("plain@example.com")
+        community = self.req("GET", "/v1/account/export", token=token)[1]["community"]
+        self.assertEqual(community, {"profile": None, "posts": [], "statements": [],
+                                     "notices_filed": [], "complaints": []})
+
+    def test_deleting_the_account_erases_everything_but_content_free_events(self):
+        self.assertTrue(self.media_files())
+        self.assertEqual(self.erase(self.bearer)[0], 200)
+        for table in ("authors", "social_profiles", "posts", "post_media", "statements",
+                      "admin_accounts", "admin_sessions", "admin_recovery_codes"):
+            self.assertEqual(self.count(table), 0, table)
+        self.assertEqual(self.media_files(), [])
+        self.assertGreater(self.count("moderation_events"), 0)
+        self.assertEqual(self.count("moderation_events", "author_id IS NOT NULL"), 0)
+        with self.app._connect() as conn:
+            dump = "\n".join(str(tuple(r)) for r in conn.execute("SELECT * FROM moderation_events"))
+        self.assertNotIn("Linsen", dump)
+        status, _headers, _body = self.raw("GET", f"/v1/showcase/page/{self.post}")
+        self.assertEqual(status, 410)
+        self.assertEqual(self.req("GET", f"/v1/showcase/posts/{self.post}")[0], 410)
+
+    def test_erasure_leaves_nothing_public(self):
+        self.assertEqual(len(self.feed()["posts"]), 1)
+        self.assertEqual(self.req("GET", f"/v1/showcase/posts/{self.post}")[0], 200)
+        self.assertEqual(self.req("GET", "/v1/showcase/authors/mike")[0], 200)
+        self.assertEqual(self.raw("GET", f"/v1/media/{self.media}/card")[0], 200)
+        self.assertIn(self.post, self.raw("GET", "/v1/showcase/sitemap.xml")[2].decode())
+        self.assertEqual(self.erase(self.bearer)[0], 200)
+        self.assertEqual(self.feed()["posts"], [])
+        self.assertIn(self.req("GET", f"/v1/showcase/posts/{self.post}")[0], (404, 410))
+        self.assertIn(self.raw("GET", f"/v1/showcase/page/{self.post}")[0], (404, 410))
+        self.assertEqual(self.req("GET", "/v1/showcase/authors/mike")[0], 404)
+        for variant in ("card", "full", "og"):
+            self.assertEqual(self.raw("GET", f"/v1/media/{self.media}/{variant}")[0], 404)
+        sitemap = self.raw("GET", "/v1/showcase/sitemap.xml")[2].decode()
+        self.assertNotIn(self.post, sitemap)
+        self.assertNotIn("mike", sitemap)
+
+    def test_throttle_rows_of_the_user_go(self):
+        self.req("POST", "/v1/ai/report", {"category": "other"}, token=self.bearer)
+        self.assertGreater(self.count("throttle_events", "scope IN ('post_submit','media_upload',"
+                                                         "'report:account')"), 0)
+        self.erase(self.bearer)
+        self.assertEqual(self.count("throttle_events", "scope IN ('post_submit','media_upload',"
+                                                       "'report:account')"), 0)
+
+    def test_leaving_the_community_does_the_same_and_keeps_the_account(self):
+        status, body = self.req("DELETE", "/v1/social/profile", token=self.bearer)
+        self.assertEqual(status, 200, body)
+        self.assertFalse(body["joined"])
+        for table in ("authors", "social_profiles", "posts", "post_media", "statements"):
+            self.assertEqual(self.count(table), 0, table)
+        self.assertEqual(self.media_files(), [])
+        self.assertEqual(self.count("users"), 1)
+        self.assertEqual(self.count("moderation_events", "author_id IS NOT NULL"), 0)
+        self.assertEqual(self.req("GET", f"/v1/showcase/posts/{self.post}")[0], 410)
+
+    def test_a_filed_notice_keeps_its_status_without_the_reporter(self):
+        rita = self.register_account("rita@example.com")
+        status, body = self.req("POST", "/v1/reports", {
+            "target_type": "post", "target_id": self.post, "category": "not_food",
+            "explanation": "Looks odd to me.", "good_faith": True}, token=rita)
+        self.assertEqual(status, 200, body)
+        web = self.req("POST", "/v1/reports", {
+            "target_type": "post", "target_id": self.post, "category": "other",
+            "explanation": "Web notice.", "name": "Rita R", "email": "rita@example.com",
+            "good_faith": True})[1]["id"]
+        self.assertEqual(len(self.req("GET", "/v1/account/export", token=rita)[1]["community"]
+                             ["notices_filed"]), 2)
+        self.assertEqual(self.erase(rita)[0], 200)
+        with self.app._connect() as conn:
+            rows = conn.execute("SELECT * FROM notices ORDER BY id").fetchall()
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertEqual((row["status"], row["reporter_author_id"], row["reporter_name"],
+                              row["reporter_email"], row["explanation"]),
+                             ("open", None, None, None, None))
+        self.assertEqual(web, rows[1]["id"])
+        self.assertEqual(self.count("throttle_events", "key LIKE 'u%'"), 0)
+
+    def test_notices_about_an_erased_post_lose_its_snapshot(self):
+        self.req("POST", "/v1/reports", {
+            "target_type": "post", "target_id": self.post, "category": "not_food",
+            "explanation": "x", "name": "R", "email": "r@example.com", "good_faith": True})
+        self.erase(self.bearer)
+        with self.app._connect() as conn:
+            row = conn.execute("SELECT snapshot FROM notices").fetchone()
+        wrapper = json.loads(self.app._open_text(row["snapshot"], "notice:1:snapshot"))
+        self.assertIsNone(wrapper["target"])
+        self.assertEqual(wrapper["lang"], "en")
 
 
 if __name__ == "__main__":

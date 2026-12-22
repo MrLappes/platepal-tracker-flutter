@@ -1406,8 +1406,9 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
         if not verify_password(password, user["password_hash"]):
             raise APIError(400, "Password is wrong.", "platepal_invalid_current_password")
         with self.db_lock, self._connect() as conn:
-            self._purge_user(conn, user)
+            media_ids = self._purge_user(conn, user)
             conn.commit()
+        self._media_delete_all(media_ids)
         return {"ok": True}
 
     def _inherit_ledger(self, conn: sqlite3.Connection, user_id: int, email: str,
@@ -1422,8 +1423,16 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
                 "VALUES (?,?,?,?,?,?)",
                 (user_id, month_key(now), iso(now), LEDGER_MODEL, "settled", float(row["spent_usd"])))
 
-    def _purge_user(self, conn: sqlite3.Connection, user: sqlite3.Row) -> None:
-        """Delete an account and everything tied to it, keeping only the pseudonymous usage ledger."""
+    def _purge_user(self, conn: sqlite3.Connection, user: sqlite3.Row) -> list[str]:
+        """Delete an account and everything tied to it, keeping only the pseudonymous usage ledger.
+
+        Returns the media ids of the community content; the caller deletes their files after the commit.
+        """
+        media_ids: list[str] = []
+        author = conn.execute("SELECT id FROM authors WHERE user_id=?", (user["id"],)).fetchone()
+        if author is not None:
+            media_ids = self._erase_author(conn, author["id"])
+        self._erase_reporter(conn, user)
         now = self.clock()
         email = str(user["email"] or "")
         if email:
@@ -1444,7 +1453,10 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
         conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
         self._delete_link(conn, int(user["id"]))
+        conn.execute("DELETE FROM admin_recovery_codes WHERE user_id=?", (user["id"],))
+        conn.execute("DELETE FROM admin_accounts WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
+        return media_ids
 
     # -- AI malfunction reports ---------------------------------------------
     REPORT_CATEGORIES = ("incorrect_nutrition", "harmful_advice", "offensive", "other")
@@ -1521,6 +1533,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
                 "locale, created_at FROM ai_reports WHERE user_id=? ORDER BY created_at",
                 (user["id"],)).fetchall()
             platepal = self.link_export(conn, int(user["id"]))
+            community = self.social_export(conn, int(user["id"]))
         finally:
             conn.close()
         return {
@@ -1548,6 +1561,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
             },
             "reports": [dict(row) for row in reports],
             "platepal_link": platepal,
+            "community": community,
         }
 
     # -- web account deletion (enumeration safe) ---------------------------------
@@ -1634,8 +1648,9 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
             if row:
                 user = conn.execute("SELECT * FROM users WHERE id=?", (row["user_id"],)).fetchone()
                 if user:
-                    self._purge_user(conn, user)
+                    media_ids = self._purge_user(conn, user)
                     conn.commit()
+                    self._media_delete_all(media_ids)
                     return True
         self._throttle_hit("delete_fail:ip", ip_key)
         return False
@@ -1668,6 +1683,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
             purge("throttle_events", "DELETE FROM throttle_events WHERE ts<?",
                   now.timestamp() - 2 * 86400)
             counts.update(self.link_retention(conn))
+            counts.update(self.social_retention(conn, now))
             purge("registration_log", "DELETE FROM registration_log WHERE ts<?",
                   iso(now - timedelta(days=7)))
             conn.commit()
@@ -1703,10 +1719,12 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
                 "email IS NULL OR ? = 0 OR (inactivity_notice_at IS NOT NULL AND inactivity_notice_at<=?))",
                 (cutoff, 1 if self.mailer.configured else 0,
                  iso(now - timedelta(days=self.inactive_notice_days)))).fetchall()
+            media_ids: list[str] = []
             for user in due:
-                self._purge_user(conn, user)
+                media_ids += self._purge_user(conn, user)
                 deleted += 1
             conn.commit()
+            self._media_delete_all(media_ids)
         return {"inactive_notified": notified, "inactive_deleted": deleted}
 
     def start_retention_thread(self, interval_seconds: float = 86400.0) -> threading.Thread:

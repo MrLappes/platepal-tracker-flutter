@@ -41,6 +41,32 @@ Files on the VPS:
      (`journalctl --disk-usage` and `journalctl -u platepal-tracker-ai --since "15 days ago"` to check).
      The backend itself writes no log files; `run_retention` only cleans database tables.
 
+## Showcase launch slice
+
+Operator steps, in order. The showcase stays dark until step 6.
+
+1. Install `python3-pil` (`sudo apt install python3-pil`); the service refuses to start the showcase without it.
+2. Deploy the code as usual. New tables are created at start-up; nothing to migrate by hand.
+3. Enrol the admin: as the service user run `python3 tools/admin.py enroll --email <the admin account>`
+   (the account must have a verified e-mail address). Store the secret in an authenticator and the ten
+   recovery codes offline.
+4. Optional pre-screen: install the key as the credential `moderation_api_key` (see the commented
+   `LoadCredential` line in the unit file), set `PLATEPAL_TRACKER_MOD_BASE_URL=https://ai.plate-pal.de/v1`
+   and `PLATEPAL_TRACKER_MOD_MODEL` to the id listed under `/v1/models`. Without them every post is
+   `unavailable` and still decidable by hand.
+5. Post pages: confirm nginx serves `plate-pal.de`, add `deploy/plate-pal.de.showcase.nginx.conf`,
+   `sudo nginx -t`, reload. Set `PLATEPAL_TRACKER_SITE_INDEX=/var/www/platepal/index.html` and check the
+   service user can read it. No nginx location may serve `data/media` directly.
+6. Switch on: `PLATEPAL_TRACKER_SOCIAL=showcase` with `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin`
+   (`all` is refused at start-up), restart, then check `GET /v1/showcase/posts` answers 200.
+7. Back-up and retention: `backup.sh` already covers `data/`, which now includes `data/media` (sealed
+   files). The daily retention run also removes unattached uploads after 24 hours, media files without a
+   row, public files of posts that are not published, rejected or removed content after 6 months, notices
+   after 12 months (reporter name and e-mail after 6), the decision log after 3 years, expired admin
+   sessions, and collapses closed months of visitors into one number.
+8. Erasure: deleting the account (or `DELETE /v1/social/profile` for the community only) removes the
+   profile, posts, photos and statements at once; the decision log stays without the author link.
+
 ## Deploying a new version
 
 ```

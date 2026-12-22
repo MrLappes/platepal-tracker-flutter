@@ -9,15 +9,18 @@ Methods are a mixin of ``TrackerAIApp`` and raise ``self.APIError`` and
 """
 from __future__ import annotations
 
+import json
+import logging
 import re
 import sqlite3
 import unicodedata
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import routes
 
+LOG = logging.getLogger("platepal-tracker-ai")
 SOCIAL_LEVELS = {"off": 0, "friends": 1, "showcase": 2}
 _OFF_VALUES = ("0", "false", "no", "off")
 
@@ -244,11 +247,203 @@ class SocialMixin:
             raise self.APIError(409, "That handle is taken.", "platepal_handle_taken") from None
 
     def social_delete_profile(self, token: str | None) -> dict:
+        """Leave the community: erase the profile, posts and photos; the account stays."""
         user = self._account_for_token(token, touch=True)
         with self.db_lock, self._connect() as conn:
-            conn.execute("DELETE FROM authors WHERE user_id=?", (user["id"],))
+            author = conn.execute("SELECT id FROM authors WHERE user_id=?", (user["id"],)).fetchone()
+            media_ids = self._erase_author(conn, author["id"]) if author else []
             conn.commit()
-            return self._me_payload(conn, user["id"])
+            payload = self._me_payload(conn, user["id"])
+        self._media_delete_all(media_ids)
+        return payload
+
+    # -- export, erasure, retention -----------------------------------------------
+    def _media_delete_all(self, media_ids: list[str]) -> None:
+        """After the commit: remove the files of erased media (idempotent)."""
+        for media_id in media_ids:
+            try:
+                self._media_delete(media_id)
+            except OSError as error:
+                LOG.error("media %s not deleted: %s", media_id, type(error).__name__)
+
+    def _notices_filed_by(self, conn: sqlite3.Connection, user_id: int, email: str,
+                          author_id: int | None) -> list[sqlite3.Row]:
+        """Notices the user filed: by profile, or by the address sealed in the notice."""
+        rows = []
+        for row in conn.execute("SELECT * FROM notices WHERE reporter_author_id IS NOT NULL "
+                                "OR reporter_email IS NOT NULL ORDER BY id"):
+            if author_id is not None and row["reporter_author_id"] == author_id:
+                rows.append(row)
+            elif email and row["reporter_email"]:
+                try:
+                    sealed = self._open_text(row["reporter_email"], f"notice:{row['id']}:email")
+                except Exception:  # an unreadable field cannot be matched
+                    continue
+                if sealed.strip().lower() == email.strip().lower():
+                    rows.append(row)
+        return rows
+
+    def social_export(self, conn: sqlite3.Connection, user_id: int) -> dict:
+        """Everything the community holds about the account (Art. 15 and 20)."""
+        user = conn.execute("SELECT email FROM users WHERE id=?", (user_id,)).fetchone()
+        author = self._author_for_user(conn, user_id)
+        profile = None
+        posts: list[dict] = []
+        statements: list[dict] = []
+        complaints: list[dict] = []
+        if author is not None:
+            profile = {key: author[key] for key in (
+                "handle", "public_id", "display_name", "avatar", "locale", "rules_version",
+                "rules_accepted_at", "age_confirmed_at", "suspended_until", "suspension_reason",
+                "created_at", "handle_changed_at")}
+            for row in conn.execute("SELECT * FROM posts WHERE author_id=? ORDER BY created_at, rowid",
+                                    (author["id"],)):
+                posts.append({"id": row["id"], "status": row["status"], "payload": self._post_payload(row),
+                              "created_at": row["created_at"], "published_at": row["published_at"],
+                              "media_id": row["media_id"]})
+            statements = [dict(row) for row in conn.execute(
+                "SELECT * FROM statements WHERE author_id=? ORDER BY id", (author["id"],))]
+            complaints = [dict(row) for row in conn.execute(
+                "SELECT id, kind, event_id, text, status, created_at, decided_at, answer "
+                "FROM complaints WHERE author_id=? ORDER BY id", (author["id"],))]
+        filed = [{"id": row["id"], "target_type": row["target_type"], "target_id": row["target_id"],
+                  "category": row["category"], "explanation": row["explanation"],
+                  "status": row["status"], "created_at": row["created_at"],
+                  "decided_at": row["decided_at"]}
+                 for row in self._notices_filed_by(conn, user_id, str(user["email"] or ""),
+                                                   author["id"] if author else None)]
+        return {"profile": profile, "posts": posts, "statements": statements,
+                "notices_filed": filed, "complaints": complaints}
+
+    def _erase_author(self, conn: sqlite3.Connection, author_id: int) -> list[str]:
+        """Erase one author on ``conn``; the caller commits, then deletes the returned media files.
+
+        Posts, photos, statements, the profile and the author go. What the law makes us keep
+        (decision log, notices, complaints) loses the person: the author link, the reporter,
+        free text and the notice snapshots of their content.
+        """
+        author = conn.execute("SELECT public_id, user_id FROM authors WHERE id=?", (author_id,)).fetchone()
+        if author is None:
+            return []
+        post_ids = [r["id"] for r in conn.execute("SELECT id FROM posts WHERE author_id=?", (author_id,))]
+        media_ids: list[str] = []
+        for post in conn.execute("SELECT id, content_hash FROM posts WHERE author_id=?",
+                                 (author_id,)).fetchall():
+            media_ids += self._delete_post_content(conn, post["id"])
+            # the public address of a post that was public answers 410 afterwards
+            self._event(conn, post["id"], None, "author", "withdrawn", content_hash=post["content_hash"])
+        for row in conn.execute("SELECT id FROM post_media WHERE owner_id=?", (author_id,)).fetchall():
+            media_ids.append(row["id"])
+        conn.execute("DELETE FROM post_media WHERE owner_id=?", (author_id,))
+        for row in conn.execute("SELECT id, snapshot FROM notices WHERE snapshot IS NOT NULL AND "
+                                "((target_type='post' AND target_id IN (%s)) OR "
+                                "(target_type='profile' AND target_id=?))" % ",".join("?" * len(post_ids)),
+                                (*post_ids, author["public_id"])).fetchall():
+            aad = f"notice:{row['id']}:snapshot"
+            wrapper = json.loads(self._open_text(row["snapshot"], aad))
+            wrapper["target"] = None
+            conn.execute("UPDATE notices SET snapshot=? WHERE id=?",
+                         (self._seal_text(json.dumps(wrapper, ensure_ascii=False), aad), row["id"]))
+        conn.execute("UPDATE notices SET reporter_author_id=NULL, reporter_name=NULL, "
+                     "reporter_email=NULL, explanation=NULL WHERE reporter_author_id=?", (author_id,))
+        conn.execute("UPDATE complaints SET author_id=NULL, text=NULL, answer=NULL WHERE author_id=?",
+                     (author_id,))
+        conn.execute("UPDATE moderation_events SET note=NULL WHERE author_id=? AND model IS NOT NULL",
+                     (author_id,))
+        conn.execute("UPDATE moderation_events SET author_id=NULL WHERE author_id=?", (author_id,))
+        conn.execute("DELETE FROM statements WHERE author_id=?", (author_id,))
+        conn.execute("DELETE FROM throttle_events WHERE key=? AND scope IN ('post_submit','media_upload')",
+                     (str(author_id),))
+        conn.execute("DELETE FROM social_profiles WHERE author_id=?", (author_id,))
+        conn.execute("DELETE FROM authors WHERE id=?", (author_id,))
+        return media_ids
+
+    def _erase_reporter(self, conn: sqlite3.Connection, user: sqlite3.Row) -> None:
+        """Clear the notices the user filed under their address, and their per-user throttles."""
+        key = f"u{user['id']}"
+        for row in self._notices_filed_by(conn, int(user["id"]), str(user["email"] or ""), None):
+            conn.execute("UPDATE notices SET reporter_author_id=NULL, reporter_name=NULL, "
+                         "reporter_email=NULL, explanation=NULL WHERE id=?", (row["id"],))
+        conn.execute("DELETE FROM throttle_events WHERE key=?", (key,))
+        if user["email"]:
+            conn.execute("DELETE FROM throttle_events WHERE scope='report:email' AND key=?",
+                         (self._email_key(str(user["email"])),))
+
+    def social_retention(self, conn: sqlite3.Connection, now: datetime) -> dict[str, int]:
+        """Expire showcase data on ``conn`` (the caller commits); see the spec's retention list."""
+        from admin import ADMIN_IDLE, ADMIN_MAX, add_months  # admin imports this module
+        counts: dict[str, int] = {}
+        # unattached uploads: 24 hours
+        stale = [r["id"] for r in conn.execute(
+            "SELECT id FROM post_media WHERE post_id IS NULL AND created_at<?",
+            (self._iso(now - timedelta(hours=24)),))]
+        for media_id in stale:
+            conn.execute("DELETE FROM post_media WHERE id=?", (media_id,))
+        self._media_delete_all(stale)
+        counts["media_orphans"] = len(stale)
+
+        # rejected or removed content: 6 months after the decision
+        closed = [r["id"] for r in conn.execute(
+            "SELECT id FROM posts WHERE status IN ('rejected','removed') AND closed_at<?",
+            (self._iso(add_months(now, -6)),))]
+        for post_id in closed:
+            self._media_delete_all(self._delete_post_content(conn, post_id))
+        counts["closed_posts"] = len(closed)
+
+        # notices: reporter cleared after 6 months, the notice after 12
+        counts["notice_reporters"] = conn.execute(
+            "UPDATE notices SET reporter_name=NULL, reporter_email=NULL, reporter_author_id=NULL "
+            "WHERE decided_at<? AND (reporter_name IS NOT NULL OR reporter_email IS NOT NULL "
+            "OR reporter_author_id IS NOT NULL)", (self._iso(add_months(now, -6)),)).rowcount
+        counts["notices"] = conn.execute(
+            "DELETE FROM notices WHERE decided_at<?", (self._iso(add_months(now, -12)),)).rowcount
+
+        # decision log: 3 years, with the statements and complaints that point at it
+        old = self._iso(add_months(now, -36))
+        counts["events"] = conn.execute("DELETE FROM moderation_events WHERE created_at<?", (old,)).rowcount
+        conn.execute("DELETE FROM statements WHERE event_id NOT IN (SELECT id FROM moderation_events)")
+        conn.execute("DELETE FROM complaints WHERE event_id NOT IN (SELECT id FROM moderation_events)")
+
+        counts["admin_sessions"] = conn.execute(
+            "DELETE FROM admin_sessions WHERE created_at<? OR last_seen_at<?",
+            (self._iso(now - ADMIN_MAX), self._iso(now - ADMIN_IDLE))).rowcount
+
+        # closed months of visitors collapse into one number
+        month = now.strftime("%Y-%m")
+        for row in conn.execute("SELECT month, COUNT(*) AS n FROM showcase_visits WHERE month<? "
+                                "GROUP BY month", (month,)).fetchall():
+            conn.execute("INSERT INTO showcase_stats(month, recipients) VALUES (?,?) "
+                         "ON CONFLICT(month) DO UPDATE SET recipients=MAX(recipients, excluded.recipients)",
+                         (row["month"], row["n"]))
+        counts["visits"] = conn.execute("DELETE FROM showcase_visits WHERE month<?", (month,)).rowcount
+
+        counts.update(self._sweep_media_files(conn, now))
+        return counts
+
+    def _sweep_media_files(self, conn: sqlite3.Connection, now: datetime) -> dict[str, int]:
+        """Files without a row (a crash) and public files of posts that are not published."""
+        counts = {"media_files": 0, "public_strays": 0}
+        root = getattr(self, "media_dir", None)
+        if root is None or not root.is_dir():
+            return counts
+        public = {r["id"]: r["status"] for r in conn.execute(
+            "SELECT m.id, p.status FROM post_media m LEFT JOIN posts p ON p.id=m.post_id")}
+        grace = now.timestamp() - 3600  # a file may be written just before its row
+        for path in root.glob("*/*"):
+            name = path.name
+            media_id = name[:22]
+            try:
+                if path.stat().st_mtime > grace:
+                    continue
+                if media_id not in public:
+                    path.unlink(missing_ok=True)
+                    counts["media_files"] += 1
+                elif not name.endswith((".enc", ".tmp")) and public[media_id] != "published":
+                    path.unlink(missing_ok=True)
+                    counts["public_strays"] += 1
+            except OSError as error:
+                LOG.error("media sweep failed: %s", type(error).__name__)
+        return counts
 
 
 @routes.route("GET", "/v1/social/me")
