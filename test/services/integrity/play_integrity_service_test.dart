@@ -24,6 +24,9 @@ class _FakeSource implements IntegrityTokenSource {
     bodies.add(requestBody);
     return token;
   }
+
+  @override
+  Future<String?> tokenForBytes(List<int> requestBody) async => token;
 }
 
 void main() {
@@ -61,6 +64,20 @@ void main() {
       expect(args['cloudProjectNumber'], 123456789);
       expect(args['requestHash'], sha256.convert(utf8.encode(body)).toString());
       expect(args['requestHash'], PlayIntegrityService.requestHash(body));
+    });
+
+    test('binds a byte body to the SHA-256 of those bytes', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      handle((_) async => 'tok');
+      final bytes = [0xff, 0xd8, 0x00, 0xfe];
+      final token = await PlayIntegrityService(
+        cloudProjectNumber: '1',
+      ).tokenForBytes(bytes);
+      expect(token, 'tok');
+      expect(
+        (calls.single.arguments as Map)['requestHash'],
+        sha256.convert(bytes).toString(),
+      );
     });
 
     test('is null without a project number or off Android', () async {

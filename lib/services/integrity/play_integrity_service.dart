@@ -10,6 +10,10 @@ abstract class IntegrityTokenSource {
   /// A token bound to [requestBody], or null when none can be produced. The
   /// server decides whether a missing token is acceptable.
   Future<String?> tokenFor(String requestBody);
+
+  /// Like [tokenFor] for a body that is raw bytes (a photo), bound to the
+  /// SHA-256 of exactly those bytes.
+  Future<String?> tokenForBytes(List<int> requestBody);
 }
 
 /// Name of the header the PlatePal server reads the token from.
@@ -44,7 +48,14 @@ class PlayIntegrityService implements IntegrityTokenSource {
       sha256.convert(utf8.encode(body)).toString();
 
   @override
-  Future<String?> tokenFor(String requestBody) async {
+  Future<String?> tokenFor(String requestBody) =>
+      _token(requestHash(requestBody));
+
+  @override
+  Future<String?> tokenForBytes(List<int> requestBody) =>
+      _token(sha256.convert(requestBody).toString());
+
+  Future<String?> _token(String hash) async {
     if (defaultTargetPlatform != TargetPlatform.android) return null;
     final project = int.tryParse(_projectNumber);
     if (project == null) return null;
@@ -52,7 +63,7 @@ class PlayIntegrityService implements IntegrityTokenSource {
       final token = await _channel
           .invokeMethod<String>('requestToken', {
             'cloudProjectNumber': project,
-            'requestHash': requestHash(requestBody),
+            'requestHash': hash,
           })
           .timeout(_timeout);
       return (token == null || token.isEmpty) ? null : token;

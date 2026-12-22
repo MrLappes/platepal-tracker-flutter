@@ -329,3 +329,142 @@ class ShowcaseAuthorPage extends ShowcasePage {
     );
   }
 }
+
+/// The signed-in account's community profile (the answer of the "me" call).
+class SocialProfile {
+  const SocialProfile({
+    required this.handle,
+    required this.displayName,
+    this.avatar,
+    required this.publicId,
+  });
+
+  final String handle;
+  final String displayName;
+
+  /// One of [showcaseAvatarIds], or null for an unknown id.
+  final String? avatar;
+  final String publicId;
+
+  factory SocialProfile.fromJson(Object? value) {
+    final json = _object(value, 'profile');
+    return SocialProfile(
+      handle: _string(json, 'handle'),
+      displayName: _string(json, 'display_name'),
+      avatar:
+          showcaseAvatarIds.contains(json['avatar'])
+              ? json['avatar'] as String
+              : null,
+      publicId: _string(json, 'public_id'),
+    );
+  }
+}
+
+/// What the server says about the account's community state.
+class SocialMe {
+  const SocialMe({
+    required this.joined,
+    required this.canSubmit,
+    required this.submissions,
+    required this.rulesVersion,
+    this.profile,
+  });
+
+  final bool joined;
+  final bool canSubmit;
+
+  /// `admin` while only the operator may post, `all` once everyone may.
+  final String submissions;
+  final String rulesVersion;
+  final SocialProfile? profile;
+
+  factory SocialMe.fromJson(Object? value) {
+    final json = _object(value, 'me');
+    final profile = json['profile'];
+    return SocialMe(
+      joined: json['joined'] == true,
+      canSubmit: json['can_submit'] == true,
+      submissions: _optString(json, 'submissions') ?? 'admin',
+      rulesVersion: _optString(json, 'rules_version') ?? '',
+      profile: profile == null ? null : SocialProfile.fromJson(profile),
+    );
+  }
+}
+
+/// The statement of reasons the author gets when a post was restricted
+/// (DSA Art. 17).
+class PostStatement {
+  const PostStatement({
+    required this.restriction,
+    required this.ground,
+    required this.clause,
+    required this.facts,
+    this.redressUntil,
+    this.sentAt,
+    this.seenAt,
+  });
+
+  final String restriction;
+  final String ground;
+  final String clause;
+  final String facts;
+  final DateTime? redressUntil;
+  final DateTime? sentAt;
+  final DateTime? seenAt;
+
+  factory PostStatement.fromJson(Object? value) {
+    final json = _object(value, 'statement');
+    DateTime? date(String key) =>
+        DateTime.tryParse(_optString(json, key) ?? '');
+    return PostStatement(
+      restriction: _optString(json, 'restriction') ?? '',
+      ground: _optString(json, 'ground') ?? '',
+      clause: _optString(json, 'clause') ?? '',
+      facts: _optString(json, 'facts') ?? '',
+      redressUntil: date('redress_until'),
+      sentAt: date('sent_at'),
+      seenAt: date('seen_at'),
+    );
+  }
+}
+
+/// One of the author's own posts, in any state.
+class MyPost {
+  const MyPost({
+    required this.id,
+    required this.status,
+    required this.scan,
+    this.title,
+    this.createdAt,
+    this.publishedAt,
+    this.statement,
+  });
+
+  final String id;
+
+  /// `in_review`, `published`, `rejected`, `removed` ...; unknown values are
+  /// kept as sent.
+  final String status;
+  final String scan;
+  final String? title;
+  final DateTime? createdAt;
+  final DateTime? publishedAt;
+  final PostStatement? statement;
+
+  factory MyPost.fromJson(Object? value, {String? fallbackTitle}) {
+    final json = _object(value, 'post');
+    final statement = json['statement'];
+    return MyPost(
+      id: _string(json, 'id'),
+      status: _string(json, 'status'),
+      scan: _optString(json, 'scan') ?? '',
+      title: _optString(json, 'title') ?? fallbackTitle,
+      createdAt: DateTime.tryParse(_optString(json, 'created_at') ?? ''),
+      publishedAt: DateTime.tryParse(_optString(json, 'published_at') ?? ''),
+      statement:
+          statement is Map<String, dynamic>
+              ? PostStatement.fromJson(statement)
+              : null,
+    );
+  }
+}
