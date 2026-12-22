@@ -120,23 +120,22 @@ def process_image(raw: bytes) -> ProcessedImage:
 
 def _process(raw: bytes, mime: str) -> ProcessedImage:
     import hashlib
-    import warnings
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")  # DecompressionBombWarning is a refusal too
-        image = Image.open(io.BytesIO(raw), formats=[_FORMATS[mime]])  # header only
-        if image.format != _FORMATS[mime]:
-            raise _bad()
-        width, height = image.size
-        if width * height > MAX_PIXELS:  # before any pixel is decoded
-            raise _bad()
-        if getattr(image, "n_frames", 1) > 1 or getattr(image, "is_animated", False):
-            raise _bad()
-        image.load()
-        image = ImageOps.exif_transpose(image)  # the pixels end up upright; the tag is gone with them
-        width, height = image.size
-        if min(width, height) < MIN_SHORT_EDGE:
-            raise _bad()
-        rgb = _flatten(image)
+    # Pillow raises DecompressionBombError above twice MAX_IMAGE_PIXELS (caught as a refusal by
+    # the caller); between one and two times it only warns, so the explicit check below is the guard.
+    image = Image.open(io.BytesIO(raw), formats=[_FORMATS[mime]])  # header only
+    if image.format != _FORMATS[mime]:
+        raise _bad()
+    width, height = image.size
+    if width * height > MAX_PIXELS:  # before any pixel is decoded
+        raise _bad()
+    if getattr(image, "n_frames", 1) > 1 or getattr(image, "is_animated", False):
+        raise _bad()
+    image.load()
+    image = ImageOps.exif_transpose(image)  # the pixels end up upright; the tag is gone with them
+    width, height = image.size
+    if min(width, height) < MIN_SHORT_EDGE:
+        raise _bad()
+    rgb = _flatten(image)
     full_size = _fit(width, height, FULL_EDGE)
     full = rgb if rgb.size == full_size else rgb.resize(full_size, Image.LANCZOS)
     card_size = _fit(width, height, CARD_EDGE)
@@ -289,7 +288,13 @@ class MediaMixin:
 @routes.route("POST", "/v1/social/media")
 def media_upload_route(handler) -> None:
     handler.app._require_social("showcase")
-    raw = handler._read_raw(MAX_BODY_BYTES + 1)
+    try:
+        raw = handler._read_raw(MAX_BODY_BYTES + 1)
+    except handler.app.APIError as error:
+        if error.code == "platepal_body_too_large":
+            raise handler.app.APIError(413, "The photo is larger than 3 MB.",
+                                       "platepal_image_too_large") from None
+        raise
     handler._json(200, handler.app.media_upload(handler._bearer(), raw))
 
 

@@ -119,6 +119,34 @@ class ProcessImageTests(unittest.TestCase):
                 media.process_image(raw)
             self.assertEqual(caught.exception.code, code)
 
+    def test_pillow_bomb_error_is_a_refusal(self):
+        raw = png_header_claiming(10000, 10000)  # 100 MP: Pillow itself raises, not just warns
+        with self.assertRaises(Image.DecompressionBombError):
+            Image.open(io.BytesIO(raw))
+        with self.assertRaises(media.ImageRejected) as caught:
+            media.process_image(raw)
+        self.assertEqual(caught.exception.code, "platepal_bad_image")
+        self.assertEqual(Image.MAX_IMAGE_PIXELS, 24_000_000)
+
+    def test_warning_filters_are_untouched_by_concurrent_decodes(self):
+        import warnings
+        before = list(warnings.filters)
+        raw, errors = jpeg(800, 600), []
+
+        def work():
+            try:
+                for _ in range(5):
+                    media.process_image(raw)
+            except Exception as error:  # pragma: no cover
+                errors.append(error)
+        threads = [threading.Thread(target=work) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings.filters, before)
+
     def test_pixel_cap_is_checked_before_decoding(self):
         with mock.patch.object(Image.Image, "load", side_effect=AssertionError("decoded")):
             with self.assertRaises(media.ImageRejected):
@@ -193,6 +221,7 @@ class MediaEndpointTests(ShowcaseTestCase):
         conn.endheaders()  # no body is sent: the length alone is enough to refuse
         response = conn.getresponse()
         self.assertEqual(response.status, 413)
+        self.assertEqual(json.loads(response.read())["error"]["code"], "platepal_image_too_large")
         conn.close()
         # exactly the limit plus one byte is read, then the image check refuses it
         status, _h, body = self.raw("POST", "/v1/social/media", data=b"x" * (3 * 1024 * 1024 + 1),
