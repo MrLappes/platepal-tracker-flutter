@@ -52,6 +52,8 @@ ACTIONS = ("approve", "reject", "remove", "restore")
 SCOPES = ("showcase", "everywhere")
 FACTS_MAX = 1000
 REDRESS_MONTHS = 6
+NOTICE_FIRST = ("illegal_content", "sexual_content", "hate_or_harassment")
+NOTICE_LIMIT = 200
 
 
 VARIANTS = ("full", "card", "og")  # the image variants of media.py (it imports this module)
@@ -486,6 +488,85 @@ class AdminMixin:
         self._apply_media_state(post_id, status)
         return {"status": status}
 
+    # -- notices (DSA Art. 16) ---------------------------------------------------
+    def _notice_view(self, row: sqlite3.Row) -> dict:
+        """A notice for the admin: the sealed snapshot and reporter opened."""
+        def open_field(field: str) -> str | None:
+            value = row[field]
+            return self._open_text(value, f"notice:{row['id']}:{field.split('_')[-1]}") if value else None
+        wrapper = json.loads(self._open_text(row["snapshot"], f"notice:{row['id']}:snapshot")) \
+            if row["snapshot"] else {}
+        return {"id": row["id"], "target_type": row["target_type"], "target_id": row["target_id"],
+                "category": row["category"], "explanation": row["explanation"],
+                "legal_reason": wrapper.get("legal_reason") or None, "csam": bool(wrapper.get("csam")),
+                "status": row["status"], "created_at": row["created_at"],
+                "snapshot": wrapper.get("target"),
+                "reporter": {"name": open_field("reporter_name"), "email": open_field("reporter_email")}}
+
+    def admin_notices(self, token: str | None) -> dict:
+        """Open notices: illegal categories first, then oldest first."""
+        self._admin_for_token(token)
+        marks = ",".join("?" * len(NOTICE_FIRST))
+        with self.db_lock, self._connect() as conn:
+            rows = conn.execute(
+                f"SELECT * FROM notices WHERE status='open' ORDER BY category IN ({marks}) DESC, "
+                "created_at, id LIMIT ?", (*NOTICE_FIRST, NOTICE_LIMIT)).fetchall()
+            return {"notices": [self._notice_view(row) for row in rows]}
+
+    def admin_notice_decision(self, token: str | None, notice_id: Any, body: Any) -> dict:
+        admin = self._admin_for_token(token)
+        if not isinstance(body, dict) or body.get("outcome") not in ("actioned", "dismissed"):
+            raise self._bad_decision("outcome is actioned or dismissed.")
+        outcome = body["outcome"]
+        decision = None
+        if outcome == "actioned":
+            decision = self._parse_decision({"action": "remove", "scope": body.get("scope", "showcase"),
+                                             "reason_code": body.get("reason_code"),
+                                             "facts": body.get("facts")})
+        if not isinstance(notice_id, int):
+            notice_id = int(notice_id) if str(notice_id).isdigit() else 0
+        removed_post = None
+        with self.db_lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM notices WHERE id=?", (notice_id,)).fetchone()
+            if row is None:
+                raise self.APIError(404, "Notice not found.", "platepal_not_found")
+            if row["status"] != "open":
+                raise self.APIError(409, "This notice has already been decided.", "platepal_already_decided")
+            post = author_id = decision_event = None
+            if row["target_type"] == "post":
+                post = conn.execute("SELECT * FROM posts WHERE id=?", (row["target_id"],)).fetchone()
+                author_id = post["author_id"] if post else None
+            else:
+                found = conn.execute("SELECT id FROM authors WHERE public_id=?", (row["target_id"],)).fetchone()
+                author_id = found["id"] if found else None
+            # a post that is no longer published is already off the site: the notice is still answered
+            if decision is not None and post is not None and post["status"] == "published":
+                self._decide_post(conn, admin, post, decision, check_hash=False)
+                decision_event = conn.execute(
+                    "SELECT id FROM moderation_events WHERE post_id=? AND action='removed' "
+                    "ORDER BY id DESC LIMIT 1", (post["id"],)).fetchone()["id"]
+                removed_post = post["id"]
+            event = self._event(
+                conn, post["id"] if post else None, author_id, "admin", "notice_decided",
+                admin_id=admin["user_id"], scope=decision["scope"] if decision else None,
+                reason_code=decision["reason_code"] if decision else None,
+                note=f"notice {row['id']}: {outcome}")
+            now = self._iso(self.clock())
+            conn.execute("UPDATE notices SET decided_at=?, decision_event_id=?, "
+                         "status=CASE ? WHEN 'actioned' THEN 'actioned' ELSE 'dismissed' END WHERE id=?",
+                         (now, decision_event or event, outcome, row["id"]))
+            view = self._notice_view(row)
+            conn.commit()
+        if removed_post:
+            self._apply_media_state(removed_post, "removed")
+        email = view["reporter"]["email"]
+        if email:
+            lang = json.loads(self._open_text(row["snapshot"], f"notice:{row['id']}:snapshot")).get("lang", "en")
+            until = self._iso(add_months(self.clock(), REDRESS_MONTHS))
+            self._mail_later(email, *pages.notice_decision_mail(lang, outcome, until))
+        return {"status": outcome}
+
     def admin_log(self, token: str | None, cursor: str | None = None) -> dict:
         self._admin_for_token(token)
         if cursor is not None and not re.fullmatch(r"[0-9]{1,12}", cursor):
@@ -543,3 +624,15 @@ def admin_log_route(handler) -> None:
     handler.app._require_admin_surface()
     cursor = parse_qs(urlsplit(handler.path).query).get("cursor", [None])[0]
     handler._json(200, handler.app.admin_log(handler._bearer(), cursor))
+
+
+@routes.route("GET", "/v1/admin/notices")
+def admin_notices_route(handler) -> None:
+    handler.app._require_admin_surface()
+    handler._json(200, handler.app.admin_notices(handler._bearer()))
+
+
+@routes.route("POST", "/v1/admin/notices/<notice_id>/decision")
+def admin_notice_decision_route(handler, notice_id: str) -> None:
+    handler.app._require_admin_surface()
+    handler._json(200, handler.app.admin_notice_decision(handler._bearer(), notice_id, handler._read_json()))

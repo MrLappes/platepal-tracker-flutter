@@ -53,6 +53,7 @@ from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerif
 from admin import AdminMixin
 from media import MediaMixin
 from moderation import ModerationMixin
+from notices import NoticesMixin
 from platepal_link import PlatePalLinkMixin
 from showcase import ShowcaseMixin
 from social import SocialMixin
@@ -477,7 +478,8 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, ShowcaseMixin, ModerationMixin):
+class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, ShowcaseMixin, ModerationMixin,
+                   NoticesMixin):
     APIError = APIError
     ConfigError = ConfigError
     _iso = staticmethod(iso)
