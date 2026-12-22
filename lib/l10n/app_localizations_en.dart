@@ -5673,4 +5673,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dishFormValuesNotChecked =>
       'These values are as the author stated them and have not been checked.';
+
+  @override
+  String get dishFormValuesScaledNotChecked =>
+      'Scaled from the author\'s values and not checked.';
 }

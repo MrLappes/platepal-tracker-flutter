@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:platepal_tracker/components/dishes/dish_form/ingredient_form_modal.dart';
 import 'package:platepal_tracker/components/dishes/dish_form/smart_nutrition_card.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
@@ -100,7 +101,7 @@ double totalCalories(WidgetTester tester) {
         matching: find.byType(TextField),
       )
       .first;
-  return double.parse(tester.widget<TextField>(field).controller!.text);
+  return double.tryParse(tester.widget<TextField>(field).controller!.text) ?? 0;
 }
 
 Finder amountField(int index) =>
@@ -117,6 +118,14 @@ String amountText(WidgetTester tester, int index) =>
 
 int incompleteRows(WidgetTester tester) =>
     find.text(l10n.screensDishCreateIngredientNeedsDetails).evaluate().length;
+
+String nutritionText(WidgetTester tester, int index) {
+  final fields = find.descendant(
+    of: find.byType(SmartNutritionCard),
+    matching: find.byType(TextField),
+  );
+  return tester.widget<TextField>(fields.at(index)).controller!.text;
+}
 
 Future<void> setServings(WidgetTester tester, String text) async {
   await tester.enterText(
@@ -264,4 +273,153 @@ void main() {
       expect(find.textContaining('plate-pal.de'), findsNothing);
     },
   );
+
+  group('totals and scaling', () {
+    final namesOnly = draft(
+      ingredients: [ingredient('Reis'), ingredient('Salz')],
+      servings: 2,
+    );
+
+    testWidgets('names-only drafts start with empty totals', (tester) async {
+      await pumpEditor(tester, namesOnly);
+      expect(nutritionText(tester, 0), isEmpty);
+    });
+
+    testWidgets('typed totals survive amount and servings edits', (
+      tester,
+    ) async {
+      await pumpEditor(tester, namesOnly);
+      final calories =
+          find
+              .descendant(
+                of: find.byType(SmartNutritionCard),
+                matching: find.byType(TextField),
+              )
+              .first;
+      await tester.enterText(calories, '800');
+      await enterAmount(tester, 0, '150');
+      expect(nutritionText(tester, 0), '800');
+      await setServings(tester, '4');
+      expect(nutritionText(tester, 0), '800');
+      expect(amountText(tester, 0), '300');
+    });
+
+    testWidgets('repeated servings edits scale from the author values', (
+      tester,
+    ) async {
+      const stated = NutritionInfo(
+        calories: 1130,
+        protein: 40,
+        carbs: 100,
+        fat: 0.4,
+      );
+      await pumpEditor(
+        tester,
+        draft(
+          ingredients: [lentils160g, coconutMilkNoValues],
+          nutrition: stated,
+          servings: 4,
+        ),
+      );
+      await setServings(tester, '3');
+      await setServings(tester, '12');
+      expect(nutritionText(tester, 4), '1.2');
+      expect(totalCalories(tester), closeTo(3390, 0.1));
+      expect(amountText(tester, 0), '480');
+      await setServings(tester, '4');
+      expect(nutritionText(tester, 4), '0.4');
+      expect(amountText(tester, 0), '160');
+      await setServings(tester, '12');
+      expect(find.text(l10n.dishFormValuesScaledNotChecked), findsOneWidget);
+      expect(find.text(l10n.dishFormValuesNotChecked), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('no scaling without servings in the draft', (tester) async {
+      await pumpEditor(tester, draft(ingredients: [lentils160g]));
+      expect(find.byType(Checkbox), findsNothing);
+      await setServings(tester, '4');
+      expect(amountText(tester, 0), '160');
+    });
+
+    testWidgets('comma amounts, empty input and the upper limit', (
+      tester,
+    ) async {
+      await pumpEditor(tester, draft(ingredients: [lentils160g]));
+      await enterAmount(tester, 0, '12,5');
+      expect(totalCalories(tester), closeTo(44.1, 0.1));
+      await enterAmount(tester, 0, '');
+      expect(totalCalories(tester), 0);
+      expect(incompleteRows(tester), 1);
+      await enterAmount(tester, 0, '999999');
+      expect(amountText(tester, 0), '100000');
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('an added ingredient joins the sum', (tester) async {
+      await pumpEditor(tester, draft(ingredients: [rice150g]));
+      await tester.ensureVisible(
+        find.text(
+          l10n.componentsDishesDishFormIngredientFormModalAddIngredient
+              .toUpperCase(),
+        ),
+      );
+      await tester.tap(
+        find.text(
+          l10n.componentsDishesDishFormIngredientFormModalAddIngredient
+              .toUpperCase(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final modalFields = find.descendant(
+        of: find.byType(IngredientFormModal),
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(modalFields.first, 'Öl');
+      await tester.enterText(modalFields.at(1), '10');
+      await tester.enterText(modalFields.at(2), '900');
+      await tester.tap(
+        find.text(l10n.componentsChatBotProfileCustomizationDialogSave),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Öl'), findsOneWidget);
+      expect(totalCalories(tester), closeTo(525 + 90, 1));
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('an existing dish is not touched by draft code', (
+      tester,
+    ) async {
+      final now = DateTime(2025);
+      final dish = Dish(
+        id: 'd1',
+        name: 'Suppe',
+        ingredients: [lentils160g],
+        nutrition: const NutritionInfo(
+          calories: 565,
+          protein: 1,
+          carbs: 1,
+          fat: 1,
+        ),
+        createdAt: now,
+        updatedAt: now,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DishCreateScreenAdvanced(dish: dish),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(Checkbox), findsNothing);
+      expect(amountField(0), findsNothing);
+      await tester.enterText(
+        find.byKey(const ValueKey('dish-create-servings')),
+        '4',
+      );
+      await tester.pump();
+      expect(nutritionText(tester, 0), '565.0');
+    });
+  });
 }

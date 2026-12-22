@@ -4338,5 +4338,7 @@
   "dishFormSomeValuesMissing": "Some ingredients have no values. The total may be too low.",
   "@dishFormSomeValuesMissing": {"description": "Warning when an imported dish has ingredients without nutrition values"},
   "dishFormValuesNotChecked": "These values are as the author stated them and have not been checked.",
-  "@dishFormValuesNotChecked": {"description": "Note under the totals of an imported dish that still shows the author's figures"}
+  "@dishFormValuesNotChecked": {"description": "Note under the totals of an imported dish that still shows the author's figures"},
+  "dishFormValuesScaledNotChecked": "Scaled from the author's values and not checked.",
+  "@dishFormValuesScaledNotChecked": {"description": "Note under the totals of an imported dish after the servings scaled the author's figures"}
 }

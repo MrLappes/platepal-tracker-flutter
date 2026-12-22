@@ -26,6 +26,9 @@ import '../components/scanner/barcode_scanner_screen.dart';
 import '../components/scanner/product_search_screen.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 
+/// Largest amount of an ingredient, as the backend accepts it.
+const double maxIngredientAmount = 100000;
+
 /// How a new dish starts when opened from a shortcut.
 enum DishCreateEntry { scanBarcode, searchProduct }
 
@@ -148,6 +151,15 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   /// that have no values). The first ingredient edit clears it.
   bool _totalsFromSource = false;
 
+  /// True once the stated totals were scaled with the servings.
+  bool _totalsScaled = false;
+
+  /// What scaling starts from, so repeated servings edits never compound:
+  /// the amounts and stated totals that belong to [_baseServings].
+  double? _baseServings;
+  final Map<String, double> _baseAmounts = {};
+  NutritionInfo? _statedTotals;
+
   /// Servings change the amounts too (imported drafts only).
   bool _scaleAmounts = true;
   File? _selectedImage;
@@ -262,10 +274,13 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       final hasMissingValues = _incompleteIngredientIds.isNotEmpty;
       if (stated != null && hasMissingValues) {
         _totalsFromSource = true;
+        _statedTotals = stated;
         _writeTotals(stated, locale);
       } else {
-        _writeTotals(_sumNutrition(), locale);
+        _writeSumIfKnown(locale);
       }
+      _baseServings = draft.servings;
+      _rebaseScaling();
       // Never saved without the user: leaving asks to discard.
       _isDirty = true;
     }
@@ -338,23 +353,29 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         return;
       }
       _servingsError = null;
-      final factor = value / _servings;
+      final previous = _servings;
       _servings = value;
-      if (widget.importedDraft != null && _scaleAmounts && factor != 1) {
-        _scaleIngredients(factor, locale);
+      if (widget.importedDraft != null && _baseServings != null) {
+        if (_scaleAmounts) {
+          _scaleFromBase(value, locale);
+        } else if (value != previous) {
+          // Only the yield changes: what is shown becomes the new base.
+          _rebaseScaling(shownTotalsServings: previous);
+        }
       }
     });
   }
 
-  /// Servings changed with "scale amounts" ticked: every amount and the
-  /// recipe's totals follow.
-  void _scaleIngredients(double factor, String locale) {
+  /// Amounts and stated totals for [servings], always computed from the
+  /// base values.
+  void _scaleFromBase(double servings, String locale) {
+    final factor = servings / _baseServings!;
     _ingredients = [
       for (final ingredient in _ingredients)
         Ingredient(
           id: ingredient.id,
           name: ingredient.name,
-          amount: ingredient.amount * factor,
+          amount: (_baseAmounts[ingredient.id] ?? ingredient.amount) * factor,
           unit: ingredient.unit,
           nutrition: ingredient.nutrition,
           barcode: ingredient.barcode,
@@ -366,26 +387,45 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
         locale,
       );
     }
-    if (_totalsFromSource) {
-      _writeTotals(
-        NutritionInfo(
-          calories: (parseLocalizedDouble(_caloriesController.text) ?? 0) * factor,
-          protein: (parseLocalizedDouble(_proteinController.text) ?? 0) * factor,
-          carbs: (parseLocalizedDouble(_carbsController.text) ?? 0) * factor,
-          fat: (parseLocalizedDouble(_fatController.text) ?? 0) * factor,
-          fiber: (parseLocalizedDouble(_fiberController.text) ?? 0) * factor,
-        ),
-        locale,
-      );
+    final stated = _statedTotals;
+    if (_totalsFromSource && stated != null) {
+      _writeTotals(stated.scaled(factor), locale);
+      if (factor != 1) _totalsScaled = true;
     } else {
-      _writeTotals(_sumNutrition(), locale);
+      _writeSumIfKnown(locale);
     }
     _isDirty = true;
   }
 
+  /// The totals are the sum of the rows, unless no row has values: then they
+  /// stay as they are (empty, typed or filled in by AI).
+  void _writeSumIfKnown(String locale) {
+    if (_ingredients.any((i) => i.nutrition != null)) {
+      _writeTotals(_sumNutrition(), locale);
+    }
+  }
+
+  /// Makes the current amounts the base for scaling at [_servings]. With
+  /// [shownTotalsServings] the stated totals are re-based as shown there.
+  void _rebaseScaling({double? shownTotalsServings}) {
+    final stated = _statedTotals;
+    if (shownTotalsServings != null && stated != null && _baseServings != null) {
+      _statedTotals = stated.scaled(shownTotalsServings / _baseServings!);
+    }
+    _baseServings = widget.importedDraft?.servings == null ? null : _servings;
+    _baseAmounts
+      ..clear()
+      ..addEntries(_ingredients.map((i) => MapEntry(i.id, i.amount)));
+  }
+
   void _onAmountChanged(int index, String text) {
-    final amount = parseLocalizedDouble(text) ?? 0;
+    var amount = parseLocalizedDouble(text) ?? 0;
     final current = _ingredients[index];
+    final locale = Localizations.localeOf(context).toString();
+    if (amount > maxIngredientAmount) {
+      amount = maxIngredientAmount;
+      _amountControllers[current.id]?.text = formatAmount(amount, locale);
+    }
     setState(() {
       _ingredients[index] = Ingredient(
         id: current.id,
@@ -402,7 +442,8 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       }
       _isDirty = true;
       _totalsFromSource = false;
-      _writeTotals(_sumNutrition(), Localizations.localeOf(context).toString());
+      _writeSumIfKnown(locale);
+      _rebaseScaling();
     });
   }
 
@@ -834,6 +875,12 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   /// Any edit of the ingredients ends the author's stated totals.
   void _ingredientsChanged() {
     _totalsFromSource = false;
+    _rebaseScaling();
+    // Totals typed or filled in by AI stay while no row has values.
+    if (widget.importedDraft != null &&
+        _ingredients.every((i) => i.nutrition == null)) {
+      return;
+    }
     _recalculateNutrition();
   }
 
@@ -1350,7 +1397,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                 ),
                 onChanged: _onServingsChanged,
               ),
-              if (widget.importedDraft != null)
+              if (widget.importedDraft?.servings != null)
                 Row(
                   children: [
                     Checkbox(
@@ -1441,7 +1488,11 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
           onRecalculate: _recalculateFromIngredients,
         ),
         if (widget.importedDraft != null && _totalsFromSource)
-          _buildImportNote(AppLocalizations.of(context).dishFormValuesNotChecked)
+          _buildImportNote(
+            _totalsScaled
+                ? AppLocalizations.of(context).dishFormValuesScaledNotChecked
+                : AppLocalizations.of(context).dishFormValuesNotChecked,
+          )
         else if (widget.importedDraft != null &&
             _ingredients.any(
               (i) => i.amount == 0 || i.nutrition == null,

@@ -9338,6 +9338,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These values are as the author stated them and have not been checked.'**
   String get dishFormValuesNotChecked;
+
+  /// Note under the totals of an imported dish after the servings scaled the author's figures
+  ///
+  /// In en, this message translates to:
+  /// **'Scaled from the author\'s values and not checked.'**
+  String get dishFormValuesScaledNotChecked;
 }
 
 class _AppLocalizationsDelegate
