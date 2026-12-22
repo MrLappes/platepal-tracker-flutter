@@ -1,6 +1,6 @@
 # Friends, sharing and the public showcase: design
 
-Status: design, 2026-12-21, revised 2026-12-22 with the operator's decisions (section 8). Nothing in here is built yet.
+Status: design, 2026-12-21, revised 2026-12-22 with the operator's decisions (section 8). Nothing in here is built yet. The design was approved on 2026-12-22; the build order follows the launch slice in 6.2.
 Scope: PlatePal Tracker (app and `ai_backend/`), the website `plate-pal.de`, and a small bridge in PlatePal.
 Legal input: the German/EU checklist of 2026-12-21 (research, not legal advice). Its requirements are designed in and marked **[L]**.
 
@@ -1170,6 +1170,76 @@ Everything else deploys through the existing scripts and the site's timer. These
 | M4, after PlatePal production access | Press publish for each PlatePal release (managed publishing) | nothing reaches the public without it |
 | **M5** | none | |
 | any time | Emergency brake: `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin` (no new public submissions) or `PLATEPAL_TRACKER_SHOWCASE=off` (public endpoints answer 503), then restart | incident response |
+
+### 6.2 Sequencing note: the launch slice (2026-12-22)
+
+Neither app has Play production access. PlatePal Tracker and PlatePal each need 12 closed testers for 14 days, and both have none today. The showcase's first job is therefore reach: the operator posts his own meals publicly, and visitors are asked to test both apps. The rollout is re-sequenced. This changes the order of the milestones, not any decision in section 8.
+
+**The launch slice ships first and alone.** It is M0 plus the part of M3 that one author needs:
+
+- M0 as described: wiki removal, the `/recipes` shell, `assetlinks.json`.
+- Authors of kind `tracker`, the profile needed to be one, posts with audience `everyone`, media, the full lifecycle (submit, pre-screen, admin approve or reject), admin login and a minimal admin page, the public API, the website feed, post and author pages with the platform filter, head injection, the sitemap, both buttons, and in the Tracker: "Share to showcase", the Discover view and the import editor.
+- The legal minimum for a public site: the notice form on the web and in the app with the `notices` table and its mails, the community rules, a transparency page, and the privacy policy and terms updates.
+- Tester recruitment (6.3).
+
+**The slice runs with `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin`.** The decision in section 8 stands: everyone may submit once submissions open, and the setting's design default stays `all`. With no other users and no friends yet, the slice is deployed with `admin`, and the backend refuses to start with `all` until the plan "Opening submissions" has shipped what `all` needs. While the setting is `admin`, only an admin account can create a community profile, so the operator is the only author.
+
+**Deferred, and why that is safe while the only author is the operator:**
+
+- E-mail delivery of statements of reasons and the author's complaint path. The statement record is still written for every reject and removal and shown in "My posts". The only possible recipient is the person who took the decision.
+- The reporter's single-use complaint link. A reporter's decision mail names the contact address and the six-month period instead; a complaint that arrives by mail is recorded with `tools/moderation.py` and decided by the admin. This is a manual path for a volume near zero, and it is replaced by the link before submissions open.
+- The `profiles` lane. A public name is approved together with each approved post; the only name is the operator's.
+- Suspension, friends, friends posts, server-side blocks, streaks, search, the PlatePal endpoints, and the Playwright run. Blocking in the Tracker hides an author on the device until M1 stores blocks on the server.
+
+The milestone order after the slice: friends (M1), sharing with friends (M2), opening submissions to all (the rest of M3, with the DPIA), the PlatePal bridge (M4, public only after PlatePal production access), search (M5).
+
+Until the PlatePal web app accepts `/create-plate?d=` (5.13), "Eat this together" uses the custom scheme on Android, with PlatePal's tester link as its fallback, and the same tester link on other devices.
+
+### 6.3 Tester recruitment (launch addition)
+
+Every showcase surface asks visitors to become testers of both apps for as long as an app has no production access.
+
+**Configuration.** No link is written into a component. The website has one module, `platepal-website/src/config/appLinks.js`, that holds every app link, and the home page and the showcase both import it. It takes over the three constants the home page carries today:
+
+| Key | Value today | Meaning |
+|---|---|---|
+| `tracker.testerUrl` | `https://play.google.com/apps/internaltest/4700881650618782450` | the Tracker's test opt-in link. Today this is the **internal** test, which does not count toward the 12 closed testers; the operator replaces it with the closed-testing opt-in link. |
+| `platepal.testerUrl` | `https://play.google.com/store/apps/details?id=com.lappalis.plate_pal` | PlatePal's link; replaced by its closed-testing opt-in link when the operator supplies it |
+| `platepal.webUrl` | `https://use.plate-pal.de` | the PlatePal web app |
+| `platepal.webCreatePlate` | `false` | `true` once the web app accepts `/create-plate?d=` (5.13) |
+
+Changing a link is a one-line commit to that file; the site deploys itself from `main`. A `testerUrl` of `null` hides that app's button, and with both `null` the whole block disappears; that is how the operator ends the call when an app reaches production. A value must be an `https` URL on `play.google.com` or `plate-pal.de`; a unit test checks the file.
+
+The Tracker app holds no Play link at all. Its buttons open `https://plate-pal.de/go/test/tracker` and `https://plate-pal.de/go/test/platepal`, two site routes that forward to the configured link (or to `/recipes` when it is `null`). The app therefore never needs a release when a link changes.
+
+**Where it sits.**
+
+- Website feed `/recipes`: a band between the hero and the grid.
+- Website post page: a card directly under the two action buttons.
+- Website author page: the same card under the header. `/go/track` and `/go/eat`: the card is the main content when no app took the link.
+- "Track in PlatePal Tracker" for a visitor without the app: the `intent://` fallback and the panel on other devices point to the Tracker's tester link, "Eat this together" to PlatePal's.
+- Tracker, Discover: a card above the first post, which can be closed and then stays closed on that device. Tracker, post detail: one line under the buttons. Someone using the Tracker is already a tester, so the card asks them to test PlatePal and to pass the Tracker's tester link on through the system share sheet.
+
+The block states that it is Android only and needs a Google account. It sets no cookie and counts nothing.
+
+**Copy, website**
+
+| | Title | Text | Buttons | Note |
+|---|---|---|---|---|
+| en | Help us launch: become a tester | PlatePal Tracker and PlatePal are not public on Google Play yet. Each app needs 12 testers for 14 days. Join the test on Android. It is free and takes a minute. | Test PlatePal Tracker · Test PlatePal | Android only. You need a Google account. You can leave the test at any time. |
+| de | Hilf uns beim Start: werde Tester | PlatePal Tracker und PlatePal sind noch nicht öffentlich bei Google Play. Jede App braucht 12 Tester für 14 Tage. Mach beim Test auf Android mit. Das ist kostenlos und dauert eine Minute. | PlatePal Tracker testen · PlatePal testen | Nur Android. Du brauchst ein Google-Konto. Du kannst den Test jederzeit verlassen. |
+| cs | Pomoz nám se startem: staň se testerem | PlatePal Tracker a PlatePal zatím nejsou na Google Play veřejně dostupné. Každá aplikace potřebuje 12 testerů na 14 dní. Zapoj se do testu na Androidu. Je to zdarma a zabere to minutu. | Testovat PlatePal Tracker · Testovat PlatePal | Pouze Android. Potřebuješ účet Google. Test můžeš kdykoli opustit. |
+| jp | リリースにご協力ください：テスターになる | PlatePal Tracker と PlatePal は、まだ Google Play で一般公開されていません。どちらのアプリにも、14日間参加する12人のテスターが必要です。Android のテストに参加してください。無料で、1分で完了します。 | PlatePal Tracker をテストする · PlatePal をテストする | Android のみ。Google アカウントが必要です。テストはいつでもやめられます。 |
+
+Czech and Japanese are translated and marked for review, like the other showcase strings (5.21).
+
+**Copy, Tracker app**
+
+| | Title | Text | Buttons |
+|---|---|---|---|
+| en | Help PlatePal go public | PlatePal, the app for eating together, still needs testers before it can launch on Google Play. Join the test, and invite someone to test the Tracker. | Test PlatePal · Invite a Tracker tester |
+| de | Hilf PlatePal an den Start | PlatePal, die App fürs gemeinsame Essen, braucht noch Tester, bevor sie bei Google Play starten kann. Mach beim Test mit und lade jemanden ein, den Tracker zu testen. | PlatePal testen · Tracker-Tester einladen |
+| es | Ayuda a lanzar PlatePal | PlatePal, la app para comer juntos, aún necesita testers antes de poder publicarse en Google Play. Únete a la prueba e invita a alguien a probar el Tracker. | Probar PlatePal · Invitar a probar el Tracker |
 
 ## 7. Left to the builder
 
