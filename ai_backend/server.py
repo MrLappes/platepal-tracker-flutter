@@ -2492,8 +2492,12 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, status: int, headers: dict[str, str], body: bytes) -> None:
         self.send_response(status)
         self.send_header("Content-Length", str(len(body)))
-        self._security_headers(cacheable="Cache-Control" in headers)
+        # only public showcase answers may be cached; any other Cache-Control stays no-store
+        cacheable = headers.get("Cache-Control", "").startswith("public")
+        self._security_headers(cacheable=cacheable)
         for key, value in headers.items():
+            if key.lower() == "cache-control" and not cacheable:
+                continue
             self.send_header(key, value)
         self.end_headers()
         if self.command != "HEAD":

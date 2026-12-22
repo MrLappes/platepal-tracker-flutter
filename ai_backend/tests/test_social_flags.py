@@ -1,6 +1,8 @@
+import json
 import unittest
 
 from base import ServerTestCase, ShowcaseTestCase, make_app
+import routes
 from server import ConfigError
 
 
@@ -38,6 +40,32 @@ class PublicHeadersTests(ShowcaseTestCase):
         _, headers, _ = self.raw("GET", "/v1/showcase/posts")
         self.assertEqual(headers["Cache-Control"], "public, max-age=60")
         _, headers, _ = self.raw("GET", "/v1/admin/queue")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+
+@routes.route("GET", "/v1/test-only/no-cache")
+def _no_cache_probe(handler):
+    handler._send(200, {"Content-Type": "text/plain", "Cache-Control": "no-cache"}, b"x")
+
+
+class NoStoreTests(ShowcaseTestCase):
+    def test_only_public_cache_control_replaces_no_store(self):
+        _, headers, _ = self.raw("GET", "/v1/test-only/no-cache")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_bearer_answer_is_no_store(self):
+        token = self.register_account("a@example.com")
+        _, headers, _ = self.raw("GET", "/v1/usage", token=token)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_sse_answer_is_no_store(self):
+        self.fake.stream_chunks = [b'data: {"choices":[{"delta":{"content":"hi"}}]}\n\n',
+                                   b"data: [DONE]\n\n"]
+        token = self.register_account("b@example.com")
+        body = json.dumps({"messages": [{"role": "user", "content": "hello"}], "stream": True}).encode()
+        status, headers, _ = self.raw("POST", "/v1/chat/completions", data=body, token=token,
+                                      headers={"Content-Type": "application/json"})
+        self.assertEqual(status, 200)
         self.assertEqual(headers["Cache-Control"], "no-store")
 
 
