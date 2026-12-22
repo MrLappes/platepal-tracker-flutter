@@ -83,7 +83,8 @@ class ProfileTests(ShowcaseTestCase):
         status, me = self.req("GET", "/v1/social/me", token=token)
         self.assertEqual(status, 200)
         self.assertEqual(me, {"joined": False, "can_join": False, "can_submit": False,
-                              "submissions": "admin", "rules_version": social.RULES_VERSION})
+                              "submissions": "admin", "rules_version": social.RULES_VERSION,
+                              "showcase_preview": False, "can_view_showcase": True})
 
     def test_me_tells_an_admin_that_joining_is_open(self):
         token = self.admin_bearer()
