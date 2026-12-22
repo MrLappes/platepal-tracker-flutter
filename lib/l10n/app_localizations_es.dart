@@ -4737,15 +4737,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'El permiso se ha restablecido.';
 
   @override
-  String get screensSettingsImportUrlPerServing => 'Por ración';
+  String get screensSettingsImportShowcaseTitle =>
+      'Importar desde un enlace del showcase';
 
   @override
-  String get screensSettingsImportUrlWholeRecipe => 'Receta completa';
+  String get screensSettingsImportShowcaseHint =>
+      'Pega un enlace a una publicación del showcase de PlatePal. La publicación se abre en la app y no se importa nada hasta que decidas importarla allí.';
 
   @override
-  String screensSettingsImportUrlImported(String name) {
-    return '«$name» importado';
-  }
+  String get screensSettingsImportShowcaseLabel => 'Enlace del showcase';
+
+  @override
+  String get screensSettingsImportShowcaseFieldHint =>
+      'https://plate-pal.de/recipes/p/…';
+
+  @override
+  String get screensSettingsImportShowcaseOpen => 'Abrir publicación';
+
+  @override
+  String get screensSettingsImportShowcaseInvalid =>
+      'Ese no es un enlace de publicación del showcase. Pega un enlace como https://plate-pal.de/recipes/p/…';
 
   @override
   String get componentsAiNoticeData =>

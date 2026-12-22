@@ -40,6 +40,7 @@ import 'screens/settings/platepal_inbox_screen.dart';
 import 'screens/settings/platepal_link_screen.dart';
 import 'components/ui/auto_backup_runner.dart';
 import 'screens/platepal_import_screen.dart';
+import 'services/community/showcase_links.dart';
 import 'services/data/platepal_dish_import.dart';
 import 'providers/meal_provider.dart';
 import 'providers/locale_provider.dart';
@@ -158,7 +159,8 @@ GoRouter createAppRouter({
   redirect:
       (context, state) =>
           platePalImportRedirect(state.uri) ??
-          platePalConnectRedirect(state.uri),
+          platePalConnectRedirect(state.uri) ??
+          showcaseRedirect(state.uri),
   routes: [
     GoRoute(
       path: '/',

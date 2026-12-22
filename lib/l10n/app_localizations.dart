@@ -7661,23 +7661,41 @@ abstract class AppLocalizations {
   /// **'Recipe URL consent has been reset.'**
   String get screensSettingsChatAgentSettingsUrlConsentResetDone;
 
-  /// Segment
+  /// Card title
   ///
   /// In en, this message translates to:
-  /// **'Per serving'**
-  String get screensSettingsImportUrlPerServing;
+  /// **'Import from a showcase link'**
+  String get screensSettingsImportShowcaseTitle;
 
-  /// Segment
+  /// Card hint
   ///
   /// In en, this message translates to:
-  /// **'Whole recipe'**
-  String get screensSettingsImportUrlWholeRecipe;
+  /// **'Paste a link to a post from the PlatePal showcase. The post opens in the app and nothing is imported until you choose to import it there.'**
+  String get screensSettingsImportShowcaseHint;
 
-  /// Snackbar
+  /// Field label
   ///
   /// In en, this message translates to:
-  /// **'Imported \"{name}\"'**
-  String screensSettingsImportUrlImported(String name);
+  /// **'Showcase link'**
+  String get screensSettingsImportShowcaseLabel;
+
+  /// Field hint
+  ///
+  /// In en, this message translates to:
+  /// **'https://plate-pal.de/recipes/p/…'**
+  String get screensSettingsImportShowcaseFieldHint;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Open post'**
+  String get screensSettingsImportShowcaseOpen;
+
+  /// Error under the field
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a showcase post link. Paste a link like https://plate-pal.de/recipes/p/…'**
+  String get screensSettingsImportShowcaseInvalid;
 
   /// AI notice point about data flow
   ///

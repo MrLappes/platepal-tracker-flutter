@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../community/showcase_links.dart';
 import 'dish_import_draft.dart';
 
 /// Deep link the PlatePal app sends to share a dish:
@@ -85,7 +86,9 @@ String? platePalConnectRedirect(Uri uri) =>
 String? platePalInitialLocation(String defaultRouteName) {
   final uri = Uri.tryParse(defaultRouteName);
   if (uri == null) return null;
-  return platePalImportRedirect(uri) ?? platePalConnectRedirect(uri);
+  return platePalImportRedirect(uri) ??
+      platePalConnectRedirect(uri) ??
+      showcaseRedirect(uri);
 }
 
 /// Decodes and strictly validates the `d` parameter of an import link.

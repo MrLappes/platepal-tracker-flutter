@@ -4636,15 +4636,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recipe URL consent has been reset.';
 
   @override
-  String get screensSettingsImportUrlPerServing => 'Per serving';
+  String get screensSettingsImportShowcaseTitle =>
+      'Import from a showcase link';
 
   @override
-  String get screensSettingsImportUrlWholeRecipe => 'Whole recipe';
+  String get screensSettingsImportShowcaseHint =>
+      'Paste a link to a post from the PlatePal showcase. The post opens in the app and nothing is imported until you choose to import it there.';
 
   @override
-  String screensSettingsImportUrlImported(String name) {
-    return 'Imported \"$name\"';
-  }
+  String get screensSettingsImportShowcaseLabel => 'Showcase link';
+
+  @override
+  String get screensSettingsImportShowcaseFieldHint =>
+      'https://plate-pal.de/recipes/p/…';
+
+  @override
+  String get screensSettingsImportShowcaseOpen => 'Open post';
+
+  @override
+  String get screensSettingsImportShowcaseInvalid =>
+      'That is not a showcase post link. Paste a link like https://plate-pal.de/recipes/p/…';
 
   @override
   String get componentsAiNoticeData =>
