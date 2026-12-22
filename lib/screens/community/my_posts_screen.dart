@@ -7,6 +7,8 @@ import 'package:platepal_tracker/themes/app_icons.dart';
 import '../../components/community/showcase_messages.dart';
 import '../../models/showcase_post.dart';
 import '../../services/community/community_settings.dart';
+import '../../services/community/community_store.dart';
+import '../../services/community/dish_ref.dart';
 import '../../services/community/social_api.dart';
 
 /// `/community/my-posts`: the author's own posts in every state, the
@@ -17,10 +19,12 @@ class MyPostsScreen extends StatefulWidget {
     super.key,
     this.api,
     this.settings = const CommunitySettings(),
+    this.store,
   });
 
   final SocialApi? api;
   final CommunitySettings settings;
+  final CommunityStore? store;
 
   @override
   State<MyPostsScreen> createState() => _MyPostsScreenState();
@@ -97,6 +101,46 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
     }
   }
 
+  Future<void> _leave() async {
+    final l10n = AppLocalizations.of(context);
+    final router = GoRouter.maybeOf(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (dialogContext) => AlertDialog(
+            title: Text(l10n.myPostsLeaveTitle),
+            content: Text(l10n.myPostsLeaveText),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(l10n.myPostsCancel),
+              ),
+              FilledButton(
+                key: const Key('myPostsLeaveConfirm'),
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(l10n.myPostsLeaveConfirm),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+    try {
+      await _api.leaveCommunity();
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.myPostsLeaveFailed)));
+      return;
+    }
+    try {
+      await (widget.store ?? CommunityStore()).clearFeed();
+    } on Object {
+      // The cache only holds public posts; the server side is done.
+    }
+    await clearShowcaseDishRefSalt();
+    await widget.settings.setEnabled(false);
+    router?.go('/');
+  }
+
   Future<void> _turnOff() async {
     final l10n = AppLocalizations.of(context);
     final router = GoRouter.of(context);
@@ -135,9 +179,10 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
             key: const Key('myPostsMenu'),
             tooltip: l10n.myPostsMenu,
             icon: const Icon(AppIcons.moreVert),
-            onSelected: (_) => _turnOff(),
+            onSelected: (value) => value == 'leave' ? _leave() : _turnOff(),
             itemBuilder:
                 (_) => [
+                  PopupMenuItem(value: 'leave', child: Text(l10n.myPostsLeave)),
                   PopupMenuItem(value: 'off', child: Text(l10n.myPostsTurnOff)),
                 ],
           ),
@@ -257,17 +302,31 @@ class _MyPostCard extends StatelessWidget {
               _field(theme, l10n.myPostsGround, statement.ground),
               _field(theme, l10n.myPostsClause, statement.clause),
               _field(theme, l10n.myPostsFacts, statement.facts),
+              const SizedBox(height: 6),
+              Text(
+                statement.automatedDetection
+                    ? l10n.myPostsAutomatedYes
+                    : l10n.myPostsAutomatedNo,
+              ),
+              Text(
+                statement.automatedDecision
+                    ? l10n.myPostsDecidedAutomatically
+                    : l10n.myPostsDecidedByPerson,
+              ),
+              const SizedBox(height: 10),
+              Text(l10n.myPostsRedressTitle, style: theme.textTheme.labelLarge),
               if (statement.redressUntil != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    l10n.myPostsRedress(
-                      DateFormat.yMMMd(
-                        locale,
-                      ).format(statement.redressUntil!.toLocal()),
-                    ),
+                Text(
+                  l10n.myPostsRedress(
+                    DateFormat.yMMMd(
+                      locale,
+                    ).format(statement.redressUntil!.toLocal()),
                   ),
                 ),
+              const SizedBox(height: 4),
+              Text(l10n.myPostsRedressComplaint),
+              Text(l10n.myPostsRedressOutOfCourt),
+              Text(l10n.myPostsRedressCourt),
             ],
             Align(
               alignment: Alignment.centerRight,

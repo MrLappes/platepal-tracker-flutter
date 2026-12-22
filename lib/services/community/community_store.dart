@@ -30,6 +30,12 @@ class CommunityStore {
     });
   }
 
+  /// Forgets the cached feed (leaving the community).
+  Future<void> clearFeed() async {
+    final db = await _database();
+    await db.delete('showcase_cache');
+  }
+
   /// The cached feed in its original order. A row that no longer parses
   /// (older app version, damaged data) is skipped.
   Future<List<ShowcasePost>> cachedFeed() async {

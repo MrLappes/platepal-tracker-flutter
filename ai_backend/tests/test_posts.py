@@ -308,6 +308,23 @@ class SubmitTests(ShowcaseTestCase):
         statement = mine["posts"][0]["statement"]
         self.assertEqual((statement["restriction"], statement["ground"], statement["facts"]),
                          ("not_published", "terms", "Not a photo of food"))
+        self.assertIs(statement["automated_detection"], False)
+        self.assertIs(statement["automated_decision"], False)
+
+    def test_statement_tells_whether_automated_means_were_used(self):
+        answer = self.submit(self.token)
+        with self.app._connect() as conn:
+            event = conn.execute("SELECT id FROM moderation_events").fetchone()[0]
+            conn.execute("UPDATE posts SET status='rejected' WHERE id=?", (answer["id"],))
+            conn.execute("INSERT INTO statements(event_id, author_id, post_id, restriction, ground, "
+                         "clause, facts, redress_until, automated_detection, automated_decision) "
+                         "VALUES (?,1,?, 'not_published','terms','4.2','x','2027-06-22T00:00:00Z',1,0)",
+                         (event, answer["id"]))
+            conn.commit()
+        _status, mine = self.req("GET", "/v1/social/posts/mine", token=self.token)
+        statement = mine["posts"][0]["statement"]
+        self.assertIs(statement["automated_detection"], True)
+        self.assertIs(statement["automated_decision"], False)
 
     def test_strangers_and_anonymous_cannot_read_an_unpublished_post(self):
         answer = self.submit(self.token)

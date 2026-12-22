@@ -6437,7 +6437,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myPostsTurnOffText =>
-      'La app deja de comunicarse con la comunidad y la oculta. Tus publicaciones se quedan como están hasta que las elimines aquí.';
+      'Esto solo oculta la comunidad en este teléfono y detiene todo contacto con ella. Tu perfil y tus publicaciones siguen en el servidor y las públicas siguen siendo públicas. Para quitarlas, usa «Salir de la comunidad».';
 
   @override
   String get myPostsTurnOffConfirm => 'Desactivar';
@@ -6447,4 +6447,49 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myPostsRetry => 'Reintentar';
+
+  @override
+  String get myPostsLeave =>
+      'Salir de la comunidad y eliminar mis publicaciones';
+
+  @override
+  String get myPostsLeaveTitle => '¿Salir de la comunidad?';
+
+  @override
+  String get myPostsLeaveText =>
+      'Tu perfil de la comunidad y todas tus publicaciones y fotos se eliminan del servidor. Tu cuenta PlatePal y tus propios platos en la app se conservan. No se puede deshacer.';
+
+  @override
+  String get myPostsLeaveConfirm => 'Eliminar y salir';
+
+  @override
+  String get myPostsLeaveFailed =>
+      'No se pudo salir. No se cambió nada. Inténtalo más tarde.';
+
+  @override
+  String get myPostsAutomatedYes => 'Detección automática: sí';
+
+  @override
+  String get myPostsAutomatedNo => 'Detección automática: no';
+
+  @override
+  String get myPostsDecidedByPerson => 'Decidido por una persona';
+
+  @override
+  String get myPostsDecidedAutomatically => 'Decidido automáticamente';
+
+  @override
+  String get myPostsRedressTitle => 'Cómo puedes recurrir';
+
+  @override
+  String get myPostsRedressComplaint =>
+      '1. Reclamación ante nosotros, en un plazo de 6 meses: escribe a info@plate-pal.de e indica la publicación. La decide una persona.';
+
+  @override
+  String get myPostsRedressOutOfCourt =>
+      '2. Resolución extrajudicial de litigios: puedes acudir a un organismo certificado de tu elección (art. 21 DSA).';
+
+  @override
+  String get myPostsRedressCourt =>
+      '3. Tribunales: siempre puedes acudir a los tribunales.';
 }

@@ -337,8 +337,11 @@ class ShowcaseMixin:
             (post_id,)).fetchone()
         if row is None:
             return None
-        return {key: row[key] for key in ("restriction", "ground", "clause", "facts", "redress_until",
-                                          "sent_at", "seen_at")}
+        statement = {key: row[key] for key in ("restriction", "ground", "clause", "facts", "redress_until",
+                                               "sent_at", "seen_at")}
+        statement["automated_detection"] = bool(row["automated_detection"])
+        statement["automated_decision"] = bool(row["automated_decision"])
+        return statement
 
     def posts_mine(self, token: str | None) -> dict:
         _user, author = self._require_author(token)

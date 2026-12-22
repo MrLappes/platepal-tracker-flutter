@@ -27,3 +27,9 @@ Future<String> showcaseDishRef(String dishId) async {
       .toString()
       .substring(0, 32);
 }
+
+/// Forgets this install's salt, so no earlier reference can be recomputed.
+Future<void> clearShowcaseDishRefSalt() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove(_saltKey);
+}

@@ -12,6 +12,8 @@ import 'package:uuid/uuid.dart';
 import '../models/dish.dart';
 import '../models/product.dart';
 import '../services/storage/dish_service.dart';
+import '../components/community/share_to_showcase_sheet.dart';
+import '../services/community/community_settings.dart';
 import '../services/ai/ai_consent_service.dart';
 import '../services/ai/dish_nutrition_estimator.dart';
 import '../components/ai/ai_consent_sheet.dart';
@@ -192,6 +194,14 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
           ? null
           : _baseDish?.imageUrl;
 
+  /// Whether the community is on; only then the dish can be shared to it.
+  bool _communityOn = false;
+
+  Future<void> _loadCommunity() async {
+    final on = await const CommunitySettings().enabled();
+    if (mounted && on != _communityOn) setState(() => _communityOn = on);
+  }
+
   /// The dish being edited, or the one an import replaces.
   Dish? get _baseDish => widget.dish ?? widget.replaceDish;
 
@@ -202,6 +212,8 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
   @override
   void initState() {
     super.initState();
+    CommunitySettings.changes.addListener(_loadCommunity);
+    _loadCommunity();
     _recalculatedAnimationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -254,6 +266,7 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
 
   @override
   void dispose() {
+    CommunitySettings.changes.removeListener(_loadCommunity);
     _nameController.dispose();
     _descriptionController.dispose();
     _caloriesController.dispose();
@@ -2044,6 +2057,13 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
                 : '${AppLocalizations.of(context).screensDishCreateCreateDish.toUpperCase()} //',
           ),
           actions: [
+            if (widget.dish != null && _communityOn)
+              IconButton(
+                key: const Key('dishFormShareToCommunity'),
+                tooltip: AppLocalizations.of(context).shareMenuEntry,
+                icon: const Icon(AppIcons.share),
+                onPressed: () => showShareToShowcase(context, widget.dish!),
+              ),
             if (_isLoading)
               const Padding(
                 padding: EdgeInsets.all(16),

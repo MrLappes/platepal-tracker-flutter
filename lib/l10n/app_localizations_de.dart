@@ -6435,7 +6435,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get myPostsTurnOffText =>
-      'Die App beendet jeden Kontakt zur Community und blendet sie aus. Deine Beiträge bleiben bestehen, bis du sie hier löschst.';
+      'Das blendet die Community nur auf diesem Handy aus und beendet jeden Kontakt. Dein Profil und deine Beiträge bleiben auf dem Server, öffentliche Beiträge bleiben öffentlich. Zum Entfernen nimm stattdessen „Community verlassen“.';
 
   @override
   String get myPostsTurnOffConfirm => 'Ausschalten';
@@ -6445,4 +6445,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get myPostsRetry => 'Noch einmal versuchen';
+
+  @override
+  String get myPostsLeave => 'Community verlassen und meine Beiträge löschen';
+
+  @override
+  String get myPostsLeaveTitle => 'Die Community verlassen?';
+
+  @override
+  String get myPostsLeaveText =>
+      'Dein Community-Profil und alle deine Beiträge und Fotos werden vom Server gelöscht. Dein PlatePal-Konto und deine eigenen Gerichte in der App bleiben erhalten. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get myPostsLeaveConfirm => 'Löschen und verlassen';
+
+  @override
+  String get myPostsLeaveFailed =>
+      'Das Verlassen hat nicht geklappt. Es wurde nichts geändert. Versuche es später noch einmal.';
+
+  @override
+  String get myPostsAutomatedYes => 'Automatische Erkennung: ja';
+
+  @override
+  String get myPostsAutomatedNo => 'Automatische Erkennung: nein';
+
+  @override
+  String get myPostsDecidedByPerson => 'Von einer Person entschieden';
+
+  @override
+  String get myPostsDecidedAutomatically => 'Automatisch entschieden';
+
+  @override
+  String get myPostsRedressTitle => 'So kannst du widersprechen';
+
+  @override
+  String get myPostsRedressComplaint =>
+      '1. Beschwerde bei uns, innerhalb von 6 Monaten: Schreibe an info@plate-pal.de und nenne den Beitrag. Eine Person entscheidet darüber.';
+
+  @override
+  String get myPostsRedressOutOfCourt =>
+      '2. Außergerichtliche Streitbeilegung: Du kannst dich an eine zertifizierte Stelle deiner Wahl wenden (Art. 21 DSA).';
+
+  @override
+  String get myPostsRedressCourt =>
+      '3. Gericht: Du kannst jederzeit den Rechtsweg beschreiten.';
 }

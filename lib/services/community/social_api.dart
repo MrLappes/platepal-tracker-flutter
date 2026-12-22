@@ -123,6 +123,12 @@ class SocialApi {
     await _send('DELETE', '/social/posts/${Uri.encodeComponent(id)}');
   }
 
+  /// Leaves the community: the server deletes the profile, every post and
+  /// photo; the account stays.
+  Future<void> leaveCommunity() async {
+    await _send('DELETE', '/social/profile', integrity: true);
+  }
+
   T _parse<T>(http.Response response, T Function(Object?) parse) {
     try {
       return parse(jsonDecode(response.body));

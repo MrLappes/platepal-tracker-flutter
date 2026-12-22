@@ -4171,8 +4171,21 @@
   "myPostsMenu": "Mehr",
   "myPostsTurnOff": "Community ausschalten",
   "myPostsTurnOffTitle": "Die Community ausschalten?",
-  "myPostsTurnOffText": "Die App beendet jeden Kontakt zur Community und blendet sie aus. Deine Beiträge bleiben bestehen, bis du sie hier löschst.",
+  "myPostsTurnOffText": "Das blendet die Community nur auf diesem Handy aus und beendet jeden Kontakt. Dein Profil und deine Beiträge bleiben auf dem Server, öffentliche Beiträge bleiben öffentlich. Zum Entfernen nimm stattdessen „Community verlassen“.",
   "myPostsTurnOffConfirm": "Ausschalten",
   "myPostsCancel": "Abbrechen",
-  "myPostsRetry": "Noch einmal versuchen"
+  "myPostsRetry": "Noch einmal versuchen",
+  "myPostsLeave": "Community verlassen und meine Beiträge löschen",
+  "myPostsLeaveTitle": "Die Community verlassen?",
+  "myPostsLeaveText": "Dein Community-Profil und alle deine Beiträge und Fotos werden vom Server gelöscht. Dein PlatePal-Konto und deine eigenen Gerichte in der App bleiben erhalten. Das kann nicht rückgängig gemacht werden.",
+  "myPostsLeaveConfirm": "Löschen und verlassen",
+  "myPostsLeaveFailed": "Das Verlassen hat nicht geklappt. Es wurde nichts geändert. Versuche es später noch einmal.",
+  "myPostsAutomatedYes": "Automatische Erkennung: ja",
+  "myPostsAutomatedNo": "Automatische Erkennung: nein",
+  "myPostsDecidedByPerson": "Von einer Person entschieden",
+  "myPostsDecidedAutomatically": "Automatisch entschieden",
+  "myPostsRedressTitle": "So kannst du widersprechen",
+  "myPostsRedressComplaint": "1. Beschwerde bei uns, innerhalb von 6 Monaten: Schreibe an info@plate-pal.de und nenne den Beitrag. Eine Person entscheidet darüber.",
+  "myPostsRedressOutOfCourt": "2. Außergerichtliche Streitbeilegung: Du kannst dich an eine zertifizierte Stelle deiner Wahl wenden (Art. 21 DSA).",
+  "myPostsRedressCourt": "3. Gericht: Du kannst jederzeit den Rechtsweg beschreiten."
 }

@@ -15,7 +15,9 @@ import 'package:platepal_tracker/l10n/app_localizations_en.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
 import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/screens/community/my_posts_screen.dart';
+import 'package:platepal_tracker/screens/dish_create_screen.dart';
 import 'package:platepal_tracker/screens/meals_screen.dart';
+import 'package:platepal_tracker/services/community/community_store.dart';
 import 'package:platepal_tracker/services/account/cloud_sync_policy.dart';
 import 'package:platepal_tracker/services/account/platepal_account_service.dart';
 import 'package:platepal_tracker/services/community/community_settings.dart';
@@ -50,6 +52,14 @@ class _Connectivity implements ConnectivitySource {
 
   @override
   Stream<List<ConnectivityResult>> get changes => const Stream.empty();
+}
+
+class _SpyStore extends CommunityStore {
+  _SpyStore(this.onClear);
+  final void Function() onClear;
+
+  @override
+  Future<void> clearFeed() async => onClear();
 }
 
 class _StubDishService extends DishService {
@@ -155,6 +165,7 @@ Map<String, FakeAnswer> answersFor(
     'scan': 'clean',
   }),
   'GET /v1/social/posts/mine': FakeAnswer.json({'posts': mine}),
+  'DELETE /v1/social/profile': FakeAnswer.json({'joined': false}),
   'DELETE /v1/social/posts/p1': FakeAnswer.json({
     'id': 'p1',
     'status': 'withdrawn',
@@ -599,6 +610,8 @@ void main() {
               'clause': 'Rules, section 2',
               'facts': 'The photo shows a bicycle.',
               'redress_until': '2027-06-22T00:00:00Z',
+              'automated_detection': true,
+              'automated_decision': false,
             },
           },
           {'id': 'p4', 'status': 'removed', 'scan': 'clean', 'title': 'D'},
@@ -611,6 +624,12 @@ void main() {
         expect(find.text('Rules, section 2'), findsOneWidget);
         expect(find.text('The photo shows a bicycle.'), findsOneWidget);
         expect(find.textContaining('2027'), findsOneWidget);
+        expect(find.text(l10n.myPostsAutomatedYes), findsOneWidget);
+        expect(find.text(l10n.myPostsDecidedByPerson), findsOneWidget);
+        expect(find.text(l10n.myPostsRedressComplaint), findsOneWidget);
+        expect(find.textContaining('info@plate-pal.de'), findsOneWidget);
+        expect(find.text(l10n.myPostsRedressOutOfCourt), findsOneWidget);
+        expect(find.text(l10n.myPostsRedressCourt), findsOneWidget);
         expect(find.byKey(const Key('myPostDelete_p1')), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('myPostDelete_p1')));
@@ -625,6 +644,84 @@ void main() {
     testWidgets('an empty list says so', (tester) async {
       await pumpMine(tester, const []);
       expect(find.text(l10n.myPostsEmpty), findsOneWidget);
+    });
+
+    testWidgets(
+      'leaving deletes the profile on the server, then turns the community off and clears local traces',
+      (tester) async {
+        await setUpApi(answersFor(_meJoined));
+        SharedPreferences.setMockInitialValues({
+          CommunitySettings.enabledKey: true,
+        });
+        final salted = await showcaseDishRef('d1');
+        expect(salted, isNotEmpty);
+        var cleared = false;
+        final store = _SpyStore(() => cleared = true);
+        final router = GoRouter(
+          initialLocation: '/mine',
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const Text('home')),
+            GoRoute(
+              path: '/mine',
+              builder: (_, _) => MyPostsScreen(api: api, store: store),
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('myPostsMenu')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.myPostsLeave));
+        await tester.pumpAndSettle();
+        // The text says plainly what goes and what stays.
+        expect(find.text(l10n.myPostsLeaveText), findsOneWidget);
+        expect(l10n.myPostsLeaveText, contains('all your posts'));
+        expect(l10n.myPostsLeaveText, contains('account'));
+        expect(client.requestsTo('/v1/social/profile'), isEmpty);
+        await tester.tap(find.byKey(const Key('myPostsLeaveConfirm')));
+        await tester.pumpAndSettle();
+        expect(client.requestsTo('/v1/social/profile').single.method, 'DELETE');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool(CommunitySettings.enabledKey), isFalse);
+        expect(prefs.getString('community_dish_ref_salt'), isNull);
+        expect(cleared, isTrue);
+        expect(find.text('home'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a failed leave changes nothing', (tester) async {
+      await setUpApi(answersFor(_meJoined));
+      client.answers['DELETE /v1/social/profile'] = FakeAnswer.json({
+        'error': {'code': 'platepal_error', 'message': 'x'},
+      }, status: 500);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MyPostsScreen(api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('myPostsMenu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.myPostsLeave));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('myPostsLeaveConfirm')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.myPostsLeaveFailed), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(CommunitySettings.enabledKey), isTrue);
+    });
+
+    testWidgets('Turn off says that the posts stay', (tester) async {
+      expect(l10n.myPostsTurnOffText, contains('stay'));
+      expect(l10n.myPostsTurnOffText, contains('Leave community'));
     });
 
     testWidgets('turning the community off is confirmed and stored', (
@@ -657,6 +754,31 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
   });
+
+  testWidgets(
+    'the dish form offers the share entry only while the community is on',
+    (tester) async {
+      Future<void> pumpForm({required bool on}) async {
+        SharedPreferences.setMockInitialValues({
+          CommunitySettings.enabledKey: on,
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: DishCreateScreenAdvanced(dish: dish),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await pumpForm(on: false);
+      expect(find.byKey(const Key('dishFormShareToCommunity')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await pumpForm(on: true);
+      expect(find.byKey(const Key('dishFormShareToCommunity')), findsOneWidget);
+    },
+  );
 
   group('prepareShowcaseJpeg', () {
     img.Image decode(Uint8List bytes) => img.decodeJpg(bytes)!;

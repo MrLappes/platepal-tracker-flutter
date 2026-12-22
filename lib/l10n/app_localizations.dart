@@ -10462,7 +10462,7 @@ abstract class AppLocalizations {
   /// Turn off dialog text
   ///
   /// In en, this message translates to:
-  /// **'The app stops all contact with the community and hides it. Your posts stay as they are until you delete them here.'**
+  /// **'This only hides the community on this phone and stops all contact with it. Your profile and posts stay on the server and public posts stay public. To remove them, use \"Leave community\" instead.'**
   String get myPostsTurnOffText;
 
   /// Turn off confirm
@@ -10482,6 +10482,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get myPostsRetry;
+
+  /// Menu entry that leaves the community
+  ///
+  /// In en, this message translates to:
+  /// **'Leave community and delete my posts'**
+  String get myPostsLeave;
+
+  /// Leave dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the community?'**
+  String get myPostsLeaveTitle;
+
+  /// Leave dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'Your community profile and all your posts and photos are deleted from the server. Your PlatePal account and your own dishes in the app stay. This cannot be undone.'**
+  String get myPostsLeaveText;
+
+  /// Leave confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete and leave'**
+  String get myPostsLeaveConfirm;
+
+  /// Leave failed
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving did not work. Nothing was changed. Try again later.'**
+  String get myPostsLeaveFailed;
+
+  /// Statement: automated detection yes
+  ///
+  /// In en, this message translates to:
+  /// **'Automated detection: yes'**
+  String get myPostsAutomatedYes;
+
+  /// Statement: automated detection no
+  ///
+  /// In en, this message translates to:
+  /// **'Automated detection: no'**
+  String get myPostsAutomatedNo;
+
+  /// Statement: decided by a person
+  ///
+  /// In en, this message translates to:
+  /// **'Decided by a person'**
+  String get myPostsDecidedByPerson;
+
+  /// Statement: decided automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Decided automatically'**
+  String get myPostsDecidedAutomatically;
+
+  /// Statement: how to object
+  ///
+  /// In en, this message translates to:
+  /// **'How you can object'**
+  String get myPostsRedressTitle;
+
+  /// Statement: internal complaint
+  ///
+  /// In en, this message translates to:
+  /// **'1. Complaint to us, within 6 months: write to info@plate-pal.de and name the post. A person decides on it.'**
+  String get myPostsRedressComplaint;
+
+  /// Statement: out-of-court settlement
+  ///
+  /// In en, this message translates to:
+  /// **'2. Out-of-court dispute settlement: you can turn to a certified body of your choice (Art. 21 DSA).'**
+  String get myPostsRedressOutOfCourt;
+
+  /// Statement: court
+  ///
+  /// In en, this message translates to:
+  /// **'3. Court: you can always go to court.'**
+  String get myPostsRedressCourt;
 }
 
 class _AppLocalizationsDelegate

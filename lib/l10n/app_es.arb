@@ -4144,8 +4144,21 @@
   "myPostsMenu": "Más",
   "myPostsTurnOff": "Desactivar la comunidad",
   "myPostsTurnOffTitle": "¿Desactivar la comunidad?",
-  "myPostsTurnOffText": "La app deja de comunicarse con la comunidad y la oculta. Tus publicaciones se quedan como están hasta que las elimines aquí.",
+  "myPostsTurnOffText": "Esto solo oculta la comunidad en este teléfono y detiene todo contacto con ella. Tu perfil y tus publicaciones siguen en el servidor y las públicas siguen siendo públicas. Para quitarlas, usa «Salir de la comunidad».",
   "myPostsTurnOffConfirm": "Desactivar",
   "myPostsCancel": "Cancelar",
-  "myPostsRetry": "Reintentar"
+  "myPostsRetry": "Reintentar",
+  "myPostsLeave": "Salir de la comunidad y eliminar mis publicaciones",
+  "myPostsLeaveTitle": "¿Salir de la comunidad?",
+  "myPostsLeaveText": "Tu perfil de la comunidad y todas tus publicaciones y fotos se eliminan del servidor. Tu cuenta PlatePal y tus propios platos en la app se conservan. No se puede deshacer.",
+  "myPostsLeaveConfirm": "Eliminar y salir",
+  "myPostsLeaveFailed": "No se pudo salir. No se cambió nada. Inténtalo más tarde.",
+  "myPostsAutomatedYes": "Detección automática: sí",
+  "myPostsAutomatedNo": "Detección automática: no",
+  "myPostsDecidedByPerson": "Decidido por una persona",
+  "myPostsDecidedAutomatically": "Decidido automáticamente",
+  "myPostsRedressTitle": "Cómo puedes recurrir",
+  "myPostsRedressComplaint": "1. Reclamación ante nosotros, en un plazo de 6 meses: escribe a info@plate-pal.de e indica la publicación. La decide una persona.",
+  "myPostsRedressOutOfCourt": "2. Resolución extrajudicial de litigios: puedes acudir a un organismo certificado de tu elección (art. 21 DSA).",
+  "myPostsRedressCourt": "3. Tribunales: siempre puedes acudir a los tribunales."
 }

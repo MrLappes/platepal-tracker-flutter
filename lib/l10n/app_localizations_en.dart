@@ -6322,7 +6322,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myPostsTurnOffText =>
-      'The app stops all contact with the community and hides it. Your posts stay as they are until you delete them here.';
+      'This only hides the community on this phone and stops all contact with it. Your profile and posts stay on the server and public posts stay public. To remove them, use \"Leave community\" instead.';
 
   @override
   String get myPostsTurnOffConfirm => 'Turn off';
@@ -6332,4 +6332,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myPostsRetry => 'Try again';
+
+  @override
+  String get myPostsLeave => 'Leave community and delete my posts';
+
+  @override
+  String get myPostsLeaveTitle => 'Leave the community?';
+
+  @override
+  String get myPostsLeaveText =>
+      'Your community profile and all your posts and photos are deleted from the server. Your PlatePal account and your own dishes in the app stay. This cannot be undone.';
+
+  @override
+  String get myPostsLeaveConfirm => 'Delete and leave';
+
+  @override
+  String get myPostsLeaveFailed =>
+      'Leaving did not work. Nothing was changed. Try again later.';
+
+  @override
+  String get myPostsAutomatedYes => 'Automated detection: yes';
+
+  @override
+  String get myPostsAutomatedNo => 'Automated detection: no';
+
+  @override
+  String get myPostsDecidedByPerson => 'Decided by a person';
+
+  @override
+  String get myPostsDecidedAutomatically => 'Decided automatically';
+
+  @override
+  String get myPostsRedressTitle => 'How you can object';
+
+  @override
+  String get myPostsRedressComplaint =>
+      '1. Complaint to us, within 6 months: write to info@plate-pal.de and name the post. A person decides on it.';
+
+  @override
+  String get myPostsRedressOutOfCourt =>
+      '2. Out-of-court dispute settlement: you can turn to a certified body of your choice (Art. 21 DSA).';
+
+  @override
+  String get myPostsRedressCourt => '3. Court: you can always go to court.';
 }

@@ -402,6 +402,8 @@ class PostStatement {
     this.redressUntil,
     this.sentAt,
     this.seenAt,
+    this.automatedDetection = false,
+    this.automatedDecision = false,
   });
 
   final String restriction;
@@ -411,6 +413,13 @@ class PostStatement {
   final DateTime? redressUntil;
   final DateTime? sentAt;
   final DateTime? seenAt;
+
+  /// An automated check flagged the post.
+  final bool automatedDetection;
+
+  /// The decision itself was automated (never the case today: a person
+  /// decides).
+  final bool automatedDecision;
 
   factory PostStatement.fromJson(Object? value) {
     final json = _object(value, 'statement');
@@ -424,6 +433,8 @@ class PostStatement {
       redressUntil: date('redress_until'),
       sentAt: date('sent_at'),
       seenAt: date('seen_at'),
+      automatedDetection: json['automated_detection'] == true,
+      automatedDecision: json['automated_decision'] == true,
     );
   }
 }
