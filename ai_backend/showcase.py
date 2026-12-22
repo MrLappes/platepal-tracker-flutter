@@ -11,19 +11,19 @@ import math
 import re
 import secrets
 import sqlite3
-import unicodedata
 from datetime import datetime
 from typing import Any
 
 import routes
 from integrity import request_hash_for
-from platepal_link import _forbidden
+from social import is_visible_text
 
 PAYLOAD_VERSION = 1
 MAX_PAYLOAD_BYTES = 32 * 1024
 TITLE_MAX, CAPTION_MAX, INGREDIENTS_MAX, NAME_MAX, UNIT_MAX, BARCODE_MAX = 80, 600, 50, 100, 20, 32
 SERVINGS_MIN, SERVINGS_MAX = 0.5, 100
 PER_100_KCAL_MAX, RECIPE_KCAL_MAX = 900, 20000
+PER_100_GRAMS_MAX, RECIPE_GRAMS_MAX, RECIPE_SODIUM_MAX, AMOUNT_MAX = 100, 5000, 1000, 100000
 CATEGORIES = ("breakfast", "lunch", "dinner", "snack")
 LANGS = ("de", "en", "es")
 NUTRITION_KEYS = ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
@@ -58,7 +58,7 @@ def _text(value: Any, label: str, low: int, high: int, newlines: bool = False) -
     text = value.strip()
     if not low <= len(text) <= high:
         raise _reject(f"{label}: {low} to {high} characters." if low else f"{label}: up to {high} characters.")
-    if _forbidden(text, newlines=newlines) or any(unicodedata.category(c) == "Cf" for c in text):
+    if text and not is_visible_text(text, newlines=newlines):
         raise _reject(f"{label} contains characters that are not allowed.")
     return text
 
@@ -73,25 +73,25 @@ def _no_contact_details(text: str, label: str) -> None:
             raise _reject(f"{label} must not contain phone numbers.")
 
 
-def _number(value: Any, label: str) -> int | float:
+def _number(value: Any, label: str, high: float | None = None) -> int | float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise _reject(f"{label} must be a number.")
     try:
         finite = math.isfinite(value)
     except OverflowError:
         finite = False
-    if not finite or value < 0:
-        raise _reject(f"{label} must be a finite number that is not negative.")
-    return value
+    if not finite or value < 0 or (high is not None and value > high):
+        raise _reject(f"{label} must be a finite number from 0 to {high}." if high is not None
+                      else f"{label} must be a finite number that is not negative.")
+    return 0 if value == 0 else value  # -0.0 becomes 0
 
 
-def _nutrition(value: Any, label: str, kcal_max: int) -> dict:
+def _nutrition(value: Any, label: str, kcal_max: int, grams_max: int, sodium_max: int) -> dict:
     if not isinstance(value, dict) or set(value) != set(NUTRITION_KEYS):
         raise _reject(f"{label} needs exactly: {', '.join(NUTRITION_KEYS)}.")
-    out = {key: _number(value[key], f"{label} {key}") for key in NUTRITION_KEYS}
-    if out["calories"] > kcal_max:
-        raise _reject(f"{label}: at most {kcal_max} kcal.")
-    return out
+    highs = {"calories": kcal_max, "sodium": sodium_max}
+    return {key: _number(value[key], f"{label} {key}", highs.get(key, grams_max))
+            for key in NUTRITION_KEYS}
 
 
 def _ingredient(value: Any, include_nutrition: bool) -> dict:
@@ -99,13 +99,13 @@ def _ingredient(value: Any, include_nutrition: bool) -> dict:
         raise _reject("Each ingredient needs a name and an amount and nothing unknown.")
     out = {
         "name": _text(value["name"], "Ingredient name", 1, NAME_MAX),
-        "amount": _number(value["amount"], "Amount"),
+        "amount": _number(value["amount"], "Amount", AMOUNT_MAX),
         "unit": _text(value.get("unit", ""), "Unit", 0, UNIT_MAX),
     }
     if include_nutrition and value.get("nutrition") is not None:
-        out["nutrition"] = _nutrition(value["nutrition"], "Ingredient nutrition", PER_100_KCAL_MAX)
+        out["nutrition"] = _nutrition(value["nutrition"], "Ingredient nutrition", PER_100_KCAL_MAX, PER_100_GRAMS_MAX, PER_100_GRAMS_MAX)
     elif value.get("nutrition") is not None:
-        _nutrition(value["nutrition"], "Ingredient nutrition", PER_100_KCAL_MAX)  # still validated
+        _nutrition(value["nutrition"], "Ingredient nutrition", PER_100_KCAL_MAX, PER_100_GRAMS_MAX, PER_100_GRAMS_MAX)  # still validated
     barcode = value.get("barcode")
     if barcode is not None and not (isinstance(barcode, str) and _BARCODE_RE.fullmatch(barcode)):
         raise _reject(f"Barcode: up to {BARCODE_MAX} digits.")
@@ -148,7 +148,7 @@ def clean_payload(payload: Any, include_nutrition: bool) -> dict:
         "ingredients": [_ingredient(row, include_nutrition) for row in rows],
     }
     if payload.get("nutrition") is not None:
-        recipe = _nutrition(payload["nutrition"], "Recipe nutrition", RECIPE_KCAL_MAX)
+        recipe = _nutrition(payload["nutrition"], "Recipe nutrition", RECIPE_KCAL_MAX, RECIPE_GRAMS_MAX, RECIPE_SODIUM_MAX)
         if include_nutrition:
             out["nutrition"] = recipe
     if len(canonical_json(out).encode("utf-8")) > MAX_PAYLOAD_BYTES:
@@ -240,8 +240,8 @@ class ShowcaseMixin:
             if media is None:
                 raise self._bad_post("Upload the photo again.")
             if dish_ref is not None and conn.execute(
-                    "SELECT 1 FROM posts WHERE author_id=? AND dish_ref=?",
-                    (author["id"], dish_ref)).fetchone():
+                    "SELECT 1 FROM posts WHERE author_id=? AND dish_ref=? AND status IN "
+                    "('in_review','published','live_friends')", (author["id"], dish_ref)).fetchone():
                 raise self.APIError(409, "This dish is already posted.", "platepal_post_exists")
             self._check_post_limits(conn, author["id"])
             post_id = secrets.token_urlsafe(9)  # 12 URL-safe characters
@@ -259,8 +259,9 @@ class ShowcaseMixin:
                 raise self.APIError(409, "This dish is already posted.", "platepal_post_exists") from None
             conn.execute("UPDATE post_media SET post_id=? WHERE id=?", (post_id, media_id))
             self._event(conn, post_id, author["id"], "author", "submitted", content_hash=digest)
+            conn.execute("INSERT INTO throttle_events(scope, key, ts) VALUES (?,?,?)",
+                         ("post_submit", str(author["id"]), now.timestamp()))
             conn.commit()
-        self._throttle_hit("post_submit", str(author["id"]))
         return {"id": post_id, "status": "in_review", "scan": "queued", "content_hash": digest}
 
     def _suspended(self, author: sqlite3.Row, now: datetime) -> bool:

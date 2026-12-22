@@ -40,6 +40,15 @@ REJECTED = {
     "phone": {"caption": "call +49 170 1234567"}, "phone in brackets": {"caption": "(0170) 123-4567"},
     "zero width": {"title": "Da\u200bl"}, "bidi": {"caption": "a\u202eb"},
     "soft hyphen": {"title": "Da\u00adl"}, "newline in title": {"title": "a\nb"},
+    "lone zwj": {"title": "\u200d"}, "leading zwj": {"title": "\u200dPasta"},
+    "trailing zwj": {"caption": "Pasta\u200d"}, "lone vs16": {"title": "\ufe0f"},
+    "amount 100001": ingredient(amount=100001), "amount 1e308": ingredient(amount=1e308),
+    "protein per 100 101": ingredient(nutrition={**N, "protein": 101}),
+    "sugar per 100 101": ingredient(nutrition={**N, "sugar": 101}),
+    "sodium per 100 101": ingredient(nutrition={**N, "sodium": 101}),
+    "recipe protein 5001": {"nutrition": {**N, "protein": 5001}},
+    "recipe fiber 5001": {"nutrition": {**N, "fiber": 5001}},
+    "recipe sodium 1001": {"nutrition": {**N, "sodium": 1001}},
     "wrong version": {"v": 2}, "bool version": {"v": True}, "unknown lang": {"lang": "fr"},
     "extra key": {"diary_id": 7}, "extra ingredient key": ingredient(meal_type="lunch"),
     "not a dict": "x", "list": [VALID],
@@ -62,6 +71,21 @@ class CleanPayloadTests(unittest.TestCase):
         cleaned = showcase.clean_payload(ok, True)
         self.assertEqual(len(cleaned["ingredients"]), 50)
         self.assertIsNone(cleaned["category"])
+
+    def test_emoji_sequences_are_kept(self):
+        ok = apply(VALID, {"title": "\U0001f468\u200d\U0001f373 Pasta \u2764\ufe0f",
+                           "caption": "Sch\u00f6n \U0001f469\U0001f3fd\u200d\U0001f373\nZeile\tzwei"})
+        self.assertEqual(showcase.clean_payload(ok, True)["title"], ok["title"])
+
+    def test_ceilings_are_inclusive_and_negative_zero_is_zero(self):
+        top = {"calories": 900, "protein": 100, "carbs": 100, "fat": 100, "fiber": 100,
+               "sugar": 100, "sodium": 100}
+        recipe = {"calories": 20000, "protein": 5000, "carbs": 5000, "fat": 5000, "fiber": 5000,
+                  "sugar": 5000, "sodium": 1000}
+        ok = apply(VALID, {**ingredient(amount=100000, nutrition=top), "nutrition": recipe})
+        showcase.clean_payload(ok, True)
+        zero = showcase.clean_payload(apply(VALID, {"servings": 1, **ingredient(amount=-0.0)}), True)
+        self.assertEqual(str(zero["ingredients"][0]["amount"]), "0")
 
     def test_payload_over_32_kib_is_refused(self):
         row = {"name": "\U0001f35d" * 100, "amount": 1, "unit": "\U0001f35d" * 20,
@@ -172,6 +196,35 @@ class SubmitTests(ShowcaseTestCase):
         self.assertEqual((status, body["error"]["code"]), (409, "platepal_post_exists"))
         self.submit(self.token, dish_ref="d2")
         self.submit(self.token)  # no ref: no conflict
+
+    def test_a_rejected_dish_can_be_posted_again(self):
+        first = self.submit(self.token, dish_ref="d1")
+        for status in ("in_review", "published", "live_friends"):
+            with self.app._connect() as conn:
+                conn.execute("UPDATE posts SET status=?", (status,))
+                conn.commit()
+            code = self.submit(self.token, expect=None, dish_ref="d1")[1]["error"]["code"]
+            self.assertEqual(code, "platepal_post_exists", status)
+        for status in ("rejected", "removed", "withdrawn"):
+            with self.app._connect() as conn:
+                conn.execute("UPDATE posts SET status=? WHERE id=?", (status, first["id"]))
+                conn.commit()
+            again = self.submit(self.token, dish_ref="d1")
+            with self.app._connect() as conn:
+                conn.execute("UPDATE posts SET status='rejected' WHERE id=?", (again["id"],))
+                conn.commit()
+            self.now += timedelta(days=1, seconds=1)
+
+    def test_old_unique_index_is_replaced(self):
+        with self.app._connect() as conn:
+            conn.execute("DROP INDEX idx_posts_author_dish_open")
+            conn.execute("CREATE UNIQUE INDEX idx_posts_author_dish ON posts(author_id, dish_ref) "
+                         "WHERE dish_ref IS NOT NULL")
+            conn.commit()
+            import social_schema
+            social_schema.init_schema(conn)
+            sql = conn.execute("SELECT sql FROM sqlite_master WHERE name='idx_posts_author_dish_open'").fetchone()[0]
+        self.assertIn("in_review", sql)
 
     def test_three_a_day(self):
         for _ in range(3):

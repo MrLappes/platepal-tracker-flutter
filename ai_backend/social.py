@@ -64,41 +64,44 @@ def _visible(ch: str) -> bool:
     return unicodedata.category(ch)[0] in "LNPS"  # letters, numbers, punctuation, symbols
 
 
-def validate_display_name(value: Any) -> str:
-    """1 to 30 characters with at least one visible one and nothing invisible or bidi-changing.
+def is_visible_text(text: str, newlines: bool = False) -> bool:
+    """True when ``text`` has at least one visible character and nothing invisible or bidi-changing.
 
     Format characters (category Cf), controls and line or paragraph separators are refused.
     Exceptions that keep emoji working: U+FE0F after a visible character, and U+200D between
     two visible characters (or after U+FE0F). Combining marks (Mn, Mc, Me) are kept.
+    ``newlines`` also allows ``\\n`` and ``\\t``. Empty text is not visible text.
     """
-    if not isinstance(value, str):
-        raise ValueError("Display name must be text.")
-    name = value.strip()
-    problem = ValueError("Display name: 1 to 30 visible characters, no control or invisible characters.")
-    if not 1 <= len(name) <= 30:
-        raise problem
     seen_visible = False
-    for index, ch in enumerate(name):
+    for index, ch in enumerate(text):
         category = unicodedata.category(ch)
-        before = name[index - 1] if index else ""
-        after = name[index + 1] if index + 1 < len(name) else ""
-        if ch == " ":
+        before = text[index - 1] if index else ""
+        after = text[index + 1] if index + 1 < len(text) else ""
+        if ch == " " or (newlines and ch in "\n\t"):
             continue
         if ch == _VS16:
             if not (before and (_visible(before) or before in "\u20e3")):
-                raise problem
+                return False
         elif ch == _ZWJ:
             if not (before and (_visible(before) or before == _VS16) and after and _visible(after)):
-                raise problem
+                return False
         elif category in ("Mn", "Mc", "Me"):
             if not before or "\ufe00" <= ch <= "\ufe0f" or "\U000e0100" <= ch <= "\U000e01ef":
-                raise problem  # a mark with nothing to attach to, or a stray variation selector
+                return False  # a mark with nothing to attach to, or a stray variation selector
         elif not _visible(ch):
-            raise problem  # Cc, Cf, Zs, Zl, Zp, Cn, Co, Cs and blank-looking letters
+            return False  # Cc, Cf, Zs, Zl, Zp, Cn, Co, Cs and blank-looking letters
         else:
             seen_visible = True
-    if not seen_visible:
-        raise problem
+    return seen_visible
+
+
+def validate_display_name(value: Any) -> str:
+    """1 to 30 characters with at least one visible one and nothing invisible or bidi-changing."""
+    if not isinstance(value, str):
+        raise ValueError("Display name must be text.")
+    name = value.strip()
+    if not 1 <= len(name) <= 30 or not is_visible_text(name):
+        raise ValueError("Display name: 1 to 30 visible characters, no control or invisible characters.")
     return name
 
 
