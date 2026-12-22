@@ -112,6 +112,12 @@ void main() {
     expect(client.requests, isEmpty);
   });
 
+  test('can_join is read, and true when an older server omits it', () {
+    expect(SocialMe.fromJson({..._me, 'can_join': false}).canJoin, isFalse);
+    expect(SocialMe.fromJson({..._me, 'can_join': true}).canJoin, isTrue);
+    expect(SocialMe.fromJson(_me).canJoin, isTrue);
+  });
+
   test('me and saveProfile send the session and an integrity token', () async {
     final client = RecordingHttpClient({
       'GET /v1/social/me': FakeAnswer.json(_me),

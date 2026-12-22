@@ -364,6 +364,7 @@ class SocialProfile {
 class SocialMe {
   const SocialMe({
     required this.joined,
+    this.canJoin = true,
     required this.canSubmit,
     required this.submissions,
     required this.rulesVersion,
@@ -371,6 +372,10 @@ class SocialMe {
   });
 
   final bool joined;
+
+  /// Whether the submission policy lets this account create a profile. Older
+  /// servers do not send it; then joining is tried and the server decides.
+  final bool canJoin;
   final bool canSubmit;
 
   /// `admin` while only the operator may post, `all` once everyone may.
@@ -383,6 +388,7 @@ class SocialMe {
     final profile = json['profile'];
     return SocialMe(
       joined: json['joined'] == true,
+      canJoin: json['can_join'] != false,
       canSubmit: json['can_submit'] == true,
       submissions: _optString(json, 'submissions') ?? 'admin',
       rulesVersion: _optString(json, 'rules_version') ?? '',

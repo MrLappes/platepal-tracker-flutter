@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -88,7 +87,7 @@ Future<void> showShareToShowcase(
     return;
   }
   if (!context.mounted) return;
-  if (!me.joined) {
+  if (!me.joined && me.canJoin) {
     final joined = await showJoinShowcaseSheet(context, api: social);
     if (joined == null || !context.mounted) return;
     me = joined;
@@ -157,7 +156,6 @@ class _ShareToShowcaseSheetState extends State<ShareToShowcaseSheet> {
   bool _rights = false;
   bool _busy = false;
   bool _mobileBlocked = false;
-  bool _mobileOnce = false;
   String? _error;
   bool _sent = false;
 
@@ -209,7 +207,7 @@ class _ShareToShowcaseSheetState extends State<ShareToShowcaseSheet> {
     }
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({bool allowMobileOnce = false}) async {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final built = _build(lang);
@@ -232,7 +230,8 @@ class _ShareToShowcaseSheetState extends State<ShareToShowcaseSheet> {
         }
         return;
       }
-      if (decision == CloudUploadDecision.mobileDataBlocked && !_mobileOnce) {
+      if (decision == CloudUploadDecision.mobileDataBlocked &&
+          !allowMobileOnce) {
         if (mounted) {
           setState(() {
             _busy = false;
@@ -256,15 +255,11 @@ class _ShareToShowcaseSheetState extends State<ShareToShowcaseSheet> {
       if (!mounted) return;
       setState(() => _error = showcaseErrorMessage(l10n, error));
     } finally {
-      _mobileOnce = false;
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _useMobileOnce() async {
-    _mobileOnce = true;
-    await _submit();
-  }
+  Future<void> _useMobileOnce() => _submit(allowMobileOnce: true);
 
   void _openMyPosts() {
     final router = GoRouter.of(context);

@@ -94,8 +94,16 @@ const _mePaused = {
     'public_id': 'mike',
   },
 };
+const _meCannotJoin = {
+  'joined': false,
+  'can_join': false,
+  'can_submit': false,
+  'submissions': 'admin',
+  'rules_version': '2026-12-22',
+};
 const _meNew = {
   'joined': false,
+  'can_join': true,
   'can_submit': false,
   'submissions': 'admin',
   'rules_version': '2026-12-22',
@@ -502,6 +510,45 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool(CloudSyncPolicy.mobileDataKey), isNot(true));
   });
+
+  testWidgets(
+    'a use-mobile-data tap that did nothing does not skip the check later',
+    (tester) async {
+      await openShareSheet(
+        tester,
+        policy: CloudSyncPolicy(
+          source: _Connectivity([ConnectivityResult.mobile]),
+        ),
+      );
+      await addPhotoAndRights(tester);
+      await share(tester);
+      expect(find.byKey(const Key('shareUseMobileOnce')), findsOneWidget);
+      // Untick the rights box: "use once" now returns early without sending.
+      await tester.ensureVisible(find.byKey(const Key('shareRights')));
+      await tester.tap(find.byKey(const Key('shareRights')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('shareUseMobileOnce')));
+      await tester.tap(find.byKey(const Key('shareUseMobileOnce')));
+      await tester.pumpAndSettle();
+      expect(client.requestsTo('/v1/social/media'), isEmpty);
+      await tester.tap(find.byKey(const Key('shareRights')));
+      await tester.pumpAndSettle();
+      await share(tester);
+      expect(client.requestsTo('/v1/social/media'), isEmpty);
+      expect(find.byKey(const Key('shareUseMobileOnce')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'someone who cannot join sees the paused message before any join form',
+    (tester) async {
+      await openShareSheet(tester, me: _meCannotJoin);
+      expect(find.text(l10n.sharePausedText), findsOneWidget);
+      expect(find.byKey(const Key('joinSubmit')), findsNothing);
+      expect(find.byKey(const Key('joinHandle')), findsNothing);
+      expect(client.requestsTo('/v1/social/profile'), isEmpty);
+    },
+  );
 
   testWidgets('offline, nothing is uploaded and the user is told', (
     tester,
