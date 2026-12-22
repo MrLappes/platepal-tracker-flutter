@@ -83,6 +83,16 @@ class AdminMixin:
             "SELECT 1 FROM admin_accounts WHERE user_id=?",
             (int(user_id),)).fetchone() is not None
 
+    def _is_confirmed_admin(self, conn: sqlite3.Connection, user_id: int) -> bool:
+        """An admin whose TOTP was confirmed by a first successful sign-in.
+
+        Enrolment alone (``_is_admin_user``) is not enough to publish or join the
+        community as an admin: the second factor must have been proven once.
+        """
+        return conn.execute(
+            "SELECT 1 FROM admin_accounts WHERE user_id=? AND totp_confirmed_at IS NOT NULL",
+            (int(user_id),)).fetchone() is not None
+
     # -- enrolment (server shell only) ---------------------------------------
     def admin_enroll(self, email: str) -> dict:
         email = str(email or "").strip().lower()
