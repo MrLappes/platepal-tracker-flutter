@@ -39,6 +39,10 @@ Status: drafts for review. Not legal advice. All research performed 2026-12-19.
 - **AI disclosure.** Art. 50(1) disclosure in the chat screen and consent dialog. Art. 50(2) marking for generated text: the app labels AI output as AI-generated. [[TODO: confirm the date and whether the operator is a provider or a deployer under the AI Act; the app uses a third-party model]].
 - **Retention.** Usage ledger 13 months (per API contract). AI reports 6 months (per contract). Inactive accounts 24 months (per contract). Backups: the requested "14 days daily and 6 months rotation" is not in the API contract. Marked as TODO everywhere.
 - **Health Connect data.** Not sent to any server or AI provider. Stated in privacy policy section 7 and in the Play declaration.
+- **Community and showcase (spec 2026-12-21, section 6.2, launch slice 2026-12-22).** The texts describe only what the slice does: the operator is the only author (`PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin`); posts are private until shared with everyone; only an admin approval publishes; the pre-screening model is self-hosted on the operator's own hardware, flags only, receives text only (no images), and no code names a model; a human decides every post (no Art. 22 decision); minimum age 16, strictly, no parental route; report and block are separate. Not described because not in the slice: friends, friends posts, streak sharing, PlatePal authors, search, e-mailed statements of reasons and the reporter's complaint link (the rules name info@plate-pal.de and the 6-month period instead).
+- **Nutrition switch.** On by default for Tracker posts, visible on the share sheet, preview shows the values, can be turned off per post (operator decision). Open point 3 of spec 8b.
+- **Content licence.** Simple, non-exclusive, royalty-free, limited to operating the service, ends for the future on deletion, copies already imported cannot be recalled (terms section 7, community rules section 5).
+- **Register.** The existing German legal texts address the reader formally ("Sie"). The new community rules use "du" like the app UI; the additions inside privacy, terms and delete-account keep "Sie" to match the rest of each document. Decide on one register before publication.
 - **Play declaration.** Data safety answers in docs/play/data-safety.md. Health app declaration yes. Content rating and target audience 13+.
 
 ## 3. Facts used and where they come from
@@ -88,6 +92,17 @@ Also: `PRIVACY.md` on the pre-existing main branch says AI chat is bring-your-ow
 16. Confirm the deletion flow is implemented as in the contract (web form, 24 hours, single-use, identical response).
 17. Confirm the minimum age and parental consent UI is present before the first managed AI request.
 
+Open points added for the community texts (all drafts; the lawyer points are 8b of the spec):
+
+18. Mike approves the wording of the community rules, the licence clause, the photo-rights clause and the changed privacy policy and terms. Remove the `<!-- DRAFT` comments only after that. Task 27 copies the texts to the website.
+19. Name the certified out-of-court dispute settlement body in the community rules, section 7 (marked `[[TODO]]` there), or confirm that none is needed (spec 8b, 2).
+20. Confirm where the self-hosted moderation model runs (the texts say "the operator's own hardware"; the brief mentioned Germany, which is not stated as a fact) and add the location if it should be named.
+21. Confirm that a visible, pre-set nutrition switch is enough, or change the default to off (spec 8b, 3).
+22. Confirm the legitimate-interest basis for the pre-screening and whether a formal DPIA is needed (spec 8b, 7); the record of processing (Art. 30) needs the new activities P to S.
+23. Authors aged 16 and 17: whether accepting the rules and granting the licence is effective without a parent (spec 8b, 5).
+24. Confirm the 48-hour target for deciding notices that the community rules state as an aim.
+25. Confirm the German UI labels the texts use: "Meine Beiträge", "Community verlassen", "Melden", "Blockieren".
+
 ## 6. Versioning
 
-All documents carry "Version 2026-12-19". Update the version in `docs/legal/*`, `PRIVACY.md`, and the app constants (terms version and AI consent version) together.
+The privacy policy, the terms and the community rules carry "Version 2026-12-22". The community rules version must equal `RULES_VERSION` in `ai_backend/social.py` and `LegalLinks.communityRulesVersion`; the terms and privacy version equals `LegalLinks.termsVersion` (moved to 2026-12-22 with this change). The AI notice and `LegalLinks.aiConsentVersion` stay at 2026-12-19 because the AI consent text did not change. `test/legal/legal_docs_test.dart` pins these values. The root `PRIVACY.md` pointer still says 2026-12-19 and is not part of this change.

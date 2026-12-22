@@ -1,7 +1,9 @@
 # Terms of Use – PlatePal Tracker (account and managed AI)
 
-Version 2026-12-19 (effective 2026-12-19)
+Version 2026-12-22 (effective 2026-12-22)
 German version: https://plate-pal.de/tracker/terms (the German text is legally authoritative; this English text is a translation for convenience).
+
+<!-- DRAFT: wording not yet approved by the operator or a lawyer; do not publish before approval (NOTES.md section 5). -->
 
 ## 1. Scope and contracting party
 
@@ -9,7 +11,7 @@ German version: https://plate-pal.de/tracker/terms (the German text is legally a
 
 (2) PlatePal Tracker is a free, open-source app under the GNU General Public License version 2 (GPL-2.0). Using the app locally on your device (diary, dishes, profile, goals, statistics, export and import on the device) requires no account and is governed only by the GPL-2.0.
 
-(3) These terms apply to the **optional online services**: the user account and the managed AI feature ("PlatePal AI"), including sharing dishes. These terms do not restrict the GPL-2.0; rights to the source code arise solely from the licence.
+(3) These terms apply to the **optional online services**: the user account and the managed AI feature ("PlatePal AI"), including sharing dishes, and the optional community and public showcase. These terms do not restrict the GPL-2.0; rights to the source code arise solely from the licence.
 
 (4) Conflicting or different terms of users do not apply.
 
@@ -18,6 +20,8 @@ German version: https://plate-pal.de/tracker/terms (the German text is legally a
 (1) An account is optional. You can use the app fully offline without an account.
 
 (2) To hold an account and use managed AI you must be **at least 16 years old**, or have the consent of a parent or guardian. You confirm this when you register.
+
+(2a) The community and the public showcase are strictly for persons who are **at least 16 years old**. There is no route through a parent or guardian, and you confirm your age again when you create a community profile.
 
 (3) You must provide a valid e-mail address and confirm it. Without a confirmed e-mail address, managed AI is blocked.
 
@@ -68,17 +72,27 @@ g) submit false or abusive reports about AI answers.
 
 (3) Statutory rights, in particular your rights to information and erasure under the GDPR, are not affected.
 
-## 7. User content and sharing
+## 7. User content, sharing and the community
 
 (1) Your content (chat messages, photos, dishes, notes) remains yours or subject to your rights.
 
-(2) You grant us a simple, non-exclusive, royalty-free right to store, transmit and process this content as far as necessary to operate the services (including passing it to AI providers as described in the privacy policy, and showing it to recipients when you share). The right ends when the content or your account is deleted, unless a retention period applies.
+(2) You grant us a simple, non-exclusive, royalty-free right to store, transmit and process this content as far as necessary to operate the services (including passing it to AI providers as described in the privacy policy, and showing it to recipients when you share). The right ends when the content or your account is deleted, unless a retention period applies. For posts in the community, paragraph (7) applies instead.
 
 (3) Sharing: when you share a dish by e-mail with a person, that person receives a copy. You choose the recipients and can end sharing. Ending sharing does not remove a copy the recipient has already saved.
 
 (4) You may only submit content you have rights to. Photos of people may only be uploaded with their consent; you must not pass on third parties' personal health information without their consent.
 
-(5) We may remove or block content that is obviously unlawful or breaches these terms.
+(5) We may remove or block content that is obviously unlawful or breaches these terms or the community rules.
+
+(6) **Community rules.** The community rules (https://plate-pal.de/recipes/rules) are part of these terms and are incorporated by reference. You accept them before you create a community profile and before your first post. The community and the public showcase are strictly for persons at least 16 years old.
+
+(7) **Licence for posts.** When you share a post with everyone, you grant us a simple, non-exclusive, royalty-free right, limited to operating the service, to store, reproduce, resize, display and make publicly available the post in the apps and on plate-pal.de, including link previews. The right ends for the future when you delete the post or your community profile. Copies that other people have already imported into their own app are not affected and cannot be recalled. You confirm that you hold the rights to the post, including the photo.
+
+(8) **Moderation.** A post is private until you share it with everyone, and a post for everyone is published only after a human has approved it. Before that, a self-hosted model on the operator's own hardware may flag it; it never decides. We may reject or remove posts and restrict a profile for the reasons in the community rules.
+
+(9) **Statement of reasons and complaint.** If we restrict content or a profile, we send you a statement of reasons with the facts, the rule behind it, whether automated means were used, and your options. You can complain free of charge within 6 months of the decision by e-mail to info@plate-pal.de. A human decides on the complaint and answers with reasons. The community rules also name the out-of-court settlement and court routes, which stay open to you.
+
+(10) **Leaving.** You may delete a post or leave the community at any time; leaving deletes your community profile and your posts and keeps your account (see the community rules, section 11).
 
 ## 8. AI features
 

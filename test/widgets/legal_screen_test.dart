@@ -85,6 +85,15 @@ void main() {
     );
   });
 
+  testWidgets('opens the community rules', (tester) async {
+    await bigScreen(tester);
+    await tester.pumpWidget(_app(const LegalScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Community rules'));
+    await tester.pump();
+    expect(launcher.launched, contains('https://plate-pal.de/recipes/rules'));
+  });
+
   testWidgets('links to the web impressum and the web AI notice', (
     tester,
   ) async {

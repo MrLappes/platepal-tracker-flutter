@@ -31,5 +31,5 @@ class LegalLinks {
   static const String aiConsentVersion = '2026-12-19';
 
   /// Version of the terms of use sent with account registration.
-  static const String termsVersion = '2026-12-19';
+  static const String termsVersion = '2026-12-22';
 }
