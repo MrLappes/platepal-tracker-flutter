@@ -1,3 +1,4 @@
+import '../services/chat/openai_service.dart' show OpenAIService;
 import 'dish.dart';
 
 /// Thrown by the parsers below when a server answer does not have the shape
@@ -34,6 +35,47 @@ double _finite(Object? value, double fallback) {
   return fallback;
 }
 
+/// A finite, non-negative number or 0.
+double _amount(Object? value) {
+  final number = _finite(value, 0);
+  return number < 0 ? 0 : number;
+}
+
+/// A positive whole number within [max], else [fallback].
+int _count(Object? value, {required int fallback, int max = 1 << 30}) {
+  if (value is num && value.isFinite && value >= 0 && value <= max) {
+    return value.toInt();
+  }
+  return fallback;
+}
+
+int _dimension(Object? value) {
+  final n = _count(value, fallback: 1, max: 100000);
+  return n < 1 ? 1 : n;
+}
+
+/// The only host the app loads showcase images from: the PlatePal backend.
+String get showcaseImageHost => Uri.parse(OpenAIService.managedBaseUrl).host;
+
+/// [url] when it is an https URL on [host], else null.
+String? trustedImageUrl(Object? url, [String? host]) {
+  if (url is! String) return null;
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  if (uri.host.isEmpty || uri.host != (host ?? showcaseImageHost)) return null;
+  return url;
+}
+
+/// The avatar ids the backend accepts.
+const Set<String> showcaseAvatarIds = {
+  'tilli-1',
+  'tilli-2',
+  'tilli-3',
+  'tilli-4',
+};
+
 Map<String, dynamic> _object(Object? value, String what) {
   if (value is Map<String, dynamic>) return value;
   throw ShowcaseFormatException('$what is not an object');
@@ -41,7 +83,16 @@ Map<String, dynamic> _object(Object? value, String what) {
 
 NutritionInfo? _nutrition(Object? value) {
   if (value is! Map<String, dynamic>) return null;
-  return NutritionInfo.fromJson(value);
+  double read(String key) => _amount(value[key]);
+  return NutritionInfo(
+    calories: read('calories'),
+    protein: read('protein'),
+    carbs: read('carbs'),
+    fat: read('fat'),
+    fiber: read('fiber'),
+    sugar: read('sugar'),
+    sodium: read('sodium'),
+  );
 }
 
 class ShowcaseAuthor {
@@ -54,6 +105,8 @@ class ShowcaseAuthor {
 
   final String publicId;
   final String name;
+
+  /// One of [showcaseAvatarIds], or null for an unknown id (shown as default).
   final String? avatar;
 
   /// `user` or `operator`; anything else the server may add later is kept.
@@ -64,7 +117,10 @@ class ShowcaseAuthor {
     return ShowcaseAuthor(
       publicId: _string(json, 'public_id'),
       name: _string(json, 'name'),
-      avatar: _optString(json, 'avatar'),
+      avatar:
+          showcaseAvatarIds.contains(json['avatar'])
+              ? json['avatar'] as String
+              : null,
       kind: _optString(json, 'kind') ?? 'user',
     );
   }
@@ -89,16 +145,23 @@ class ShowcaseImage {
   /// Dominant colour as a `#rrggbb` string, shown while the image loads.
   final String? colour;
 
-  factory ShowcaseImage.fromJson(Object? value) {
-    final json = _object(value, 'image');
-    final width = json['width'];
-    final height = json['height'];
+  /// An image whose URLs are not https on the backend host is no image: null,
+  /// never a parse failure of the whole post.
+  static ShowcaseImage? tryParse(Object? value, {String? trustedHost}) {
+    if (value is! Map<String, dynamic>) return null;
+    final card = trustedImageUrl(value['card'], trustedHost);
+    final full = trustedImageUrl(value['full'], trustedHost);
+    if (card == null || full == null) return null;
+    final colour = value['colour'];
     return ShowcaseImage(
-      card: _string(json, 'card'),
-      full: _string(json, 'full'),
-      width: width is num && width > 0 ? width.toInt() : 1,
-      height: height is num && height > 0 ? height.toInt() : 1,
-      colour: _optString(json, 'colour'),
+      card: card,
+      full: full,
+      width: _dimension(value['width']),
+      height: _dimension(value['height']),
+      colour:
+          colour is String && RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(colour)
+              ? colour
+              : null,
     );
   }
 }
@@ -115,7 +178,7 @@ class ShowcasePost {
     required this.ingredients,
     this.nutrition,
     required this.author,
-    required this.image,
+    this.image,
     required this.publishedAt,
     required this.imports,
   });
@@ -132,13 +195,15 @@ class ShowcasePost {
   /// Nutrition of the whole recipe; null when the author did not share it.
   final NutritionInfo? nutrition;
   final ShowcaseAuthor author;
-  final ShowcaseImage image;
+
+  /// Null when the post has no usable image.
+  final ShowcaseImage? image;
   final DateTime publishedAt;
   final int imports;
 
   /// Unknown keys in the object and in `stats`, and unknown values in `can`,
   /// are ignored so a newer server does not break an older app.
-  factory ShowcasePost.fromJson(Object? value) {
+  factory ShowcasePost.fromJson(Object? value, {String? trustedHost}) {
     final json = _object(value, 'post');
     final id = _string(json, 'id');
     final rawIngredients = json['ingredients'];
@@ -150,7 +215,7 @@ class ShowcasePost {
           Ingredient(
             id: '${id}_${ingredients.length}',
             name: _string(row, 'name'),
-            amount: _finite(row['amount'], 0),
+            amount: _amount(row['amount']),
             unit: _optString(row, 'unit') ?? '',
             nutrition: _nutrition(row['nutrition']),
             barcode: _optString(row, 'barcode'),
@@ -171,11 +236,11 @@ class ShowcasePost {
       ingredients: ingredients,
       nutrition: _nutrition(json['nutrition']),
       author: ShowcaseAuthor.fromJson(json['author']),
-      image: ShowcaseImage.fromJson(json['image']),
+      image: ShowcaseImage.tryParse(json['image'], trustedHost: trustedHost),
       publishedAt:
           DateTime.tryParse(_optString(json, 'published_at') ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      imports: imports is num && imports >= 0 ? imports.toInt() : 0,
+      imports: _count(imports, fallback: 0),
     );
   }
 }
@@ -217,7 +282,7 @@ class ShowcaseAuthorPage extends ShowcasePage {
     final count = json['count'];
     return ShowcaseAuthorPage(
       author: ShowcaseAuthor.fromJson(json['author']),
-      count: count is num && count >= 0 ? count.toInt() : page.posts.length,
+      count: _count(count, fallback: page.posts.length),
       posts: page.posts,
       nextCursor: page.nextCursor,
     );

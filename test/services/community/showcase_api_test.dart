@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:platepal_tracker/models/showcase_post.dart';
@@ -103,7 +105,7 @@ void main() {
   );
 
   test(
-    'a report is allowed while off and carries the bearer instead of name and e-mail',
+    'a report on a link-opened post is allowed while off and carries the bearer instead of name and e-mail',
     () async {
       final client = RecordingHttpClient({
         '/v1/reports': FakeAnswer.json({'ok': true}),
@@ -113,12 +115,13 @@ void main() {
         targetType: 'post',
         targetId: 'abcdefghijkl',
         category: 'not_food',
+        goodFaith: true,
         explanation: ' bad ',
         name: 'Ann',
         email: 'a@b.de',
       );
-      await api.report(draft);
-      await api.report(draft, bearer: 'tok');
+      await api.report(draft, openedFromLink: true);
+      await api.report(draft, bearer: 'tok', openedFromLink: true);
       final anonymous = client.sent[0] as http.Request;
       final signedIn = client.sent[1] as http.Request;
       expect(anonymous.body, contains('"name":"Ann"'));
@@ -130,6 +133,62 @@ void main() {
       expect(signedIn.body, isNot(contains('a@b.de')));
     },
   );
+
+  test(
+    'a report without the good-faith statement is refused and sends nothing',
+    () async {
+      final client = RecordingHttpClient({
+        '/v1/reports': FakeAnswer.json({'ok': true}),
+      });
+      final api = await apiWith(client);
+      await expectLater(
+        api.report(
+          const ReportDraft(
+            targetType: 'post',
+            targetId: 'abcdefghijkl',
+            category: 'not_food',
+            goodFaith: false,
+          ),
+        ),
+        throwsA(
+          isA<ShowcaseException>().having(
+            (e) => e.code,
+            'code',
+            'platepal_good_faith_required',
+          ),
+        ),
+      );
+      expect(client.requests, isEmpty);
+    },
+  );
+
+  test('while off, a report needs openedFromLink and a post target', () async {
+    final client = RecordingHttpClient({
+      '/v1/reports': FakeAnswer.json({'ok': true}),
+    });
+    final api = await apiWith(client, on: false);
+    ReportDraft draft(String type) => ReportDraft(
+      targetType: type,
+      targetId: 'abcdefghijkl',
+      category: 'not_food',
+      goodFaith: true,
+    );
+    await expectLater(
+      api.report(draft('post')),
+      throwsA(isA<CommunityDisabledException>()),
+    );
+    await expectLater(
+      api.report(draft('profile'), openedFromLink: true),
+      throwsA(isA<CommunityDisabledException>()),
+    );
+    expect(client.requests, isEmpty);
+    await api.report(draft('post'), openedFromLink: true);
+    expect(client.requestsTo('/v1/reports'), hasLength(1));
+    // With the community on, profile reports work.
+    final on = await apiWith(client);
+    await on.report(draft('profile'));
+    expect(client.requestsTo('/v1/reports'), hasLength(2));
+  });
 
   test('feed parses the documented object and ignores unknown keys', () async {
     final client = RecordingHttpClient({
@@ -152,9 +211,9 @@ void main() {
     expect(post.servings, 4);
     expect(post.author.publicId, 'mike');
     expect(post.author.kind, 'operator');
-    expect(post.image.card, endsWith('/card'));
-    expect(post.image.width, 1280);
-    expect(post.image.colour, '#a1b2c3');
+    expect(post.image!.card, endsWith('/card'));
+    expect(post.image!.width, 1280);
+    expect(post.image!.colour, '#a1b2c3');
     expect(post.imports, 3);
     expect(post.publishedAt, DateTime.utc(2026, 12, 22, 10));
     expect(post.ingredients, hasLength(2));
@@ -319,4 +378,126 @@ void main() {
       expect(client.requestsTo('/v1/showcase/*'), hasLength(1));
     },
   );
+
+  group('hostile JSON', () {
+    Future<void> expectBad(Map<String, dynamic> json) async {
+      final client = RecordingHttpClient({
+        '/v1/showcase/posts/abcdefghijkl': FakeAnswer(200, jsonEncode(json)),
+      });
+      await expectLater(
+        (await apiWith(client)).post('abcdefghijkl'),
+        throwsA(
+          isA<ShowcaseException>().having(
+            (e) => e.code,
+            'code',
+            'platepal_bad_response',
+          ),
+        ),
+      );
+    }
+
+    test(
+      'an overflowing number in stats does not escape as UnsupportedError',
+      () async {
+        final json = postJson();
+        final client = RecordingHttpClient({
+          '/v1/showcase/posts/abcdefghijkl': FakeAnswer(
+            200,
+            jsonEncode(json).replaceFirst('"imports":3', '"imports":1e999'),
+          ),
+        });
+        final post = await (await apiWith(client)).post('abcdefghijkl');
+        expect(post.imports, 0);
+      },
+    );
+
+    test('image dimensions of 1e999 fall back instead of throwing', () async {
+      final raw = jsonEncode(postJson())
+          .replaceFirst('"width":1280', '"width":1e999')
+          .replaceFirst('"height":960', '"height":-5');
+      final client = RecordingHttpClient({
+        '/v1/showcase/posts/abcdefghijkl': FakeAnswer(200, raw),
+      });
+      final post = await (await apiWith(client)).post('abcdefghijkl');
+      expect(post.image!.width, 1);
+      expect(post.image!.height, 1);
+    });
+
+    test('non-numeric, negative and huge nutrition values become 0', () {
+      final json = postJson();
+      json['nutrition'] = {
+        'calories': 'x',
+        'protein': -4,
+        'carbs': 12,
+        'fat': null,
+      };
+      (json['ingredients'] as List).first['nutrition'] = {
+        'calories': [1],
+        'fat': 3,
+      };
+      final post = ShowcasePost.fromJson(json);
+      expect(post.nutrition!.calories, 0);
+      expect(post.nutrition!.protein, 0);
+      expect(post.nutrition!.carbs, 12);
+      expect(post.ingredients.first.nutrition!.calories, 0);
+      expect(post.ingredients.first.nutrition!.fat, 3);
+    });
+
+    test('a negative amount becomes 0', () {
+      final json = postJson();
+      (json['ingredients'] as List).first['amount'] = -250;
+      expect(ShowcasePost.fromJson(json).ingredients.first.amount, 0);
+    });
+
+    test(
+      'wrong types throw ShowcaseException from the API, not TypeError',
+      () async {
+        await expectBad(postJson()..['ingredients'] = [1]);
+        await expectBad(postJson()..['author'] = {'public_id': 5, 'name': 'x'});
+      },
+    );
+  });
+
+  group('image and avatar trust', () {
+    test('an image off the backend host or without https is no image', () {
+      for (final url in [
+        'http://tracker.plate-pal.de/v1/media/m/card',
+        'https://evil.example/v1/media/m/card',
+        'https://tracker.plate-pal.de.evil.example/x',
+        'https://user@tracker.plate-pal.de/x',
+        '//tracker.plate-pal.de/x',
+        'javascript:alert(1)',
+      ]) {
+        final json = postJson();
+        (json['image'] as Map)['card'] = url;
+        final post = ShowcasePost.fromJson(json);
+        expect(post.image, isNull, reason: url);
+        expect(post.title, 'Linsensuppe');
+      }
+      final json = postJson();
+      (json['image'] as Map)['full'] = 'https://evil.example/f';
+      expect(ShowcasePost.fromJson(json).image, isNull);
+    });
+
+    test('a missing image object gives no image and the post still parses', () {
+      expect(ShowcasePost.fromJson(postJson()..remove('image')).image, isNull);
+      expect(ShowcasePost.fromJson(postJson()..['image'] = 'x').image, isNull);
+    });
+
+    test('the backend host is accepted and a bad colour is dropped', () {
+      final json = postJson();
+      (json['image'] as Map)['colour'] = 'red';
+      final image = ShowcasePost.fromJson(json).image!;
+      expect(image.card, startsWith('https://tracker.plate-pal.de/'));
+      expect(image.colour, isNull);
+    });
+
+    test('an avatar is kept only when it is a known preset id', () {
+      final json = postJson();
+      (json['author'] as Map)['avatar'] = 'tilli-2';
+      expect(ShowcasePost.fromJson(json).author.avatar, 'tilli-2');
+      (json['author'] as Map)['avatar'] = 'https://evil.example/a.png';
+      expect(ShowcasePost.fromJson(json).author.avatar, isNull);
+    });
+  });
 }

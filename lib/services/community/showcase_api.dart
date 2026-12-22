@@ -44,6 +44,7 @@ class ReportDraft {
     required this.targetType,
     required this.targetId,
     required this.category,
+    required this.goodFaith,
     this.explanation,
     this.legalReason,
     this.name,
@@ -54,6 +55,11 @@ class ReportDraft {
   final String targetType;
   final String targetId;
   final String category;
+
+  /// The reporter's own statement that the report is made in good faith
+  /// (DSA Art. 16(2)(d)). The UI sets it from an explicit confirmation; the
+  /// API refuses to send a report without it.
+  final bool goodFaith;
   final String? explanation;
   final String? legalReason;
 
@@ -68,7 +74,8 @@ class ReportDraft {
 /// is off every call throws [CommunityDisabledException] before a request is
 /// built. Two things are allowed while it is off, both because the user asked
 /// for exactly one post (opened from a link): that single post fetch
-/// (`post(id, userAskedForThisPost: true)`) and a report about it.
+/// (`post(id, userAskedForThisPost: true)`) and a report about that post
+/// (`report(draft, openedFromLink: true)`, post targets only).
 class ShowcaseApi {
   ShowcaseApi({http.Client? httpClient, CommunitySettings? settings})
     : _httpClient = httpClient,
@@ -118,9 +125,22 @@ class ShowcaseApi {
     );
   }
 
-  /// Files a report. Allowed while the community is off: a post can only be
-  /// on screen then because the user opened its link.
-  Future<void> report(ReportDraft draft, {String? bearer}) async {
+  /// Files a report. While the community is off only a report about a post the
+  /// user opened from a link is allowed ([openedFromLink], post targets only);
+  /// anything else throws [CommunityDisabledException]. A draft without
+  /// [ReportDraft.goodFaith] is refused before anything is sent.
+  Future<void> report(
+    ReportDraft draft, {
+    String? bearer,
+    bool openedFromLink = false,
+  }) async {
+    if (!draft.goodFaith) {
+      throw const ShowcaseException(
+        'platepal_good_faith_required',
+        0,
+        'Confirm that the report is made in good faith.',
+      );
+    }
     String? clean(String? value) {
       final text = value?.trim();
       return text == null || text.isEmpty ? null : text;
@@ -130,12 +150,12 @@ class ShowcaseApi {
       'POST',
       '/reports',
       bearer: bearer,
-      allowWhileOff: true,
+      allowWhileOff: openedFromLink && draft.targetType == 'post',
       body: {
         'target_type': draft.targetType,
         'target_id': draft.targetId,
         'category': draft.category,
-        'good_faith': true,
+        'good_faith': draft.goodFaith,
         if (clean(draft.explanation) != null)
           'explanation': clean(draft.explanation),
         if (clean(draft.legalReason) != null)
@@ -164,7 +184,8 @@ class ShowcaseApi {
       return parse(jsonDecode(response.body));
     } on ShowcaseFormatException catch (error) {
       throw ShowcaseException('platepal_bad_response', 200, error.message);
-    } on FormatException {
+    } on Object {
+      // Anything hostile JSON can provoke (type, range, format errors).
       throw const ShowcaseException('platepal_bad_response', 200);
     }
   }

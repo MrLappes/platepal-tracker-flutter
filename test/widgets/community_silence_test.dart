@@ -71,33 +71,88 @@ void main() {
   );
 
   // CachedNetworkImage loads through its own HTTP client, so the recorder
-  // above cannot see image traffic. Instead this pins the structure that keeps
-  // it silent: only lib/services/community and the post model may name a
-  // showcase, social, media or report path, and only the community UI may draw
-  // a post image, so no image of the community is requested by a screen that
-  // does not check the switch.
-  test('only the community code names community paths or draws post images', () {
-    final paths = RegExp(
-      r"/v1/(showcase|social|media|reports)|'/(showcase|social|media|reports)\b",
+  // above cannot see image traffic. This source scan is a tripwire, not proof:
+  // it keeps the community's paths, base URL and image URLs inside the
+  // community code, whose every call checks the switch. Files that use
+  // `baseUrl` or CachedNetworkImage for other things are listed by name, so a
+  // new file has to be added here on purpose.
+  test(
+    'only the community code names community paths or draws post images',
+    () {
+      final files = {
+        for (final entity in Directory('lib').listSync(recursive: true))
+          if (entity is File && entity.path.endsWith('.dart'))
+            entity.path: entity.readAsStringSync(),
+      };
+      expect(communityTripwire(files), isEmpty);
+    },
+  );
+
+  test('the tripwire flags the ways a screen could reach the community', () {
+    List<String> flagged(String code) =>
+        communityTripwire({'lib/screens/x.dart': code});
+    expect(flagged("final u = '/v1/showcase/posts';"), isNotEmpty);
+    expect(flagged('final u = "\$base/showcase/posts";'), isNotEmpty);
+    expect(flagged("final u = base + '/social/me';"), isNotEmpty);
+    expect(flagged('final i = post.image; show(i.card);'), isNotEmpty);
+    expect(flagged('Image.network(p.image.og)'), isNotEmpty);
+    expect(flagged('final x = ShowcaseImage;'), isNotEmpty);
+    expect(flagged('final u = PlatePalAccountService.baseUrl;'), isNotEmpty);
+    expect(flagged('CachedNetworkImage(imageUrl: u)'), isNotEmpty);
+    expect(flagged('final ok = 1;'), isEmpty);
+    expect(
+      communityTripwire({
+        'lib/components/community/post_card.dart': 'i.card; CachedNetworkImage',
+      }),
+      isEmpty,
     );
-    final images = RegExp(r'\.image\.(card|full)\b|ShowcaseImage');
-    final offenders = <String>[];
-    for (final entity in Directory('lib').listSync(recursive: true)) {
-      if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      final path = entity.path;
-      final text = entity.readAsStringSync();
-      final inServices = path.startsWith('lib/services/community/');
-      final inUi =
-          path.startsWith('lib/components/community/') ||
-          path.startsWith('lib/screens/community/');
-      final isModel = path == 'lib/models/showcase_post.dart';
-      if (paths.hasMatch(text) && !inServices) {
-        offenders.add('$path names a community path');
-      }
-      if (images.hasMatch(text) && !inUi && !inServices && !isModel) {
-        offenders.add('$path draws a post image');
-      }
-    }
-    expect(offenders, isEmpty);
   });
+}
+
+const _communityDirs = [
+  'lib/services/community/',
+  'lib/components/community/',
+  'lib/screens/community/',
+];
+const _modelFile = 'lib/models/showcase_post.dart';
+const _baseUrlOrImageAllowed = {
+  'lib/services/account/platepal_account_service.dart',
+  'lib/services/ai/model_check_service.dart',
+  'lib/services/ai/ai_report_service.dart',
+  'lib/services/chat/openai_service.dart',
+  'lib/services/open_food_facts_service.dart',
+  'lib/screens/settings/contributors_screen.dart',
+  'lib/screens/settings/api_key_settings_screen.dart',
+  'lib/components/scanner/product_search_screen.dart',
+  'lib/components/chat/bot_avatar.dart',
+  'lib/components/chat/user_avatar.dart',
+};
+const _imageNameAllowed = {'lib/themes/app_theme.dart'};
+
+/// Offences in [files] (path to source), see the tests above.
+List<String> communityTripwire(Map<String, String> files) {
+  final communityPath = RegExp(
+    r'''[/'"](showcase|social|media|reports)([^A-Za-z0-9_]|$)''',
+  );
+  final imageName = RegExp(r'ShowcaseImage|(?<!AppIcons)\.image\b|\.(card|full|og)\b');
+  final baseOrCache = RegExp(r'[bB]aseUrl|CachedNetworkImage');
+  final offenders = <String>[];
+  files.forEach((path, text) {
+    if (path.startsWith('lib/l10n/')) return;
+    if (_communityDirs.any(path.startsWith)) return;
+    if (communityPath.hasMatch(text)) {
+      offenders.add('$path names a community path');
+    }
+    if (path != _modelFile &&
+        !_imageNameAllowed.contains(path) &&
+        imageName.hasMatch(text)) {
+      offenders.add('$path touches a post image');
+    }
+    if (path != _modelFile &&
+        !_baseUrlOrImageAllowed.contains(path) &&
+        baseOrCache.hasMatch(text)) {
+      offenders.add('$path uses a base URL or CachedNetworkImage');
+    }
+  });
+  return offenders;
 }
