@@ -362,6 +362,33 @@ void main() {
     );
   }
 
+  test('upgrading v7 to v8 again after a downgrade keeps the tables', () async {
+    final path = p.join(dir.path, 'redo.db');
+    await DatabaseService.useFactoryForTesting(
+      databaseFactoryFfiNoIsolate,
+      path: path,
+    );
+    final first = await DatabaseService.instance.database;
+    await first.insert('blocked_authors', {
+      'public_id': 'rita',
+      'name': 'Rita',
+      'blocked_at': '2026-12-22T10:00:00Z',
+    });
+    await first.close();
+    // An older build ran on this file and left the version behind.
+    final raw = await databaseFactoryFfiNoIsolate.openDatabase(path);
+    await raw.setVersion(7);
+    await raw.close();
+
+    await DatabaseService.useFactoryForTesting(
+      databaseFactoryFfiNoIsolate,
+      path: path,
+    );
+    final db = await DatabaseService.instance.database;
+    expect(await db.getVersion(), _latestVersion);
+    expect((await db.query('blocked_authors')).single['public_id'], 'rita');
+  });
+
   test('fresh install creates the latest schema', () async {
     await DatabaseService.useFactoryForTesting(
       databaseFactoryFfiNoIsolate,

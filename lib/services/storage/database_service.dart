@@ -314,24 +314,25 @@ class DatabaseService {
   }
 
   /// v8 community: the last feed page, blocked authors and imported posts.
-  /// Local only; the tables stay empty until the community is turned on.
+  /// Local only; the tables stay empty until the community is turned on. Created
+  /// with `IF NOT EXISTS`: after a downgrade the next upgrade finds them again.
   static Future<void> _createCommunityTables(DatabaseExecutor db) async {
     await db.execute('''
-      CREATE TABLE showcase_cache (
+      CREATE TABLE IF NOT EXISTS showcase_cache (
         id TEXT PRIMARY KEY,
         json TEXT NOT NULL,
         position INTEGER NOT NULL
       )
     ''');
     await db.execute('''
-      CREATE TABLE blocked_authors (
+      CREATE TABLE IF NOT EXISTS blocked_authors (
         public_id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         blocked_at TEXT NOT NULL
       )
     ''');
     await db.execute('''
-      CREATE TABLE imported_posts (
+      CREATE TABLE IF NOT EXISTS imported_posts (
         post_id TEXT PRIMARY KEY,
         dish_id TEXT NOT NULL,
         imported_at TEXT NOT NULL
