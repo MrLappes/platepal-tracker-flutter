@@ -270,10 +270,3 @@ def social_put_profile_route(handler) -> None:
 def social_delete_profile_route(handler) -> None:
     handler.app._require_social("showcase")
     handler._json(200, handler.app.social_delete_profile(handler._bearer()))
-
-
-# Placeholders: later tasks replace the bodies.
-@routes.route("GET", "/v1/showcase/posts")
-def showcase_posts(handler) -> None:
-    handler.app._require_social("showcase")
-    handler._json_public(200, {"posts": []})

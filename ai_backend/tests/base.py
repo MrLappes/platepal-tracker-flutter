@@ -293,6 +293,14 @@ class ShowcaseTestCase(ServerTestCase):
         self.approve(admin_token, post)
         return bearer, admin_token, post
 
+    def feed(self, query="", ip=None, expect=200) -> dict:
+        """GET the public feed (``query`` without the question mark) and return the body."""
+        headers = {"X-Forwarded-For": ip} if ip else None
+        status, body = self.req("GET", "/v1/showcase/posts" + ("?" + query if query else ""),
+                                headers=headers)
+        self.assertEqual(status, expect, body)
+        return body
+
     def upload_image(self, token, raw=None) -> str:
         """Upload ``raw`` (default: a small JPEG) as the account of ``token``; returns the media id."""
         status, _headers, body = self.raw("POST", "/v1/social/media", data=raw or jpeg(),

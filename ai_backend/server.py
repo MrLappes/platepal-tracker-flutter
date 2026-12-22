@@ -2496,9 +2496,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
         origin = self.headers.get("Origin", "")
         path = urlsplit(self.path).path
-        if origin and self.app.cors_allows(origin, path):
-            self.send_header("Access-Control-Allow-Origin", origin)
+        allowed = bool(origin) and self.app.cors_allows(origin, path)
+        if allowed or cacheable:
+            # a cached public answer must not be reused for an origin the CORS check treats differently
             self.send_header("Vary", "Origin")
+        if allowed:
+            self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 

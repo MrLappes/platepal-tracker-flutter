@@ -65,6 +65,7 @@ DROP INDEX IF EXISTS idx_posts_author_dish;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_posts_author_dish_open
     ON posts(author_id, dish_ref)
     WHERE dish_ref IS NOT NULL AND status IN ('in_review', 'published', 'live_friends');
+CREATE INDEX IF NOT EXISTS posts_public ON posts(status, published_at DESC, id);
 CREATE TABLE IF NOT EXISTS post_media (
     id TEXT PRIMARY KEY,
     owner_id INTEGER NOT NULL REFERENCES authors(id) ON DELETE CASCADE,

@@ -5,12 +5,16 @@
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
+import hmac
 import json
 import math
 import re
 import secrets
 import sqlite3
+import statistics
 from datetime import datetime
 from typing import Any
 
@@ -29,6 +33,16 @@ LANGS = ("de", "en", "es")
 NUTRITION_KEYS = ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
 TOP_KEYS = {"v", "title", "caption", "lang", "servings", "category", "ingredients", "nutrition"}
 INGREDIENT_KEYS = {"name", "amount", "unit", "nutrition", "barcode"}
+
+FEED_PAGE = 24
+READS_PER_WINDOW, READ_WINDOW_SECONDS = 120, 600
+IMPORT_WINDOW_SECONDS = 86400
+ORIGINS = ("tracker", "platepal")
+_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+PUBLIC_SELECT = (
+    "SELECT p.*, a.public_id AS a_public_id, a.public_name AS a_name, a.public_avatar AS a_avatar, "
+    "a.kind AS a_kind, m.id AS m_id, m.width AS m_width, m.height AS m_height, m.colour AS m_colour "
+    "FROM posts p JOIN authors a ON a.id = p.author_id LEFT JOIN post_media m ON m.id = p.media_id ")
 
 POSTS_PER_DAY = 3
 IN_REVIEW_MAX = 5
@@ -360,6 +374,198 @@ class ShowcaseMixin:
             conn.commit()
         return {"id": post_id, "status": "withdrawn"}
 
+    # -- public API --------------------------------------------------------------
+    def _read_gate(self, ip: str) -> None:
+        """Throttle one public read (120 per 10 minutes per address); the key is a keyed hash."""
+        key = hmac.new(self._derive_key("showcase:read"), ip.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+        self._throttle_check("showcase:read", key, READS_PER_WINDOW, READ_WINDOW_SECONDS,
+                             "platepal_showcase_rate_limit", "Too many requests. Try again later.")
+        self._throttle_hit("showcase:read", key)
+
+    def _count_visit(self, ip: str) -> None:
+        """Count a monthly active recipient: a hash of the bucketed address under a monthly key."""
+        if not ip:
+            return
+        month = self.clock().strftime("%Y-%m")
+        visitor = hmac.new(self._derive_key("visits:" + month), ip.encode("utf-8"),
+                           hashlib.sha256).hexdigest()
+        with self.db_lock, self._connect() as conn:
+            conn.execute("INSERT OR IGNORE INTO showcase_visits(month, visitor_key) VALUES (?,?)",
+                         (month, visitor))
+            conn.commit()
+
+    def _bad_request(self, message: str) -> Any:
+        return self.APIError(400, message, "platepal_bad_request")
+
+    def _parse_cursor(self, cursor: str | None) -> tuple[str, str] | None:
+        if not cursor:
+            return None
+        try:
+            raw = base64.urlsafe_b64decode(cursor.encode("ascii") + b"=" * (-len(cursor) % 4))
+            stamp, post_id = raw.decode("utf-8").split("|", 1)
+        except (ValueError, UnicodeError, binascii.Error):
+            raise self._bad_request("The cursor is invalid.") from None
+        if self._parse_iso(stamp) is None or not _ID_RE.fullmatch(post_id):
+            raise self._bad_request("The cursor is invalid.")
+        return stamp, post_id
+
+    @staticmethod
+    def _make_cursor(row: sqlite3.Row) -> str:
+        raw = f"{row['published_at']}|{row['id']}".encode("utf-8")
+        return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+    def _public_post(self, row: sqlite3.Row) -> dict:
+        """The public post object from a ``PUBLIC_SELECT`` row: no decryption, no private fields."""
+        payload = json.loads(row["payload"])
+        base = f"{self.public_base_url}/v1/media/{row['m_id']}/"
+        post = {
+            "id": row["id"], "origin": row["origin"], "lang": row["lang"], "title": row["title"],
+            "caption": payload.get("caption"), "servings": payload["servings"],
+            "category": payload.get("category"), "ingredients": payload["ingredients"],
+        }
+        if payload.get("nutrition") is not None:
+            post["nutrition"] = payload["nutrition"]
+        post.update({
+            "author": {"public_id": row["a_public_id"], "name": row["a_name"], "avatar": row["a_avatar"],
+                       "kind": row["a_kind"]},
+            "image": {"card": base + "card", "full": base + "full", "og": base + "og",
+                      "width": row["m_width"], "height": row["m_height"], "colour": row["m_colour"]},
+            "published_at": row["published_at"], "stats": {"imports": row["imports"]}, "can": [],
+        })
+        return post
+
+    def _page(self, conn: sqlite3.Connection, where: str, args: list, cursor: str | None) -> dict:
+        parsed = self._parse_cursor(cursor)
+        if parsed:
+            where += " AND (p.published_at < ? OR (p.published_at = ? AND p.id < ?))"
+            args = [*args, parsed[0], parsed[0], parsed[1]]
+        rows = conn.execute(f"{PUBLIC_SELECT}WHERE p.status='published' AND {where} "
+                            "ORDER BY p.published_at DESC, p.id DESC LIMIT ?",
+                            [*args, FEED_PAGE + 1]).fetchall()
+        more = len(rows) > FEED_PAGE
+        rows = rows[:FEED_PAGE]
+        return {"posts": [self._public_post(row) for row in rows],
+                "next_cursor": self._make_cursor(rows[-1]) if more else None}
+
+    def showcase_feed(self, cursor: str | None, lang: str | None, origin: str | None, ip: str) -> dict:
+        if origin and origin not in ORIGINS:
+            raise self._bad_request("Unknown origin.")
+        if lang and lang not in LANGS:
+            raise self._bad_request("Unknown language.")
+        self._read_gate(ip)
+        self._count_visit(ip)
+        where, args = "1=1", []
+        for column, value in (("origin", origin), ("lang", lang)):
+            if value:
+                where += f" AND p.{column}=?"
+                args.append(value)
+        with self.db_lock, self._connect() as conn:
+            return self._page(conn, where, args, cursor)
+
+    def _public_row(self, conn: sqlite3.Connection, post_id: str) -> sqlite3.Row:
+        """The published post, 410 when it was public and is not now, 404 when it never was."""
+        row = conn.execute(f"{PUBLIC_SELECT}WHERE p.id=? AND p.status='published'", (post_id,)).fetchone()
+        if row is not None:
+            return row
+        seen = {r[0] for r in conn.execute(
+            "SELECT DISTINCT action FROM moderation_events WHERE post_id=?", (post_id,))}
+        if seen & {"approved", "restored"} and seen & {"removed", "withdrawn"}:
+            raise self.APIError(410, "This post is no longer available.", "platepal_post_gone")
+        raise self.APIError(404, "Post not found.", "platepal_post_not_found")
+
+    def showcase_post(self, post_id: str, ip: str) -> dict:
+        self._read_gate(ip)
+        self._count_visit(ip)
+        with self.db_lock, self._connect() as conn:
+            return self._public_post(self._public_row(conn, post_id))
+
+    def showcase_author(self, public_id: str, cursor: str | None, ip: str = "") -> dict:
+        """One answer for every handle that has nothing to show: unknown, hidden or blocked."""
+        if ip:
+            self._read_gate(ip)
+            self._count_visit(ip)
+        with self.db_lock, self._connect() as conn:
+            author = conn.execute(
+                "SELECT a.id, a.public_id, a.public_name, a.public_avatar, a.kind FROM authors a "
+                "WHERE a.public_id=? AND a.public_name IS NOT NULL AND (a.suspended_until IS NULL OR a.suspended_until<=?) "
+                "AND EXISTS "
+                "(SELECT 1 FROM posts WHERE author_id=a.id AND status='published')",
+                (public_id, self._iso(self.clock()))).fetchone()
+            if author is None:
+                raise self.APIError(404, "Not found.", "platepal_not_found")
+            count = conn.execute("SELECT COUNT(*) FROM posts WHERE author_id=? AND status='published'",
+                                 (author["id"],)).fetchone()[0]
+            page = self._page(conn, "p.author_id=?", [author["id"]], cursor)
+        return {"author": {"public_id": author["public_id"], "name": author["public_name"],
+                           "avatar": author["public_avatar"], "kind": author["kind"]},
+                "count": count, **page}
+
+    def showcase_imported(self, post_id: str, ip: str) -> dict:
+        """Count one import per post, address and day; a repeat answers with the current count."""
+        self._read_gate(ip)
+        key = hmac.new(self._derive_key("showcase:import"), f"{post_id}|{ip}".encode("utf-8"),
+                       hashlib.sha256).hexdigest()[:32]
+        now = self.clock().timestamp()
+        with self.db_lock, self._connect() as conn:
+            self._public_row(conn, post_id)
+            seen = conn.execute("SELECT 1 FROM throttle_events WHERE scope='showcase:import' AND key=? "
+                                "AND ts>?", (key, now - IMPORT_WINDOW_SECONDS)).fetchone()
+            if seen is None:
+                conn.execute("INSERT INTO throttle_events(scope, key, ts) VALUES ('showcase:import',?,?)",
+                             (key, now))
+                conn.execute("UPDATE posts SET imports = imports + 1 WHERE id=?", (post_id,))
+                conn.commit()
+            return {"imports": conn.execute("SELECT imports FROM posts WHERE id=?",
+                                            (post_id,)).fetchone()[0]}
+
+    def showcase_transparency(self, ip: str = "") -> dict:
+        """Counts of the current month for the public transparency page; no personal data."""
+        if ip:
+            self._read_gate(ip)
+        month = self.clock().strftime("%Y-%m")
+        with self.db_lock, self._connect() as conn:
+            def one(sql: str, *args: Any) -> int:
+                return int(conn.execute(sql, args).fetchone()[0] or 0)
+
+            def grouped(sql: str) -> dict:
+                return {key: n for key, n in conn.execute(sql, (month,)) if key}
+            in_month = "substr(created_at,1,7)=?"
+            decisions = grouped("SELECT reason_code, COUNT(*) FROM moderation_events WHERE actor='admin' "
+                                f"AND action IN ('rejected','removed') AND {in_month} GROUP BY reason_code")
+            notices = grouped(f"SELECT category, COUNT(*) FROM notices WHERE {in_month} GROUP BY category")
+            complaints = {key: one(f"SELECT COUNT(*) FROM complaints WHERE status=? AND {in_month}", key, month)
+                          for key in ("open", "upheld", "reversed")}
+            hours = [(self._parse_iso(done) - self._parse_iso(made)).total_seconds() / 3600
+                     for made, done in conn.execute(
+                         f"SELECT created_at, decided_at FROM notices WHERE decided_at IS NOT NULL AND {in_month}",
+                         (month,))]
+            monthly = [int(r[0]) for r in conn.execute(
+                "SELECT recipients FROM showcase_stats WHERE month<>?", (month,))]
+            monthly.append(one("SELECT COUNT(*) FROM showcase_visits WHERE month=?", month))
+            return {
+                "period": month,
+                "published": one("SELECT COUNT(*) FROM moderation_events WHERE action IN "
+                                 f"('approved','restored') AND {in_month}", month),
+                "decisions": decisions,
+                "own_initiative": one(
+                    "SELECT COUNT(*) FROM moderation_events e WHERE e.actor='admin' AND e.action IN "
+                    f"('rejected','removed') AND substr(e.created_at,1,7)=? AND NOT EXISTS "
+                    "(SELECT 1 FROM notices n WHERE n.decision_event_id=e.id)", month),
+                "notices": notices,
+                "median_notice_hours": round(statistics.median(hours), 1) if hours else None,
+                "complaints": complaints,
+                "automated": {
+                    "screened": one("SELECT COUNT(*) FROM moderation_events WHERE action='scan_result' "
+                                    f"AND {in_month}", month),
+                    "held_then_approved": one(
+                        "SELECT COUNT(*) FROM moderation_events WHERE action='approved' "
+                        f"AND automated_detection=1 AND {in_month}", month),
+                    "clear_then_rejected": one(
+                        "SELECT COUNT(*) FROM moderation_events WHERE action='rejected' "
+                        f"AND automated_detection=0 AND {in_month}", month)},
+                "recipients_monthly_avg": round(sum(monthly) / len(monthly)),
+            }
+
 
 def _integrity_header(handler) -> str | None:
     return handler.headers.get("X-PlatePal-Integrity")
@@ -390,3 +596,36 @@ def post_get_route(handler, post_id: str) -> None:
 def post_delete_route(handler, post_id: str) -> None:
     handler.app._require_social("showcase")
     handler._json(200, handler.app.post_delete(handler._bearer(), post_id))
+
+
+@routes.route("GET", "/v1/showcase/posts")
+def showcase_feed_route(handler) -> None:
+    handler.app._require_social("showcase")
+    query = handler._query()
+    handler._json_public(200, handler.app.showcase_feed(
+        query.get("cursor"), query.get("lang"), query.get("origin"), handler._client_ip()))
+
+
+@routes.route("GET", "/v1/showcase/posts/<post_id>")
+def showcase_post_route(handler, post_id: str) -> None:
+    handler.app._require_social("showcase")
+    handler._json_public(200, handler.app.showcase_post(post_id, handler._client_ip()))
+
+
+@routes.route("GET", "/v1/showcase/authors/<public_id>")
+def showcase_author_route(handler, public_id: str) -> None:
+    handler.app._require_social("showcase")
+    handler._json_public(200, handler.app.showcase_author(
+        public_id, handler._query().get("cursor"), handler._client_ip()))
+
+
+@routes.route("POST", "/v1/showcase/posts/<post_id>/imported")
+def showcase_imported_route(handler, post_id: str) -> None:
+    handler.app._require_social("showcase")
+    handler._json(200, handler.app.showcase_imported(post_id, handler._client_ip()))
+
+
+@routes.route("GET", "/v1/showcase/transparency")
+def showcase_transparency_route(handler) -> None:
+    handler.app._require_social("showcase")
+    handler._json_public(200, handler.app.showcase_transparency(handler._client_ip()))
