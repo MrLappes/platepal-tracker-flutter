@@ -480,17 +480,16 @@ class ShowcaseMixin:
             return self._public_post(self._public_row(conn, post_id))
 
     def showcase_author(self, public_id: str, cursor: str | None, ip: str = "") -> dict:
-        """One answer for every handle that has nothing to show: unknown, hidden or blocked."""
+        """One answer for every handle that has nothing to show: unknown or without a published post."""
         if ip:
             self._read_gate(ip)
             self._count_visit(ip)
         with self.db_lock, self._connect() as conn:
             author = conn.execute(
                 "SELECT a.id, a.public_id, a.public_name, a.public_avatar, a.kind FROM authors a "
-                "WHERE a.public_id=? AND a.public_name IS NOT NULL AND (a.suspended_until IS NULL OR a.suspended_until<=?) "
-                "AND EXISTS "
+                "WHERE a.public_id=? AND a.public_name IS NOT NULL AND EXISTS "
                 "(SELECT 1 FROM posts WHERE author_id=a.id AND status='published')",
-                (public_id, self._iso(self.clock()))).fetchone()
+                (public_id,)).fetchone()
             if author is None:
                 raise self.APIError(404, "Not found.", "platepal_not_found")
             count = conn.execute("SELECT COUNT(*) FROM posts WHERE author_id=? AND status='published'",

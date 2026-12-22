@@ -185,18 +185,24 @@ class AuthorTests(PublicShowcaseCase):
         status, rest = self.req("GET", "/v1/showcase/authors/mike?cursor=" + body["next_cursor"])
         self.assertEqual((len(rest["posts"]), rest["next_cursor"]), (1, None))
 
-    def test_unknown_and_suspended_handles_answer_identically(self):
+    def test_suspended_author_with_public_posts_stays_visible(self):
         _bearer, _admin, post = self.published_post()
-        with self.app._connect() as conn:  # a second author with a public post who is suspended
+        with self.app._connect() as conn:
+            conn.execute("UPDATE authors SET suspended_until='2999-01-01T00:00:00Z' WHERE public_id='mike'")
+            conn.commit()
+        status, body = self.req("GET", "/v1/showcase/authors/mike")
+        self.assertEqual((status, body["count"]), (200, 1))
+
+    def test_unknown_and_postless_handles_answer_identically(self):
+        self.published_post()
+        with self.app._connect() as conn:  # an author who has nothing public
             conn.execute(
                 "INSERT INTO authors(kind, public_id, display_name, avatar, public_name, public_avatar, "
-                "suspended_until, created_at) VALUES ('tracker','otto','Otto','tilli-2','Otto','tilli-2',"
-                "'2999-01-01T00:00:00Z','2026-12-22T12:00:00Z')")
-            conn.execute("UPDATE posts SET author_id=(SELECT id FROM authors WHERE public_id='otto') "
-                         "WHERE id=?", (post,))
+                "created_at) VALUES ('tracker','otto','Otto','tilli-2','Otto','tilli-2',"
+                "'2026-12-22T12:00:00Z')")
             conn.commit()
         answers = {self.raw("GET", f"/v1/showcase/authors/{handle}")[::2]
-                   for handle in ("nobody", "otto", "mike", "o" * 20)}
+                   for handle in ("nobody", "otto", "o" * 20)}
         self.assertEqual({status for status, _ in answers}, {404})
         self.assertEqual({json.loads(body)["error"]["code"] for _, body in answers},
                          {"platepal_not_found"})
