@@ -52,6 +52,7 @@ from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerif
                        PlayIntegrityVerifier, request_hash_for)
 from admin import AdminMixin
 from media import MediaMixin
+from moderation import ModerationMixin
 from platepal_link import PlatePalLinkMixin
 from showcase import ShowcaseMixin
 from social import SocialMixin
@@ -476,7 +477,7 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, ShowcaseMixin):
+class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, ShowcaseMixin, ModerationMixin):
     APIError = APIError
     ConfigError = ConfigError
     _iso = staticmethod(iso)
@@ -488,7 +489,8 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
                  client: Any | None = None, price_book: PriceBook | None = None,
                  clock: Callable[[], datetime] | None = None,
                  mailer: Mailer | None = None,
-                 integrity_verifier: IntegrityVerifier | None = None):
+                 integrity_verifier: IntegrityVerifier | None = None,
+                 moderation_client: Any | None = None):
         self.root = Path(root)
         env = env if env is not None else os.environ
         self.clock = clock or utcnow
@@ -608,6 +610,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
         self._init_link(env)
         self._init_social(env)
         self._init_media(env)
+        self._init_moderation(env, moderation_client)
         self._init_db()
 
     # -- web access policy -------------------------------------------------
@@ -2907,6 +2910,8 @@ def main() -> None:
     app = TrackerAIApp(Path(__file__).resolve().parent)
     server = create_server(args.host, args.port, app)
     app.start_retention_thread()
+    if app.social_mode == "showcase":
+        app.start_moderation_thread()
     LOG.info("PlatePal Tracker AI listening on http://%s:%d (model=%s, free=$%.2f/month, configured=%s)",
              args.host, args.port, app.default_model, app.free_usd, bool(app.api_key))
     try:

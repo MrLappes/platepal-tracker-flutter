@@ -55,6 +55,23 @@ class FakeClient:
                               body=json.dumps(self.response).encode())
 
 
+class FakeModerationClient:
+    """Stands in for the pre-screen model: ``answers`` are returned (str) or raised (exception)."""
+
+    def __init__(self, answers):
+        self.answers = answers
+        self.calls = []
+
+    def complete(self, messages):
+        self.calls.append(tuple(messages))
+        if not self.answers:
+            raise RuntimeError("no answer queued")
+        answer = self.answers.pop(0)
+        if isinstance(answer, BaseException):
+            raise answer
+        return answer
+
+
 class FakeMailer:
     def __init__(self):
         self.configured = True
@@ -87,6 +104,7 @@ class ServerTestCase(unittest.TestCase):
     ENV_EXTRA: dict = {}
     MAILER = None
     FAKE_CLOCK = False
+    MODERATION_ANSWERS = None  # a list installs a FakeModerationClient as ``self.moderation``
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -94,6 +112,8 @@ class ServerTestCase(unittest.TestCase):
         self.fake = FakeClient()
         self.now = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
         self.mailer = self.MAILER() if self.MAILER else None
+        self.moderation = (FakeModerationClient(list(self.MODERATION_ANSWERS))
+                           if self.MODERATION_ANSWERS is not None else None)
         self.app = TrackerAIApp(
             self.root,
             env={**BASE_ENV, "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name, **self.ENV_EXTRA},
@@ -101,6 +121,7 @@ class ServerTestCase(unittest.TestCase):
             price_book=PriceBook({}),
             clock=(lambda: self.now) if self.FAKE_CLOCK else None,
             mailer=self.mailer,
+            moderation_client=self.moderation,
         )
         self.app._background = lambda fn: fn()  # deliver mail synchronously in tests
         # copy model info from app so the price book knows the configured model
