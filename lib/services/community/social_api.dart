@@ -39,7 +39,12 @@ class SocialApi {
 
   Future<SocialMe> me() async {
     final response = await _send('GET', '/social/me');
-    return _parse(response, SocialMe.fromJson);
+    final me = _parse(response, SocialMe.fromJson);
+    await _settings.rememberShowcasePreview(
+      preview: me.showcasePreview,
+      canView: me.canViewShowcase,
+    );
+    return me;
   }
 
   Future<SocialMe> saveProfile({

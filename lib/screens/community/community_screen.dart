@@ -6,9 +6,11 @@ import 'package:platepal_tracker/widgets/brand/tilli.dart';
 import '../../components/community/post_card.dart';
 import '../../components/community/tester_card.dart';
 import '../../models/showcase_post.dart';
+import '../../services/account/platepal_account_service.dart';
 import '../../services/community/community_settings.dart';
 import '../../services/community/community_store.dart';
 import '../../services/community/showcase_api.dart';
+import '../../services/community/social_api.dart';
 import '../../utils/legal_links.dart';
 import 'community_intro_screen.dart';
 import 'post_actions.dart';
@@ -44,6 +46,7 @@ class CommunityScreen extends StatefulWidget {
   const CommunityScreen({
     super.key,
     this.api,
+    this.social,
     this.store,
     this.settings = const CommunitySettings(),
     this.opener = openInBrowser,
@@ -54,6 +57,9 @@ class CommunityScreen extends StatefulWidget {
   });
 
   final ShowcaseApi? api;
+
+  /// Asked for the preview state (`/social/me`) before the feed is read.
+  final SocialApi? social;
   final CommunityStore? store;
   final CommunitySettings settings;
   final CommunityUrlOpener opener;
@@ -81,6 +87,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   bool _loadingMore = false;
   bool _offline = false;
   bool _failed = false;
+  bool _soon = false;
   bool _testerDismissed = true;
 
   @override
@@ -97,13 +104,38 @@ class _CommunityScreenState extends State<CommunityScreen> {
     String? cursor;
     var offline = false;
     var failed = false;
+    var soon = false;
+    // While the server only shows the showcase to admins, /social/me says so
+    // and remembers it, so the feed read below carries the account. Signed
+    // out or offline: the answer stays the remembered one.
     try {
+      if (await PlatePalAccountService().storedEmail() != null) {
+        await (widget.social ?? SocialApi(settings: widget.settings)).me();
+      }
+    } on Object {
+      // Best effort only.
+    }
+    try {
+      if (!await widget.settings.canViewShowcase()) {
+        soon = true;
+        throw const CommunityDisabledException();
+      }
       final page = await _api.feed();
       posts = page.posts;
       cursor = page.nextCursor;
       await _store.cacheFeed(page.posts);
     } on CommunityDisabledException {
       posts = const [];
+    } on ShowcaseException catch (error) {
+      if (error.code == 'platepal_showcase_off') {
+        // Not open yet: nothing went wrong, so nothing looks like an error.
+        soon = true;
+        posts = const [];
+      } else {
+        offline = true;
+        posts = await _store.cachedFeed();
+        failed = posts.isEmpty;
+      }
     } on Object {
       offline = true;
       failed = true;
@@ -117,6 +149,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       _nextCursor = cursor;
       _offline = offline;
       _failed = failed;
+      _soon = soon;
       _testerDismissed = dismissed;
       _loading = false;
     });
@@ -275,6 +308,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 padding: EdgeInsets.all(32),
                 child: Center(child: CircularProgressIndicator()),
               )
+            else if (_soon)
+              const _SoonState()
             else if (visible.isEmpty)
               _EmptyState(failed: _failed, onRetry: _refresh)
             else
@@ -297,6 +332,37 @@ class _CommunityScreenState extends State<CommunityScreen> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The showcase is not open to this account yet: a calm note, no error look.
+class _SoonState extends StatelessWidget {
+  const _SoonState();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Column(
+        children: [
+          const Tilli(pose: TilliPose.fork, size: 120, animate: false),
+          const SizedBox(height: 16),
+          Text(
+            l10n.communitySoonTitle,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.communitySoonText,
+            style: theme.textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

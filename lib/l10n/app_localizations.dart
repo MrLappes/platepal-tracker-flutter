@@ -10638,6 +10638,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'8-bit'**
   String get screensAppIconPixel;
+
+  /// Community tab headline while the showcase is not open to this account yet
+  ///
+  /// In en, this message translates to:
+  /// **'Community opens soon'**
+  String get communitySoonTitle;
+
+  /// Community tab text while the showcase is not open to this account yet
+  ///
+  /// In en, this message translates to:
+  /// **'The community feed is not open yet. We are still getting it ready, so check back in a little while.'**
+  String get communitySoonText;
 }
 
 class _AppLocalizationsDelegate

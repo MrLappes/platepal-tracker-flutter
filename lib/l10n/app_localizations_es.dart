@@ -6536,4 +6536,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get screensAppIconPixel => '8 bits';
+
+  @override
+  String get communitySoonTitle => 'La comunidad abre pronto';
+
+  @override
+  String get communitySoonText =>
+      'El feed de la comunidad aún no está abierto. Lo estamos preparando, así que vuelve a mirar dentro de poco.';
 }

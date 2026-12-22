@@ -10,6 +10,9 @@ class CommunitySettings {
   static const String testerCardDismissedKey =
       'community_tester_card_dismissed';
 
+  static const String showcasePreviewKey = 'community_showcase_preview';
+  static const String canViewShowcaseKey = 'community_can_view_showcase';
+
   /// Bumped whenever the switch changes, so the tab bar can rebuild.
   static final ValueNotifier<int> changes = ValueNotifier<int>(0);
 
@@ -22,6 +25,27 @@ class CommunitySettings {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(enabledKey, value);
     changes.value++;
+  }
+
+  /// What `/social/me` last said about the preview (the showcase is only
+  /// visible to admins for now). Unknown means public and visible.
+  Future<void> rememberShowcasePreview({
+    required bool preview,
+    required bool canView,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(showcasePreviewKey, preview);
+    await prefs.setBool(canViewShowcaseKey, canView);
+  }
+
+  Future<bool> showcasePreview() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(showcasePreviewKey) ?? false;
+  }
+
+  Future<bool> canViewShowcase() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(canViewShowcaseKey) ?? true;
   }
 
   Future<bool> testerCardDismissed() async {

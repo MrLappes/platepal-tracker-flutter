@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:platepal_tracker/models/showcase_post.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:platepal_tracker/services/account/platepal_account_service.dart';
 import 'package:platepal_tracker/services/community/community_settings.dart';
+import 'package:platepal_tracker/services/secure_key_store.dart';
 import 'package:platepal_tracker/services/community/showcase_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -499,5 +502,98 @@ void main() {
       (json['author'] as Map)['avatar'] = 'https://evil.example/a.png';
       expect(ShowcasePost.fromJson(json).author.avatar, isNull);
     });
+  });
+
+  group('preview bearer', () {
+    Future<ShowcaseApi> previewApi(
+      RecordingHttpClient client, {
+      required bool preview,
+      bool signedIn = true,
+    }) async {
+      SharedPreferences.setMockInitialValues({
+        CommunitySettings.enabledKey: true,
+        CommunitySettings.showcasePreviewKey: preview,
+      });
+      SecureKeyStore.resetForTesting();
+      FlutterSecureStorage.setMockInitialValues({
+        if (signedIn) 'platepal_account_token': 'session-1',
+      });
+      return ShowcaseApi(
+        httpClient: client,
+        account: PlatePalAccountService(httpClient: client),
+      );
+    }
+
+    final answers = {
+      '/v1/showcase/posts': FakeAnswer.json({'posts': [], 'next_cursor': null}),
+      '/v1/showcase/posts/abcdefghijkl': FakeAnswer.json(postJson()),
+      '/v1/showcase/posts/abcdefghijkl/imported': FakeAnswer.json({
+        'imports': 4,
+      }),
+      '/v1/showcase/authors/mike': FakeAnswer.json({
+        'author': {'public_id': 'mike', 'name': 'Mike', 'kind': 'operator'},
+        'count': 0,
+        'posts': [],
+        'next_cursor': null,
+      }),
+    };
+
+    test('all four read calls carry the account bearer in preview', () async {
+      final client = RecordingHttpClient(answers);
+      final api = await previewApi(client, preview: true);
+      await api.feed();
+      await api.post('abcdefghijkl');
+      await api.author('mike');
+      await api.markImported('abcdefghijkl');
+      expect(client.sent, hasLength(4));
+      for (final request in client.sent) {
+        expect(request.headers['Authorization'], 'Bearer session-1');
+      }
+    });
+
+    test(
+      'the reads stay anonymous when the server is not in preview',
+      () async {
+        final client = RecordingHttpClient(answers);
+        final api = await previewApi(client, preview: false);
+        await api.feed();
+        await api.post('abcdefghijkl');
+        await api.author('mike');
+        await api.markImported('abcdefghijkl');
+        for (final request in client.sent) {
+          expect(request.headers.containsKey('Authorization'), isFalse);
+        }
+      },
+    );
+
+    test('in preview but signed out the reads are anonymous', () async {
+      final client = RecordingHttpClient(answers);
+      final api = await previewApi(client, preview: true, signedIn: false);
+      await api.feed();
+      expect(client.sent.single.headers.containsKey('Authorization'), isFalse);
+    });
+
+    test(
+      'the feature-off answer is a ShowcaseException with its code',
+      () async {
+        final client = RecordingHttpClient({
+          '/v1/showcase/posts': FakeAnswer.json({
+            'error': {
+              'code': 'platepal_showcase_off',
+              'message': 'The showcase is switched off.',
+            },
+          }, status: 503),
+        });
+        final api = await previewApi(client, preview: false);
+        await expectLater(
+          api.feed(),
+          throwsA(
+            isA<ShowcaseException>()
+                .having((e) => e.code, 'code', 'platepal_showcase_off')
+                .having((e) => e.status, 'status', 503),
+          ),
+        );
+      },
+    );
   });
 }

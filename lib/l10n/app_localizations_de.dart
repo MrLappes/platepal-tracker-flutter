@@ -6533,4 +6533,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screensAppIconPixel => '8-Bit';
+
+  @override
+  String get communitySoonTitle => 'Die Community öffnet bald';
+
+  @override
+  String get communitySoonText =>
+      'Der Community-Feed ist noch nicht offen. Wir machen ihn gerade fertig, schau in ein paar Tagen wieder vorbei.';
 }

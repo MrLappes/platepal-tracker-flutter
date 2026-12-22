@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +16,10 @@ import 'package:platepal_tracker/screens/community/community_screen.dart';
 import 'package:platepal_tracker/screens/main_navigation_screen.dart';
 import 'package:platepal_tracker/services/community/community_settings.dart';
 import 'package:platepal_tracker/services/community/community_store.dart';
+import 'package:platepal_tracker/services/account/platepal_account_service.dart';
 import 'package:platepal_tracker/services/community/showcase_api.dart';
+import 'package:platepal_tracker/services/community/social_api.dart';
+import 'package:platepal_tracker/services/secure_key_store.dart';
 import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:platepal_tracker/providers/locale_provider.dart';
 import 'package:platepal_tracker/providers/theme_provider.dart';
@@ -67,11 +71,16 @@ Widget app(Widget home) => MaterialApp(
   home: home,
 );
 
-Future<void> prepare({bool enabled = true, bool dismissed = false}) async {
+Future<void> prepare({
+  bool enabled = true,
+  bool dismissed = false,
+  bool canView = true,
+}) async {
   sqfliteFfiInit();
   SharedPreferences.setMockInitialValues({
     CommunitySettings.enabledKey: enabled,
     CommunitySettings.testerCardDismissedKey: dismissed,
+    CommunitySettings.canViewShowcaseKey: canView,
   });
   await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
 }
@@ -127,6 +136,81 @@ class _Offline extends RecordingHttpClient {
 }
 
 void main() {
+  testWidgets('the feature-off answer shows "opens soon", not an error', (
+    tester,
+  ) async {
+    await prepare();
+    final client = RecordingHttpClient({
+      feedPath: FakeAnswer.json({
+        'error': {
+          'code': 'platepal_showcase_off',
+          'message': 'The showcase is switched off.',
+        },
+      }, status: 503),
+    });
+    await pumpScreen(tester, client);
+    expect(find.text(l10n.communitySoonTitle), findsOneWidget);
+    expect(find.text(l10n.communitySoonText), findsOneWidget);
+    expect(find.text(l10n.communityLoadFailed), findsNothing);
+    expect(find.text(l10n.communityRetry), findsNothing);
+  });
+
+  testWidgets('a signed-in admin in preview reads the feed with the bearer', (
+    tester,
+  ) async {
+    await prepare();
+    SharedPreferences.setMockInitialValues({
+      CommunitySettings.enabledKey: true,
+      CommunitySettings.testerCardDismissedKey: true,
+      'platepal_account_email': 'a@example.com',
+    });
+    SecureKeyStore.resetForTesting();
+    FlutterSecureStorage.setMockInitialValues({
+      'platepal_account_token': 'session-1',
+    });
+    final client = RecordingHttpClient({
+      '/v1/social/me': FakeAnswer.json({
+        'joined': false,
+        'can_submit': false,
+        'submissions': 'admin',
+        'rules_version': 'v',
+        'showcase_preview': true,
+        'can_view_showcase': true,
+      }),
+      feedPath: page([postJson('a')]),
+    });
+    final account = PlatePalAccountService(httpClient: client);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 3000);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        CommunityScreen(
+          api: ShowcaseApi(httpClient: client, account: account),
+          social: SocialApi(httpClient: client, account: account),
+          store: CommunityStore(),
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await settleBriefly(tester);
+    final feed = client.requestsTo(feedPath).single;
+    expect(feed.headers['Authorization'], 'Bearer session-1');
+    expect(find.byType(PostCard), findsOneWidget);
+  });
+
+  testWidgets('an account that may not view the showcase sees "opens soon"', (
+    tester,
+  ) async {
+    await prepare(canView: false);
+    final client = RecordingHttpClient({
+      feedPath: page([postJson('a')]),
+    });
+    await pumpScreen(tester, client);
+    expect(find.text(l10n.communitySoonTitle), findsOneWidget);
+    expect(find.byType(PostCard), findsNothing);
+  });
+
   testWidgets(
     'the menu shows a Community row and no fifth tab while the community is off',
     (tester) async {

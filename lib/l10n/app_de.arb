@@ -4233,5 +4233,7 @@
   "screensAppIconPixel": "8-Bit",
   "@screensAppIconPixel": {
     "description": "Launcher icon picker: name of an icon"
-  }
+  },
+  "communitySoonTitle": "Die Community öffnet bald",
+  "communitySoonText": "Der Community-Feed ist noch nicht offen. Wir machen ihn gerade fertig, schau in ein paar Tagen wieder vorbei."
 }

@@ -119,6 +119,34 @@ void main() {
     expect(SocialMe.fromJson(_me).canJoin, isTrue);
   });
 
+  test(
+    'SocialMe reads the preview fields, missing means public and visible',
+    () {
+      final plain = SocialMe.fromJson(_me);
+      expect((plain.showcasePreview, plain.canViewShowcase), (false, true));
+      final blocked = SocialMe.fromJson({
+        ..._me,
+        'showcase_preview': true,
+        'can_view_showcase': false,
+      });
+      expect((blocked.showcasePreview, blocked.canViewShowcase), (true, false));
+    },
+  );
+
+  test('me remembers what the server said about the preview', () async {
+    final client = RecordingHttpClient({
+      'GET /v1/social/me': FakeAnswer.json({
+        ..._me,
+        'showcase_preview': true,
+        'can_view_showcase': true,
+      }),
+    });
+    final api = await apiWith(client);
+    await api.me();
+    expect(await const CommunitySettings().showcasePreview(), isTrue);
+    expect(await const CommunitySettings().canViewShowcase(), isTrue);
+  });
+
   test('me and saveProfile send the session and an integrity token', () async {
     final client = RecordingHttpClient({
       'GET /v1/social/me': FakeAnswer.json(_me),

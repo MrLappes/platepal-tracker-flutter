@@ -82,14 +82,19 @@ class ReportDraft {
 /// (`post(id, userAskedForThisPost: true)`) and a report about that post
 /// (`report(draft, openedFromLink: true)`, post targets only).
 class ShowcaseApi {
-  ShowcaseApi({http.Client? httpClient, CommunitySettings? settings})
-    : _httpClient = httpClient,
-      _settings = settings ?? const CommunitySettings();
+  ShowcaseApi({
+    http.Client? httpClient,
+    CommunitySettings? settings,
+    PlatePalAccountService? account,
+  }) : _httpClient = httpClient,
+       _settings = settings ?? const CommunitySettings(),
+       _account = account ?? PlatePalAccountService(httpClient: httpClient);
 
   static const Duration _timeout = Duration(seconds: 30);
 
   final http.Client? _httpClient;
   final CommunitySettings _settings;
+  final PlatePalAccountService _account;
 
   Future<ShowcasePage> feed({String? cursor, String? lang, String? origin}) {
     return _get(
@@ -127,6 +132,7 @@ class ShowcaseApi {
       'POST',
       '/showcase/posts/${Uri.encodeComponent(id)}/imported',
       body: const <String, dynamic>{},
+      previewBearer: true,
     );
   }
 
@@ -185,6 +191,7 @@ class ShowcaseApi {
       path,
       query: query,
       allowWhileOff: allowWhileOff,
+      previewBearer: true,
     );
     try {
       return parse(jsonDecode(response.body));
@@ -203,9 +210,16 @@ class ShowcaseApi {
     Map<String, dynamic>? body,
     String? bearer,
     bool allowWhileOff = false,
+    bool previewBearer = false,
   }) async {
     if (!allowWhileOff && !await _settings.enabled()) {
       throw const CommunityDisabledException();
+    }
+    // While the server shows the showcase to admins only (`/social/me` said
+    // so), the public reads carry the account's bearer. Otherwise they stay
+    // anonymous, as before.
+    if (previewBearer && bearer == null && await _settings.showcasePreview()) {
+      bearer = await _account.sessionToken();
     }
     var uri = Uri.parse('${PlatePalAccountService.baseUrl}$path');
     if (query.isNotEmpty) uri = uri.replace(queryParameters: query);

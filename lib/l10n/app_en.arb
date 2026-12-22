@@ -4786,5 +4786,9 @@
   "screensAppIconPixel": "8-bit",
   "@screensAppIconPixel": {
     "description": "Launcher icon picker: name of an icon"
-  }
+  },
+  "communitySoonTitle": "Community opens soon",
+  "@communitySoonTitle": {"description": "Community tab headline while the showcase is not open to this account yet"},
+  "communitySoonText": "The community feed is not open yet. We are still getting it ready, so check back in a little while.",
+  "@communitySoonText": {"description": "Community tab text while the showcase is not open to this account yet"}
 }

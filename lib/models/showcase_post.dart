@@ -369,9 +369,18 @@ class SocialMe {
     required this.submissions,
     required this.rulesVersion,
     this.profile,
+    this.showcasePreview = false,
+    this.canViewShowcase = true,
   });
 
   final bool joined;
+
+  /// The server only shows the showcase to admins for now. Older servers do
+  /// not send it: then the showcase is public.
+  final bool showcasePreview;
+
+  /// Whether this account may see the showcase while the preview is on.
+  final bool canViewShowcase;
 
   /// Whether the submission policy lets this account create a profile. Older
   /// servers do not send it; then joining is tried and the server decides.
@@ -393,6 +402,8 @@ class SocialMe {
       submissions: _optString(json, 'submissions') ?? 'admin',
       rulesVersion: _optString(json, 'rules_version') ?? '',
       profile: profile == null ? null : SocialProfile.fromJson(profile),
+      showcasePreview: json['showcase_preview'] == true,
+      canViewShowcase: json['can_view_showcase'] != false,
     );
   }
 }
