@@ -568,6 +568,8 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
             self.integrity = DisabledIntegrityVerifier()
         self.public_base_url = env.get("PLATEPAL_TRACKER_PUBLIC_BASE_URL",
                                        "https://tracker.plate-pal.de").rstrip("/")
+        self.site_url = env.get("PLATEPAL_TRACKER_SITE_URL", "https://plate-pal.de").rstrip("/")
+        self.site_index = env.get("PLATEPAL_TRACKER_SITE_INDEX", "").strip()
         self.email_token_ttl = timedelta(hours=24)
         self.guard_limits = guard.Limits(
             max_messages=int(env.get("PLATEPAL_TRACKER_MAX_MESSAGES", "60")),

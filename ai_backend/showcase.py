@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import json
 import math
+import os
 import re
 import secrets
 import sqlite3
@@ -19,6 +20,7 @@ from datetime import datetime
 from typing import Any
 
 import routes
+import showcase_page
 from integrity import request_hash_for
 from social import is_visible_text
 
@@ -479,6 +481,50 @@ class ShowcaseMixin:
         with self.db_lock, self._connect() as conn:
             return self._public_post(self._public_row(conn, post_id))
 
+    def _site_shell(self) -> str | None:
+        """The site's index.html, re-read when its modification time or size changes; None if unreadable."""
+        path = self.site_index
+        if not path:
+            return None
+        try:
+            stat = os.stat(path)
+            stamp = (path, stat.st_mtime_ns, stat.st_size)
+            cached = getattr(self, "_site_shell_cache", None)
+            if cached is None or cached[0] != stamp:
+                with open(path, encoding="utf-8") as handle:
+                    cached = (stamp, handle.read())
+                self._site_shell_cache = cached
+            return cached[1]
+        except (OSError, UnicodeError):
+            return None
+
+    def showcase_page(self, post_id: str, ip: str) -> tuple[int, dict[str, str], bytes]:
+        """The site shell for ``/recipes/p/<id>``: 200 with the post's head, 410 gone, 404 plain, 503 no shell."""
+        shell = self._site_shell()
+        if shell is None:
+            return 503, {"Content-Type": "text/plain; charset=utf-8"}, b"The site shell is not available."
+        html_type = "text/html; charset=utf-8"
+        cache = "public, max-age=60"
+        try:
+            post = self.showcase_post(post_id, ip)
+        except self.APIError as error:
+            if error.status == 410:
+                return (410, {"Content-Type": html_type, "Cache-Control": cache, "X-Robots-Tag": "noindex"},
+                        showcase_page.gone_head(shell).encode("utf-8"))
+            if error.status == 404:
+                return 404, {"Content-Type": html_type, "Cache-Control": cache}, shell.encode("utf-8")
+            raise
+        return (200, {"Content-Type": html_type, "Cache-Control": cache},
+                showcase_page.inject_head(shell, post, self.site_url).encode("utf-8"))
+
+    def showcase_sitemap(self, ip: str) -> bytes:
+        self._read_gate(ip)
+        with self.db_lock, self._connect() as conn:
+            rows = [(r["id"], r["published_at"]) for r in conn.execute(
+                "SELECT id, published_at FROM posts WHERE status='published' "
+                "ORDER BY published_at DESC, id DESC LIMIT 50000")]
+        return showcase_page.sitemap_xml(rows, self.site_url)
+
     def showcase_author(self, public_id: str, cursor: str | None, ip: str = "") -> dict:
         """One answer for every handle that has nothing to show: unknown or without a published post."""
         if ip:
@@ -628,3 +674,16 @@ def showcase_imported_route(handler, post_id: str) -> None:
 def showcase_transparency_route(handler) -> None:
     handler.app._require_social("showcase")
     handler._json_public(200, handler.app.showcase_transparency(handler._client_ip()))
+
+
+@routes.route("GET", "/v1/showcase/page/<post_id>")
+def showcase_page_route(handler, post_id: str) -> None:
+    handler.app._require_social("showcase")
+    handler._send(*handler.app.showcase_page(post_id, handler._client_ip()))
+
+
+@routes.route("GET", "/v1/showcase/sitemap.xml")
+def showcase_sitemap_route(handler) -> None:
+    handler.app._require_social("showcase")
+    handler._send(200, {"Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=60"},
+                  handler.app.showcase_sitemap(handler._client_ip()))

@@ -325,3 +325,21 @@ def sample_payload(**over) -> dict:
     }
     payload.update(over)
     return payload
+
+
+def public_post(**over) -> dict:
+    """The public post object (spec 5.24) for the sample payload, id ``abcdefghijkl``."""
+    payload = sample_payload()
+    post = {
+        "id": "abcdefghijkl", "origin": "tracker", "lang": payload["lang"], "title": payload["title"],
+        "caption": payload["caption"], "servings": payload["servings"], "category": payload["category"],
+        "ingredients": payload["ingredients"], "nutrition": payload["nutrition"],
+        "author": {"public_id": "mike", "name": "Mike", "avatar": None, "kind": "operator"},
+        "image": {"card": "https://tracker.plate-pal.de/v1/media/m1/card",
+                  "full": "https://tracker.plate-pal.de/v1/media/m1/full",
+                  "og": "https://tracker.plate-pal.de/v1/media/m1/og",
+                  "width": 1280, "height": 960, "colour": "#aabbcc"},
+        "published_at": "2026-12-22T12:00:00Z", "stats": {"imports": 0}, "can": [],
+    }
+    post.update(over)
+    return post
