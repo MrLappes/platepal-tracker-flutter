@@ -398,7 +398,7 @@ class ShowcaseMixin:
             return False
         try:
             if token.startswith("ppad_"):
-                self._admin_for_token(token)
+                self._admin_for_token(token, touch=False)
                 return True
             user = self._account_for_token(token)
             with self.db_lock, self._connect() as conn:

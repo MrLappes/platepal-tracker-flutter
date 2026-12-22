@@ -149,7 +149,16 @@ class NoticesMixin:
         now = self._iso(self.clock())
         with self.db_lock, self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            target = self._notice_target(conn, target_type, target_id)
+            try:
+                target = self._notice_target(conn, target_type, target_id)
+            except self.APIError:
+                if not self.showcase_preview or self._preview_viewer(token):
+                    raise
+                # preview: a stranger learns nothing about what exists, so the miss looks like a success
+                LOG.info("report on a missing target dropped during the preview")
+                nxt = conn.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM notices").fetchone()[0]
+                conn.rollback()
+                return {"id": int(nxt), "received_at": now}
             notice_id = conn.execute(
                 "INSERT INTO notices(target_type, target_id, reporter_author_id, category, explanation, "
                 "good_faith, status, created_at) VALUES (?,?,?,?,?,1,'open',?)",

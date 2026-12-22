@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import timedelta
 
 from base import ShowcaseTestCase, make_app
 
@@ -143,6 +144,63 @@ class MeFieldTests(PreviewCase):
         self.assertEqual((me["showcase_preview"], me["can_view_showcase"]), (True, True))
         me = self.req("GET", "/v1/social/me", token=self.other)[1]
         self.assertEqual((me["showcase_preview"], me["can_view_showcase"]), (True, False))
+
+
+def notice(target, **over):
+    body = {"target_type": "post", "target_id": target, "category": "other", "explanation": "x",
+            "name": "Rita", "email": "rita@example.com", "good_faith": True, "lang": "en"}
+    body.update(over)
+    return body
+
+
+class ReportProbeTests(PreviewCase):
+    def send(self, body, token=None):
+        return self.req("POST", "/v1/reports", body, token=token, headers={"X-Forwarded-For": "198.51.100.9"})
+
+    def test_a_stranger_cannot_tell_a_missing_target_from_a_real_one(self):
+        self.mailer.mails.clear()
+        real = self.send(notice(self.post))
+        missing_post = self.send(notice("abcdefghijkl"))
+        missing_profile = self.send(notice("nobody", target_type="profile"))
+        real_profile = self.send(notice("mike", target_type="profile"))
+        for status, body in (real, missing_post, missing_profile, real_profile):
+            self.assertEqual(status, 200, body)
+            self.assertEqual(set(body), {"id", "received_at"})
+        self.assertEqual(self.count("notices"), 2)  # the two misses stored nothing
+
+    def test_no_admin_mail_for_a_dropped_report(self):
+        self.mailer.mails.clear()
+        self.send(notice("abcdefghijkl", email=""))
+        self.assertEqual([m for m in self.mailer.mails if "admin@example.com" in str(m)], [])
+
+    def test_a_viewer_still_gets_the_404(self):
+        for token in (self.bearer,):  # reports take an account session, not an admin web token
+            status, body = self.req("POST", "/v1/reports", notice("abcdefghijkl", name=None, email=None),
+                                    token=token, headers={"X-Forwarded-For": "198.51.100.10"})
+            self.assertEqual((status, body["error"]["code"]), (404, "platepal_target_not_found"))
+
+
+class PublicReportUnchangedTests(ShowcaseTestCase):
+    def test_with_the_preview_off_a_missing_target_is_a_404(self):
+        self.published_post()
+        status, body = self.req("POST", "/v1/reports", notice("abcdefghijkl"))
+        self.assertEqual((status, body["error"]["code"]), (404, "platepal_target_not_found"))
+
+
+class AdminSessionViewerTests(PreviewCase):
+    def test_an_idle_expired_admin_session_is_refused(self):
+        self.now += timedelta(minutes=31)
+        self.assertOff(*self.req("GET", "/v1/showcase/posts", token=self.admin_token))
+
+    def test_a_revoked_admin_session_is_refused(self):
+        self.assertEqual(self.req("POST", "/v1/admin/logout", token=self.admin_token)[0], 200)
+        self.assertOff(*self.req("GET", "/v1/showcase/posts", token=self.admin_token))
+
+    def test_public_reads_do_not_extend_the_idle_timer(self):
+        self.now += timedelta(minutes=20)
+        self.assertEqual(self.req("GET", "/v1/showcase/posts", token=self.admin_token)[0], 200)
+        self.now += timedelta(minutes=20)
+        self.assertOff(*self.req("GET", "/v1/showcase/posts", token=self.admin_token))
 
 
 class PublicUnchangedTests(ShowcaseTestCase):

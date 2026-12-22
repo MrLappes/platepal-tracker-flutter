@@ -284,7 +284,7 @@ class AdminMixin:
                          (self._iso(now), user_id))
 
     # -- sessions ---------------------------------------------------------------
-    def _admin_for_token(self, token: str | None) -> sqlite3.Row:
+    def _admin_for_token(self, token: str | None, touch: bool = True) -> sqlite3.Row:
         if not token or not ADMIN_TOKEN_RE.match(token):
             raise self._admin_error()
         token_hash = self.token_hash(token)
@@ -303,6 +303,8 @@ class AdminMixin:
                 conn.execute("DELETE FROM admin_sessions WHERE token_hash=?", (token_hash,))
                 conn.commit()
                 raise self._admin_error()
+            if not touch:
+                return row  # a public read does not keep the session alive
             conn.execute("UPDATE admin_sessions SET last_seen_at=? WHERE token_hash=?",
                          (self._iso(now), token_hash))
             self._touch_account_activity(conn, row["user_id"], now)
