@@ -9589,6 +9589,299 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get communityTesterDismiss;
+
+  /// Shown when a post was removed
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer public.'**
+  String get communityPostGone;
+
+  /// Shown when a post does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'This post was not found.'**
+  String get communityPostNotFound;
+
+  /// Heading of the ingredient list of a post
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get communityIngredients;
+
+  /// Per-serving nutrition line of the post page
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving: {calories} kcal · P {protein} g · C {carbs} g · F {fat} g'**
+  String communityPerServing(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Whole-recipe nutrition line of the post page
+  ///
+  /// In en, this message translates to:
+  /// **'Whole recipe ({servings} servings): {calories} kcal · P {protein} g · C {carbs} g · F {fat} g'**
+  String communityWholeRecipe(
+    String servings,
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  );
+
+  /// Shown on the post page when the post has no nutrition values
+  ///
+  /// In en, this message translates to:
+  /// **'The author shared no nutrition values'**
+  String get communityNoNutritionShared;
+
+  /// Note under the nutrition values of a post
+  ///
+  /// In en, this message translates to:
+  /// **'Values come from the author and are not checked.'**
+  String get communityValuesNotChecked;
+
+  /// Post page button that adds the dish and opens the log sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Log now'**
+  String get communityLogNow;
+
+  /// Line added to the description of an imported dish
+  ///
+  /// In en, this message translates to:
+  /// **'From @{name} on plate-pal.de/recipes'**
+  String communityImportAttribution(String name);
+
+  /// Title of the question when a post is imported a second time
+  ///
+  /// In en, this message translates to:
+  /// **'You already added this'**
+  String get communityImportAgainTitle;
+
+  /// Question when a post is imported a second time
+  ///
+  /// In en, this message translates to:
+  /// **'Update your copy or add it as a new dish?'**
+  String get communityImportAgainText;
+
+  /// Answer that updates the earlier copy
+  ///
+  /// In en, this message translates to:
+  /// **'Update my copy'**
+  String get communityImportUpdateCopy;
+
+  /// Answer that adds a second copy
+  ///
+  /// In en, this message translates to:
+  /// **'Add as new'**
+  String get communityImportAddAsNew;
+
+  /// Snack bar when neither the app nor the web page opened
+  ///
+  /// In en, this message translates to:
+  /// **'PlatePal could not be opened.'**
+  String get communityEatTogetherFailed;
+
+  /// Title of the question when a post link is opened with the community off
+  ///
+  /// In en, this message translates to:
+  /// **'Load this post?'**
+  String get communityLinkPromptTitle;
+
+  /// Text of the question when a post link is opened with the community off
+  ///
+  /// In en, this message translates to:
+  /// **'You opened a link to a post. Loading it contacts the PlatePal server. The community stays off.'**
+  String get communityLinkPromptText;
+
+  /// Button that loads the linked post
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get communityLinkLoad;
+
+  /// Button that closes the linked post without loading it
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get communityLinkCancel;
+
+  /// Title of the report sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get communityReportTitle;
+
+  /// Label above the report reasons
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this?'**
+  String get communityReportReasonLabel;
+
+  /// Label of the report explanation field
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation (optional)'**
+  String get communityReportExplanation;
+
+  /// Label of the legal reason field, shown for illegal content
+  ///
+  /// In en, this message translates to:
+  /// **'Which law does it break? (optional)'**
+  String get communityReportLegalReason;
+
+  /// Checkbox that must be ticked before a report is sent
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that my report is accurate and made in good faith.'**
+  String get communityReportGoodFaith;
+
+  /// Label of the reporter name field, shown when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get communityReportName;
+
+  /// Label of the reporter e-mail field, shown when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Your e-mail'**
+  String get communityReportEmail;
+
+  /// Button that sends the report
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get communityReportSubmit;
+
+  /// Snack bar after a report was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. We will review your report.'**
+  String get communityReportSent;
+
+  /// Snack bar when a report failed
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be sent.'**
+  String get communityReportFailed;
+
+  /// Snack bar when the report limit is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Too many reports today. Try again tomorrow.'**
+  String get communityReportRateLimit;
+
+  /// Error under the reporter e-mail field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid e-mail address.'**
+  String get communityReportInvalidEmail;
+
+  /// Report reason prank_or_nonsense
+  ///
+  /// In en, this message translates to:
+  /// **'Prank or nonsense'**
+  String get communityReasonPrankOrNonsense;
+
+  /// Report reason not_food
+  ///
+  /// In en, this message translates to:
+  /// **'Not food'**
+  String get communityReasonNotFood;
+
+  /// Report reason spam_or_ads
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or ads'**
+  String get communityReasonSpamOrAds;
+
+  /// Report reason people_in_photo
+  ///
+  /// In en, this message translates to:
+  /// **'People in the photo'**
+  String get communityReasonPeopleInPhoto;
+
+  /// Report reason not_own_photo
+  ///
+  /// In en, this message translates to:
+  /// **'Not the author\'s own photo'**
+  String get communityReasonNotOwnPhoto;
+
+  /// Report reason misleading_nutrition
+  ///
+  /// In en, this message translates to:
+  /// **'Misleading nutrition values'**
+  String get communityReasonMisleadingNutrition;
+
+  /// Report reason dangerous_advice
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous advice'**
+  String get communityReasonDangerousAdvice;
+
+  /// Report reason hate_or_harassment
+  ///
+  /// In en, this message translates to:
+  /// **'Hate or harassment'**
+  String get communityReasonHateOrHarassment;
+
+  /// Report reason sexual_content
+  ///
+  /// In en, this message translates to:
+  /// **'Sexual content'**
+  String get communityReasonSexualContent;
+
+  /// Report reason illegal_content
+  ///
+  /// In en, this message translates to:
+  /// **'Illegal content'**
+  String get communityReasonIllegalContent;
+
+  /// Report reason personal_data
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data'**
+  String get communityReasonPersonalData;
+
+  /// Report reason duplicate
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get communityReasonDuplicate;
+
+  /// Report reason other
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get communityReasonOther;
+
+  /// Status of a post that waits for approval
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get communityStatusInReview;
+
+  /// Status of a public post
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get communityStatusPublished;
+
+  /// Status of a post that was declined
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get communityStatusRejected;
+
+  /// Status of a post that was taken down
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get communityStatusRemoved;
 }
 
 class _AppLocalizationsDelegate

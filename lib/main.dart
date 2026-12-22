@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'services/diagnostic_log_service.dart';
 import 'services/health_service.dart';
 import 'screens/community/community_intro_screen.dart';
+import 'models/showcase_post.dart';
 import 'screens/community/community_screen.dart';
+import 'screens/community/post_detail_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/onboarding/onboarding_gate.dart';
 import 'services/onboarding_service.dart';
@@ -195,6 +197,18 @@ GoRouter createAppRouter({
         GoRoute(
           path: 'intro',
           builder: (context, state) => const CommunityIntroScreen(),
+        ),
+        GoRoute(
+          path: 'post/:id',
+          builder:
+              (context, state) => PostDetailScreen(
+                postId: state.pathParameters['id']!,
+                preloaded:
+                    state.extra is ShowcasePost
+                        ? state.extra! as ShowcasePost
+                        : null,
+                openedByLink: state.uri.queryParameters['link'] == '1',
+              ),
         ),
       ],
     ),

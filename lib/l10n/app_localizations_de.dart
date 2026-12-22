@@ -5929,4 +5929,172 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get communityTesterDismiss => 'Schließen';
+
+  @override
+  String get communityPostGone => 'Dieser Beitrag ist nicht mehr öffentlich.';
+
+  @override
+  String get communityPostNotFound => 'Dieser Beitrag wurde nicht gefunden.';
+
+  @override
+  String get communityIngredients => 'Zutaten';
+
+  @override
+  String communityPerServing(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Pro Portion: $calories kcal · P $protein g · K $carbs g · F $fat g';
+  }
+
+  @override
+  String communityWholeRecipe(
+    String servings,
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Ganzes Rezept ($servings Portionen): $calories kcal · P $protein g · K $carbs g · F $fat g';
+  }
+
+  @override
+  String get communityNoNutritionShared =>
+      'Die Autorin oder der Autor hat keine Nährwerte geteilt';
+
+  @override
+  String get communityValuesNotChecked =>
+      'Die Werte stammen von der Autorin oder dem Autor und werden nicht geprüft.';
+
+  @override
+  String get communityLogNow => 'Jetzt eintragen';
+
+  @override
+  String communityImportAttribution(String name) {
+    return 'Von @$name auf plate-pal.de/recipes';
+  }
+
+  @override
+  String get communityImportAgainTitle => 'Das hast du schon hinzugefügt';
+
+  @override
+  String get communityImportAgainText =>
+      'Möchtest du deine Kopie aktualisieren oder als neues Gericht hinzufügen?';
+
+  @override
+  String get communityImportUpdateCopy => 'Meine Kopie aktualisieren';
+
+  @override
+  String get communityImportAddAsNew => 'Als neu hinzufügen';
+
+  @override
+  String get communityEatTogetherFailed =>
+      'PlatePal konnte nicht geöffnet werden.';
+
+  @override
+  String get communityLinkPromptTitle => 'Diesen Beitrag laden?';
+
+  @override
+  String get communityLinkPromptText =>
+      'Du hast einen Link zu einem Beitrag geöffnet. Beim Laden wird der PlatePal-Server kontaktiert. Die Community bleibt aus.';
+
+  @override
+  String get communityLinkLoad => 'Laden';
+
+  @override
+  String get communityLinkCancel => 'Abbrechen';
+
+  @override
+  String get communityReportTitle => 'Melden';
+
+  @override
+  String get communityReportReasonLabel => 'Warum meldest du das?';
+
+  @override
+  String get communityReportExplanation => 'Erklärung (optional)';
+
+  @override
+  String get communityReportLegalReason =>
+      'Welches Gesetz verletzt es? (optional)';
+
+  @override
+  String get communityReportGoodFaith =>
+      'Ich bestätige, dass meine Meldung korrekt ist und in gutem Glauben erfolgt.';
+
+  @override
+  String get communityReportName => 'Dein Name';
+
+  @override
+  String get communityReportEmail => 'Deine E-Mail';
+
+  @override
+  String get communityReportSubmit => 'Meldung senden';
+
+  @override
+  String get communityReportSent => 'Danke. Wir prüfen deine Meldung.';
+
+  @override
+  String get communityReportFailed =>
+      'Die Meldung konnte nicht gesendet werden.';
+
+  @override
+  String get communityReportRateLimit =>
+      'Zu viele Meldungen heute. Versuche es morgen wieder.';
+
+  @override
+  String get communityReportInvalidEmail =>
+      'Gib eine gültige E-Mail-Adresse ein.';
+
+  @override
+  String get communityReasonPrankOrNonsense => 'Scherz oder Unsinn';
+
+  @override
+  String get communityReasonNotFood => 'Kein Essen';
+
+  @override
+  String get communityReasonSpamOrAds => 'Spam oder Werbung';
+
+  @override
+  String get communityReasonPeopleInPhoto => 'Personen auf dem Foto';
+
+  @override
+  String get communityReasonNotOwnPhoto => 'Nicht das eigene Foto';
+
+  @override
+  String get communityReasonMisleadingNutrition => 'Irreführende Nährwerte';
+
+  @override
+  String get communityReasonDangerousAdvice => 'Gefährlicher Rat';
+
+  @override
+  String get communityReasonHateOrHarassment => 'Hass oder Belästigung';
+
+  @override
+  String get communityReasonSexualContent => 'Sexuelle Inhalte';
+
+  @override
+  String get communityReasonIllegalContent => 'Rechtswidriger Inhalt';
+
+  @override
+  String get communityReasonPersonalData => 'Personenbezogene Daten';
+
+  @override
+  String get communityReasonDuplicate => 'Duplikat';
+
+  @override
+  String get communityReasonOther => 'Etwas anderes';
+
+  @override
+  String get communityStatusInReview => 'In Prüfung';
+
+  @override
+  String get communityStatusPublished => 'Veröffentlicht';
+
+  @override
+  String get communityStatusRejected => 'Nicht veröffentlicht';
+
+  @override
+  String get communityStatusRemoved => 'Entfernt';
 }

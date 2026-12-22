@@ -94,6 +94,10 @@ class DishCreateScreenAdvanced extends StatefulWidget {
   /// dish.
   final DishImportDraft? importedDraft;
 
+  /// With [importedDraft]: save over this existing dish (its id) instead of
+  /// adding a new one. The community's "Update my copy".
+  final String? replaceDishId;
+
   /// Estimates nutrition for an imported dish when the user taps the button.
   final DishNutritionEstimator? nutritionEstimator;
 
@@ -106,6 +110,7 @@ class DishCreateScreenAdvanced extends StatefulWidget {
     this.dishService,
     this.entry,
     this.importedDraft,
+    this.replaceDishId,
     this.nutritionEstimator,
   });
 
@@ -538,7 +543,10 @@ class _DishCreateScreenAdvancedState extends State<DishCreateScreenAdvanced>
       );
 
       final dishData = Dish(
-        id: widget.dish?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        id:
+            widget.dish?.id ??
+            widget.replaceDishId ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         description:
             _descriptionController.text.trim().isEmpty

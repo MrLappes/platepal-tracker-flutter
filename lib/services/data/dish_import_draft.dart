@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../models/dish.dart';
+import '../../models/showcase_post.dart';
 
 /// A dish on its way into the dish form: from a PlatePal link, the PlatePal
 /// inbox or a post of the community.
@@ -55,4 +56,24 @@ class DishImportDraft {
 
   /// "From @handle on plate-pal.de/recipes".
   final String? attribution;
+}
+
+/// A post of the community as a draft for the dish form: every ingredient
+/// with its amount, the stated whole-recipe values and the yield. Source is
+/// `post:<id>`. The photo is not part of the draft: the community code saves
+/// it after the user saved the dish.
+DishImportDraft draftFromPost(
+  ShowcasePost post, {
+  required String attribution,
+}) {
+  final caption = post.caption?.trim();
+  return DishImportDraft(
+    name: post.title,
+    description: caption == null || caption.isEmpty ? null : caption,
+    ingredients: post.ingredients,
+    servings: post.servings,
+    nutrition: post.nutrition,
+    source: 'post:${post.id}',
+    attribution: attribution,
+  );
 }

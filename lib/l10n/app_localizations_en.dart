@@ -5820,4 +5820,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get communityTesterDismiss => 'Close';
+
+  @override
+  String get communityPostGone => 'This post is no longer public.';
+
+  @override
+  String get communityPostNotFound => 'This post was not found.';
+
+  @override
+  String get communityIngredients => 'Ingredients';
+
+  @override
+  String communityPerServing(
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Per serving: $calories kcal · P $protein g · C $carbs g · F $fat g';
+  }
+
+  @override
+  String communityWholeRecipe(
+    String servings,
+    String calories,
+    String protein,
+    String carbs,
+    String fat,
+  ) {
+    return 'Whole recipe ($servings servings): $calories kcal · P $protein g · C $carbs g · F $fat g';
+  }
+
+  @override
+  String get communityNoNutritionShared =>
+      'The author shared no nutrition values';
+
+  @override
+  String get communityValuesNotChecked =>
+      'Values come from the author and are not checked.';
+
+  @override
+  String get communityLogNow => 'Log now';
+
+  @override
+  String communityImportAttribution(String name) {
+    return 'From @$name on plate-pal.de/recipes';
+  }
+
+  @override
+  String get communityImportAgainTitle => 'You already added this';
+
+  @override
+  String get communityImportAgainText =>
+      'Update your copy or add it as a new dish?';
+
+  @override
+  String get communityImportUpdateCopy => 'Update my copy';
+
+  @override
+  String get communityImportAddAsNew => 'Add as new';
+
+  @override
+  String get communityEatTogetherFailed => 'PlatePal could not be opened.';
+
+  @override
+  String get communityLinkPromptTitle => 'Load this post?';
+
+  @override
+  String get communityLinkPromptText =>
+      'You opened a link to a post. Loading it contacts the PlatePal server. The community stays off.';
+
+  @override
+  String get communityLinkLoad => 'Load';
+
+  @override
+  String get communityLinkCancel => 'Cancel';
+
+  @override
+  String get communityReportTitle => 'Report';
+
+  @override
+  String get communityReportReasonLabel => 'Why are you reporting this?';
+
+  @override
+  String get communityReportExplanation => 'Explanation (optional)';
+
+  @override
+  String get communityReportLegalReason =>
+      'Which law does it break? (optional)';
+
+  @override
+  String get communityReportGoodFaith =>
+      'I confirm that my report is accurate and made in good faith.';
+
+  @override
+  String get communityReportName => 'Your name';
+
+  @override
+  String get communityReportEmail => 'Your e-mail';
+
+  @override
+  String get communityReportSubmit => 'Send report';
+
+  @override
+  String get communityReportSent => 'Thank you. We will review your report.';
+
+  @override
+  String get communityReportFailed => 'The report could not be sent.';
+
+  @override
+  String get communityReportRateLimit =>
+      'Too many reports today. Try again tomorrow.';
+
+  @override
+  String get communityReportInvalidEmail => 'Enter a valid e-mail address.';
+
+  @override
+  String get communityReasonPrankOrNonsense => 'Prank or nonsense';
+
+  @override
+  String get communityReasonNotFood => 'Not food';
+
+  @override
+  String get communityReasonSpamOrAds => 'Spam or ads';
+
+  @override
+  String get communityReasonPeopleInPhoto => 'People in the photo';
+
+  @override
+  String get communityReasonNotOwnPhoto => 'Not the author\'s own photo';
+
+  @override
+  String get communityReasonMisleadingNutrition =>
+      'Misleading nutrition values';
+
+  @override
+  String get communityReasonDangerousAdvice => 'Dangerous advice';
+
+  @override
+  String get communityReasonHateOrHarassment => 'Hate or harassment';
+
+  @override
+  String get communityReasonSexualContent => 'Sexual content';
+
+  @override
+  String get communityReasonIllegalContent => 'Illegal content';
+
+  @override
+  String get communityReasonPersonalData => 'Personal data';
+
+  @override
+  String get communityReasonDuplicate => 'Duplicate';
+
+  @override
+  String get communityReasonOther => 'Something else';
+
+  @override
+  String get communityStatusInReview => 'In review';
+
+  @override
+  String get communityStatusPublished => 'Published';
+
+  @override
+  String get communityStatusRejected => 'Not published';
+
+  @override
+  String get communityStatusRemoved => 'Removed';
 }

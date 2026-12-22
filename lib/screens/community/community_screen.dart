@@ -10,6 +10,8 @@ import '../../services/community/community_store.dart';
 import '../../services/community/showcase_api.dart';
 import '../../utils/legal_links.dart';
 import 'community_intro_screen.dart';
+import 'post_actions.dart';
+import 'post_detail_screen.dart';
 
 /// `/community`: the intro while the community is off, else the screen.
 class CommunityGate extends StatelessWidget {
@@ -57,8 +59,8 @@ class CommunityScreen extends StatefulWidget {
   final CommunityTextSharer sharer;
 
   /// Open a post's page, add it to the dishes, or eat it together / report it.
-  /// Wired by the post detail and import flow; a card does nothing for these
-  /// until then.
+  /// Without a callback the screen does it itself: the post page, the import
+  /// into the dish form, PlatePal, the report sheet.
   final ValueChanged<ShowcasePost>? onOpenPost;
   final ValueChanged<ShowcasePost>? onAddPost;
   final void Function(ShowcasePost post, PostMenuAction action)? onPostAction;
@@ -179,9 +181,48 @@ class _CommunityScreenState extends State<CommunityScreen> {
       case PostMenuAction.shareLink:
         await widget.sharer(LegalLinks.showcasePostUrl(post.id));
       case PostMenuAction.eatTogether:
+        final custom = widget.onPostAction;
+        if (custom != null) return custom(post, action);
+        await eatTogether(
+          context,
+          post,
+          opener: (uri) async {
+            try {
+              return await widget.opener(uri);
+            } on Object {
+              return false;
+            }
+          },
+        );
       case PostMenuAction.report:
-        widget.onPostAction?.call(post, action);
+        final custom = widget.onPostAction;
+        if (custom != null) return custom(post, action);
+        await reportPost(context, post, api: _api);
     }
+  }
+
+  void _open(ShowcasePost post) {
+    final custom = widget.onOpenPost;
+    if (custom != null) return custom(post);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => PostDetailScreen(
+              postId: post.id,
+              preloaded: post,
+              api: _api,
+              store: _store,
+              settings: widget.settings,
+              sharer: widget.sharer,
+            ),
+      ),
+    );
+  }
+
+  Future<void> _add(ShowcasePost post) async {
+    final custom = widget.onAddPost;
+    if (custom != null) return custom(post);
+    await importPost(context, post, api: _api, store: _store);
   }
 
   @override
@@ -231,8 +272,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               for (final post in visible)
                 PostCard(
                   post: post,
-                  onOpen: () => widget.onOpenPost?.call(post),
-                  onAdd: () => widget.onAddPost?.call(post),
+                  onOpen: () => _open(post),
+                  onAdd: () => _add(post),
                   onMenu: (action) => _menu(post, action),
                 ),
             if (_nextCursor != null && !_offline)
