@@ -125,6 +125,11 @@ class SocialMixin:
         self.showcase_submissions = submissions
         reserved_handles()  # a missing list stops the start-up instead of allowing every handle
         self.showcase_on = str(env.get("PLATEPAL_TRACKER_SHOWCASE", "on")).strip().lower() not in _OFF_VALUES
+        preview = str(env.get("PLATEPAL_TRACKER_SHOWCASE_PREVIEW", "")).strip().lower()
+        if preview not in ("", "admin"):
+            raise self.ConfigError("PLATEPAL_TRACKER_SHOWCASE_PREVIEW must be unset or admin")
+        # None = public; "admin" = the public read routes only answer to a preview viewer
+        self.showcase_preview = preview or None
 
     def _require_social(self, level: str) -> None:
         if SOCIAL_LEVELS[self.social_mode] < SOCIAL_LEVELS[level]:
@@ -164,6 +169,8 @@ class SocialMixin:
             "can_submit": self._can_submit(conn, user_id),
             "submissions": self.showcase_submissions,
             "rules_version": RULES_VERSION,
+            "showcase_preview": self.showcase_preview is not None,
+            "can_view_showcase": self.showcase_preview is None or self._is_admin_user(conn, user_id),
         }
         if author is not None:
             payload["profile"] = {"handle": author["handle"], "display_name": author["display_name"],

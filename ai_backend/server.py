@@ -2522,12 +2522,12 @@ class Handler(BaseHTTPRequestHandler):
     def version_string(self) -> str:
         return "PlatePal"
 
-    def _security_headers(self, cacheable: bool = False) -> None:
+    def _security_headers(self, cacheable: bool = False, cache_control: str = "no-store") -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         if not cacheable:
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", cache_control)
         origin = self.headers.get("Origin", "")
         path = urlsplit(self.path).path
         allowed = bool(origin) and self.app.cors_allows(origin, path)
@@ -2545,7 +2545,9 @@ class Handler(BaseHTTPRequestHandler):
         # only public showcase answers and the owner's private media may be cached;
         # any other Cache-Control stays no-store
         cacheable = headers.get("Cache-Control", "").startswith(("public", "private, max-age="))
-        self._security_headers(cacheable=cacheable)
+        # the preview's answers say so: a shared cache must never keep them
+        control = "private, no-store" if headers.get("Cache-Control") == "private, no-store" else "no-store"
+        self._security_headers(cacheable=cacheable, cache_control=control)
         for key, value in headers.items():
             if key.lower() == "cache-control" and not cacheable:
                 continue
@@ -2578,8 +2580,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _json_public(self, status: int, payload: Any, max_age: int = 60) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        cache = ("private, no-store" if getattr(self.app, "showcase_preview", None)
+                 else f"public, max-age={int(max_age)}")
         self._send(status, {"Content-Type": "application/json; charset=utf-8",
-                            "Cache-Control": f"public, max-age={int(max_age)}"}, body)
+                            "Cache-Control": cache}, body)
 
     def _dispatch(self, method: str) -> bool:
         """Run a route-table handler; False when no route matches (old if-chains follow)."""

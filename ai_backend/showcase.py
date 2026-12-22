@@ -387,6 +387,32 @@ class ShowcaseMixin:
         self._media_delete_all(media_ids)
         return {"id": post_id, "status": "withdrawn"}
 
+    # -- preview mode ------------------------------------------------------------
+    def _preview_viewer(self, token: str | None) -> bool:
+        """Whether this bearer may see the showcase while the preview is on (never raises).
+
+        Either a valid admin web session, or an app account session whose account is enrolled
+        as an admin (``admin_accounts.user_id`` is the link to the account).
+        """
+        if not token:
+            return False
+        try:
+            if token.startswith("ppad_"):
+                self._admin_for_token(token)
+                return True
+            user = self._account_for_token(token)
+            with self.db_lock, self._connect() as conn:
+                return self._is_admin_user(conn, user["id"])
+        except self.APIError:
+            return False
+
+    def _require_showcase_read(self, token: str | None) -> None:
+        """Gate a public showcase read: without a preview viewer it answers as the switched-off showcase."""
+        self._require_social("showcase")
+        if self.showcase_preview and not self._preview_viewer(token):
+            raise self.APIError(503, "The showcase is switched off.", "platepal_showcase_off",
+                                "server_error")
+
     # -- public API --------------------------------------------------------------
     def _read_gate(self, ip: str) -> None:
         """Throttle one public read (120 per 10 minutes per address); the key is a keyed hash."""
@@ -509,20 +535,20 @@ class ShowcaseMixin:
         except (OSError, UnicodeError):
             return None
 
-    def showcase_page(self, post_id: str, ip: str) -> tuple[int, dict[str, str], bytes]:
+    def showcase_page(self, post_id: str, ip: str, token: str | None = None) -> tuple[int, dict[str, str], bytes]:
         """The site shell for ``/recipes/p/<id>``: 200 with the post's head, 410 gone, 404 plain, 503 no shell."""
         shell = self._site_shell()
         if shell is None:
             return 503, {"Content-Type": "text/plain; charset=utf-8"}, b"The site shell is not available."
         html_type = "text/html; charset=utf-8"
-        cache = "public, max-age=60"
+        cache = "private, no-store" if self.showcase_preview else "public, max-age=60"
 
         def plain(status: int, extra: dict | None = None) -> tuple[int, dict[str, str], bytes]:
             return (status, {"Content-Type": html_type, "Cache-Control": "no-store", **(extra or {})},
                     shell.encode("utf-8"))
 
         try:
-            self._require_social("showcase")
+            self._require_showcase_read(token)
             post = self.showcase_post(post_id, ip)
         except self.APIError as error:
             if error.status == 410:
@@ -532,6 +558,8 @@ class ShowcaseMixin:
                 return 404, {"Content-Type": html_type, "Cache-Control": cache}, shell.encode("utf-8")
             if error.status == 429:
                 return plain(429, {"Retry-After": str(READ_WINDOW_SECONDS)})
+            if self.showcase_preview and error.code == "platepal_showcase_off":
+                return plain(200, {"X-Robots-Tag": "noindex"})  # no preview viewer: nothing about the post
             return plain(error.status)         # showcase off or switched off: the SPA still loads
         except Exception:
             return plain(500)
@@ -669,7 +697,7 @@ def post_delete_route(handler, post_id: str) -> None:
 
 @routes.route("GET", "/v1/showcase/posts")
 def showcase_feed_route(handler) -> None:
-    handler.app._require_social("showcase")
+    handler.app._require_showcase_read(handler._bearer())
     query = handler._query()
     handler._json_public(200, handler.app.showcase_feed(
         query.get("cursor"), query.get("lang"), query.get("origin"), handler._client_ip()))
@@ -677,36 +705,43 @@ def showcase_feed_route(handler) -> None:
 
 @routes.route("GET", "/v1/showcase/posts/<post_id>")
 def showcase_post_route(handler, post_id: str) -> None:
-    handler.app._require_social("showcase")
+    handler.app._require_showcase_read(handler._bearer())
     handler._json_public(200, handler.app.showcase_post(post_id, handler._client_ip()))
 
 
 @routes.route("GET", "/v1/showcase/authors/<public_id>")
 def showcase_author_route(handler, public_id: str) -> None:
-    handler.app._require_social("showcase")
+    handler.app._require_showcase_read(handler._bearer())
     handler._json_public(200, handler.app.showcase_author(
         public_id, handler._query().get("cursor"), handler._client_ip()))
 
 
 @routes.route("POST", "/v1/showcase/posts/<post_id>/imported")
 def showcase_imported_route(handler, post_id: str) -> None:
-    handler.app._require_social("showcase")
+    handler.app._require_showcase_read(handler._bearer())
     handler._json(200, handler.app.showcase_imported(post_id, handler._client_ip()))
 
 
 @routes.route("GET", "/v1/showcase/transparency")
 def showcase_transparency_route(handler) -> None:
-    handler.app._require_social("showcase")
+    handler.app._require_showcase_read(handler._bearer())
     handler._json_public(200, handler.app.showcase_transparency(handler._client_ip()))
 
 
 @routes.route("GET", "/v1/showcase/page/<post_id>")
 def showcase_page_route(handler, post_id: str) -> None:
-    handler._send(*handler.app.showcase_page(post_id, handler._client_ip()))
+    handler._send(*handler.app.showcase_page(post_id, handler._client_ip(), handler._bearer()))
 
 
 @routes.route("GET", "/v1/showcase/sitemap.xml")
 def showcase_sitemap_route(handler) -> None:
-    handler.app._require_social("showcase")
-    handler._send(200, {"Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=60"},
+    app = handler.app
+    try:
+        app._require_showcase_read(handler._bearer())
+    except app.APIError as error:
+        if error.code != "platepal_showcase_off":
+            raise
+        raise app.APIError(404, "Not found.", "platepal_not_found") from None  # nothing to find without a viewer
+    cache = "private, no-store" if app.showcase_preview else "public, max-age=60"
+    handler._send(200, {"Content-Type": "application/xml; charset=utf-8", "Cache-Control": cache},
                   handler.app.showcase_sitemap(handler._client_ip()))
