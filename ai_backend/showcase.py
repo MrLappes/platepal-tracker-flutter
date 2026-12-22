@@ -220,6 +220,9 @@ class ShowcaseMixin:
         media_ids = [r["id"] for r in conn.execute("SELECT id FROM post_media WHERE post_id=?", (post_id,))]
         conn.execute("DELETE FROM post_media WHERE post_id=?", (post_id,))
         conn.execute("DELETE FROM posts WHERE id=?", (post_id,))
+        # the model's notes may quote the content; the log line itself stays for the 3 years
+        conn.execute("UPDATE moderation_events SET note=NULL WHERE post_id=? AND model IS NOT NULL",
+                     (post_id,))
         return media_ids
 
     def _set_published(self, conn: sqlite3.Connection, post: sqlite3.Row, admin: sqlite3.Row,

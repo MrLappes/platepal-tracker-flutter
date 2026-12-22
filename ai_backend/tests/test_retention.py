@@ -209,6 +209,19 @@ class CommunityRetentionTests(ShowcaseTestCase):
         self.assertEqual((self.count("posts"), self.count("post_media"), len(self.files())), (0, 0, 0))
         self.assertGreater(self.count("moderation_events", f"post_id='{post}'"), 0)
 
+    def test_model_scan_notes_go_with_the_rejected_post(self):
+        post = self.reject()
+        with self.app._connect() as conn:
+            conn.execute("INSERT INTO moderation_events(post_id, author_id, actor, action, note, model, "
+                         "created_at) VALUES (?, 1, 'llm', 'scan_result', 'quotes the recipe', 'm', ?)",
+                         (post, iso(NOW)))
+            conn.commit()
+        self.later(days=186)
+        self.assertEqual(self.app.run_retention()["closed_posts"], 1)
+        self.assertEqual(self.count("moderation_events", f"post_id='{post}' AND note IS NOT NULL "
+                                                         "AND model IS NOT NULL"), 0)
+        self.assertEqual(self.count("moderation_events", f"post_id='{post}' AND action='scan_result'"), 1)
+
     def test_published_content_is_kept(self):
         post = self.submit(self.bearer)["id"]
         self.approve(self.admin_token, post)
