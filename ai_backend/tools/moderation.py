@@ -3,7 +3,7 @@
 
 There is no web path for this. Run it on the server as the service user:
 
-  python3 tools/moderation.py record-complaint --event <id> --text <text> [--kind decision|notice]
+  python3 tools/moderation.py record-complaint --event <id> --text <text> [--kind author|reporter]
   python3 tools/moderation.py decide-complaint --id <id> --outcome upheld|reversed --answer <text>
 
 A reversed complaint restores the post. The deciding admin is the enrolled admin
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     record = sub.add_parser("record-complaint", help="record a complaint against a decision")
     record.add_argument("--event", type=int, required=True)
     record.add_argument("--text", required=True)
-    record.add_argument("--kind", default="decision", choices=("decision", "notice"))
+    record.add_argument("--kind", default="author", choices=("author", "reporter"))
     decide = sub.add_parser("decide-complaint", help="close a complaint")
     decide.add_argument("--id", type=int, required=True)
     decide.add_argument("--outcome", required=True, choices=("upheld", "reversed"))

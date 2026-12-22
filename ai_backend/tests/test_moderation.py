@@ -14,6 +14,14 @@ class InvariantTests(ShowcaseTestCase):
         sources = "".join(p.read_text() for p in Path(self.root).glob("*.py"))
         self.assertEqual(len(re.findall(r"SET\s+status\s*=\s*'published'", sources)), 1)
         self.assertEqual(re.findall(r"SET\s+status\s*=\s*\?", sources), [])      # no status write through a parameter
+        # every write to posts.status, however built (parameter, CASE, expression), is a plain literal
+        joined = re.sub(r"[\"']\s*\n\s*f?[\"']", "", sources)
+        clauses = [re.split(r"\bWHERE\b", clause)[0] for clause in
+                   re.findall(r"UPDATE\s+posts\s+SET\s+([^\"]*)", joined)]
+        writes = [w for clause in clauses for w in re.findall(r"(?<![\w.])status\s*=\s*(\S+)", clause)]
+        self.assertTrue(writes)
+        self.assertTrue(all(re.fullmatch(r"'[a-z_]+'[,)]?", w) for w in writes), writes)
+        self.assertEqual(sum(w.startswith("'published'") for w in writes), 1)
         self.assertEqual(sources.count("def _set_published"), 1)
 
     def test_no_route_publishes_without_an_admin_session(self):

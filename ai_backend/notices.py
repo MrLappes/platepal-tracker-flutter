@@ -25,8 +25,8 @@ EXPLANATION_MAX = 2000
 LEGAL_REASON_MAX = 500
 NAME_MAX = 100
 EMAIL_MAX = 254
-COMPLAINT_KINDS = ("decision", "notice")
-COMPLAINT_TEXT_MAX = 4000
+COMPLAINT_KINDS = ("author", "reporter")
+COMPLAINT_TEXT_MAX = 2000
 ANSWER_MAX = 4000
 REPORT_LIMITS = (("report:ip", 5), ("report:email", 20), ("report:account", 10))
 REPORT_WINDOW = 86400
@@ -181,14 +181,17 @@ class NoticesMixin:
             raise self.APIError(400, f"The complaint text needs 1 to {COMPLAINT_TEXT_MAX} characters.",
                                 "platepal_bad_request")
         with self.db_lock, self._connect() as conn:
-            event = conn.execute("SELECT id, author_id FROM moderation_events WHERE id=?",
+            event = conn.execute("SELECT id, author_id, post_id FROM moderation_events WHERE id=?",
                                  (event_id,)).fetchone()
             if event is None:
                 raise self.APIError(404, "No such decision.", "platepal_not_found")
+            conn.execute("BEGIN IMMEDIATE")
             complaint_id = conn.execute(
                 "INSERT INTO complaints(kind, event_id, author_id, text, status, created_at) "
                 "VALUES (?,?,?,?, 'open', ?)",
                 (kind, event["id"], event["author_id"], text, self._iso(self.clock()))).lastrowid
+            self._event(conn, event["post_id"], event["author_id"], "system", "complaint_filed",
+                        note=f"complaint {complaint_id} ({kind}) against event {event['id']}")
             conn.commit()
         return int(complaint_id)
 
@@ -202,22 +205,32 @@ class NoticesMixin:
         restored = None
         with self.db_lock, self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            # the CLI skips the second factor (shell access is full control) but not the enrolment
+            admin = conn.execute("SELECT * FROM admin_accounts WHERE user_id=? "
+                                 "AND totp_confirmed_at IS NOT NULL", (admin_id,)).fetchone()
+            if admin is None:
+                raise self.APIError(403, "Not an enrolled admin.", "platepal_admin_unauthorized",
+                                    "authentication_error")
             row = conn.execute("SELECT * FROM complaints WHERE id=?", (complaint_id,)).fetchone()
             if row is None:
                 raise self.APIError(404, "No such complaint.", "platepal_not_found")
             if row["status"] != "open":
                 raise self.APIError(409, "This complaint has already been decided.",
                                     "platepal_already_decided")
+            event = conn.execute("SELECT post_id, author_id FROM moderation_events WHERE id=?",
+                                 (row["event_id"],)).fetchone()
+            row_post = event["post_id"] if event else None
+            row_author = event["author_id"] if event else row["author_id"]
             if outcome == "reversed":
-                event = conn.execute("SELECT post_id FROM moderation_events WHERE id=?",
-                                     (row["event_id"],)).fetchone()
                 post = None if event is None or not event["post_id"] else conn.execute(
                     "SELECT * FROM posts WHERE id=?", (event["post_id"],)).fetchone()
                 if post is not None and post["status"] in ("rejected", "removed"):
                     restore = {"action": "restore", "scope": "showcase", "reason_code": None,
                                "facts": None, "content_hash": None}
-                    self._decide_post(conn, {"user_id": admin_id}, post, restore, check_hash=False)
+                    self._decide_post(conn, admin, post, restore, check_hash=False)
                     restored = post["id"]
+            self._event(conn, row_post, row_author, "admin", "complaint_decided", admin_id=admin_id,
+                        note=f"complaint {complaint_id}: {outcome}")
             conn.execute("UPDATE complaints SET decided_at=?, admin_id=?, answer=?, "
                          "status=CASE ? WHEN 'reversed' THEN 'reversed' ELSE 'upheld' END WHERE id=?",
                          (self._iso(self.clock()), admin_id, answer, outcome, complaint_id))

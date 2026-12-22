@@ -257,7 +257,7 @@ class NoticeDecisionTests(NoticeCase):
         with self.app._connect() as conn:
             event = conn.execute("SELECT id FROM moderation_events WHERE action='removed'").fetchone()[0]
             admin_id = conn.execute("SELECT user_id FROM admin_accounts").fetchone()[0]
-        complaint = self.app.complaint_record("decision", event, "Please look again.")
+        complaint = self.app.complaint_record("author", event, "Please look again.")
         self.assertEqual(self.app.showcase_transparency()["complaints"]["open"], 1)
         self.app.complaint_decide(complaint, "reversed", "You are right.", admin_id)
         stats = self.app.showcase_transparency()
@@ -265,14 +265,58 @@ class NoticeDecisionTests(NoticeCase):
         self.assertEqual(stats["complaints"]["open"], 0)
         self.assertEqual(self.status_of(self.post), "published")
         self.assertEqual(self.req("GET", f"/v1/showcase/posts/{self.post}")[0], 200)
-        self.assertEqual(self.events()[-1], "restored")
+        self.assertEqual(self.events()[-2:], ["restored", "complaint_decided"])
+        self.assertIn("complaint_filed", self.events())
 
+    def test_a_bogus_admin_cannot_decide_a_complaint(self):
+        self.decide_notice(self.notice())
+        self.register_account("plain@example.com")
+        with self.app._connect() as conn:
+            event = conn.execute("SELECT id FROM moderation_events WHERE action='removed'").fetchone()[0]
+            real = conn.execute("SELECT user_id FROM admin_accounts").fetchone()[0]
+            plain = conn.execute("SELECT id FROM users WHERE id!=?", (real,)).fetchone()[0]
+        complaint = self.app.complaint_record("reporter", event, "Restore it.")
+        for bogus in (99999, plain):
+            with self.assertRaises(self.app.APIError):
+                self.app.complaint_decide(complaint, "reversed", "x", bogus)
+        self.assertEqual(self.status_of(self.post), "removed")
+        self.assertEqual(self.count("complaints", "status='open'"), 1)
+        self.assertEqual(self.count("moderation_events", "action IN ('restored','complaint_decided')"), 0)
+
+    def test_complaint_kind_and_length_follow_the_spec(self):
+        self.decide_notice(self.notice())
+        with self.app._connect() as conn:
+            event = conn.execute("SELECT id FROM moderation_events WHERE action='removed'").fetchone()[0]
+        with self.assertRaises(self.app.APIError):
+            self.app.complaint_record("decision", event, "x")
+        with self.assertRaises(self.app.APIError):
+            self.app.complaint_record("author", event, "x" * 2001)
+        self.app.complaint_record("author", event, "x" * 2000)
+
+    def test_actioned_on_a_profile_is_refused(self):
+        with self.app._connect() as conn:
+            public_id = conn.execute("SELECT public_id FROM authors").fetchone()[0]
+        notice = self.notice(target_type="profile", target_id=public_id, category="personal_data")
+        status, body = self.decide_notice(notice)
+        self.assertEqual((status, body["error"]["code"]), (400, "platepal_bad_decision"))
+        self.assertEqual(self.count("notices", "status='open'"), 1)
+        self.assertEqual(self.decide_notice(notice, outcome="dismissed")[0], 200)
+
+    def test_the_mail_tells_what_actually_happened(self):
+        notice = self.notice()
+        self.assertEqual(self.decide(self.admin_token, self.post, "remove", reason_code="not_food")[0], 200)
+        self.mailer.mails.clear()
+        self.assertEqual(self.decide_notice(notice)[0], 200)
+        text = self.mailer.mails[0][2]
+        self.assertNotIn("We removed", text)
+        self.assertIn("no longer published", text)
+        self.assertEqual(self.count("moderation_events", "action='removed'"), 1)
     def test_an_upheld_complaint_changes_nothing_else(self):
         self.decide_notice(self.notice())
         with self.app._connect() as conn:
             event = conn.execute("SELECT id FROM moderation_events WHERE action='removed'").fetchone()[0]
             admin_id = conn.execute("SELECT user_id FROM admin_accounts").fetchone()[0]
-        complaint = self.app.complaint_record("decision", event, "Why?")
+        complaint = self.app.complaint_record("author", event, "Why?")
         self.app.complaint_decide(complaint, "upheld", "The decision stands.", admin_id)
         self.assertEqual(self.status_of(self.post), "removed")
         self.assertEqual(self.app.showcase_transparency()["complaints"]["upheld"], 1)
@@ -281,7 +325,7 @@ class NoticeDecisionTests(NoticeCase):
         with self.assertRaises(self.app.APIError):
             self.app.complaint_decide(complaint, "maybe", "x", admin_id)
         with self.assertRaises(self.app.APIError):
-            self.app.complaint_record("decision", 99999, "no such event")
+            self.app.complaint_record("author", 99999, "no such event")
 
 
 class ComplaintToolTests(ShowcaseTestCase):

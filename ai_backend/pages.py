@@ -172,9 +172,11 @@ def notice_decision_mail(lang: str, outcome: str, redress_until: str) -> tuple[s
     """The decision on a notice (DSA Art. 16(5)) with the ways to contest it (Art. 20, 21)."""
     day = redress_until[:10]
     done = outcome == "actioned"
+    gone = outcome == "unpublished"
     texts = {
         "de": ("PlatePal Tracker: Entscheidung zu deiner Meldung",
                ("Wir haben den gemeldeten Inhalt entfernt.\n" if done
+                else "Der gemeldete Inhalt ist bereits nicht mehr veröffentlicht.\n" if gone
                 else "Wir haben den gemeldeten Inhalt geprüft und nicht entfernt.\n")
                + "Diese Entscheidung wurde von einem Menschen getroffen.\n\n"
                f"Du kannst bis {day} (6 Monate) kostenlos Beschwerde einlegen: schreibe an {CONTACT}.\n"
@@ -182,6 +184,7 @@ def notice_decision_mail(lang: str, outcome: str, redress_until: str) -> tuple[s
                "anrufen oder die Gerichte einschalten.\n"),
         "en": ("PlatePal Tracker: decision on your report",
                ("We removed the reported content.\n" if done
+                else "The reported content is no longer published.\n" if gone
                 else "We reviewed the reported content and did not remove it.\n")
                + "A person made this decision.\n\n"
                f"You can complain free of charge for 6 months, until {day}: write to {CONTACT}.\n"
@@ -189,6 +192,7 @@ def notice_decision_mail(lang: str, outcome: str, redress_until: str) -> tuple[s
                "or go to the courts.\n"),
         "es": ("PlatePal Tracker: decisión sobre tu aviso",
                ("Hemos retirado el contenido denunciado.\n" if done
+                else "El contenido denunciado ya no está publicado.\n" if gone
                 else "Hemos revisado el contenido denunciado y no lo hemos retirado.\n")
                + "Una persona tomó esta decisión.\n\n"
                f"Puedes reclamar gratis durante 6 meses, hasta el {day}: escribe a {CONTACT}.\n"

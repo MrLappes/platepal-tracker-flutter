@@ -526,6 +526,7 @@ class AdminMixin:
         if not isinstance(notice_id, int):
             notice_id = int(notice_id) if str(notice_id).isdigit() else 0
         removed_post = None
+        mail_outcome = outcome
         with self.db_lock, self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT * FROM notices WHERE id=?", (notice_id,)).fetchone()
@@ -533,6 +534,9 @@ class AdminMixin:
                 raise self.APIError(404, "Notice not found.", "platepal_not_found")
             if row["status"] != "open":
                 raise self.APIError(409, "This notice has already been decided.", "platepal_already_decided")
+            if decision is not None and row["target_type"] != "post":
+                raise self._bad_decision("Only a post can be actioned in this slice; dismiss the notice "
+                                         "and act on the profile by hand.")
             post = author_id = decision_event = None
             if row["target_type"] == "post":
                 post = conn.execute("SELECT * FROM posts WHERE id=?", (row["target_id"],)).fetchone()
@@ -547,6 +551,8 @@ class AdminMixin:
                     "SELECT id FROM moderation_events WHERE post_id=? AND action='removed' "
                     "ORDER BY id DESC LIMIT 1", (post["id"],)).fetchone()["id"]
                 removed_post = post["id"]
+            elif decision is not None:
+                mail_outcome = "unpublished"  # already off the site: do not claim we removed it now
             event = self._event(
                 conn, post["id"] if post else None, author_id, "admin", "notice_decided",
                 admin_id=admin["user_id"], scope=decision["scope"] if decision else None,
@@ -564,7 +570,7 @@ class AdminMixin:
         if email:
             lang = json.loads(self._open_text(row["snapshot"], f"notice:{row['id']}:snapshot")).get("lang", "en")
             until = self._iso(add_months(self.clock(), REDRESS_MONTHS))
-            self._mail_later(email, *pages.notice_decision_mail(lang, outcome, until))
+            self._mail_later(email, *pages.notice_decision_mail(lang, mail_outcome, until))
         return {"status": outcome}
 
     def admin_log(self, token: str | None, cursor: str | None = None) -> dict:
