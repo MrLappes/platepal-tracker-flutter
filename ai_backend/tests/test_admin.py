@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import unittest
 from datetime import timedelta
 from pathlib import Path
@@ -212,6 +213,60 @@ class AdminLoginTests(ShowcaseTestCase):
             self.assertNotIn("password123", body)
         self.login(email="nobody@example.com")
         self.assertEqual(len(self.mailer.mails), before + 2)
+
+    def test_parallel_wrong_codes_are_capped_at_five(self):
+        self.make_admin()
+        self.next_step()
+        results = []
+
+        def attempt():
+            results.append(self.login(code="000000")[0])
+
+        threads = [threading.Thread(target=attempt) for _ in range(10)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(results), 10)
+        self.assertLessEqual(results.count(401), 5, results)
+        self.assertEqual(results.count(429), 10 - results.count(401), results)
+        failure_mails = [m for m in self.mailer.mails if "fehlgeschlagen" in m[2]]
+        self.assertLessEqual(len(failure_mails), 5)
+
+    def test_success_does_not_leave_a_pending_failure(self):
+        self.make_admin()
+        for _ in range(7):
+            self.next_step()
+            self.assertEqual(self.login()[0], 200)
+
+    def test_changing_the_password_ends_the_admin_session(self):
+        bearer, token = self.make_admin()
+        status, body = self.req("POST", "/v1/auth/password", {
+            "current_password": self.admin_password, "new_password": "newpassword456"},
+            token=bearer)
+        self.assertEqual(status, 200, body)
+        self.assertEqual(self.req("GET", "/v1/admin/queue", token=token)[0], 401)
+        self.assertEqual(self.count("admin_sessions"), 0)
+
+    def test_resetting_the_password_ends_the_admin_session(self):
+        _, token = self.make_admin()
+        self.assertEqual(self.req("POST", "/v1/auth/password/forgot",
+                                  {"email": self.admin_email})[0], 200)
+        code = self.mailer.sent[-1][1]
+        status, body = self.req("POST", "/v1/auth/password/reset", {
+            "email": self.admin_email, "code": code, "new_password": "newpassword456"})
+        self.assertEqual(status, 200, body)
+        self.assertEqual(self.req("GET", "/v1/admin/queue", token=token)[0], 401)
+        self.assertEqual(self.count("admin_sessions"), 0)
+
+    def test_deleting_the_account_removes_every_admin_row(self):
+        bearer, token = self.make_admin()
+        status, body = self.req("POST", "/v1/auth/delete",
+                                {"password": self.admin_password}, token=bearer)
+        self.assertEqual(status, 200, body)
+        self.assertEqual(self.req("GET", "/v1/admin/queue", token=token)[0], 401)
+        for table in ("admin_sessions", "admin_accounts", "admin_recovery_codes"):
+            self.assertEqual(self.count(table), 0, table)
 
     def test_secret_is_encrypted_at_rest(self):
         self.make_admin()

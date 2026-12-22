@@ -124,6 +124,33 @@ class AdminMixin:
 
         self._background(send)
 
+    def _reserve_login_attempt(self, ip_key: str, account_key: str) -> list[int]:
+        """Check both failure counters and record a pending failure in one lock scope.
+
+        Parallel requests cannot all pass the check before any failure is recorded.
+        A successful login releases its pending rows; a failed one keeps them.
+        """
+        cutoff = self.clock().timestamp() - LOGIN_WINDOW
+        keys = (("admin_login:ip", ip_key), ("admin_login:account", account_key))
+        with self.db_lock, self._connect() as conn:
+            for scope, key in keys:
+                count = conn.execute(
+                    "SELECT COUNT(*) FROM throttle_events WHERE scope=? AND key=? AND ts>=?",
+                    (scope, key, cutoff)).fetchone()[0]
+                if count >= LOGIN_FAILURES:
+                    raise self.APIError(429, "Too many failed admin sign-ins. Try again later.",
+                                        "platepal_admin_rate_limit", "rate_limit_error")
+            now = self.clock().timestamp()
+            ids = [conn.execute("INSERT INTO throttle_events(scope, key, ts) VALUES (?,?,?)",
+                                (scope, key, now)).lastrowid for scope, key in keys]
+            conn.commit()
+        return ids
+
+    def _release_login_attempt(self, ids: list[int]) -> None:
+        with self.db_lock, self._connect() as conn:
+            conn.executemany("DELETE FROM throttle_events WHERE rowid=?", [(i,) for i in ids])
+            conn.commit()
+
     def admin_login(self, body: Any, ip: str) -> dict:
         if not isinstance(body, dict):
             raise self.APIError(400, "Request body must be a JSON object.", "platepal_bad_request")
@@ -131,10 +158,7 @@ class AdminMixin:
         password = str(body.get("password") or "")[:200]
         code = str(body.get("code") or "").strip()[:64]
         ip_key, account_key = self._ip_hash(ip or "-"), self._email_key(email or "-")
-        for scope, key in (("admin_login:ip", ip_key), ("admin_login:account", account_key)):
-            self._throttle_check(scope, key, LOGIN_FAILURES, LOGIN_WINDOW,
-                                 "platepal_admin_rate_limit",
-                                 "Too many failed admin sign-ins. Try again later.")
+        pending = self._reserve_login_attempt(ip_key, account_key)
         now = self.clock()
         with self.db_lock, self._connect() as conn:
             row = conn.execute(
@@ -151,9 +175,9 @@ class AdminMixin:
                 token = self._admin_second_factor(conn, row, code, now, ip_key)
                 if token:
                     conn.commit()
-        if token is None:
-            self._throttle_hit("admin_login:ip", ip_key)
-            self._throttle_hit("admin_login:account", account_key)
+        if token is not None:
+            self._release_login_attempt(pending)
+        else:
             if row is not None:
                 self._notify_admin_login(row["email"], False, ip)
             raise self.APIError(401, "Sign-in failed.", "platepal_admin_login_failed",

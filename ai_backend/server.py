@@ -1276,6 +1276,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin):
             conn.execute("UPDATE users SET password_hash=? WHERE id=?",
                          (hash_password(new_password), user["id"]))
             conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+            conn.execute("DELETE FROM admin_sessions WHERE user_id=?", (user["id"],))
             conn.execute("UPDATE password_resets SET used_at=? WHERE user_id=? AND used_at IS NULL",
                          (iso(now), user["id"]))
             new_token = self._create_session(conn, int(user["id"]), now)
@@ -1383,6 +1384,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin):
             conn.execute("UPDATE password_resets SET used_at=? WHERE user_id=?",
                          (iso(now_utc), user["id"]))
             conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
+            conn.execute("DELETE FROM admin_sessions WHERE user_id=?", (user["id"],))
             conn.commit()
         return {"ok": True}
 
@@ -1428,6 +1430,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin):
                     "spent_usd=MAX(spent_usd, excluded.spent_usd), updated_at=excluded.updated_at",
                     (self._ledger_key(email), row["month"], float(row["spent"]), iso(now)))
             conn.execute("DELETE FROM dish_shares WHERE recipient_email=?", (email,))
+        conn.execute("DELETE FROM admin_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["id"],))
         conn.execute("DELETE FROM password_resets WHERE user_id=?", (user["id"],))
         self._delete_link(conn, int(user["id"]))
