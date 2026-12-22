@@ -8,6 +8,7 @@ import 'services/health_service.dart';
 import 'screens/community/community_intro_screen.dart';
 import 'models/showcase_post.dart';
 import 'screens/community/community_screen.dart';
+import 'screens/community/my_posts_screen.dart';
 import 'screens/community/post_detail_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/onboarding/onboarding_gate.dart';
@@ -197,6 +198,10 @@ GoRouter createAppRouter({
         GoRoute(
           path: 'intro',
           builder: (context, state) => const CommunityIntroScreen(),
+        ),
+        GoRoute(
+          path: 'my-posts',
+          builder: (context, state) => const MyPostsScreen(),
         ),
         GoRoute(
           path: 'post/:id',

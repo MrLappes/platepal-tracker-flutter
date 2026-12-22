@@ -5986,4 +5986,350 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get communityStatusRemoved => 'Removed';
+
+  @override
+  String get shareMenuEntry => 'Share to showcase';
+
+  @override
+  String get shareTitle => 'Share to the showcase';
+
+  @override
+  String get shareAudienceEveryone =>
+      'Everyone · reviewed before it appears on plate-pal.de/recipes';
+
+  @override
+  String get shareReviewNote =>
+      'An admin checks every post before it appears. Until then it shows as \"In review\" in My posts and only you can see it.';
+
+  @override
+  String get shareProfileLine =>
+      'Public posts also appear on your public profile page.';
+
+  @override
+  String get sharePreview => 'Preview';
+
+  @override
+  String get sharePreviewUnavailable =>
+      'No preview: this dish cannot be posted yet.';
+
+  @override
+  String get shareAddPhoto => 'Add a photo';
+
+  @override
+  String get shareChangePhoto => 'Change photo';
+
+  @override
+  String get sharePhotoCamera => 'Camera';
+
+  @override
+  String get sharePhotoGallery => 'Gallery';
+
+  @override
+  String get sharePhotoRequired => 'A photo of your meal is required.';
+
+  @override
+  String get sharePhotoUnreadable =>
+      'This photo could not be read. Pick a different one.';
+
+  @override
+  String get shareCaptionLabel => 'Caption (optional)';
+
+  @override
+  String get shareIncludeNutrition => 'Share nutrition values';
+
+  @override
+  String get shareIncludeNutritionHint =>
+      'Calories and macros are shown on the post. Turn off to hide them.';
+
+  @override
+  String get shareRights =>
+      'This is my own photo. Nobody can be recognised in it, or they agreed that it is shown publicly.';
+
+  @override
+  String get shareSubmit => 'Share';
+
+  @override
+  String get shareSending => 'Sending…';
+
+  @override
+  String get shareSentTitle => 'Sent for review';
+
+  @override
+  String get shareSentText =>
+      'An admin checks every post before it appears on plate-pal.de/recipes. Nothing is public yet. You can follow the status in My posts.';
+
+  @override
+  String get shareOpenMyPosts => 'Open My posts';
+
+  @override
+  String get shareDone => 'Done';
+
+  @override
+  String get shareMobileData =>
+      'You are on mobile data. The photo and recipe are uploaded only if you allow it.';
+
+  @override
+  String get shareUseMobileOnce => 'Use mobile data once';
+
+  @override
+  String get shareOffline => 'No connection. Try again when you are online.';
+
+  @override
+  String get sharePausedTitle => 'Sharing is paused';
+
+  @override
+  String get sharePausedText =>
+      'Sharing to the showcase is not open for your account right now.';
+
+  @override
+  String get shareClose => 'Close';
+
+  @override
+  String get payloadErrEmptyTitle => 'Give the dish a name first.';
+
+  @override
+  String get payloadErrTitleTooLong =>
+      'The dish name is too long (80 characters at most).';
+
+  @override
+  String get payloadErrCaptionTooLong =>
+      'The caption is too long (600 characters at most).';
+
+  @override
+  String get payloadErrNoIngredients =>
+      'Add at least one ingredient to the dish first.';
+
+  @override
+  String get payloadErrTooManyIngredients =>
+      'The dish has too many ingredients (50 at most).';
+
+  @override
+  String get payloadErrContainsLink =>
+      'Names and captions cannot contain a link, e-mail address or phone number.';
+
+  @override
+  String get payloadErrTooLarge => 'This dish is too large to share.';
+
+  @override
+  String get payloadErrInvalidText =>
+      'The name or caption has characters that cannot be shown. Remove them and try again.';
+
+  @override
+  String get payloadErrInvalidIngredient =>
+      'An ingredient has an empty or too long name or unit, or characters that cannot be shown.';
+
+  @override
+  String get payloadErrValueTooLarge =>
+      'An amount or nutrition value is too large to share. Check the numbers of the dish.';
+
+  @override
+  String get showcaseErrGeneric => 'Sharing did not work. Try again later.';
+
+  @override
+  String get showcaseErrNetwork =>
+      'The server could not be reached. Check your connection and try again.';
+
+  @override
+  String get showcaseErrImageTooLarge =>
+      'The photo is too large. Pick a smaller one.';
+
+  @override
+  String get showcaseErrBadImage =>
+      'This photo cannot be used. Pick a JPEG or PNG photo of your meal.';
+
+  @override
+  String get showcaseErrRateLimit =>
+      'Too many requests. Try again in a little while.';
+
+  @override
+  String get showcaseErrPostLimit =>
+      'You have reached the limit of posts for now. Try again later.';
+
+  @override
+  String get showcaseErrPaused =>
+      'Sharing to the showcase is not open for your account right now.';
+
+  @override
+  String get showcaseErrProfileRequired =>
+      'Create your community profile first.';
+
+  @override
+  String get showcaseErrPostExists =>
+      'This dish is already waiting for review or is public. Withdraw that post in My posts first.';
+
+  @override
+  String get showcaseErrHandleTaken =>
+      'That handle is taken. Pick another one.';
+
+  @override
+  String get showcaseErrBadProfile =>
+      'Your profile details were not accepted. Check the handle and name.';
+
+  @override
+  String get showcaseErrRulesRequired =>
+      'The rules could not be accepted. Update the app and try again.';
+
+  @override
+  String get showcaseErrEmailUnverified =>
+      'Confirm your e-mail address in your PlatePal account first.';
+
+  @override
+  String get showcaseErrLoginRequired =>
+      'Sign in to your PlatePal account first.';
+
+  @override
+  String get showcaseErrQueueFull =>
+      'The review queue is full right now. Try again later.';
+
+  @override
+  String get showcaseErrBadPost =>
+      'This post was not accepted. Check the name, caption and ingredients for links, contact details or odd characters.';
+
+  @override
+  String get showcaseErrOff => 'The showcase is switched off at the moment.';
+
+  @override
+  String get joinTitle => 'Join the community';
+
+  @override
+  String get joinIntro =>
+      'Pick the name that is shown on your posts. Nothing is public until an admin approves a post.';
+
+  @override
+  String get joinHandle => 'Handle';
+
+  @override
+  String get joinHandleHelp =>
+      '3 to 20 characters: a to z, 0 to 9 and _, starting with a letter';
+
+  @override
+  String get joinHandleInvalid =>
+      'Use 3 to 20 characters: a to z, 0 to 9 and _, starting with a letter.';
+
+  @override
+  String get joinDisplayName => 'Display name';
+
+  @override
+  String get joinDisplayNameInvalid => 'Use 1 to 30 visible characters.';
+
+  @override
+  String get joinAvatar => 'Avatar';
+
+  @override
+  String get joinRules =>
+      'I accept the community rules and have read the privacy policy.';
+
+  @override
+  String get joinNoPeople =>
+      'Post only photos of your own meals. Do not show people without their consent.';
+
+  @override
+  String get joinAgeTitle => 'Are you 16 or older?';
+
+  @override
+  String get joinAgeYes => 'Yes, I am 16 or older';
+
+  @override
+  String get joinAgeNo => 'No, I am younger';
+
+  @override
+  String get joinUnderAge =>
+      'You need to be 16 or older to post. You can still browse the community.';
+
+  @override
+  String get joinSubmit => 'Join and continue';
+
+  @override
+  String get joinRulesLink => 'Read the rules';
+
+  @override
+  String get joinPrivacyLink => 'Privacy policy';
+
+  @override
+  String get myPostsTitle => 'My posts';
+
+  @override
+  String get myPostsOpen => 'My posts';
+
+  @override
+  String get myPostsEmpty => 'You have not shared a meal yet.';
+
+  @override
+  String get myPostsLoadFailed => 'Your posts could not be loaded.';
+
+  @override
+  String get myPostsStatusPublic => 'Public';
+
+  @override
+  String get myPostsInReviewHint =>
+      'Waiting for an admin. Only you can see it.';
+
+  @override
+  String get myPostsDelete => 'Delete';
+
+  @override
+  String get myPostsDeleteTitle => 'Delete this post?';
+
+  @override
+  String get myPostsDeleteText =>
+      'The post and its photo are removed from the showcase. Your dish stays in the app.';
+
+  @override
+  String get myPostsDeleteConfirm => 'Delete';
+
+  @override
+  String get myPostsDeleteFailed => 'The post could not be deleted.';
+
+  @override
+  String get myPostsReasonsTitle => 'Why this post is not public';
+
+  @override
+  String myPostsRestriction(String value) {
+    return 'What happened: $value';
+  }
+
+  @override
+  String get myPostsGround => 'Reason';
+
+  @override
+  String get myPostsClause => 'Rule';
+
+  @override
+  String get myPostsFacts => 'Facts';
+
+  @override
+  String myPostsRedress(String date) {
+    return 'You can object until $date.';
+  }
+
+  @override
+  String get myPostsRestrictionNotPublished => 'Not published';
+
+  @override
+  String get myPostsRestrictionRemoved => 'Removed';
+
+  @override
+  String get myPostsRestrictionRemovedEverywhere => 'Removed everywhere';
+
+  @override
+  String get myPostsMenu => 'More';
+
+  @override
+  String get myPostsTurnOff => 'Turn community off';
+
+  @override
+  String get myPostsTurnOffTitle => 'Turn the community off?';
+
+  @override
+  String get myPostsTurnOffText =>
+      'The app stops all contact with the community and hides it. Your posts stay as they are until you delete them here.';
+
+  @override
+  String get myPostsTurnOffConfirm => 'Turn off';
+
+  @override
+  String get myPostsCancel => 'Cancel';
+
+  @override
+  String get myPostsRetry => 'Try again';
 }

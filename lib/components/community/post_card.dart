@@ -17,6 +17,8 @@ class PostCard extends StatelessWidget {
     required this.onAdd,
     required this.onMenu,
     this.now,
+    this.imageOverride,
+    this.preview = false,
   });
 
   final ShowcasePost post;
@@ -26,6 +28,13 @@ class PostCard extends StatelessWidget {
 
   /// The clock for "2 h ago"; tests pass a fixed one.
   final DateTime? now;
+
+  /// A photo that is not uploaded yet (the share preview); drawn instead of
+  /// [ShowcasePost.image].
+  final ImageProvider? imageOverride;
+
+  /// The share preview: no add button and no menu.
+  final bool preview;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +54,7 @@ class PostCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 4 / 3,
-                  child: _CardImage(image: post.image),
+                  child: _CardImage(image: post.image, localImage: imageOverride),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -88,49 +97,52 @@ class PostCard extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: ElevatedButton.icon(
-                      onPressed: onAdd,
-                      icon: const Icon(AppIcons.add),
-                      label: Text(l10n.communityAddToDishes),
+          if (preview)
+            const SizedBox(height: 12)
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ElevatedButton.icon(
+                        onPressed: onAdd,
+                        icon: const Icon(AppIcons.add),
+                        label: Text(l10n.communityAddToDishes),
+                      ),
                     ),
                   ),
-                ),
-                PopupMenuButton<PostMenuAction>(
-                  tooltip: l10n.communityPostMenuTooltip,
-                  icon: const Icon(AppIcons.moreVert),
-                  onSelected: onMenu,
-                  itemBuilder:
-                      (context) => [
-                        PopupMenuItem(
-                          value: PostMenuAction.eatTogether,
-                          child: Text(l10n.communityMenuEatTogether),
-                        ),
-                        PopupMenuItem(
-                          value: PostMenuAction.shareLink,
-                          child: Text(l10n.communityMenuShareLink),
-                        ),
-                        PopupMenuItem(
-                          value: PostMenuAction.report,
-                          child: Text(l10n.communityMenuReport),
-                        ),
-                        PopupMenuItem(
-                          value: PostMenuAction.block,
-                          child: Text(
-                            l10n.communityMenuBlock(post.author.name),
+                  PopupMenuButton<PostMenuAction>(
+                    tooltip: l10n.communityPostMenuTooltip,
+                    icon: const Icon(AppIcons.moreVert),
+                    onSelected: onMenu,
+                    itemBuilder:
+                        (context) => [
+                          PopupMenuItem(
+                            value: PostMenuAction.eatTogether,
+                            child: Text(l10n.communityMenuEatTogether),
                           ),
-                        ),
-                      ],
-                ),
-              ],
+                          PopupMenuItem(
+                            value: PostMenuAction.shareLink,
+                            child: Text(l10n.communityMenuShareLink),
+                          ),
+                          PopupMenuItem(
+                            value: PostMenuAction.report,
+                            child: Text(l10n.communityMenuReport),
+                          ),
+                          PopupMenuItem(
+                            value: PostMenuAction.block,
+                            child: Text(
+                              l10n.communityMenuBlock(post.author.name),
+                            ),
+                          ),
+                        ],
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -166,9 +178,10 @@ class PostCard extends StatelessWidget {
 }
 
 class _CardImage extends StatelessWidget {
-  const _CardImage({required this.image});
+  const _CardImage({required this.image, this.localImage});
 
   final ShowcaseImage? image;
+  final ImageProvider? localImage;
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +196,10 @@ class _CardImage extends StatelessWidget {
         ),
       ),
     );
+    final local = localImage;
+    if (local != null) {
+      return Image(image: local, fit: BoxFit.cover);
+    }
     final url = image?.card;
     if (url == null) return placeholder;
     return CachedNetworkImage(

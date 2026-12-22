@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import 'package:platepal_tracker/widgets/brand/tilli.dart';
@@ -233,7 +234,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
         if (!_blocked.contains(post.author.publicId)) post,
     ];
     return Scaffold(
-      appBar: AppBar(title: Text('${l10n.communityTitle.toUpperCase()} //')),
+      appBar: AppBar(
+        title: Text('${l10n.communityTitle.toUpperCase()} //'),
+        actions: [
+          TextButton(
+            onPressed: () => GoRouter.of(context).push('/community/my-posts'),
+            child: Text(l10n.myPostsOpen),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(

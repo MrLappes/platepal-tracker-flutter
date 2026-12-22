@@ -6099,4 +6099,352 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get communityStatusRemoved => 'Eliminada';
+
+  @override
+  String get shareMenuEntry => 'Compartir en el escaparate';
+
+  @override
+  String get shareTitle => 'Compartir en el escaparate';
+
+  @override
+  String get shareAudienceEveryone =>
+      'Todos · se revisa antes de aparecer en plate-pal.de/recipes';
+
+  @override
+  String get shareReviewNote =>
+      'Un administrador revisa cada publicación antes de que aparezca. Hasta entonces aparece como «En revisión» en Mis publicaciones y solo la ves tú.';
+
+  @override
+  String get shareProfileLine =>
+      'Las publicaciones públicas también aparecen en tu página de perfil pública.';
+
+  @override
+  String get sharePreview => 'Vista previa';
+
+  @override
+  String get sharePreviewUnavailable =>
+      'Sin vista previa: este plato aún no se puede publicar.';
+
+  @override
+  String get shareAddPhoto => 'Añadir una foto';
+
+  @override
+  String get shareChangePhoto => 'Cambiar la foto';
+
+  @override
+  String get sharePhotoCamera => 'Cámara';
+
+  @override
+  String get sharePhotoGallery => 'Galería';
+
+  @override
+  String get sharePhotoRequired => 'Hace falta una foto de tu comida.';
+
+  @override
+  String get sharePhotoUnreadable => 'No se pudo leer esta foto. Elige otra.';
+
+  @override
+  String get shareCaptionLabel => 'Descripción (opcional)';
+
+  @override
+  String get shareIncludeNutrition => 'Compartir los valores nutricionales';
+
+  @override
+  String get shareIncludeNutritionHint =>
+      'Las calorías y los macros se ven en la publicación. Desactívalo para ocultarlos.';
+
+  @override
+  String get shareRights =>
+      'Es mi propia foto. Nadie se puede reconocer en ella, o han aceptado que se muestre públicamente.';
+
+  @override
+  String get shareSubmit => 'Compartir';
+
+  @override
+  String get shareSending => 'Enviando…';
+
+  @override
+  String get shareSentTitle => 'Enviado para revisión';
+
+  @override
+  String get shareSentText =>
+      'Un administrador revisa cada publicación antes de que aparezca en plate-pal.de/recipes. Todavía no es público nada. Puedes seguir el estado en Mis publicaciones.';
+
+  @override
+  String get shareOpenMyPosts => 'Abrir Mis publicaciones';
+
+  @override
+  String get shareDone => 'Listo';
+
+  @override
+  String get shareMobileData =>
+      'Estás con datos móviles. La foto y la receta solo se suben si lo permites.';
+
+  @override
+  String get shareUseMobileOnce => 'Usar datos móviles una vez';
+
+  @override
+  String get shareOffline =>
+      'Sin conexión. Inténtalo de nuevo cuando estés en línea.';
+
+  @override
+  String get sharePausedTitle => 'Compartir está en pausa';
+
+  @override
+  String get sharePausedText =>
+      'Compartir en el escaparate no está disponible para tu cuenta ahora mismo.';
+
+  @override
+  String get shareClose => 'Cerrar';
+
+  @override
+  String get payloadErrEmptyTitle => 'Ponle primero un nombre al plato.';
+
+  @override
+  String get payloadErrTitleTooLong =>
+      'El nombre del plato es demasiado largo (80 caracteres como máximo).';
+
+  @override
+  String get payloadErrCaptionTooLong =>
+      'La descripción es demasiado larga (600 caracteres como máximo).';
+
+  @override
+  String get payloadErrNoIngredients =>
+      'Añade primero al menos un ingrediente al plato.';
+
+  @override
+  String get payloadErrTooManyIngredients =>
+      'El plato tiene demasiados ingredientes (50 como máximo).';
+
+  @override
+  String get payloadErrContainsLink =>
+      'Los nombres y las descripciones no pueden contener enlaces, direcciones de correo ni números de teléfono.';
+
+  @override
+  String get payloadErrTooLarge =>
+      'Este plato es demasiado grande para compartirlo.';
+
+  @override
+  String get payloadErrInvalidText =>
+      'El nombre o la descripción tienen caracteres que no se pueden mostrar. Quítalos e inténtalo de nuevo.';
+
+  @override
+  String get payloadErrInvalidIngredient =>
+      'Un ingrediente tiene un nombre o una unidad vacíos o demasiado largos, o caracteres que no se pueden mostrar.';
+
+  @override
+  String get payloadErrValueTooLarge =>
+      'Una cantidad o un valor nutricional es demasiado grande para compartirlo. Revisa los números del plato.';
+
+  @override
+  String get showcaseErrGeneric => 'No se pudo compartir. Inténtalo más tarde.';
+
+  @override
+  String get showcaseErrNetwork =>
+      'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get showcaseErrImageTooLarge =>
+      'La foto es demasiado grande. Elige una más pequeña.';
+
+  @override
+  String get showcaseErrBadImage =>
+      'No se puede usar esta foto. Elige una foto JPEG o PNG de tu comida.';
+
+  @override
+  String get showcaseErrRateLimit =>
+      'Demasiadas solicitudes. Inténtalo de nuevo en un rato.';
+
+  @override
+  String get showcaseErrPostLimit =>
+      'Has alcanzado el límite de publicaciones por ahora. Inténtalo más tarde.';
+
+  @override
+  String get showcaseErrPaused =>
+      'Compartir en el escaparate no está disponible para tu cuenta ahora mismo.';
+
+  @override
+  String get showcaseErrProfileRequired =>
+      'Crea primero tu perfil de la comunidad.';
+
+  @override
+  String get showcaseErrPostExists =>
+      'Este plato ya está en revisión o es público. Retira primero esa publicación en Mis publicaciones.';
+
+  @override
+  String get showcaseErrHandleTaken =>
+      'Ese nombre de usuario ya está en uso. Elige otro.';
+
+  @override
+  String get showcaseErrBadProfile =>
+      'No se aceptaron los datos de tu perfil. Revisa el nombre de usuario y el nombre.';
+
+  @override
+  String get showcaseErrRulesRequired =>
+      'No se pudieron aceptar las normas. Actualiza la app e inténtalo de nuevo.';
+
+  @override
+  String get showcaseErrEmailUnverified =>
+      'Confirma primero la dirección de correo de tu cuenta PlatePal.';
+
+  @override
+  String get showcaseErrLoginRequired =>
+      'Inicia sesión primero en tu cuenta PlatePal.';
+
+  @override
+  String get showcaseErrQueueFull =>
+      'La cola de revisión está llena ahora mismo. Inténtalo más tarde.';
+
+  @override
+  String get showcaseErrBadPost =>
+      'No se aceptó esta publicación. Revisa el nombre, la descripción y los ingredientes por si hay enlaces, datos de contacto o caracteres raros.';
+
+  @override
+  String get showcaseErrOff =>
+      'El escaparate está desactivado en este momento.';
+
+  @override
+  String get joinTitle => 'Unirte a la comunidad';
+
+  @override
+  String get joinIntro =>
+      'Elige el nombre que se muestra en tus publicaciones. Nada es público hasta que un administrador apruebe una publicación.';
+
+  @override
+  String get joinHandle => 'Nombre de usuario';
+
+  @override
+  String get joinHandleHelp =>
+      'De 3 a 20 caracteres: a a z, 0 a 9 y _, empezando por una letra';
+
+  @override
+  String get joinHandleInvalid =>
+      'Usa de 3 a 20 caracteres: a a z, 0 a 9 y _, empezando por una letra.';
+
+  @override
+  String get joinDisplayName => 'Nombre visible';
+
+  @override
+  String get joinDisplayNameInvalid => 'Usa de 1 a 30 caracteres visibles.';
+
+  @override
+  String get joinAvatar => 'Avatar';
+
+  @override
+  String get joinRules =>
+      'Acepto las normas de la comunidad y he leído la política de privacidad.';
+
+  @override
+  String get joinNoPeople =>
+      'Publica solo fotos de tus propias comidas. No muestres a personas sin su consentimiento.';
+
+  @override
+  String get joinAgeTitle => '¿Tienes 16 años o más?';
+
+  @override
+  String get joinAgeYes => 'Sí, tengo 16 años o más';
+
+  @override
+  String get joinAgeNo => 'No, soy menor';
+
+  @override
+  String get joinUnderAge =>
+      'Debes tener 16 años o más para publicar. Aun así puedes explorar la comunidad.';
+
+  @override
+  String get joinSubmit => 'Unirme y continuar';
+
+  @override
+  String get joinRulesLink => 'Leer las normas';
+
+  @override
+  String get joinPrivacyLink => 'Política de privacidad';
+
+  @override
+  String get myPostsTitle => 'Mis publicaciones';
+
+  @override
+  String get myPostsOpen => 'Mis publicaciones';
+
+  @override
+  String get myPostsEmpty => 'Todavía no has compartido ninguna comida.';
+
+  @override
+  String get myPostsLoadFailed => 'No se pudieron cargar tus publicaciones.';
+
+  @override
+  String get myPostsStatusPublic => 'Público';
+
+  @override
+  String get myPostsInReviewHint =>
+      'Esperando a un administrador. Solo la ves tú.';
+
+  @override
+  String get myPostsDelete => 'Eliminar';
+
+  @override
+  String get myPostsDeleteTitle => '¿Eliminar esta publicación?';
+
+  @override
+  String get myPostsDeleteText =>
+      'La publicación y su foto se quitan del escaparate. Tu plato se queda en la app.';
+
+  @override
+  String get myPostsDeleteConfirm => 'Eliminar';
+
+  @override
+  String get myPostsDeleteFailed => 'No se pudo eliminar la publicación.';
+
+  @override
+  String get myPostsReasonsTitle => 'Por qué esta publicación no es pública';
+
+  @override
+  String myPostsRestriction(String value) {
+    return 'Qué ha pasado: $value';
+  }
+
+  @override
+  String get myPostsGround => 'Motivo';
+
+  @override
+  String get myPostsClause => 'Norma';
+
+  @override
+  String get myPostsFacts => 'Hechos';
+
+  @override
+  String myPostsRedress(String date) {
+    return 'Puedes recurrir hasta el $date.';
+  }
+
+  @override
+  String get myPostsRestrictionNotPublished => 'No publicada';
+
+  @override
+  String get myPostsRestrictionRemoved => 'Eliminada';
+
+  @override
+  String get myPostsRestrictionRemovedEverywhere => 'Eliminada en todas partes';
+
+  @override
+  String get myPostsMenu => 'Más';
+
+  @override
+  String get myPostsTurnOff => 'Desactivar la comunidad';
+
+  @override
+  String get myPostsTurnOffTitle => '¿Desactivar la comunidad?';
+
+  @override
+  String get myPostsTurnOffText =>
+      'La app deja de comunicarse con la comunidad y la oculta. Tus publicaciones se quedan como están hasta que las elimines aquí.';
+
+  @override
+  String get myPostsTurnOffConfirm => 'Desactivar';
+
+  @override
+  String get myPostsCancel => 'Cancelar';
+
+  @override
+  String get myPostsRetry => 'Reintentar';
 }
