@@ -116,10 +116,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
       // Best effort only.
     }
     try {
-      if (!await widget.settings.canViewShowcase()) {
-        soon = true;
-        throw const CommunityDisabledException();
-      }
       final page = await _api.feed();
       posts = page.posts;
       cursor = page.nextCursor;

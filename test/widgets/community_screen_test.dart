@@ -71,16 +71,11 @@ Widget app(Widget home) => MaterialApp(
   home: home,
 );
 
-Future<void> prepare({
-  bool enabled = true,
-  bool dismissed = false,
-  bool canView = true,
-}) async {
+Future<void> prepare({bool enabled = true, bool dismissed = false}) async {
   sqfliteFfiInit();
   SharedPreferences.setMockInitialValues({
     CommunitySettings.enabledKey: enabled,
     CommunitySettings.testerCardDismissedKey: dismissed,
-    CommunitySettings.canViewShowcaseKey: canView,
   });
   await DatabaseService.useFactoryForTesting(databaseFactoryFfiNoIsolate);
 }
@@ -199,16 +194,22 @@ void main() {
     expect(find.byType(PostCard), findsOneWidget);
   });
 
-  testWidgets('an account that may not view the showcase sees "opens soon"', (
+  testWidgets('a stale "may not view" flag never hides a public feed', (
     tester,
   ) async {
-    await prepare(canView: false);
+    await prepare();
+    SharedPreferences.setMockInitialValues({
+      CommunitySettings.enabledKey: true,
+      CommunitySettings.testerCardDismissedKey: true,
+      CommunitySettings.showcasePreviewKey: false,
+      CommunitySettings.canViewShowcaseKey: false,
+    });
     final client = RecordingHttpClient({
       feedPath: page([postJson('a')]),
     });
     await pumpScreen(tester, client);
-    expect(find.text(l10n.communitySoonTitle), findsOneWidget);
-    expect(find.byType(PostCard), findsNothing);
+    expect(find.byType(PostCard), findsOneWidget);
+    expect(find.text(l10n.communitySoonTitle), findsNothing);
   });
 
   testWidgets(

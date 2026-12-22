@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:platepal_tracker/models/dish.dart';
 import 'package:platepal_tracker/services/account/platepal_account_service.dart';
+import 'package:platepal_tracker/services/community/community_settings.dart';
 import 'package:platepal_tracker/services/secure_key_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -92,6 +93,25 @@ void main() {
       expect(requests.last.url.path, endsWith('/auth/logout'));
     },
   );
+
+  test('logout forgets what the server said about the preview', () async {
+    SharedPreferences.setMockInitialValues({
+      CommunitySettings.showcasePreviewKey: true,
+      CommunitySettings.canViewShowcaseKey: false,
+      'platepal_account_email': 'alice@example.com',
+    });
+    SecureKeyStore.resetForTesting();
+    FlutterSecureStorage.setMockInitialValues({
+      'platepal_account_token': 'tok',
+    });
+    final service = PlatePalAccountService(
+      httpClient: MockClient((_) async => http.Response('{}', 200)),
+    );
+    await service.logout();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.containsKey(CommunitySettings.showcasePreviewKey), isFalse);
+    expect(prefs.containsKey(CommunitySettings.canViewShowcaseKey), isFalse);
+  });
 
   test('login rejects wrong credentials with the server code', () async {
     final service = PlatePalAccountService(
@@ -371,13 +391,16 @@ void main() {
     expect(requests.length, 4);
   });
 
-  test('sessionToken is null when signed out and the stored token otherwise', () async {
-    FlutterSecureStorage.setMockInitialValues({});
-    final service = PlatePalAccountService();
-    expect(await service.sessionToken(), isNull);
-    await SecureKeyStore.writeAccountToken('ppt_abc');
-    expect(await service.sessionToken(), 'ppt_abc');
-    await SecureKeyStore.deleteAccountToken();
-    expect(await service.sessionToken(), isNull);
-  });
+  test(
+    'sessionToken is null when signed out and the stored token otherwise',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final service = PlatePalAccountService();
+      expect(await service.sessionToken(), isNull);
+      await SecureKeyStore.writeAccountToken('ppt_abc');
+      expect(await service.sessionToken(), 'ppt_abc');
+      await SecureKeyStore.deleteAccountToken();
+      expect(await service.sessionToken(), isNull);
+    },
+  );
 }

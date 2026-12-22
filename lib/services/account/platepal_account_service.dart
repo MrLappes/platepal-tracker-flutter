@@ -10,6 +10,7 @@ import '../../models/dish.dart';
 import '../chat/openai_service.dart' show ManagedUsage, OpenAIService;
 import '../integrity/play_integrity_service.dart';
 import '../secure_key_store.dart';
+import '../community/community_settings.dart';
 
 /// Whether this account is connected with a PlatePal account (optional,
 /// voluntary; the server stores only the pairing and its time).
@@ -535,6 +536,7 @@ class PlatePalAccountService {
     await SecureKeyStore.deleteAccountToken();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_emailKey);
+    await _forgetShowcasePreview(prefs);
     if (email != null) {
       await prefs.remove(_cloudSyncKey(email));
     }
@@ -549,6 +551,7 @@ class PlatePalAccountService {
       await SecureKeyStore.deleteAccountToken();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_emailKey);
+      await _forgetShowcasePreview(prefs);
       return null;
     }
     final data = _decodeObject(response, '/auth/me');
@@ -631,7 +634,15 @@ class PlatePalAccountService {
     await SecureKeyStore.deleteAccountToken();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_emailKey);
+    await _forgetShowcasePreview(prefs);
     await OpenAIService().setIsManagedMode(false);
+  }
+
+  /// What `/social/me` said about the preview belongs to the signed-in
+  /// account; it must not outlive the session.
+  Future<void> _forgetShowcasePreview(SharedPreferences prefs) async {
+    await prefs.remove(CommunitySettings.showcasePreviewKey);
+    await prefs.remove(CommunitySettings.canViewShowcaseKey);
   }
 
   Future<ManagedUsage> refreshUsage() async {
