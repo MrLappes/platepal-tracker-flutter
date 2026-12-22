@@ -47,9 +47,18 @@ Operator steps, in order. The showcase stays dark until step 6.
 
 1. Install `python3-pil` (`sudo apt install python3-pil`); the service refuses to start the showcase without it.
 2. Deploy the code as usual. New tables are created at start-up; nothing to migrate by hand.
-3. Enrol the admin: as the service user run `python3 tools/admin.py enroll --email <the admin account>`
-   (the account must have a verified e-mail address). Store the secret in an authenticator and the ten
-   recovery codes offline.
+3. Enrol the admin. The tool needs the same storage key as the service and refuses to run without it
+   (it never creates one). Run it as a transient unit that gets the unit's credential and `.env`:
+   ```
+   sudo systemd-run --pty --wait --collect --uid=lappy --gid=lappy \
+     -p WorkingDirectory=/home/lappy/all_projects/platepal-tracker-ai \
+     -p EnvironmentFile=/home/lappy/all_projects/platepal-tracker-ai/.env \
+     -p LoadCredential=storage_key:/etc/platepal-tracker/storage_key \
+     /usr/bin/python3 tools/admin.py enroll --email <the admin account>
+   ```
+   (`--email` account must have a verified e-mail address. If the key is set as
+   `PLATEPAL_TRACKER_STORAGE_KEY` in `.env` instead, drop the `LoadCredential` line.) Store the secret in
+   an authenticator and the ten recovery codes offline.
 4. Optional pre-screen: install the key as the credential `moderation_api_key` (see the commented
    `LoadCredential` line in the unit file), set `PLATEPAL_TRACKER_MOD_BASE_URL=https://ai.plate-pal.de/v1`
    and `PLATEPAL_TRACKER_MOD_MODEL` to the id listed under `/v1/models`. Without them every post is
@@ -64,7 +73,7 @@ Operator steps, in order. The showcase stays dark until step 6.
    row, public files of posts that are not published, rejected or removed content after 6 months, notices
    after 12 months (reporter name and e-mail after 6), the decision log after 3 years, expired admin
    sessions, and collapses closed months of visitors into one number.
-8. Admin self-erasure: if the admin account is erased, recover by registering again and re-enrolling with `python3 tools/admin.py enroll --email <account>`.
+8. Admin self-erasure: if the admin account is erased, recover by registering again and re-enrolling with the same `systemd-run` command as in step 3 (`tools/moderation.py` needs it too).
 9. Erasure: deleting the account (or `DELETE /v1/social/profile` for the community only) removes the
    profile, posts, photos and statements at once; the decision log stays without the author link.
 

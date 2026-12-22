@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.env_file:
         server.load_dotenv(Path(args.env_file))
     try:
-        app = server.TrackerAIApp(ROOT)
+        app = server.TrackerAIApp(ROOT, local_storage_key=False)
         if args.command == "record-complaint":
             print(app.complaint_record(args.kind, args.event, args.text))
         else:

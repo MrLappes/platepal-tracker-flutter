@@ -1,5 +1,6 @@
 import hashlib
 import json
+import base64
 import os
 import subprocess
 import sys
@@ -299,11 +300,35 @@ class AdminLoginTests(ShowcaseTestCase):
 
 
 class AdminToolTests(ShowcaseTestCase):
-    def run_tool(self, *args):
-        tool = Path(__file__).resolve().parent.parent / "tools" / "admin.py"
-        env = {**os.environ, **BASE_ENV, "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name}
+    def run_tool(self, *args, tool_name="admin.py", key=True, extra_env=None, data_dir=None):
+        tool = Path(__file__).resolve().parent.parent / "tools" / tool_name
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("PLATEPAL_TRACKER_STORAGE_KEY", "CREDENTIALS_DIRECTORY")}
+        env.update(BASE_ENV)
+        env["PLATEPAL_TRACKER_DATA_DIR"] = data_dir or self.tmp.name
+        if key:
+            env["PLATEPAL_TRACKER_STORAGE_KEY"] = base64.urlsafe_b64encode(self.app._storage_key).decode()
+        env.update(extra_env or {})
         return subprocess.run([sys.executable, str(tool), *args], env=env,
                               capture_output=True, text=True, timeout=60)
+
+    def test_tools_refuse_without_an_explicit_key_and_create_nothing(self):
+        import tempfile
+        for tool_name, args in (("admin.py", ("enroll", "--email", "a@example.com")),
+                                ("moderation.py", ("record-complaint", "--event", "1", "--text", "x"))):
+            with tempfile.TemporaryDirectory() as empty:
+                done = self.run_tool(*args, tool_name=tool_name, key=False, data_dir=empty)
+                self.assertNotEqual(done.returncode, 0, tool_name)
+                self.assertIn("PLATEPAL_TRACKER_STORAGE_KEY", done.stderr)
+                self.assertNotIn("Traceback", done.stderr)
+                self.assertEqual(list(Path(empty).iterdir()), [], tool_name)
+
+    def test_tool_ignores_a_stale_local_key_file(self):
+        # the service may use a credential; a leftover data/storage.key must not be picked up
+        self.assertTrue((Path(self.tmp.name) / "storage.key").exists())
+        done = self.run_tool("enroll", "--email", "a@example.com", key=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("No storage key", done.stderr)
 
     def test_enroll_entry_point_runs_without_shadowing_the_module(self):
         self.register_account("op@example.com")

@@ -492,7 +492,8 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
                  clock: Callable[[], datetime] | None = None,
                  mailer: Mailer | None = None,
                  integrity_verifier: IntegrityVerifier | None = None,
-                 moderation_client: Any | None = None):
+                 moderation_client: Any | None = None,
+                 local_storage_key: bool = True):
         self.root = Path(root)
         env = env if env is not None else os.environ
         self.clock = clock or utcnow
@@ -602,7 +603,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
         self._enc_prefix = "enc:v2:"
         self._enc_prefix_v1 = "enc:v1:"
         self._enc_aad_v1 = b"platepal-dish-v1"
-        self._aes = self._load_storage_cipher(env)
+        self._aes = self._load_storage_cipher(env, local_storage_key)
         self.password_reset_ttl_minutes = int(
             env.get("PLATEPAL_TRACKER_PASSWORD_RESET_TTL_MINUTES", "30"))
         self.mailer = mailer or Mailer.from_env(env)
@@ -636,12 +637,16 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
                     hmac.compare_digest(token.encode("utf-8"), self._admin_token.encode("utf-8")))
 
     # -- encrypted storage -------------------------------------------------
-    def _load_storage_cipher(self, env: dict[str, str]) -> Any:
+    def _load_storage_cipher(self, env: dict[str, str], local_storage_key: bool = True) -> Any:
         """Load the AES-256-GCM key.
 
         Order: PLATEPAL_TRACKER_STORAGE_KEY, ``$CREDENTIALS_DIRECTORY/storage_key``
         (systemd credentials), then the legacy ``data/storage.key`` file (created on
         first start, with a warning because it sits next to the database).
+
+        With ``local_storage_key=False`` (the admin command line tools) only the first
+        two sources count: a tool must never generate a key or fall back to a file
+        that the service may not be using.
         """
         if AESGCM is None:
             raise ConfigError("python3-cryptography is required for encrypted storage")
@@ -662,6 +667,10 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
                 key = decode(credential_path.read_text(encoding="utf-8").strip(), "storage_key credential")
             except OSError as exc:
                 raise ConfigError("Unreadable storage_key credential") from exc
+        elif not local_storage_key:
+            raise ConfigError(
+                "No storage key available: set PLATEPAL_TRACKER_STORAGE_KEY or run the tool under "
+                "the service's systemd credential (see deploy/README.md). Refusing to create a key.")
         else:
             key_path = self.data_dir / "storage.key"
             if key_path.exists():

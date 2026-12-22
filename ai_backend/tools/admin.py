@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.env_file:
         server.load_dotenv(Path(args.env_file))
     try:
-        app = server.TrackerAIApp(ROOT)
+        app = server.TrackerAIApp(ROOT, local_storage_key=False)
         result = app.admin_enroll(args.email)
     except (ValueError, server.ConfigError) as exc:
         print(f"error: {exc}", file=sys.stderr)
