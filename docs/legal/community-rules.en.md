@@ -95,7 +95,7 @@ After a prior warning we can stop an author from posting to everyone for a state
 ## 11. Leaving the community and deleting posts
 
 - **Delete a post** in "My posts". Its content and photo are deleted at once and the post disappears from the site and the API within one hour.
-- **Leave the community** in the community settings. This deletes your community profile and all your posts and keeps your account. You can also delete your whole account (https://plate-pal.de/tracker/delete-account).
+- **Leave the community** in the app under Community → "My posts" → the "More" menu → "Leave community and delete my posts". This deletes your community profile and all your posts and keeps your account. You can also delete your whole account (https://plate-pal.de/tracker/delete-account).
 
 ## 12. Point of contact
 

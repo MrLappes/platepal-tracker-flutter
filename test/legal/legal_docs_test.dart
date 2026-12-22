@@ -172,4 +172,15 @@ void main() {
       }
     }
   });
+
+  test('the root PRIVACY.md is a copy of the English privacy policy', () {
+    expect(File('PRIVACY.md').readAsStringSync(), _doc('privacy.en.md'));
+  });
+
+  test('the German legal texts keep one formal register', () {
+    final informal = RegExp(r'\b(du|dir|dich|dein(e[nmrs]?)?|kannst|bist)\b');
+    for (final name in _texts) {
+      expect(informal.hasMatch(_doc('$name.de.md')), isFalse, reason: name);
+    }
+  });
 }

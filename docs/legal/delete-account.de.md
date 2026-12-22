@@ -56,7 +56,7 @@ Lokale Daten auf Ihrem Gerät, exportierte Dateien, bereits geteilte Kopien und 
 
 ## Nur die Community verlassen, das Konto behalten
 
-In den Community-Einstellungen können Sie „Community verlassen“ wählen. Das löscht Ihr Community-Profil und alle Ihre Beiträge samt Fotos mit denselben Fristen wie oben und lässt Ihr Konto bestehen. Einen einzelnen Beitrag löschen Sie unter „Meine Beiträge“; sein Inhalt und sein Foto werden sofort gelöscht.
+Öffnen Sie in der App Community → „Meine Beiträge“ → Menü „Mehr“ und wählen Sie „Community verlassen und meine Beiträge löschen“. Das löscht Ihr Community-Profil und alle Ihre Beiträge samt Fotos mit denselben Fristen wie oben und lässt Ihr Konto bestehen. Einen einzelnen Beitrag löschen Sie unter „Meine Beiträge“; sein Inhalt und sein Foto werden sofort gelöscht.
 
 ## Daten vorab exportieren
 

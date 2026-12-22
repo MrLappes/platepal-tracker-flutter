@@ -56,7 +56,7 @@ Local data on your device, exported files, copies already shared, copies of post
 
 ## Leave only the community and keep the account
 
-In the community settings you can choose "Leave community". This deletes your community profile and all your posts with their photos, on the same terms as above, and keeps your account. You delete a single post in "My posts"; its content and photo are deleted at once.
+In the app, open Community → "My posts" → the "More" menu and choose "Leave community and delete my posts". This deletes your community profile and all your posts with their photos, on the same terms as above, and keeps your account. You delete a single post in "My posts"; its content and photo are deleted at once.
 
 ## Export before deleting
 
