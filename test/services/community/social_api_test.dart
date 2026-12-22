@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:platepal_tracker/models/showcase_post.dart';
 import 'package:platepal_tracker/services/account/platepal_account_service.dart';
 import 'package:platepal_tracker/services/community/community_settings.dart';
 import 'package:platepal_tracker/services/community/showcase_api.dart';
