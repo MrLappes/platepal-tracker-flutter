@@ -234,11 +234,15 @@ class ShowcaseMixin:
                                             ("restored", "removed")):
             raise self.APIError(409, "This post has already been decided.", "platepal_already_decided")
         payload = self._post_payload(post)
-        allowed = conn.execute(
-            "UPDATE posts SET status='published', payload=?, title=?, lang=?, published_at=?, "
-            "closed_at=NULL, friends_visible=1 WHERE id=? AND status=?",
-            (canonical_json(payload), payload["title"], payload["lang"],
-             self._iso(self.clock()), post["id"], post["status"]))
+        try:
+            allowed = conn.execute(
+                "UPDATE posts SET status='published', payload=?, title=?, lang=?, published_at=?, "
+                "closed_at=NULL, friends_visible=1 WHERE id=? AND status=?",
+                (canonical_json(payload), payload["title"], payload["lang"],
+                 self._iso(self.clock()), post["id"], post["status"]))
+        except sqlite3.IntegrityError:
+            # the author posted the same dish again while this one was closed
+            raise self.APIError(409, "This dish is already posted.", "platepal_post_exists") from None
         if allowed.rowcount != 1:
             raise self.APIError(409, "This post has already been decided.", "platepal_already_decided")
         conn.execute("UPDATE authors SET public_name=display_name, public_avatar=avatar WHERE id=?",

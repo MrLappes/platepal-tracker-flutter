@@ -226,6 +226,14 @@ class DecisionTests(ShowcaseTestCase):
         self.assertEqual(self.status_of(post), "published")
         self.assertEqual(len(self.media_files(post, sealed=False)), 3)
 
+    def test_restoring_a_post_whose_dish_was_posted_again_is_a_conflict(self):
+        first = self.submit(self.bearer, dish_ref="same")["id"]
+        self.decide(self.admin_token, first, "reject", reason_code="duplicate")
+        self.submit(self.bearer, dish_ref="same")
+        status, body = self.decide(self.admin_token, first, "restore")
+        self.assertEqual((status, body["error"]["code"]), (409, "platepal_post_exists"))
+        self.assertEqual(self.status_of(first), "rejected")
+
     def test_every_state_change_has_exactly_one_event(self):
         post = self.submit(self.bearer)["id"]
         self.approve(self.admin_token, post)
