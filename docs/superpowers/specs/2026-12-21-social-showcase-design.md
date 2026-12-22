@@ -69,7 +69,7 @@ Why it matters to the operator: the app should feel alive and worth showing to o
 - **Backend.** `ai_backend/` is a stdlib Python 3.12 HTTP server with SQLite (WAL), one process, at most 32 concurrent connections, on a VPS in Frankfurt. The only non-stdlib dependency is `python3-cryptography`. It already has accounts, sessions, e-mail verification, persisted throttles, AES-256-GCM storage helpers, export, purge, retention, a mailer and a tested deploy script. Schema changes are additive and applied at start-up.
 - **App.** Flutter, sqflite, provider, go_router, l10n in de, en, es. Four tabs. No analytics. Open Food Facts is the only third-party lookup.
 - **Website.** Vue 3, Vite, Tailwind v4, vue-i18n with en, de, cs, jp (no es). The CSP is a meta tag in `index.html`. It is a client-rendered SPA, deployed from `main` by a timer. The deploy user has no passwordless `sudo`, so web server config and systemd changes need the operator.
-- **PlatePal.** Firebase (Firestore, RTDB, Storage, Functions in `europe-west1`). The functions live in a private repository; this repo carries them as patches in `tool/security/functions/`. Friends are mutual entries in `Users/{uid}.Friends`, changed only by `functions/friend_requests.js`. The link to the Tracker stores an HMAC of the Firebase uid on the Tracker side (`platepal_links.pf_sub`) and signs short-lived Ed25519 tokens for actions.
+- **PlatePal.** Firebase (Firestore, RTDB, Storage, Functions in `europe-west1`). The functions live in the private repository `FirebaseFunctionsPlatepal`, where the PlatePal session works directly. Friends are mutual entries in `Users/{uid}.Friends`, changed only by `functions/friend_requests.js`. The link to the Tracker stores an HMAC of the Firebase uid on the Tracker side (`platepal_links.pf_sub`) and signs short-lived Ed25519 tokens for actions.
 - **Moderation model.** A self-hosted model (Gemma 4, text only for now) behind `ai.plate-pal.de`, running on demand on the operator's PC at home. A cold start takes 15 to 27 seconds, it is unavailable while another program holds the GPU, and the machine can be off for hours or days.
 - **PlatePal release reach.** PlatePal has no Play production access until about January 2027 (it needs 12 testers for 14 days first). Until then new PlatePal features reach closed testers only.
 - **PlatePal has no nutrition data.** A plate is a title, description, ingredient names, allergens, diet tags and a photo in Storage.
@@ -323,8 +323,8 @@ Every request body is `{"token": "<signed>", "body": {...}}`. The token is the e
 
 | Method and path | `act` | Purpose |
 |---|---|---|
-| `POST /platepal/author` | `author` | create or update the author: `{display_name, avatar, locale, rules_version, age_16}`. Returns `{public_id}` |
-| `POST /platepal/posts` | `post` | `{title, caption, ingredients, lang, ref, rights_confirmed, image}`, the image as base64 read by the function from Storage. Returns `{id, status}` |
+| `POST /platepal/author` | `author` | create or update the author: `{display_name, avatar, locale, rules_version, terms_version, age_16}`. Returns `{public_id}` |
+| `POST /platepal/posts` | `post` | `{title, caption, ingredients, lang, ref, rights_confirmed, image}`, the image as base64, read from Storage and re-encoded by the function (at most 3 MiB decoded; the 32 KiB payload limit excludes it). Returns `{id, status}` |
 | `POST /platepal/status` | `status` | the author's posts with status, statements of reasons and complaint state; marks statements as seen |
 | `POST /platepal/withdraw` | `withdraw` | `{id}` or `{ref}`: delete one post |
 | `POST /platepal/complaint` | `complain` | `{post_id, text}` |
@@ -471,7 +471,7 @@ A request is pending until accepted, declined (silently) or cancelled. Limits: 5
 
 1. In the Tracker: "Find my PlatePal friends" (only shown when the accounts are linked). The Tracker opens `platepal://tracker-friends`.
 2. PlatePal shows what will happen and asks for confirmation. The confirmation happens in PlatePal; the suggestions appear in the Tracker.
-3. PlatePal calls its callable with the `friends` action. The function reads the caller's mutual friends and keeps only those who have themselves linked a Tracker account (a `TrackerLinks/{uid}` document exists) or joined the showcase. For those it computes the same HMAC it uses as `sub` and posts `{token, body: {friends: [<64 hex>...]}}` to `POST /v1/social/platepal/friends`. The token commits to the hash of the body, like `act=push` commits to the item hash. At most 500 entries. **The backend therefore never learns about PlatePal users who use neither.**
+3. PlatePal calls its callable with the `friends` action. The function reads the caller's mutual friends and keeps only those who have themselves linked a Tracker account (`TrackerLinks/{uid}` exists) or joined the showcase. For those it computes the same HMAC it uses as `sub` and posts `{token, body: {friends: [<64 hex>...]}}` to `POST /v1/social/platepal/friends`. The token commits to the hash of the body, like `act=push` commits to the item hash. At most 500 entries. **The backend therefore never learns about PlatePal users who use neither.**
 4. The Tracker backend looks each value up in `platepal_links.pf_sub`. A match becomes a row in `friend_suggestions` only if **both** sides have a community profile with `platepal_suggestions = 1`, are not friends and have not blocked each other. Values without a match are discarded in memory and never stored or logged.
 5. The Tracker shows "People you know from PlatePal" with "Add" per person and "Add all". Each add is a normal friend request.
 
@@ -487,14 +487,16 @@ PlatePal users post to the showcase from PlatePal, without a Tracker account. Th
 
 **Who the author is.** The backend knows a PlatePal author only as a `sub`: `HMAC-SHA256(TRACKER_LINK_HMAC_KEY, "uid:" + uid)`, computed by PlatePal's function, the same value the account link uses. Next to it sit a display name and an avatar that PlatePal pushes and updates on change, and a random `public_id`. The backend never receives the Firebase uid, the e-mail address or anything else from the PlatePal profile.
 
-**Joining.** "Join the showcase" in PlatePal (reached from the composer the first time, and from the "My posts" row). One screen: what the showcase is, the rules and the licence, "I am 16 or older", and two choices: the name to show (prefilled with the PlatePal name, editable) and "Show my PlatePal photo" (off; a preset avatar otherwise). The function stores the acceptance server-side in Firestore, sends the `author` action and writes the returned `public_id` into the user's public profile document, where clients can read but not write it. A user who is suspended or unverified in PlatePal cannot join.
+**Joining.** "Join the showcase" in PlatePal (reached from the composer the first time, and from the "My posts" row). One screen: what the showcase is, the rules and the licence, "I am 16 or older", and two choices: the name to show (prefilled with the PlatePal name, editable) and "Show my PlatePal photo" (off; a preset avatar otherwise). The function stores the acceptance server-side in Firestore and sends the `author` action, which carries the showcase rules version **and the PlatePal terms version** the user accepted. The returned `public_id` is written to the public profile document `Profiles/{uid}`, which is server-written (by `profile_card.js`) and readable but not writable by clients. A user who is suspended in PlatePal, or whose e-mail address is not verified, cannot join; Google sign-in counts as verified.
+
+Before M4, PlatePal's terms and privacy policy (`plate-pal.de/app/terms`, `/app/privacy`) get their showcase sections and PlatePal's `termsVersion` moves, so every user re-accepts before they can join.
 
 **Posting.** A PlatePal dish is a plate. The composer is launched from a past plate (the actions of `past_plate_card.dart` and the plate detail sheet) and only for the plate's host: the photo and the recipe are the host's.
 
 1. The composer is prefilled from the plate: title, description as caption, ingredient names, the photo. The user can edit the text and must tick the rights box ("my own photo, no people").
 2. The app calls the callable with the plate id and the edited text. Nothing else comes from the client.
-3. The function checks that the caller is the host, has joined, and is within `rate_limit.js`. It reads the plate photo from Storage itself (no signed URLs, no client upload), runs PlatePal's existing checks on it (`image_check.js`, `image_provenance.js`) and refuses if they fail. It then sends the `post` action with the image bytes in the body.
-4. The backend runs the image through the same pipeline as any upload (5.15), validates the text like any post, and creates a post with `origin = platepal`, `audience = everyone`, `status = in_review`.
+3. The function checks that the caller is the host, has joined, and is within `rate_limit.js`. It reads the plate photo from Storage itself (no signed URLs, no client upload), runs PlatePal's existing checks on it (`image_check.js`, `image_provenance.js`) and refuses if they fail. It then **re-encodes the photo before sending**: at most 1600 px on the long edge, JPEG, every piece of metadata stripped (EXIF, GPS, ICC, XMP), so no location leaves Firebase even if the backend had a bug. It sends the `post` action with the image as base64 in the body.
+4. The backend accepts an image of at most **3 MiB decoded** (the same cap as `POST /social/media`; larger answers `413 platepal_image_too_large`). The 32 KiB payload limit of 5.2 applies to the post's text fields and **excludes the image**; the whole request stays under the server's 8 MiB body limit. The backend then runs the image through the same pipeline as any upload (5.15), including its own metadata strip, validates the text like any post, and creates a post with `origin = platepal`, `audience = everyone`, `status = in_review`.
 5. From here the post is in the one queue: pre-screen, admin decision, statement of reasons.
 
 What never crosses: place, area, time, guests, ratings, diet verification, chat, the uid. Allergens and diet tags are not sent in this version (they are safety claims the showcase cannot stand behind).
@@ -503,24 +505,70 @@ What never crosses: place, area, time, guests, ratings, diet verification, chat,
 
 **My posts.** A row in PlatePal's Profil list. It calls the `status` action and shows each post with its state (In review, Public, Not published, Removed), the statement of reasons where there is one, and the actions Delete and "Complain about this decision". This list is the durable copy of every decision.
 
-**Being told about a decision.** The backend calls a webhook on PlatePal's side: `POST <PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_URL>` with `{sub, kind, post_ref}` and an HMAC-SHA256 signature over timestamp and body in a header, keyed with a secret both sides hold (`PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_SECRET`, a systemd credential on the VPS and a function secret in Firebase). `kind` is `decision`, `notice_decision`, `name_decision` or `inactive_soon`. The body carries no content. The function maps the `sub` back to the uid through a server-only document written at join time, fetches the details with `status`, writes a support-chat message from "PlatePal Team" (`sendSupportMessage`) and sends a push. The backend retries a failed webhook with backoff for 24 hours; the app's own status check on start covers the rest.
+**Being told about a decision.** The backend calls a webhook on PlatePal's side: `POST <PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_URL>` with `{sub, kind, post_ref}` and an HMAC-SHA256 signature over timestamp and body in a header, keyed with a secret both sides hold (`PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_SECRET`, a systemd credential on the VPS and a function secret in Firebase). `kind` is `decision`, `notice_decision`, `name_decision` or `inactive_soon`. The body carries no content. The function maps the `sub` back to the uid through a server-only document written at join time (in a collection no security rule matches, so no client can read or write it), fetches the details with `status`, writes a support-chat message from "PlatePal Team" (`sendSupportMessage`) and sends a push. The backend retries a failed webhook with backoff for 24 hours; the app's own status check on start covers the rest.
 
-**The author's profile in PlatePal.** A "Rezepte" section under the Deck: on the user's own profile in the Profil tab, for others in `other_profile_view.dart`. It appears when the profile document has a `public_id`, and loads `GET https://tracker.plate-pal.de/v1/showcase/authors/<public_id>`, a public, unauthenticated read, so only approved recipes and the approved name show. Each recipe opens a detail with "Eat this together" (the plate form prefilled) and Report. Images come from the backend's media URLs.
+**The author's profile in PlatePal.** A "Rezepte" section under the Deck: on the user's own profile in the Profil tab, for others in `other_profile_view.dart`. It appears when `Profiles/{uid}` has a `public_id`,
+ and loads `GET https://tracker.plate-pal.de/v1/showcase/authors/<public_id>`, a public, unauthenticated read, so only approved recipes and the approved name show. Each recipe opens a detail with "Eat this together" (the plate form prefilled) and Report. Images come from the backend's media URLs.
 
 **Report and block in PlatePal.** Report on a showcase recipe uses PlatePal's `report_dialog.dart` but sends the signed `report` action instead of writing to PlatePal's report collections, so there is one moderation queue for showcase content and PlatePal's `moderation.js` is not involved. Block is PlatePal's existing block (`block_service.dart`): a blocked user's profile, and with it their recipes, is hidden. No block data goes to the backend.
 
 **Erasure.** See 5.19: "Leave the showcase", account deletion through the new step in `account_cleanup.js`, delete in "My posts", and the question when a plate is deleted.
 
-**What the functions patch does** (`tool/security/functions/0008-*.patch` here, applied to the private functions repository; deployed by the PlatePal session once the operator has approved the final design)
+**What the functions must do.** The PlatePal session implements this directly in the private functions repository (`FirebaseFunctionsPlatepal`) and deploys it once the operator has approved the final design. There is no patch file in this repository. What this repository holds instead is the contract both sides build against (see "The contract" below).
 
 - `tracker_link.js`: `mintToken` learns the actions `author`, `post`, `status`, `withdraw`, `complain`, `report`, `erase`, `friends` next to `link`, `push`, `unlink`. Every token carries `h`, the hash of the body it travels with. TTL stays short.
 - One callable, `showcase`, with an `op` field: `join`, `updateProfile`, `post`, `status`, `withdraw`, `complain`, `report`, `leave`, `friends`. It authenticates with Firebase Auth, applies `rate_limit.js`, does the checks above, calls the backend and returns the backend's answer. The app never sees a token.
 - One HTTPS function, the webhook receiver: verifies the signature and timestamp, then support-chat message and push.
 - A Firestore trigger: when the PlatePal display name or photo changes and the user has joined, send `author` again.
-- `account_cleanup.js`: the `showcase-erase` step.
-- New server-written data: the acceptance record, the `sub` to uid map, `public_id` on the public profile. `firestore.rules` and `rules_test` get the matching read-only rules.
+- `account_cleanup.js`: the `showcase-erase` step, which also deletes the `sub` to uid map entry and the acceptance record.
+- New server-written data: the acceptance record, the `sub` to uid map (matched by no rule), `public_id` on `Profiles/{uid}`. `firestore.rules` and `rules_test` cover them.
 
-**Release timing.** PlatePal has no Play production access until about January 2027. M4 can be built and deployed to closed testers before that, but the public gets PlatePal posts only afterwards. M3 therefore launches the showcase with Tracker posts, and the platform filter simply shows an empty state for PlatePal ("Coming with the next PlatePal release") until the first PlatePal post is approved. The backend endpoints and the function patch can ship early without harm: with nobody joined, nothing calls them.
+**The contract.** Two files in the Tracker repository are the single source of truth. Both sides run the vectors in their tests, so a drift fails a build on whichever side drifted.
+
+- `docs/contracts/platepal-showcase.md`
+- `ai_backend/tests/vectors/platepal_showcase.json`
+
+The contract document specifies:
+
+1. **Token.** The existing format: `base64url(payload) + "." + base64url(signature)`, Ed25519 over `"platepal-tracker-link-v1\n" + payload`. Claims for every action: `v` (1), `aud` (`platepal-tracker`), `act`, `sub` (64 hex), `iat`, `exp` (at most 300 s after `iat`), `jti` (single use), and `h`.
+
+   | `act` | Path | `body` fields | Extra rule |
+   |---|---|---|---|
+   | `author` | `/v1/platepal/author` | `display_name`, `avatar`, `locale`, `rules_version`, `terms_version`, `age_16` | creates or updates |
+   | `post` | `/v1/platepal/posts` | `title`, `caption`, `ingredients`, `lang`, `ref`, `rights_confirmed`, `image` | author must exist |
+   | `status` | `/v1/platepal/status` | none (`{}`) | |
+   | `withdraw` | `/v1/platepal/withdraw` | `id` or `ref` | |
+   | `complain` | `/v1/platepal/complaint` | `post_id`, `text` | |
+   | `report` | `/v1/platepal/report` | `target_type`, `target_id`, `category`, `explanation` | no author row needed |
+   | `erase` | `/v1/platepal/erase` | none (`{}`) | idempotent |
+   | `friends` | `/v1/social/platepal/friends` | `friends` | account link required |
+
+   A token is accepted only on the path of its `act`.
+
+2. **Canonical form for `h`.** `h` is the lowercase hex SHA-256 of the body serialised as JSON with object keys sorted recursively (by Unicode code point), no whitespace (separators `,` and `:`), non-ASCII characters written as UTF-8 and not escaped, and numbers exactly as a standard JSON encoder emits them (integers without a fraction; the contract uses no floats). This is what `item_hash` in `platepal_link.py` already does (`sort_keys=True, separators=(",", ":"), ensure_ascii=False`). The image is inside the body as a base64 string, so `h` covers it. The backend recomputes `h` from the parsed `body`, never from the raw bytes.
+
+3. **Error codes per endpoint**, as `{"error": {"code": ...}}` with the HTTP status. Common to all: `401 platepal_link_bad_token` (signature, audience, action, expiry, replay, or `h` mismatch), `400 platepal_bad_request`, `429 platepal_showcase_rate_limit`, `503 platepal_link_unavailable` (no key configured), `503 platepal_showcase_paused` (the brake). Per endpoint:
+
+   | Endpoint | Codes |
+   |---|---|
+   | `author` | `400 platepal_bad_author` (name, avatar, locale), `403 platepal_rules_required` (rules or terms version missing or outdated, or `age_16` not true) |
+   | `posts` | `404 platepal_no_author`, `403 platepal_author_suspended`, `400 platepal_bad_post` (text limits, forbidden characters, links), `413 platepal_image_too_large`, `400 platepal_bad_image` (not an image, too small, animated), `409 platepal_post_exists` (same `ref`), `429 platepal_review_queue_full` |
+   | `status` | `404 platepal_no_author` |
+   | `withdraw` | `404 platepal_post_not_found` |
+   | `complaint` | `404 platepal_post_not_found`, `409 platepal_no_decision`, `410 platepal_complaint_window_closed` |
+   | `report` | `404 platepal_target_not_found` |
+   | `erase` | none beyond the common ones; an unknown author answers `200` |
+   | `friends` | `404 platepal_not_linked` |
+
+   The function maps these to the result values its callable returns; the app never shows a raw code.
+
+4. **Test vectors.** A fixed Ed25519 key pair generated for tests only (never a production key), and for each action: the body, its canonical string, the expected `h`, the claims with fixed `iat`, `exp` and `jti`, and the expected token. Plus negative vectors: a body with reordered keys (same `h`), a changed byte (different `h`), a non-ASCII title, a token replayed, a token used on the wrong path, an expired token. The backend test loads the file with a fake clock set to the vectors' time; the functions test signs the same bodies and compares tokens byte for byte.
+
+5. **Webhook signature.** The backend sends `POST` with a JSON body `{"id", "sub", "kind", "post_ref"}` and two headers: `X-PlatePal-Webhook-Timestamp` (Unix seconds) and `X-PlatePal-Webhook-Signature` (`v1=` plus the lowercase hex HMAC-SHA256, keyed with the shared secret, over the string `<timestamp>.<raw body>`). The receiver rejects a timestamp more than 300 seconds from its own clock, compares in constant time, and de-duplicates on `id` (a random event id; the backend repeats the same `id` on every retry), keeping seen ids for 48 hours. It answers `2xx` once the event is stored, before the chat message and push are sent. The vectors file has webhook vectors too: secret, timestamp, body, expected signature.
+
+The contract document and the vectors are deliverables of the milestone in which the backend endpoints ship: M4, or M3 if they ship early.
+
+**Release timing.** PlatePal production needs 12 testers for 14 days first (0 today), so it is not available before about January 2027, and managed publishing means every PlatePal release then waits for the operator's publish click. M4 can be built and deployed to closed testers before that, but the public gets PlatePal posts only after PlatePal has production access. M3 therefore launches the showcase with Tracker posts, and the platform filter simply shows an empty state for PlatePal ("Coming with the next PlatePal release") until the first PlatePal post is approved. The backend endpoints and the function patch can ship early without harm: with nobody joined, nothing calls them.
 
 ### 5.9 Streak visibility
 
@@ -704,7 +752,9 @@ Path scoping is done in each app's manifest, not in this file.
   - Track: `intent://plate-pal.de/go/track/<id>#Intent;scheme=https;package=com.platepal.platepaltracker;S.browser_fallback_url=<Play Store URL>;end`
   - Eat together, **before M4**: `intent://create-plate?d=<payload>#Intent;scheme=platepal;package=com.lappalis.plate_pal;S.browser_fallback_url=<Play Store URL>;end`. This uses the contract the released PlatePal already understands, so M3 needs no PlatePal release. The payload is built in the browser from the post: name (cut to 50), caption (cut to 300), ingredient names.
   - Eat together, from M4: the `https` form above.
-- On anything else they open a small panel with a QR code of the `https` link (the site already has `QrCode.vue`) and the Play Store badge. For PlatePal the panel's main button is "Open PlatePal on the web": `https://use.plate-pal.de` is the same Flutter app and takes the create-plate payload, so the invitation works on a desktop or an iPhone without any install. Until PlatePal is publicly on Play (about January 2027) this web link is also the Android fallback instead of the Play Store page.
+- On anything else they open a small panel with a QR code of the `https` link (the site already has `QrCode.vue`) and the Play Store badge. For PlatePal the panel's main button is "Open PlatePal on the web": `https://use.plate-pal.de/create-plate?d=<v1 payload>`. `use.plate-pal.de` is the same Flutter app, so the invitation works on a desktop or an iPhone without any install. Until PlatePal is publicly on Play this web link is also the Android fallback instead of the Play Store page.
+
+**This web fallback does not exist yet and is an M3 task on the PlatePal side.** Today the web app understands only `/p/<id>` and `/g/<id>?t=` (`lib/utils/web_start_link.dart`). The task: `webStartLink` accepts `/create-plate?d=<v1 payload>` (and later `/go/eat/<id>?d=`) and hands the payload to `TrackerDraftService`, the same path the `platepal://create-plate` link takes on Android. It ships as a web deploy; PlatePal's release workflow deploys the web app with every alpha, beta or production release, so it needs no Play production access. M3's "Eat together" button depends on it for every visitor who does not have the Android app.
 
 The `/go/*` routes also exist as SPA pages for when no app takes the link: the post summary or inviter name, "Open in the app" and the Play Store link.
 
@@ -813,6 +863,7 @@ All use the existing persisted throttles (`_throttle_check`, keyed hashes), so t
 | PlatePal status | 60 per hour per `sub` |
 | PlatePal reports, complaints | 10 and 5 per day per `sub` |
 | All `/v1/platepal/*` | 600 per 10 min per source IP (they all come from Google's function egress) |
+| PlatePal image | 3 MiB decoded, checked before decoding |
 
 PlatePal has no App Check. Its callables rely on Firebase Auth and its own `rate_limit.js`; the limits above are the backend's second line, keyed by `sub`, and they hold even if the function's limits fail.
 
@@ -1075,8 +1126,8 @@ Each milestone ships alone and leaves the product in a coherent state. Server fe
 | **M0** | Wiki removal | 5.22 steps 1 to 3, "coming soon" at `/recipes`, `assetlinks.json` | the fingerprints | The dead wiki is gone; links on `plate-pal.de` can open the apps |
 | **M1** | Friends | `authors` and `social.py`; profile, join flow, rules acceptance, friends by handle and invite link, block, streak sharing; community settings; `/go/friend` page; **profile reports with the notice backbone** (below); export and erasure for these; legal text updates for friends | M0 for invite links (handles work without) | Friends and streaks, nothing public |
 | **M2** | Sharing with friends | `media.py`, posts with friends audience, Friends feed, post detail, author profile, share sheet, My posts, the import editor, report on posts with snapshot, block on posts; **admin login and the minimal admin page** (below) | M1 | Share a dish with friends and import it with all ingredients |
-| **M3** | Public showcase | audience Everyone, open to all authors from day one; `moderation.py`, the full admin queue with post and profile lanes, public API, website feed with platform filter, post and author pages, head injection, sitemap, rules, report form, transparency page, Discover segment, `/go/track`, both buttons (PlatePal one through the existing custom scheme and the web app), Play declarations for the Tracker | M2; operator steps in 6.1 | The showcase is live with Tracker posts |
-| **M4** | PlatePal bridge | backend: `/v1/platepal/*`, webhook sender; functions patch `0008`; PlatePal: join, composer, My posts, Rezepte on profiles, report routing, cleanup step, friends import confirmation, `https` link for `/go/eat`; Tracker: suggestions, PlatePal authors in profiles and blocks; PlatePal's legal texts and Play declarations | M3 (posts), M1 (suggestions); PlatePal's Play production access for public reach (about January 2027) | PlatePal users post without a Tracker account and find their friends |
+| **M3** | Public showcase | audience Everyone, open to all authors from day one; `moderation.py`, the full admin queue with post and profile lanes, public API, website feed with platform filter, post and author pages, head injection, sitemap, rules, report form, transparency page, Discover segment, `/go/track`, both buttons (PlatePal one through the existing custom scheme and the web app), Play declarations for the Tracker. **PlatePal task:** the web app accepts `/create-plate?d=` (5.13), shipped as a web deploy | M2; operator steps in 6.1; the PlatePal web task for the "Eat together" button | The showcase is live with Tracker posts |
+| **M4** | PlatePal bridge | backend: `/v1/platepal/*`, webhook sender, **the contract document and test vectors** (5.8; these move to M3 if the endpoints ship early); functions in `FirebaseFunctionsPlatepal` (PlatePal session); PlatePal: join, composer, My posts, Rezepte on profiles, report routing, cleanup step, friends import confirmation, `https` link for `/go/eat`; Tracker: suggestions, PlatePal authors in profiles and blocks; PlatePal's terms and privacy with the showcase sections and a new `termsVersion`; Play declarations | M3 (posts), M1 (suggestions). Closed testers at once; **the public only after PlatePal production access** (12 testers for 14 days, then the operator's publish click per release) | PlatePal users post without a Tracker account and find their friends |
 | **M5** | Search | FTS and ingredient index, `GET /showcase/search`, the two new sections in the search screen and the ingredient picker, website search field | M3 (public), M2 (friends, local) | The search bar finds community and friends' dishes |
 
 **Notices and the admin before M3.** Users can report from M1 on, so the means to decide a report must exist from M1 on.
@@ -1088,7 +1139,7 @@ Each milestone ships alone and leaves the product in a coherent state. Server fe
 Notes:
 
 - M5 does not depend on M4 and can come first.
-- M4's backend part and the functions patch can be deployed before PlatePal's public release without effect (5.8, "Release timing").
+- M4's backend part and the functions can be deployed before PlatePal's public release without effect (5.8, "Release timing").
 - M3 is the large one. Inside it, the backend lifecycle with its invariant test comes first, then the admin queue, then the public pages.
 - The DPIA is written before M3 goes live, since M3 opens publication to everyone.
 
@@ -1113,8 +1164,10 @@ Everything else deploys through the existing scripts and the site's timer. These
 | M3 | Play Console, Tracker: content rating questionnaire with user-generated content, Data safety, store listing | Play UGC policy |
 | M3 | Publish the revised legal texts and the community rules on the site (they deploy with the site; the operator approves the wording) | terms before the first post |
 | **M4** | Generate the webhook secret; install it as the credential `platepal_webhook_secret` on the VPS and as a function secret in Firebase; set `PLATEPAL_TRACKER_PLATEPAL_WEBHOOK_URL` | decisions reach PlatePal authors |
-| M4 | Approve the final design so the PlatePal session can apply patch `0008` and deploy the functions and rules | the functions live in the private repository |
-| M4 | Play Console, PlatePal: Data safety (user content is now shared publicly), content rating; publish PlatePal's revised privacy policy and terms | Play UGC policy, GDPR Art. 13 |
+| M4 | Approve the final design so the PlatePal session can implement and deploy the functions and rules | the functions live in the private repository |
+| M4 | Publish PlatePal's revised terms and privacy policy with the showcase sections (`plate-pal.de/app/terms`, `/app/privacy`) before the release that moves `termsVersion` | users re-accept before joining |
+| M4 | Play Console, PlatePal: re-check the user-generated-content entries of Data safety (posts go to the same controller's own backend, but they become public) and the content rating | Play UGC policy |
+| M4, after PlatePal production access | Press publish for each PlatePal release (managed publishing) | nothing reaches the public without it |
 | **M5** | none | |
 | any time | Emergency brake: `PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS=admin` (no new public submissions) or `PLATEPAL_TRACKER_SHOWCASE=off` (public endpoints answer 503), then restart | incident response |
 
@@ -1132,8 +1185,9 @@ Everything else deploys through the existing scripts and the site's timer. These
 - Whether the admin token lives in memory or `sessionStorage`.
 - Vitest and Playwright setup for the site.
 - The LLM evaluation set and its runner.
-- The exact canonical form of the signed body and the webhook signature header, agreed with the PlatePal session and written into `ai_backend/README.md` before either side builds against it.
-- In the `plate_pal` repository (PlatePal session): the screens named in 5.8, the callable's internals, the Firestore document names, and whether `use.plate-pal.de` needs a change to take the create-plate payload from a link.
+- Writing `docs/contracts/platepal-showcase.md` and the vectors file from the specification in 5.8, and generating the test key pair. The rules themselves (claims, canonical form, error codes, webhook signature) are fixed there and not the builder's to change without the PlatePal session.
+- In the `plate_pal` repository (PlatePal session): the screens named in 5.8, the callable's internals and the names of the new server-only Firestore documents.
+
 
 Not left to the builder: anything in the anti-goals, the rule that only an admin decision publishes, the defaults in 5.19, the retention table, the split between report and block, the rule that only the backend holds the model key, and the rule that PlatePal's function is the only caller of `/v1/platepal/*`.
 
@@ -1154,7 +1208,7 @@ Taken by the operator on 2026-12-22, unless marked otherwise. The numbers are th
 Decisions taken by the coordinating session and accepted by the operator:
 
 - **Notices and admin before M3.** Profile reports and the notice backbone ship in M1 with a shell tool; admin login and a minimal admin page ship in M2 (section 6).
-- **Who builds what.** The PlatePal side is built by the PlatePal session in the `plate_pal` repository. The functions patch goes to the private functions repository and is deployed by the PlatePal session after the operator has approved the final design.
+- **Who builds what.** The PlatePal side is built by the PlatePal session in the `plate_pal` repository, and the functions directly in the private `FirebaseFunctionsPlatepal` repository, deployed by the PlatePal session after the operator has approved the final design. The Tracker repository holds the contract and its test vectors (5.8), not a patch.
 - **Website languages** stay en, de, cs, jp, with no Spanish.
 - **Share-by-e-mail** for dishes stays as it is for now.
 - **Signing fingerprints** for `assetlinks.json` are obtained by the coordinating session from the Play Console.
