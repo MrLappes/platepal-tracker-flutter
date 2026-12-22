@@ -1,11 +1,14 @@
+import atexit
 import json
 import re
+import shutil
 import sqlite3
 import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 import logging
@@ -64,22 +67,39 @@ class FakeMailer:
         self.mails.append((to_email, subject, body))
 
 
+BASE_ENV = {"OPENROUTER_API_KEY": "sk-test",
+            "PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT": "10", "PLATEPAL_TRACKER_FREE_USD": "2.00",
+            "PLATEPAL_TRACKER_REQUIRE_EMAIL_VERIFICATION": "0"}
+
+
+def make_app(extra_env=None):
+    """Build a TrackerAIApp on a temporary directory removed at exit."""
+    data_dir = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, data_dir, True)
+    return TrackerAIApp(
+        Path(__file__).resolve().parent.parent,
+        env={**BASE_ENV, "PLATEPAL_TRACKER_DATA_DIR": data_dir, **(extra_env or {})},
+        client=FakeClient(), price_book=PriceBook({}))
+
+
 class ServerTestCase(unittest.TestCase):
     ENV_EXTRA: dict = {}
     MAILER = None
+    FAKE_CLOCK = False
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(__file__).resolve().parent.parent
         self.fake = FakeClient()
+        self.now = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+        self.mailer = self.MAILER() if self.MAILER else None
         self.app = TrackerAIApp(
             self.root,
-            env={"OPENROUTER_API_KEY": "sk-test", "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name,
-                 "PLATEPAL_TRACKER_REGISTRATION_DAILY_LIMIT": "10", "PLATEPAL_TRACKER_FREE_USD": "2.00",
-                 "PLATEPAL_TRACKER_REQUIRE_EMAIL_VERIFICATION": "0",
-                 **self.ENV_EXTRA},
+            env={**BASE_ENV, "PLATEPAL_TRACKER_DATA_DIR": self.tmp.name, **self.ENV_EXTRA},
             client=self.fake,
             price_book=PriceBook({}),
+            clock=(lambda: self.now) if self.FAKE_CLOCK else None,
+            mailer=self.mailer,
         )
         self.app._background = lambda fn: fn()  # deliver mail synchronously in tests
         # copy model info from app so the price book knows the configured model
@@ -117,3 +137,34 @@ class ServerTestCase(unittest.TestCase):
         self.assertEqual(status, 200, body)
         return body["token"]
 
+
+
+class ShowcaseTestCase(ServerTestCase):
+    FAKE_CLOCK = True
+    MAILER = FakeMailer
+    ENV_EXTRA = {"PLATEPAL_TRACKER_SOCIAL": "showcase",
+                 "PLATEPAL_TRACKER_SHOWCASE_SUBMISSIONS": "admin"}
+
+    def raw(self, method, path, data=None, headers=None, token=None):
+        """Bytes in, bytes out: (status, response headers, body)."""
+        request = urllib.request.Request(f"http://127.0.0.1:{self.server_port}{path}",
+                                         data=data, method=method)
+        if token:
+            request.add_header("Authorization", "Bearer " + token)
+        for key, value in (headers or {}).items():
+            request.add_header(key, value)
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                return response.status, dict(response.headers), response.read()
+        except urllib.error.HTTPError as error:
+            return error.code, dict(error.headers), error.read()
+
+    def verify(self, email):
+        with self.app._connect() as conn:
+            conn.execute("UPDATE users SET email_verified_at=? WHERE email=?",
+                         (self.now.strftime("%Y-%m-%dT%H:%M:%SZ"), email))
+            conn.commit()
+
+    def count(self, table, where="1"):
+        with self.app._connect() as conn:
+            return conn.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}").fetchone()[0]

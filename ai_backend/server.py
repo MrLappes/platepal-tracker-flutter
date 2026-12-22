@@ -46,9 +46,12 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import guard
 import pages
+import routes
+import social_schema
 from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerifier,
                        PlayIntegrityVerifier, request_hash_for)
 from platepal_link import PlatePalLinkMixin
+from social import SocialMixin
 
 try:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -470,8 +473,9 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp(PlatePalLinkMixin):
+class TrackerAIApp(PlatePalLinkMixin, SocialMixin):
     APIError = APIError
+    ConfigError = ConfigError
     _iso = staticmethod(iso)
 
     def __init__(self, root: Path, env: dict[str, str] | None = None,
@@ -596,18 +600,22 @@ class TrackerAIApp(PlatePalLinkMixin):
             price_book = PriceBook(self.models, fetcher=self.client.fetch_models)
         self.prices = price_book
         self._init_link(env)
+        self._init_social(env)
         self._init_db()
 
     # -- web access policy -------------------------------------------------
     PUBLIC_FORM_ORIGINS = frozenset({"https://plate-pal.de", "https://www.plate-pal.de"})
     PUBLIC_FORM_PATHS = frozenset({"/v1/auth/delete-request"})
+    CORS_PUBLIC_PREFIXES = ("/v1/showcase/", "/v1/reports", "/v1/admin/")
 
     def cors_allows(self, origin: str, path: str) -> bool:
         """No wildcard CORS: only configured origins, plus the website's deletion form."""
         origin = origin.rstrip("/")
         if origin in self.cors_origins:
             return True
-        return path in self.PUBLIC_FORM_PATHS and origin in self.PUBLIC_FORM_ORIGINS
+        if origin not in self.PUBLIC_FORM_ORIGINS:
+            return False
+        return path in self.PUBLIC_FORM_PATHS or path.startswith(self.CORS_PUBLIC_PREFIXES)
 
     def is_admin(self, token: str | None) -> bool:
         return bool(self._admin_token and token and
@@ -671,10 +679,28 @@ class TrackerAIApp(PlatePalLinkMixin):
     def _dish_aad(self, owner_id: int, dish_id: str) -> bytes:
         return f"platepal-dish-v2:{int(owner_id)}:{dish_id}".encode("utf-8")
 
-    def _encrypt_text(self, text: str, owner_id: int, dish_id: str) -> str:
+    def _seal(self, data: bytes, aad: str) -> bytes:
+        """AES-256-GCM with the storage key; 12-byte nonce prefix. ``aad`` binds the blob to its row."""
         nonce = secrets.token_bytes(12)
-        ciphertext = self._aes.encrypt(nonce, text.encode("utf-8"), self._dish_aad(owner_id, dish_id))
-        return self._enc_prefix + base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
+        return nonce + self._aes.encrypt(nonce, data, aad.encode("utf-8"))
+
+    def _open(self, blob: bytes, aad: str) -> bytes:
+        if len(blob) < 13:
+            raise ValueError("sealed value is truncated")
+        return self._aes.decrypt(blob[:12], blob[12:], aad.encode("utf-8"))
+
+    def _seal_text(self, text: str, aad: str) -> str:
+        return self._enc_prefix + base64.urlsafe_b64encode(
+            self._seal(text.encode("utf-8"), aad)).decode("ascii")
+
+    def _open_text(self, value: str, aad: str) -> str:
+        if not value.startswith(self._enc_prefix):
+            raise ValueError("not an enc:v2 value")
+        body = value[len(self._enc_prefix):]
+        return self._open(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)), aad).decode("utf-8")
+
+    def _encrypt_text(self, text: str, owner_id: int, dish_id: str) -> str:
+        return self._seal_text(text, self._dish_aad(owner_id, dish_id).decode("utf-8"))
 
     def _decrypt_text(self, value: Any, owner_id: int, dish_id: str) -> str:
         """Decrypt a stored payload. ``enc:v2`` binds ciphertext to its row; ``enc:v1`` is read-only legacy."""
@@ -834,6 +860,7 @@ class TrackerAIApp(PlatePalLinkMixin):
                 """
             )
             conn.executescript(self.LINK_SCHEMA)
+            social_schema.init_schema(conn)
             self._add_columns(conn, "users", (
                 ("email", "TEXT"),
                 ("password_hash", "TEXT"),
@@ -2448,11 +2475,12 @@ class Handler(BaseHTTPRequestHandler):
     def version_string(self) -> str:
         return "PlatePal"
 
-    def _security_headers(self) -> None:
+    def _security_headers(self, cacheable: bool = False) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-        self.send_header("Cache-Control", "no-store")
+        if not cacheable:
+            self.send_header("Cache-Control", "no-store")
         origin = self.headers.get("Origin", "")
         path = urlsplit(self.path).path
         if origin and self.app.cors_allows(origin, path):
@@ -2464,7 +2492,7 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, status: int, headers: dict[str, str], body: bytes) -> None:
         self.send_response(status)
         self.send_header("Content-Length", str(len(body)))
-        self._security_headers()
+        self._security_headers(cacheable="Cache-Control" in headers)
         for key, value in headers.items():
             self.send_header(key, value)
         self.end_headers()
@@ -2492,6 +2520,20 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: Any) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self._send(status, {"Content-Type": "application/json; charset=utf-8"}, body)
+
+    def _json_public(self, status: int, payload: Any, max_age: int = 60) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self._send(status, {"Content-Type": "application/json; charset=utf-8",
+                            "Cache-Control": f"public, max-age={int(max_age)}"}, body)
+
+    def _dispatch(self, method: str) -> bool:
+        """Run a route-table handler; False when no route matches (old if-chains follow)."""
+        found = routes.match(method, urlsplit(self.path).path)
+        if found is None:
+            return False
+        fn, params = found
+        fn(self, **params)
+        return True
 
     def _error(self, error: APIError) -> None:
         self._json(error.status, {"error": {
@@ -2571,6 +2613,8 @@ class Handler(BaseHTTPRequestHandler):
         started = time.monotonic()
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("GET"):
+                return
             if path == "/healthz":
                 payload: dict[str, Any] = {"status": "ok"}
                 if self.app.is_admin(self._bearer()):
@@ -2640,6 +2684,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("POST"):
+                return
             if path == "/v1/register":
                 self._read_json()
                 self._json(200, self.app.register(self._client_ip()))
@@ -2755,6 +2801,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self) -> None:
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("PUT"):
+                return
             match = re.fullmatch(r"/v1/dishes/([^/]+)", path)
             if match:
                 dish_id = unquote(match.group(1))
@@ -2771,6 +2819,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         try:
             path = urlsplit(self.path).path
+            if self._dispatch("DELETE"):
+                return
             match = re.fullmatch(r"/v1/dishes/([^/]+)", path)
             if match:
                 dish_id = unquote(match.group(1))

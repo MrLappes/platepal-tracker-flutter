@@ -99,6 +99,21 @@ class OldDatabaseTests(unittest.TestCase):
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM requests").fetchone()[0], 1)
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM auth_sessions").fetchone()[0], 1)
 
+    def test_release_database_gains_showcase_tables_untouched(self):
+        showcase = {"authors", "social_profiles", "posts", "post_media", "moderation_events",
+                    "statements", "notices", "complaints", "admin_accounts", "admin_recovery_codes",
+                    "admin_sessions", "showcase_visits", "showcase_stats"}
+        self.assertFalse(showcase & self.tables())
+        with sqlite3.connect(self.db) as conn:
+            users_before = conn.execute("SELECT id, email, password_hash FROM users ORDER BY id").fetchall()
+        self.boot()
+        self.assertTrue(showcase <= self.tables())
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(conn.execute("SELECT id, email, password_hash FROM users ORDER BY id").fetchall(),
+                             users_before)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM cloud_dishes").fetchone()[0], 1)
+            self.assertEqual(conn.execute("SELECT dish_id FROM cloud_dishes").fetchone()[0], "d1")
+
     def test_old_session_dishes_and_usage_keep_working(self):
         app = self.boot()
         server = create_server("127.0.0.1", 0, app)
