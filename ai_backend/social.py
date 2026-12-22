@@ -152,10 +152,15 @@ class SocialMixin:
             return False
         return self.showcase_submissions == "all" or self._is_confirmed_admin(conn, user_id)
 
+    def _can_join(self, conn: sqlite3.Connection, user_id: int) -> bool:
+        """Whether the submission policy lets this account create a profile (the paused check)."""
+        return self.showcase_submissions == "all" or self._is_confirmed_admin(conn, user_id)
+
     def _me_payload(self, conn: sqlite3.Connection, user_id: int) -> dict:
         author = self._author_for_user(conn, user_id)
         payload: dict[str, Any] = {
             "joined": author is not None,
+            "can_join": self._can_join(conn, user_id),
             "can_submit": self._can_submit(conn, user_id),
             "submissions": self.showcase_submissions,
             "rules_version": RULES_VERSION,
@@ -212,7 +217,7 @@ class SocialMixin:
         if body.get("rules_version") != RULES_VERSION or body.get("age_16") is not True:
             raise self.APIError(403, "Accept the community rules and confirm you are 16 or older.",
                                 "platepal_rules_required")
-        if self.showcase_submissions == "admin" and not self._is_confirmed_admin(conn, user["id"]):
+        if not self._can_join(conn, user["id"]):
             raise self.APIError(403, "The showcase is not open for submissions yet.",
                                 "platepal_showcase_paused")
 
