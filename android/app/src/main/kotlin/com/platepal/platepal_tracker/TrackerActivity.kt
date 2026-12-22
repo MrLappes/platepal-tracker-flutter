@@ -15,7 +15,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterFragmentActivity() {
+/** The app's only activity. The launcher starts it through the aliases in the manifest. */
+class TrackerActivity : FlutterFragmentActivity() {
+    private var appIcon: AppIconSwitcher? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android 15 enforces edge-to-edge for apps targeting SDK 35. Enabling it
         // explicitly keeps the same layout on older Android versions instead of
@@ -24,11 +27,17 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
     }
 
+    override fun onStop() {
+        super.onStop()
+        appIcon?.applyPending()
+    }
+
     private var integrityProvider: StandardIntegrityTokenProvider? = null
     private var integrityProject: Long = 0L
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        appIcon = AppIconSwitcher(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, INTEGRITY_CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method == "requestToken") requestIntegrityToken(call, result)

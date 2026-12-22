@@ -4,6 +4,10 @@ Notable changes to PlatePal Tracker are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- App icon picker in the menu under Appearance (Android): besides the classic icon there are five Tilli icons – Neon, Beast mode, Ninja, Heavy lifter and 8-bit – each with a themed-icon version.
+
 ## [1.19.0] - 2026-12-21
 
 ### Fixed

@@ -4332,5 +4332,45 @@
   "componentsChatMealPlanProposalInvalid": "This plan proposal could not be read.",
   "@componentsChatMealPlanProposalInvalid": {"description": "Proposal could not be read"},
   "componentsChatMealPlanProposalDayTotal": "{kcal} kcal",
-  "@componentsChatMealPlanProposalDayTotal": {"description": "Total of a proposed day", "placeholders": {"kcal": {"type": "String"}}}
+  "@componentsChatMealPlanProposalDayTotal": {"description": "Total of a proposed day", "placeholders": {"kcal": {"type": "String"}}},
+  "screensAppIconTitle": "App icon",
+  "@screensAppIconTitle": {
+    "description": "Settings: title of the launcher icon picker"
+  },
+  "screensAppIconSubtitle": "Choose the icon on your home screen",
+  "@screensAppIconSubtitle": {
+    "description": "Settings: subtitle of the launcher icon picker row"
+  },
+  "screensAppIconHint": "Your new icon appears once you leave the app. On some phones you have to put it back on the home screen yourself.",
+  "@screensAppIconHint": {
+    "description": "Launcher icon picker: when the change shows and what may be needed"
+  },
+  "screensAppIconChangeFailed": "The icon couldn't be changed. Please try again.",
+  "@screensAppIconChangeFailed": {
+    "description": "Launcher icon picker: error message"
+  },
+  "screensAppIconClassic": "Classic",
+  "@screensAppIconClassic": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconNeon": "Neon",
+  "@screensAppIconNeon": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconBeast": "Beast mode",
+  "@screensAppIconBeast": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconNinja": "Ninja",
+  "@screensAppIconNinja": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconLift": "Heavy lifter",
+  "@screensAppIconLift": {
+    "description": "Launcher icon picker: name of an icon"
+  },
+  "screensAppIconPixel": "8-bit",
+  "@screensAppIconPixel": {
+    "description": "Launcher icon picker: name of an icon"
+  }
 }
