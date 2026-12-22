@@ -89,8 +89,8 @@ Google Play's Health Connect permissions policy (support.google.com/googleplay/a
 | Terms accepted before creating user content | The community rules (https://plate-pal.de/recipes/rules) are accepted when the profile is created and before the first post |
 | Objectionable content defined and prohibited | Community rules, section 3 |
 | Ongoing moderation | Every public post is approved by a human before it appears; notices for all posts |
-| In-app report for content and users | "Report" on every post and profile; also the web form at plate-pal.de/recipes/report |
-| In-app block | "Block" on every post and profile, separate from "Report" |
+| In-app report for content | "Report" in the menu of every post; profiles are reported with the web form at plate-pal.de/recipes/report or by e-mail to info@plate-pal.de |
+| In-app block | "Block" in the menu of every post (hides the author on this device only), separate from "Report" |
 | Account deletion in-app and by web link | Exists; covers community data |
 | Review without an account | Discover is readable after turning the community on; the review notes explain how to reach Report and Block |
 

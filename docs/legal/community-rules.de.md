@@ -83,10 +83,10 @@ Der Feed des Schaufensters ist nach Datum sortiert, neueste zuerst. Nichts wird 
 
 ## 9. Melden und Blockieren
 
-**Melden** und **Blockieren** sind zwei getrennte Schaltflächen bei jedem Beitrag und jedem Profil in der App.
+**Melden** und **Blockieren** sind zwei getrennte Aktionen im Menü jedes Beitrags in der App.
 
-- **Melden** teilt uns einen Beitrag oder eine Autorin oder einen Autor mit, die gegen diese Regeln oder das Gesetz verstoßen. Sie können auch das Formular unter plate-pal.de/recipes/report?post=<id> nutzen, auf das jeder öffentliche Beitrag verweist. Wir bestätigen den Eingang, entscheiden und schicken Ihnen die Entscheidung mit Ihren Möglichkeiten zur Abhilfe (Abschnitt 7). Wir wollen innerhalb von 48 Stunden entscheiden; die schwersten Kategorien kommen zuerst.
-- **Blockieren** blendet eine Autorin oder einen Autor für Sie aus. Die Person erfährt es nicht. Blockieren meldet nichts.
+- **Melden** teilt uns einen Beitrag mit, der gegen diese Regeln oder das Gesetz verstößt. Sie können auch das Formular unter plate-pal.de/recipes/report?post=<id> nutzen, auf das jeder öffentliche Beitrag verweist. Ein Profil melden Sie mit dem Formular unter plate-pal.de/recipes/report oder per E-Mail an info@plate-pal.de unter Angabe des Handles. Wir bestätigen den Eingang, entscheiden und schicken Ihnen die Entscheidung mit Ihren Möglichkeiten zur Abhilfe (Abschnitt 7). Wir wollen innerhalb von 48 Stunden entscheiden; die schwersten Kategorien kommen zuerst.
+- **Blockieren** blendet die Beiträge einer Autorin oder eines Autors auf diesem Gerät für Sie aus. Die Person erfährt es nicht, und die Liste bleibt auf Ihrem Gerät. Blockieren meldet nichts.
 
 ## 10. Missbrauch
 

@@ -83,10 +83,10 @@ The showcase feed is ordered newest first. Nothing is personalised, nothing is p
 
 ## 9. Report and block
 
-**Report** and **Block** are two separate buttons on every post and profile in the app.
+**Report** and **Block** are two separate actions in the menu of every post in the app.
 
-- **Report** tells us about a post or an author that breaks these rules or the law. You can also use the form at plate-pal.de/recipes/report?post=<id>, which every public post links to. We confirm receipt, decide, and send you the decision with your options for redress (section 7). We aim to decide within 48 hours; the most serious categories come first.
-- **Block** hides an author from you. The person is not told. Blocking does not report anything.
+- **Report** tells us about a post that breaks these rules or the law. You can also use the form at plate-pal.de/recipes/report?post=<id>, which every public post links to. To report a profile, use the form at plate-pal.de/recipes/report or write to info@plate-pal.de and name the handle. We confirm receipt, decide, and send you the decision with your options for redress (section 7). We aim to decide within 48 hours; the most serious categories come first.
+- **Block** hides an author's posts from you on this device. The person is not told, and the list stays on your device. Blocking does not report anything.
 
 ## 10. Misuse
 

@@ -142,6 +142,21 @@ void main() {
     }
   });
 
+  test('the texts promise only the report and block the app has', () {
+    for (final lang in _languages) {
+      final rules = _doc('community-rules.$lang.md');
+      expect(rules, isNot(contains('every post and profile')));
+      expect(rules, isNot(contains('jedem Beitrag und jedem Profil')));
+      expect(rules, contains('info@plate-pal.de'));
+    }
+    expect(_doc('community-rules.en.md'), contains('on this device'));
+    expect(_doc('community-rules.de.md'), contains('auf diesem Gerät'));
+    expect(
+      File('docs/play/data-safety.md').readAsStringSync(),
+      isNot(contains('on every post and profile')),
+    );
+  });
+
   test('no legal text describes what the slice does not do', () {
     for (final name in _texts) {
       for (final lang in _languages) {
