@@ -1683,10 +1683,13 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
             purge("throttle_events", "DELETE FROM throttle_events WHERE ts<?",
                   now.timestamp() - 2 * 86400)
             counts.update(self.link_retention(conn))
-            counts.update(self.social_retention(conn, now))
+            doomed: list[str] = []
+            counts.update(self.social_retention(conn, now, doomed))
             purge("registration_log", "DELETE FROM registration_log WHERE ts<?",
                   iso(now - timedelta(days=7)))
             conn.commit()
+        self._media_delete_all(doomed)
+        counts.update(self.social_sweep_files(now))
         counts["sessions"] = self.prune_sessions()
         counts.update(self._expire_inactive_accounts(now))
         return counts

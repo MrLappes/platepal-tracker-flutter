@@ -210,16 +210,16 @@ class ShowcaseMixin:
         return json.loads(stored)
 
     def _delete_post_content(self, conn: sqlite3.Connection, post_id: str) -> list[str]:
-        """Delete the post row, its media rows and all media files; returns the media ids.
+        """Delete the post row and its media rows; returns the media ids.
 
-        The one place that removes a post's content (withdrawal, removal, erasure, retention).
-        The caller writes the event and commits.
+        The one place that removes a post's content (withdrawal, erasure, retention). The files
+        are not touched: the caller writes the event, commits, then deletes the files of the
+        returned ids (``_media_delete_all``). A crash in between leaves files without a row, which
+        the retention sweep removes.
         """
         media_ids = [r["id"] for r in conn.execute("SELECT id FROM post_media WHERE post_id=?", (post_id,))]
         conn.execute("DELETE FROM post_media WHERE post_id=?", (post_id,))
         conn.execute("DELETE FROM posts WHERE id=?", (post_id,))
-        for media_id in media_ids:
-            self._media_delete(media_id)
         return media_ids
 
     def _set_published(self, conn: sqlite3.Connection, post: sqlite3.Row, admin: sqlite3.Row,
@@ -370,10 +370,11 @@ class ShowcaseMixin:
         _user, author = self._require_author(token)
         with self.db_lock, self._connect() as conn:
             row = self._own_post(conn, author["id"], post_id)
-            self._delete_post_content(conn, post_id)
+            media_ids = self._delete_post_content(conn, post_id)
             self._event(conn, post_id, author["id"], "author", "withdrawn",
                         content_hash=row["content_hash"])
             conn.commit()
+        self._media_delete_all(media_ids)
         return {"id": post_id, "status": "withdrawn"}
 
     # -- public API --------------------------------------------------------------

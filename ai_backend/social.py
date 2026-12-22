@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import secrets
 import sqlite3
 import unicodedata
 from datetime import datetime, timedelta
@@ -344,6 +345,9 @@ class SocialMixin:
             wrapper["target"] = None
             conn.execute("UPDATE notices SET snapshot=? WHERE id=?",
                          (self._seal_text(json.dumps(wrapper, ensure_ascii=False), aad), row["id"]))
+        # the handle may be claimed again: notices about the profile must not follow it
+        conn.execute("UPDATE notices SET target_id=? WHERE target_type='profile' AND target_id=?",
+                     ("erased:" + secrets.token_hex(8), author["public_id"]))
         conn.execute("UPDATE notices SET reporter_author_id=NULL, reporter_name=NULL, "
                      "reporter_email=NULL, explanation=NULL WHERE reporter_author_id=?", (author_id,))
         conn.execute("UPDATE complaints SET author_id=NULL, text=NULL, answer=NULL WHERE author_id=?",
@@ -369,8 +373,13 @@ class SocialMixin:
             conn.execute("DELETE FROM throttle_events WHERE scope='report:email' AND key=?",
                          (self._email_key(str(user["email"])),))
 
-    def social_retention(self, conn: sqlite3.Connection, now: datetime) -> dict[str, int]:
-        """Expire showcase data on ``conn`` (the caller commits); see the spec's retention list."""
+    def social_retention(self, conn: sqlite3.Connection, now: datetime,
+                         media_ids: list[str] | None = None) -> dict[str, int]:
+        """Expire showcase data on ``conn`` (the caller commits); see the spec's retention list.
+
+        Files are not touched here: the media ids of deleted rows are appended to ``media_ids`` and
+        the caller deletes the files after the commit, then runs ``social_sweep_files``.
+        """
         from admin import ADMIN_IDLE, ADMIN_MAX, add_months  # admin imports this module
         counts: dict[str, int] = {}
         # unattached uploads: 24 hours
@@ -379,7 +388,8 @@ class SocialMixin:
             (self._iso(now - timedelta(hours=24)),))]
         for media_id in stale:
             conn.execute("DELETE FROM post_media WHERE id=?", (media_id,))
-        self._media_delete_all(stale)
+        deferred = media_ids if media_ids is not None else []
+        deferred += stale
         counts["media_orphans"] = len(stale)
 
         # rejected or removed content: 6 months after the decision
@@ -387,7 +397,7 @@ class SocialMixin:
             "SELECT id FROM posts WHERE status IN ('rejected','removed') AND closed_at<?",
             (self._iso(add_months(now, -6)),))]
         for post_id in closed:
-            self._media_delete_all(self._delete_post_content(conn, post_id))
+            deferred += self._delete_post_content(conn, post_id)
         counts["closed_posts"] = len(closed)
 
         # notices: reporter cleared after 6 months, the notice after 12
@@ -395,8 +405,10 @@ class SocialMixin:
             "UPDATE notices SET reporter_name=NULL, reporter_email=NULL, reporter_author_id=NULL "
             "WHERE decided_at<? AND (reporter_name IS NOT NULL OR reporter_email IS NOT NULL "
             "OR reporter_author_id IS NOT NULL)", (self._iso(add_months(now, -6)),)).rowcount
-        counts["notices"] = conn.execute(
-            "DELETE FROM notices WHERE decided_at<?", (self._iso(add_months(now, -12)),)).rowcount
+        year_ago = self._iso(add_months(now, -12))
+        counts["notices"] = conn.execute("DELETE FROM notices WHERE decided_at<?", (year_ago,)).rowcount
+        counts["complaints"] = conn.execute(
+            "DELETE FROM complaints WHERE decided_at<?", (year_ago,)).rowcount
 
         # decision log: 3 years, with the statements and complaints that point at it
         old = self._iso(add_months(now, -36))
@@ -417,17 +429,17 @@ class SocialMixin:
                          (row["month"], row["n"]))
         counts["visits"] = conn.execute("DELETE FROM showcase_visits WHERE month<?", (month,)).rowcount
 
-        counts.update(self._sweep_media_files(conn, now))
         return counts
 
-    def _sweep_media_files(self, conn: sqlite3.Connection, now: datetime) -> dict[str, int]:
-        """Files without a row (a crash) and public files of posts that are not published."""
+    def social_sweep_files(self, now: datetime) -> dict[str, int]:
+        """After the commit: files without a row (a crash) and public files of unpublished posts."""
         counts = {"media_files": 0, "public_strays": 0}
         root = getattr(self, "media_dir", None)
         if root is None or not root.is_dir():
             return counts
-        public = {r["id"]: r["status"] for r in conn.execute(
-            "SELECT m.id, p.status FROM post_media m LEFT JOIN posts p ON p.id=m.post_id")}
+        with self.db_lock, self._connect() as conn:
+            public = {r["id"]: r["status"] for r in conn.execute(
+                "SELECT m.id, p.status FROM post_media m LEFT JOIN posts p ON p.id=m.post_id")}
         grace = now.timestamp() - 3600  # a file may be written just before its row
         for path in root.glob("*/*"):
             name = path.name

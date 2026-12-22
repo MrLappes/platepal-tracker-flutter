@@ -64,7 +64,8 @@ Operator steps, in order. The showcase stays dark until step 6.
    row, public files of posts that are not published, rejected or removed content after 6 months, notices
    after 12 months (reporter name and e-mail after 6), the decision log after 3 years, expired admin
    sessions, and collapses closed months of visitors into one number.
-8. Erasure: deleting the account (or `DELETE /v1/social/profile` for the community only) removes the
+8. Admin self-erasure: if the admin account is erased, recover by registering again and re-enrolling with `python3 tools/admin.py enroll --email <account>`.
+9. Erasure: deleting the account (or `DELETE /v1/social/profile` for the community only) removes the
    profile, posts, photos and statements at once; the decision log stays without the author link.
 
 ## Deploying a new version

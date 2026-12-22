@@ -221,6 +221,26 @@ class WorkerTests(ShowcaseTestCase):
         self.app.moderation_run_once()
         self.assertEqual(self.row(post["id"])["scan"], "clear")
 
+    def test_a_post_deleted_mid_scan_is_skipped_and_the_worker_goes_on(self):
+        first = self.submit(self.token)["id"]
+        second = self.submit(self.token, dish_ref="second")["id"]
+        self.moderation.answers.extend([CLEAR, CLEAR])
+        original = self.moderation.complete
+
+        def complete(messages):
+            if not self.moderation.calls:  # the first call: the author withdraws the post meanwhile
+                with self.app._connect() as conn:
+                    conn.execute("DELETE FROM post_media WHERE post_id=?", (first,))
+                    conn.execute("DELETE FROM posts WHERE id=?", (first,))
+                    conn.commit()
+            return original(messages)
+
+        self.moderation.complete = complete
+        self.app.moderation_run_once()
+        self.assertEqual(self.events(first), [])
+        self.assertEqual(self.row(second)["scan"], "clear")
+        self.assertEqual(len(self.events(second)), 1)
+
     def test_unreadable_answer_is_flagged(self):
         post = self.submit(self.token)
         self.moderation.answers.append("I think this is fine.")

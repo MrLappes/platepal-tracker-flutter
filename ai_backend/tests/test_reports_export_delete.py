@@ -315,6 +315,37 @@ class CommunityExportEraseTests(ShowcaseTestCase):
         self.assertIsNone(wrapper["target"])
         self.assertEqual(wrapper["lang"], "en")
 
+    def test_a_rolled_back_erasure_keeps_the_files(self):
+        before = self.media_files()
+        self.assertTrue(before)
+        conn = self.app._connect()
+        conn.row_factory = __import__("sqlite3").Row
+        author = conn.execute("SELECT id FROM authors").fetchone()["id"]
+        self.assertTrue(self.app._erase_author(conn, author))
+        conn.rollback()
+        conn.close()
+        self.assertEqual(self.media_files(), before)
+        self.assertEqual((self.count("posts"), self.count("post_media"), self.count("authors")), (1, 1, 1))
+
+    def test_an_erased_handle_can_be_claimed_without_inheriting_old_notices(self):
+        status, body = self.req("POST", "/v1/reports", {
+            "target_type": "profile", "target_id": "mike", "category": "other", "explanation": "x",
+            "name": "R", "email": "r@example.com", "good_faith": True})
+        self.assertEqual(status, 200, body)
+        self.erase(self.bearer)
+        with self.app._connect() as conn:
+            target = conn.execute("SELECT target_id FROM notices").fetchone()[0]
+        self.assertRegex(target, r"^erased:[0-9a-f]{16}$")
+        newcomer, admin_token = self.make_admin("admin2@example.com")
+        self.join(newcomer, handle="mike", name="Mike II")
+        status, body = self.req("POST", f"/v1/admin/notices/{body['id']}/decision",
+                                {"outcome": "dismissed"}, token=admin_token)
+        self.assertEqual(status, 200, body)
+        with self.app._connect() as conn:
+            event = conn.execute("SELECT author_id FROM moderation_events "
+                                 "WHERE action='notice_decided'").fetchone()
+        self.assertIsNone(event[0])
+
 
 if __name__ == "__main__":
     unittest.main()

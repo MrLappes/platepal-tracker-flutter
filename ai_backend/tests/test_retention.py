@@ -275,6 +275,33 @@ class CommunityRetentionTests(ShowcaseTestCase):
         self.assertEqual(self.count("showcase_visits"), 1)
         self.assertEqual(self.app.run_retention()["visits"], 0)
 
+    def test_decided_complaints_go_after_12_months(self):
+        self.reject()
+        with self.app._connect() as conn:
+            event = conn.execute("SELECT id FROM moderation_events LIMIT 1").fetchone()[0]
+            conn.execute("INSERT INTO complaints(kind, event_id, text, status, created_at, decided_at) "
+                         "VALUES ('statement', ?, 'x', 'upheld', ?, ?)", (event, iso(NOW), iso(NOW)))
+            conn.execute("INSERT INTO complaints(kind, event_id, text, status, created_at) "
+                         "VALUES ('statement', ?, 'open', 'open', ?)", (event, iso(NOW)))
+            conn.commit()
+        self.later(days=360)
+        self.assertEqual(self.app.run_retention()["complaints"], 0)
+        self.later(days=367)
+        self.assertEqual(self.app.run_retention()["complaints"], 1)
+        self.assertEqual(self.count("complaints"), 1)  # the open one stays
+
+    def test_a_rolled_back_retention_keeps_the_files(self):
+        self.reject()
+        self.later(days=190)
+        conn = self.app._connect()
+        conn.row_factory = sqlite3.Row
+        doomed = []
+        self.assertEqual(self.app.social_retention(conn, self.now, doomed)["closed_posts"], 1)
+        conn.rollback()
+        conn.close()
+        self.assertEqual(len(self.files()), 3)
+        self.assertEqual(self.count("posts"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

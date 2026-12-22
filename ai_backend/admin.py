@@ -541,6 +541,8 @@ class AdminMixin:
             if row["target_type"] == "post":
                 post = conn.execute("SELECT * FROM posts WHERE id=?", (row["target_id"],)).fetchone()
                 author_id = post["author_id"] if post else None
+            elif row["target_id"].startswith("erased:"):
+                author_id = None  # the profile was erased; its handle may belong to someone else now
             else:
                 found = conn.execute("SELECT id FROM authors WHERE public_id=?", (row["target_id"],)).fetchone()
                 author_id = found["id"] if found else None
