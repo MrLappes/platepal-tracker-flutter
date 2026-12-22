@@ -1,0 +1,363 @@
+"""Showcase posts: validation of the payload, submission and the author's own posts.
+
+``clean_payload`` and ``content_hash`` are pure. ``ShowcaseMixin`` is a mixin of
+``TrackerAIApp`` and raises ``self.APIError``.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import secrets
+import sqlite3
+import unicodedata
+from datetime import datetime
+from typing import Any
+
+import routes
+from integrity import request_hash_for
+from platepal_link import _forbidden
+
+PAYLOAD_VERSION = 1
+MAX_PAYLOAD_BYTES = 32 * 1024
+TITLE_MAX, CAPTION_MAX, INGREDIENTS_MAX, NAME_MAX, UNIT_MAX, BARCODE_MAX = 80, 600, 50, 100, 20, 32
+SERVINGS_MIN, SERVINGS_MAX = 0.5, 100
+PER_100_KCAL_MAX, RECIPE_KCAL_MAX = 900, 20000
+CATEGORIES = ("breakfast", "lunch", "dinner", "snack")
+LANGS = ("de", "en", "es")
+NUTRITION_KEYS = ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
+TOP_KEYS = {"v", "title", "caption", "lang", "servings", "category", "ingredients", "nutrition"}
+INGREDIENT_KEYS = {"name", "amount", "unit", "nutrition", "barcode"}
+
+POSTS_PER_DAY = 3
+IN_REVIEW_MAX = 5
+POSTS_STORED_MAX = 300
+DISH_REF_MAX = 100
+EVENT_FIELDS = {"admin_id", "scope", "reason_code", "note", "automated_detection", "model",
+                "content_hash"}
+
+_URL_RE = re.compile(r"https?://|www\.", re.IGNORECASE)
+_DOMAIN_RE = re.compile(r"[^\W_]\.[A-Za-z]{2,10}(?![A-Za-z])")
+_EMAIL_RE = re.compile(r"\S@\S")
+_PHONE_RUN_RE = re.compile(r"[\d\s+\-/()]+")
+_BARCODE_RE = re.compile(r"[0-9]{1,32}")
+
+
+class PostRejected(ValueError):
+    """The payload breaks a rule; the message is shown to the author."""
+
+
+def _reject(message: str) -> PostRejected:
+    return PostRejected(message)
+
+
+def _text(value: Any, label: str, low: int, high: int, newlines: bool = False) -> str:
+    if not isinstance(value, str):
+        raise _reject(f"{label} must be text.")
+    text = value.strip()
+    if not low <= len(text) <= high:
+        raise _reject(f"{label}: {low} to {high} characters." if low else f"{label}: up to {high} characters.")
+    if _forbidden(text, newlines=newlines) or any(unicodedata.category(c) == "Cf" for c in text):
+        raise _reject(f"{label} contains characters that are not allowed.")
+    return text
+
+
+def _no_contact_details(text: str, label: str) -> None:
+    if _URL_RE.search(text) or _DOMAIN_RE.search(text):
+        raise _reject(f"{label} must not contain links.")
+    if _EMAIL_RE.search(text):
+        raise _reject(f"{label} must not contain e-mail addresses.")
+    for run in _PHONE_RUN_RE.findall(text):
+        if sum(ch.isdigit() for ch in run) >= 7:
+            raise _reject(f"{label} must not contain phone numbers.")
+
+
+def _number(value: Any, label: str) -> int | float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise _reject(f"{label} must be a number.")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite or value < 0:
+        raise _reject(f"{label} must be a finite number that is not negative.")
+    return value
+
+
+def _nutrition(value: Any, label: str, kcal_max: int) -> dict:
+    if not isinstance(value, dict) or set(value) != set(NUTRITION_KEYS):
+        raise _reject(f"{label} needs exactly: {', '.join(NUTRITION_KEYS)}.")
+    out = {key: _number(value[key], f"{label} {key}") for key in NUTRITION_KEYS}
+    if out["calories"] > kcal_max:
+        raise _reject(f"{label}: at most {kcal_max} kcal.")
+    return out
+
+
+def _ingredient(value: Any, include_nutrition: bool) -> dict:
+    if not isinstance(value, dict) or not {"name", "amount"} <= set(value) <= INGREDIENT_KEYS:
+        raise _reject("Each ingredient needs a name and an amount and nothing unknown.")
+    out = {
+        "name": _text(value["name"], "Ingredient name", 1, NAME_MAX),
+        "amount": _number(value["amount"], "Amount"),
+        "unit": _text(value.get("unit", ""), "Unit", 0, UNIT_MAX),
+    }
+    if include_nutrition and value.get("nutrition") is not None:
+        out["nutrition"] = _nutrition(value["nutrition"], "Ingredient nutrition", PER_100_KCAL_MAX)
+    elif value.get("nutrition") is not None:
+        _nutrition(value["nutrition"], "Ingredient nutrition", PER_100_KCAL_MAX)  # still validated
+    barcode = value.get("barcode")
+    if barcode is not None and not (isinstance(barcode, str) and _BARCODE_RE.fullmatch(barcode)):
+        raise _reject(f"Barcode: up to {BARCODE_MAX} digits.")
+    out["barcode"] = barcode
+    return out
+
+
+def canonical_json(payload: dict) -> str:
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def clean_payload(payload: Any, include_nutrition: bool) -> dict:
+    """The canonical payload v1, or ``PostRejected``. ``nutrition`` goes at both levels without opt-in."""
+    if not isinstance(payload, dict):
+        raise _reject("The recipe must be an object.")
+    unknown = set(payload) - TOP_KEYS
+    if unknown:
+        raise _reject("Unknown field: " + ", ".join(sorted(map(str, unknown))) + ".")
+    version = payload.get("v")
+    if isinstance(version, bool) or version != PAYLOAD_VERSION or not isinstance(version, int):
+        raise _reject("Unsupported recipe version.")
+    title = _text(payload.get("title"), "Title", 1, TITLE_MAX)
+    caption = _text(payload.get("caption", ""), "Caption", 0, CAPTION_MAX, newlines=True)
+    _no_contact_details(title, "The title")
+    _no_contact_details(caption, "The caption")
+    if payload.get("lang") not in LANGS:
+        raise _reject("Language must be de, en or es.")
+    servings = _number(payload.get("servings"), "Servings")
+    if not SERVINGS_MIN <= servings <= SERVINGS_MAX:
+        raise _reject("Servings: 0.5 to 100.")
+    category = payload.get("category")
+    if category is not None and category not in CATEGORIES:
+        raise _reject("Unknown category.")
+    rows = payload.get("ingredients")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= INGREDIENTS_MAX:
+        raise _reject(f"1 to {INGREDIENTS_MAX} ingredients.")
+    out: dict[str, Any] = {
+        "v": PAYLOAD_VERSION, "title": title, "caption": caption, "lang": payload["lang"],
+        "servings": servings, "category": category,
+        "ingredients": [_ingredient(row, include_nutrition) for row in rows],
+    }
+    if payload.get("nutrition") is not None:
+        recipe = _nutrition(payload["nutrition"], "Recipe nutrition", RECIPE_KCAL_MAX)
+        if include_nutrition:
+            out["nutrition"] = recipe
+    if len(canonical_json(out).encode("utf-8")) > MAX_PAYLOAD_BYTES:
+        raise _reject("The recipe is larger than 32 KiB.")
+    return out
+
+
+def content_hash(payload: dict, media_sha256: str) -> str:
+    """SHA-256 hex of the canonical payload, a newline and the photo's hash."""
+    return hashlib.sha256((canonical_json(payload) + "\n" + media_sha256).encode("utf-8")).hexdigest()
+
+
+class ShowcaseMixin:
+    def _bad_post(self, message: str) -> Any:
+        return self.APIError(400, message, "platepal_bad_post")
+
+    def _check_play_integrity(self, token: str | None, integrity_token: str | None,
+                              request_hash: str | None) -> None:
+        """Play Integrity for the three write routes of the community (profile, media, post)."""
+        user = self._account_for_token(token)
+        self.check_integrity(integrity_token, int(user["id"]), request_hash)
+
+    # -- events ----------------------------------------------------------------
+    def _event(self, conn: sqlite3.Connection, post_id: str | None, author_id: int | None,
+               actor: str, action: str, **fields: Any) -> int:
+        """The only writer of ``moderation_events``; returns the new event id."""
+        unknown = set(fields) - EVENT_FIELDS
+        if unknown:
+            raise ValueError(f"unknown event fields: {sorted(unknown)}")
+        columns = ["post_id", "author_id", "actor", "action", "created_at", *fields]
+        values = [post_id, author_id, actor, action, self._iso(self.clock()), *fields.values()]
+        cursor = conn.execute(
+            f"INSERT INTO moderation_events({', '.join(columns)}) "
+            f"VALUES ({', '.join('?' * len(columns))})", values)
+        return int(cursor.lastrowid)
+
+    # -- content ---------------------------------------------------------------
+    def _post_payload(self, row: sqlite3.Row) -> dict:
+        """The stored payload: sealed while not public, plain JSON once published."""
+        stored = row["payload"]
+        if stored.startswith(self._enc_prefix):
+            stored = self._open_text(stored, f"post:{row['id']}")
+        return json.loads(stored)
+
+    def _delete_post_content(self, conn: sqlite3.Connection, post_id: str) -> list[str]:
+        """Delete the post row, its media rows and all media files; returns the media ids.
+
+        The one place that removes a post's content (withdrawal, removal, erasure, retention).
+        The caller writes the event and commits.
+        """
+        media_ids = [r["id"] for r in conn.execute("SELECT id FROM post_media WHERE post_id=?", (post_id,))]
+        conn.execute("DELETE FROM post_media WHERE post_id=?", (post_id,))
+        conn.execute("DELETE FROM posts WHERE id=?", (post_id,))
+        for media_id in media_ids:
+            self._media_delete(media_id)
+        return media_ids
+
+    # -- submit ----------------------------------------------------------------
+    def post_submit(self, token: str | None, body: Any, ip: str = "") -> dict:
+        user, author = self._require_author(token)
+        if not isinstance(body, dict):
+            raise self._bad_post("Request body must be a JSON object.")
+        if body.get("audience") != "everyone":
+            raise self.APIError(400, "Only posts for everyone are available.",
+                                "platepal_audience_unavailable")
+        include_nutrition = body.get("include_nutrition", True)
+        media_id = body.get("media_id")
+        dish_ref = body.get("dish_ref")
+        if not isinstance(include_nutrition, bool):
+            raise self._bad_post("include_nutrition must be true or false.")
+        if body.get("rights_confirmed") is not True:
+            raise self._bad_post("Confirm that the photo and recipe are yours to share.")
+        if not isinstance(media_id, str) or not media_id:
+            raise self._bad_post("A photo is required.")
+        if dish_ref is not None and not (isinstance(dish_ref, str) and 1 <= len(dish_ref) <= DISH_REF_MAX):
+            raise self._bad_post("dish_ref is invalid.")
+        try:
+            payload = clean_payload(body.get("payload"), include_nutrition)
+        except PostRejected as error:
+            raise self._bad_post(str(error)) from None
+        now = self.clock()
+        stamp = self._iso(now)
+        with self.db_lock, self._connect() as conn:
+            if not self._can_submit(conn, user["id"]) or self._suspended(author, now):
+                raise self.APIError(403, "Posting is not available for your account right now.",
+                                    "platepal_showcase_paused")
+            media = conn.execute("SELECT * FROM post_media WHERE id=? AND owner_id=? AND post_id IS NULL",
+                                 (media_id, author["id"])).fetchone()
+            if media is None:
+                raise self._bad_post("Upload the photo again.")
+            if dish_ref is not None and conn.execute(
+                    "SELECT 1 FROM posts WHERE author_id=? AND dish_ref=?",
+                    (author["id"], dish_ref)).fetchone():
+                raise self.APIError(409, "This dish is already posted.", "platepal_post_exists")
+            self._check_post_limits(conn, author["id"])
+            post_id = secrets.token_urlsafe(9)  # 12 URL-safe characters
+            digest = content_hash(payload, media["sha256"])
+            try:
+                conn.execute(
+                    "INSERT INTO posts(id, author_id, origin, audience, status, scan, payload, "
+                    "content_hash, media_id, dish_ref, created_at, submitted_at) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (post_id, author["id"], author["kind"], "everyone", "in_review", "queued",
+                     self._seal_text(canonical_json(payload), f"post:{post_id}"), digest,
+                     media_id, dish_ref, stamp, stamp))
+            except sqlite3.IntegrityError:
+                conn.rollback()
+                raise self.APIError(409, "This dish is already posted.", "platepal_post_exists") from None
+            conn.execute("UPDATE post_media SET post_id=? WHERE id=?", (post_id, media_id))
+            self._event(conn, post_id, author["id"], "author", "submitted", content_hash=digest)
+            conn.commit()
+        self._throttle_hit("post_submit", str(author["id"]))
+        return {"id": post_id, "status": "in_review", "scan": "queued", "content_hash": digest}
+
+    def _suspended(self, author: sqlite3.Row, now: datetime) -> bool:
+        until = author["suspended_until"]
+        return bool(until) and self._parse_iso(until) > now
+
+    def _check_post_limits(self, conn: sqlite3.Connection, author_id: int) -> None:
+        stored, in_review = conn.execute(
+            "SELECT COUNT(*), COALESCE(SUM(status='in_review'), 0) FROM posts WHERE author_id=?",
+            (author_id,)).fetchone()
+        if stored >= POSTS_STORED_MAX:
+            raise self.APIError(429, "You have reached the limit of stored posts. Delete some first.",
+                                "platepal_post_limit")
+        if in_review >= IN_REVIEW_MAX:
+            raise self.APIError(429, "You have 5 posts waiting for review. Wait for a decision.",
+                                "platepal_review_queue_full")
+        self._throttle_check("post_submit", str(author_id), POSTS_PER_DAY, 86400, "platepal_post_limit",
+                             "You can share 3 posts a day. Try again tomorrow.")
+
+    # -- own posts -------------------------------------------------------------
+    def _own_post(self, conn: sqlite3.Connection, author_id: int, post_id: str) -> sqlite3.Row:
+        row = conn.execute("SELECT * FROM posts WHERE id=? AND author_id=?", (post_id, author_id)).fetchone()
+        if row is None:
+            raise self.APIError(404, "Post not found.", "platepal_post_not_found")
+        return row
+
+    def _statement(self, conn: sqlite3.Connection, post_id: str) -> dict | None:
+        row = conn.execute("SELECT * FROM statements WHERE post_id=? ORDER BY id DESC LIMIT 1",
+                           (post_id,)).fetchone()
+        if row is None:
+            return None
+        return {key: row[key] for key in ("restriction", "ground", "clause", "facts", "redress_until",
+                                          "sent_at", "seen_at")}
+
+    def posts_mine(self, token: str | None) -> dict:
+        _user, author = self._require_author(token)
+        with self.db_lock, self._connect() as conn:
+            rows = conn.execute("SELECT * FROM posts WHERE author_id=? ORDER BY created_at DESC, rowid DESC",
+                                (author["id"],)).fetchall()
+            return {"posts": [{
+                "id": row["id"], "status": row["status"], "scan": row["scan"],
+                "title": self._post_payload(row).get("title"), "created_at": row["created_at"],
+                "published_at": row["published_at"], "statement": self._statement(conn, row["id"]),
+            } for row in rows]}
+
+    def post_get(self, token: str | None, post_id: str) -> dict:
+        user = self._account_for_token(token, touch=True)
+        with self.db_lock, self._connect() as conn:
+            author = self._author_for_user(conn, user["id"])
+            row = None if author is None else self._own_post(conn, author["id"], post_id)
+            if row is None:
+                raise self.APIError(404, "Post not found.", "platepal_post_not_found")
+            return {
+                "id": row["id"], "status": row["status"], "scan": row["scan"],
+                "audience": row["audience"], "origin": row["origin"], "media_id": row["media_id"],
+                "content_hash": row["content_hash"], "created_at": row["created_at"],
+                "published_at": row["published_at"], "payload": self._post_payload(row),
+                "statement": self._statement(conn, row["id"]),
+            }
+
+    def post_delete(self, token: str | None, post_id: str) -> dict:
+        _user, author = self._require_author(token)
+        with self.db_lock, self._connect() as conn:
+            row = self._own_post(conn, author["id"], post_id)
+            self._delete_post_content(conn, post_id)
+            self._event(conn, post_id, author["id"], "author", "withdrawn",
+                        content_hash=row["content_hash"])
+            conn.commit()
+        return {"id": post_id, "status": "withdrawn"}
+
+
+def _integrity_header(handler) -> str | None:
+    return handler.headers.get("X-PlatePal-Integrity")
+
+
+@routes.route("POST", "/v1/social/posts")
+def post_submit_route(handler) -> None:
+    app = handler.app
+    app._require_social("showcase")
+    body = handler._read_json()
+    app._check_play_integrity(handler._bearer(), _integrity_header(handler), handler._body_hash)
+    handler._json(200, app.post_submit(handler._bearer(), body, handler._client_ip()))
+
+
+@routes.route("GET", "/v1/social/posts/mine")
+def posts_mine_route(handler) -> None:
+    handler.app._require_social("showcase")
+    handler._json(200, handler.app.posts_mine(handler._bearer()))
+
+
+@routes.route("GET", "/v1/social/posts/<post_id>")
+def post_get_route(handler, post_id: str) -> None:
+    handler.app._require_social("showcase")
+    handler._json(200, handler.app.post_get(handler._bearer(), post_id))
+
+
+@routes.route("DELETE", "/v1/social/posts/<post_id>")
+def post_delete_route(handler, post_id: str) -> None:
+    handler.app._require_social("showcase")
+    handler._json(200, handler.app.post_delete(handler._bearer(), post_id))

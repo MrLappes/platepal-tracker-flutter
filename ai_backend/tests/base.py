@@ -231,9 +231,49 @@ class ShowcaseTestCase(ServerTestCase):
         self.assertEqual(status, 200, body)
         return bearer, body["token"]
 
+    def submit(self, token, expect=200, **over) -> dict:
+        """POST a valid post (a fresh upload as photo unless ``media_id`` is given).
+
+        ``payload`` may be a dict of top-level overrides merged into ``sample_payload``. Returns the
+        answer body; with ``expect`` the status is asserted, ``expect=None`` returns (status, body).
+        """
+        body = {"audience": "everyone", "include_nutrition": True, "rights_confirmed": True,
+                "dish_ref": over.pop("dish_ref", None)}
+        payload = over.pop("payload", None)
+        body["payload"] = sample_payload(**(payload or {})) if isinstance(payload, (dict, type(None))) else payload
+        body["media_id"] = over.pop("media_id") if "media_id" in over else self.upload_image(token)
+        body.update(over)
+        status, answer = self.req("POST", "/v1/social/posts", body, token=token)
+        if expect is None:
+            return status, answer
+        self.assertEqual(status, expect, answer)
+        return answer
+
+    def status_of(self, post_id) -> str:
+        with self.app._connect() as conn:
+            return conn.execute("SELECT status FROM posts WHERE id=?", (post_id,)).fetchone()[0]
+
     def upload_image(self, token, raw=None) -> str:
         """Upload ``raw`` (default: a small JPEG) as the account of ``token``; returns the media id."""
         status, _headers, body = self.raw("POST", "/v1/social/media", data=raw or jpeg(),
                                           headers={"Content-Type": "image/jpeg"}, token=token)
         self.assertEqual(status, 200, body)
         return json.loads(body)["id"]
+
+
+SAMPLE_NUTRITION = {"calories": 353, "protein": 24, "carbs": 50, "fat": 2, "fiber": 11,
+                    "sugar": 2, "sodium": 0.01}
+
+
+def sample_payload(**over) -> dict:
+    """The post payload v1 example of spec 5.2; keyword arguments replace top-level keys."""
+    payload = {
+        "v": 1, "title": "Linsen-Dal mit Reis", "caption": "Schnell, g\u00fcnstig, s\u00e4ttigend.",
+        "lang": "de", "servings": 2, "category": "dinner",
+        "ingredients": [{"name": "Rote Linsen", "amount": 160, "unit": "g",
+                         "nutrition": dict(SAMPLE_NUTRITION), "barcode": None}],
+        "nutrition": {"calories": 1130, "protein": 52, "carbs": 190, "fat": 14, "fiber": 26,
+                      "sugar": 9, "sodium": 1.2},
+    }
+    payload.update(over)
+    return payload

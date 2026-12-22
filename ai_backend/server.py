@@ -53,6 +53,7 @@ from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerif
 from admin import AdminMixin
 from media import MediaMixin
 from platepal_link import PlatePalLinkMixin
+from showcase import ShowcaseMixin
 from social import SocialMixin
 
 try:
@@ -475,7 +476,7 @@ class Mailer:
                 pass
 
 
-class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin):
+class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, ShowcaseMixin):
     APIError = APIError
     ConfigError = ConfigError
     _iso = staticmethod(iso)

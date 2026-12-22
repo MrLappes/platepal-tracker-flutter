@@ -257,7 +257,10 @@ def social_me_route(handler) -> None:
 @routes.route("PUT", "/v1/social/profile")
 def social_put_profile_route(handler) -> None:
     handler.app._require_social("showcase")
-    handler._json(200, handler.app.social_put_profile(handler._bearer(), handler._read_json()))
+    body = handler._read_json()
+    handler.app._check_play_integrity(handler._bearer(), handler.headers.get("X-PlatePal-Integrity"),
+                                      handler._body_hash)
+    handler._json(200, handler.app.social_put_profile(handler._bearer(), body))
 
 
 @routes.route("DELETE", "/v1/social/profile")

@@ -25,6 +25,7 @@ from typing import Any
 import guard
 import routes
 from admin import ADMIN_TOKEN_RE
+from integrity import request_hash_for
 
 try:
     from PIL import Image, ImageOps
@@ -295,6 +296,8 @@ def media_upload_route(handler) -> None:
             raise handler.app.APIError(413, "The photo is larger than 3 MB.",
                                        "platepal_image_too_large") from None
         raise
+    handler.app._check_play_integrity(handler._bearer(), handler.headers.get("X-PlatePal-Integrity"),
+                                      request_hash_for(raw))
     handler._json(200, handler.app.media_upload(handler._bearer(), raw))
 
 
