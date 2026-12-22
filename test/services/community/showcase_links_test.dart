@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platepal_tracker/services/community/showcase_links.dart';
 import 'package:platepal_tracker/services/data/platepal_dish_import.dart';
@@ -75,5 +77,16 @@ void main() {
       '/community/post/abc_-9?link=1',
     );
     expect(platePalInitialLocation('/'), isNull);
+  });
+
+  test('the manifest verifies /go/track/ and not /recipes/p/', () {
+    final manifest =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('android:autoVerify="true"'));
+    expect(
+      manifest,
+      contains('android:host="plate-pal.de" android:pathPrefix="/go/track/"'),
+    );
+    expect(manifest, isNot(contains('/recipes/p/"')));
   });
 }
