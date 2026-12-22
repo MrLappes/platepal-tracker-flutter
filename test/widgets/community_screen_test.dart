@@ -12,10 +12,15 @@ import 'package:platepal_tracker/l10n/app_localizations_en.dart';
 import 'package:platepal_tracker/l10n/localizations.dart';
 import 'package:platepal_tracker/models/showcase_post.dart';
 import 'package:platepal_tracker/screens/community/community_screen.dart';
+import 'package:platepal_tracker/screens/main_navigation_screen.dart';
 import 'package:platepal_tracker/services/community/community_settings.dart';
 import 'package:platepal_tracker/services/community/community_store.dart';
 import 'package:platepal_tracker/services/community/showcase_api.dart';
 import 'package:platepal_tracker/services/storage/database_service.dart';
+import 'package:platepal_tracker/providers/locale_provider.dart';
+import 'package:platepal_tracker/providers/theme_provider.dart';
+import 'package:platepal_tracker/services/storage/storage_service_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -196,6 +201,64 @@ void main() {
       ]);
     });
   });
+
+  testWidgets(
+    'a start with the community on has five tabs at once, keeps the first tab and makes no request until the tab opens',
+    (tester) async {
+      final client = RecordingHttpClient({feedPath: page([])});
+      await withHttpClient(client, () async {
+        await pumpWholeApp(tester, httpClient: client, community: true);
+        final bar = find.byType(BottomNavigationBar);
+        expect(tester.widget<BottomNavigationBar>(bar).items, hasLength(5));
+        expect(tester.widget<BottomNavigationBar>(bar).currentIndex, 0);
+        expect(client.requestsTo(feedPath), isEmpty);
+        await tester.tap(find.text(l10n.communityTabLabel));
+        await settleBriefly(tester);
+        expect(client.requestsTo(feedPath), hasLength(1));
+        await tester.tap(find.text(l10n.componentsUiCustomTabBarMeals));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.communityTabLabel));
+        await settleBriefly(tester);
+        expect(client.requestsTo(feedPath), hasLength(1));
+      });
+    },
+  );
+
+  testWidgets(
+    'the first frame of a start with the community on already has five tabs and keeps initialIndex',
+    (tester) async {
+      await prepare();
+      final prefs = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: ThemeProvider(prefs: prefs)),
+            ChangeNotifierProvider.value(value: LocaleProvider(prefs: prefs)),
+            ChangeNotifierProvider.value(value: StorageServiceProvider()),
+          ],
+          child: app(
+            const MainNavigationScreen(
+              initialIndex: 1,
+              openLogFoodOnStart: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final bar = tester.widget<BottomNavigationBar>(
+        find.byType(BottomNavigationBar),
+      );
+      expect(bar.items, hasLength(5));
+      expect(bar.currentIndex, 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        tester
+            .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+            .currentIndex,
+        1,
+      );
+    },
+  );
 
   testWidgets(
     'a card shows title, author, origin and per-serving values, or "No amounts yet"',
