@@ -15,19 +15,20 @@ be corrected in the log sheet, behind the "Weight" switch, so most people never 
   item as 100 g and an unknown unit as g. A guessed weight such as "1 piece = 100 g" still counts, because the calories
   use the same number. Only a dish without ingredients, or with an amount that is not a number, has no weight and keeps
   the card as it is.
-- "How much was it?" with a first chip that is the estimate itself ("~320 g", selected at the start) followed by chips
-  in real grams and "Enter weight". The estimate stays in force until the user taps something.
+- "How much was it?" with chips in real grams, in order of size. One of them is the estimate itself ("~320 g",
+  selected at the start). "Enter weight" follows. The estimate stays in force until the user taps something.
 - Steps: 150 / 250 / 400 / 600 g. Estimates below 100 g use 25 / 50 / 100 / 150 g. A step within 15 % of the estimate is
   left out, so it cannot be mistaken for the estimate. The 400 g chip has the hint "about a full plate". The steps live
-  in one constant so that they can be tuned after a user test. Above 600 g the estimate chip comes first and all steps
-  stay.
+  in one constant so that they can be tuned after a user test. Above 600 g all steps stay and the
+  estimate comes last.
 - The selected chip, or the typed weight, always equals the weight the calories are for. After an ingredient change that
   hits no chip, no chip is selected and the total is shown instead. The estimate chip stays available to go back, and
   tapping it counts as confirmed.
 - "Adjust ingredients" (closed by default) lists every ingredient with minus / plus and an editable amount, in the unit
   of that ingredient (for example 1 tbsp, step 0.5).
-- Choosing a total scales all ingredients of the original estimate in proportion. The original is kept with the stored
-  state, so the chips work again after every ingredient was set to 0 g and nothing drifts. Changing one ingredient changes
+- Choosing a total scales all ingredients as shown in proportion, so an ingredient changed before keeps its share. The
+  estimate chip goes back to the original dish, which is kept with the stored state. A total is also scaled from it when
+  every ingredient was set to 0 g. Changing one ingredient changes
   only that one, and the total follows. Calories and macros update at once, computed on the device.
 - Calories carry "~" until the amount was confirmed (chip, typed weight, ingredient change or logging).
 - Log and Details use the adjusted dish. The adjusted amount survives scrolling and reopening the chat.

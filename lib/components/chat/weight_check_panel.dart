@@ -53,36 +53,39 @@ class WeightCheckPanel extends StatelessWidget {
         Wrap(
           spacing: 8,
           children: [
-            ChoiceChip(
-              key: const ValueKey('weight-chip-estimate'),
-              label: Text(
-                '~${grams(estimate)} g',
-                semanticsLabel: l10n
-                    .componentsChatDishSuggestionCardWeightCheckEstimateChipLabel(
-                      grams(estimate),
-                    ),
-              ),
-              selected: selected == estimate,
-              showCheckmark: false,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected:
-                  (_) => onTotal(state.estimatedGrams, WeightSource.chip),
-            ),
-            for (final step in steps)
-              ChoiceChip(
-                key: ValueKey('weight-chip-${step.round()}'),
-                label: Text(
-                  '${grams(step)} g',
-                  semanticsLabel: l10n
-                      .componentsChatDishSuggestionCardWeightCheckChipLabel(
-                        grams(step),
-                      ),
+            // In order of size, with the estimate where it belongs.
+            for (final step in [...steps, estimate]..sort())
+              if (step == estimate)
+                ChoiceChip(
+                  key: const ValueKey('weight-chip-estimate'),
+                  label: Text(
+                    '~${grams(estimate)} g',
+                    semanticsLabel: l10n
+                        .componentsChatDishSuggestionCardWeightCheckEstimateChipLabel(
+                          grams(estimate),
+                        ),
+                  ),
+                  selected: selected == estimate,
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected:
+                      (_) => onTotal(state.estimatedGrams, WeightSource.chip),
+                )
+              else
+                ChoiceChip(
+                  key: ValueKey('weight-chip-${step.round()}'),
+                  label: Text(
+                    '${grams(step)} g',
+                    semanticsLabel: l10n
+                        .componentsChatDishSuggestionCardWeightCheckChipLabel(
+                          grams(step),
+                        ),
+                  ),
+                  selected: selected == step,
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) => onTotal(step, WeightSource.chip),
                 ),
-                selected: selected == step,
-                showCheckmark: false,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                onSelected: (_) => onTotal(step, WeightSource.chip),
-              ),
             // A button, not a chip: its text wraps at large text sizes.
             (typed ? FilledButton.tonal : OutlinedButton.new)(
               key: const ValueKey('weight-chip-typed'),

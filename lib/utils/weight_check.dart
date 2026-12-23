@@ -89,6 +89,21 @@ ProcessedDish? scaleDishToWeight(ProcessedDish dish, double targetGrams) {
   );
 }
 
+/// [dish] after the user chose [grams] as its total. Choosing the estimate goes
+/// back to the original dish. Any other total scales the dish as shown, so an
+/// ingredient the user changed keeps its share; only a dish without any weight
+/// left is scaled from the original.
+ProcessedDish? withTotalWeight(
+  ProcessedDish dish,
+  WeightCheckState state,
+  double grams,
+) {
+  final original = state.original;
+  if (original != null && grams == state.estimatedGrams) return original;
+  final empty = (dishWeightGrams(dish) ?? 0) <= 0;
+  return scaleDishToWeight(empty ? original ?? dish : dish, grams);
+}
+
 /// Sets ingredient [index] of [dish] to [amount] (in the unit of that
 /// ingredient) and leaves the others alone. The totals change by what that
 /// ingredient contributes: its own nutrition per 100 g when it has one, else
@@ -205,8 +220,8 @@ class WeightCheckState {
   /// How the amount was settled; null while untouched.
   final WeightSource? source;
 
-  /// The dish as estimated. Chips and typed weights scale this one, so the
-  /// proportions survive an ingredient set to 0 g and nothing drifts.
+  /// The dish as estimated: what the estimate chip goes back to, and what a
+  /// total is scaled from when every ingredient was set to 0 g.
   final ProcessedDish? original;
 
   const WeightCheckState({

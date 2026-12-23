@@ -739,7 +739,7 @@ void main() {
     expect(s.confirmedGrams, closeTo(300, 0.01));
   });
 
-  testWidgets('the estimate chip is also first above 600 g', (tester) async {
+  testWidgets('the estimate chip comes last above 600 g', (tester) async {
     final big = scaleDishToWeight(bowl(), 800)!;
     await show(tester, botMessage([big]));
 
@@ -757,6 +757,52 @@ void main() {
     expect(chip(250), findsNothing);
     expect(chip(150), findsOneWidget);
     expect(chip(400), findsOneWidget);
+  });
+
+  testWidgets('the chips are in order of size, estimate included', (
+    tester,
+  ) async {
+    await show(tester, botMessage([bowl()]));
+
+    final labels =
+        tester
+            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+            .map((c) => (c.label as Text).data)
+            .toList();
+    expect(labels, ['150 g', '250 g', '~300 g', '400 g', '600 g']);
+  });
+
+  testWidgets('a total keeps the share of an ingredient changed before', (
+    tester,
+  ) async {
+    await show(tester, botMessage([bowl()]));
+    await tester.ensureVisible(find.text('Adjust ingredients'));
+    await tester.tap(find.text('Adjust ingredients'));
+    await tester.pumpAndSettle();
+    final rice = find.widgetWithText(TextField, '150').first;
+    await tester.ensureVisible(rice);
+    await tester.enterText(rice, '50');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settle(tester);
+    expect(find.text('200 g in total'), findsOneWidget);
+
+    List<double> amounts() =>
+        ProcessedDish.fromJson(
+          (harness(tester).message.metadata!['dishesProcessed']
+                  as Map)['validatedDishes'][0]
+              as Map<String, dynamic>,
+        ).ingredients.map((i) => i.amount).toList();
+
+    await tester.ensureVisible(chip(400));
+    await tester.tap(chip(400));
+    await settle(tester);
+    expect(amounts(), [100, 300]);
+
+    // The estimate chip is the way back to the untouched dish.
+    await tester.ensureVisible(estimate);
+    await tester.tap(estimate);
+    await settle(tester);
+    expect(amounts(), [150, 150]);
   });
 
   testWidgets('chips work again after every ingredient was set to 0 g', (

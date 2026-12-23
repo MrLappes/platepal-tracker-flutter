@@ -912,10 +912,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                           state: _check!,
                           onTotal:
                               (grams, source) => _settle(
-                                scaleDishToWeight(
-                                  _check!.original ?? _dish,
-                                  grams,
-                                ),
+                                withTotalWeight(_dish, _check!, grams),
                                 source,
                               ),
                           onIngredient:
