@@ -724,6 +724,70 @@ class AppLocalizationsDe extends AppLocalizations {
   String get componentsChatDishSuggestionCardLogDish => 'Gericht eintragen';
 
   @override
+  String get componentsChatDishSuggestionCardWeightCheckTitle =>
+      'Wie viel war es?';
+
+  @override
+  String componentsChatDishSuggestionCardWeightCheckChipLabel(String grams) {
+    return '$grams Gramm';
+  }
+
+  @override
+  String get componentsChatDishSuggestionCardWeightCheckFullPlateHint =>
+      '400 g sind etwa ein voller Teller';
+
+  @override
+  String get componentsChatDishSuggestionCardWeightCheckEnterWeight =>
+      'Gewicht eingeben';
+
+  @override
+  String componentsChatDishSuggestionCardWeightCheckTypedWeight(String grams) {
+    return '$grams g (deins)';
+  }
+
+  @override
+  String get componentsChatDishSuggestionCardWeightCheckDialogTitle =>
+      'Gesamtgewicht';
+
+  @override
+  String get componentsChatDishSuggestionCardWeightCheckDialogField =>
+      'Gewicht in Gramm';
+
+  @override
+  String get componentsChatDishSuggestionCardWeightCheckApply => 'Übernehmen';
+
+  @override
+  String componentsChatDishSuggestionCardWeightCheckTotal(String grams) {
+    return '$grams g insgesamt';
+  }
+
+  @override
+  String get componentsChatDishSuggestionCardWeightCheckAdjustIngredients =>
+      'Zutaten anpassen';
+
+  @override
+  String componentsChatDishSuggestionCardWeightCheckLess(String name) {
+    return 'Weniger $name';
+  }
+
+  @override
+  String componentsChatDishSuggestionCardWeightCheckMore(String name) {
+    return 'Mehr $name';
+  }
+
+  @override
+  String componentsChatDishSuggestionCardWeightCheckAmount(String name) {
+    return 'Menge $name';
+  }
+
+  @override
+  String componentsChatDishSuggestionCardWeightCheckCaloriesApprox(
+    String kcal,
+  ) {
+    return 'etwa $kcal kcal';
+  }
+
+  @override
   String get componentsChatMessageBubbleClose => 'Schließen';
 
   @override

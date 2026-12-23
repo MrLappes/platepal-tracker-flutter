@@ -1265,6 +1265,90 @@ abstract class AppLocalizations {
   /// **'Log Dish'**
   String get componentsChatDishSuggestionCardLogDish;
 
+  /// Question above the weight chips on a dish card
+  ///
+  /// In en, this message translates to:
+  /// **'How much was it?'**
+  String get componentsChatDishSuggestionCardWeightCheckTitle;
+
+  /// Screen reader label of a weight chip
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} grams'**
+  String componentsChatDishSuggestionCardWeightCheckChipLabel(String grams);
+
+  /// Hint for the 400 g chip
+  ///
+  /// In en, this message translates to:
+  /// **'400 g is about a full plate'**
+  String get componentsChatDishSuggestionCardWeightCheckFullPlateHint;
+
+  /// Chip that opens a field for the exact total weight
+  ///
+  /// In en, this message translates to:
+  /// **'Enter weight'**
+  String get componentsChatDishSuggestionCardWeightCheckEnterWeight;
+
+  /// Chip text after the user typed a weight
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g (yours)'**
+  String componentsChatDishSuggestionCardWeightCheckTypedWeight(String grams);
+
+  /// Title of the dialog for typing the total weight
+  ///
+  /// In en, this message translates to:
+  /// **'Total weight'**
+  String get componentsChatDishSuggestionCardWeightCheckDialogTitle;
+
+  /// Label of the field for the total weight
+  ///
+  /// In en, this message translates to:
+  /// **'Weight in grams'**
+  String get componentsChatDishSuggestionCardWeightCheckDialogField;
+
+  /// Button that applies the typed weight
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get componentsChatDishSuggestionCardWeightCheckApply;
+
+  /// Total weight of the dish after the chips
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g in total'**
+  String componentsChatDishSuggestionCardWeightCheckTotal(String grams);
+
+  /// Heading of the closed list of ingredient amounts
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust ingredients'**
+  String get componentsChatDishSuggestionCardWeightCheckAdjustIngredients;
+
+  /// Screen reader label of the minus button of an ingredient
+  ///
+  /// In en, this message translates to:
+  /// **'Less {name}'**
+  String componentsChatDishSuggestionCardWeightCheckLess(String name);
+
+  /// Screen reader label of the plus button of an ingredient
+  ///
+  /// In en, this message translates to:
+  /// **'More {name}'**
+  String componentsChatDishSuggestionCardWeightCheckMore(String name);
+
+  /// Screen reader label of the amount field of an ingredient
+  ///
+  /// In en, this message translates to:
+  /// **'Amount of {name}'**
+  String componentsChatDishSuggestionCardWeightCheckAmount(String name);
+
+  /// Screen reader label of calories that are still an estimate
+  ///
+  /// In en, this message translates to:
+  /// **'about {kcal} kcal'**
+  String componentsChatDishSuggestionCardWeightCheckCaloriesApprox(String kcal);
+
   /// Close button text
   ///
   /// In en, this message translates to:
