@@ -6,6 +6,7 @@ import '../models/chat_message.dart';
 import '../models/chat_types.dart' as agent_types;
 import '../models/chat_types.dart' show ChatMessageRole;
 import '../models/user_ingredient.dart';
+import '../utils/weight_check.dart';
 import '../models/chat_profile.dart';
 import '../services/ai/ai_consent_service.dart';
 import '../services/chat/openai_service.dart';
@@ -831,6 +832,39 @@ class ChatProvider extends ChangeNotifier {
     )..['$index'] = status;
     _messages[position] = message.copyWith(
       metadata: {...?message.metadata, 'mealLogProposalStatus': statuses},
+    );
+    notifyListeners();
+    await _saveMessages();
+  }
+
+  /// Stores the adjusted dish [index] of [messageId] together with how its
+  /// weight was settled. The adjusted dish replaces the suggested one, so the
+  /// card, logging and the agent history all see the same amount.
+  Future<void> setDishWeightCheck(
+    String messageId,
+    int index,
+    Map<String, dynamic> dish,
+    WeightCheckState state,
+  ) async {
+    final position = _messages.indexWhere((m) => m.id == messageId);
+    if (position == -1) return;
+    final message = _messages[position];
+    final processed = message.metadata?['dishesProcessed'];
+    final dishes = processed is Map ? processed['validatedDishes'] : null;
+    if (dishes is! List || index < 0 || index >= dishes.length) return;
+    final updatedDishes = [...dishes]..[index] = dish;
+    final checks = Map<String, dynamic>.from(
+      message.metadata?['weightCheck'] as Map? ?? const {},
+    )..['$index'] = state.toJson();
+    _messages[position] = message.copyWith(
+      metadata: {
+        ...?message.metadata,
+        'dishesProcessed': {
+          ...Map<String, dynamic>.from(processed as Map),
+          'validatedDishes': updatedDishes,
+        },
+        'weightCheck': checks,
+      },
     );
     notifyListeners();
     await _saveMessages();
