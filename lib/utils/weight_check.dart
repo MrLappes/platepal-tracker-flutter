@@ -26,37 +26,48 @@ const double maxDishGrams = 10000;
 List<double> weightStepsFor(double estimateGrams) =>
     estimateGrams < smallWeightLimit ? smallWeightSteps : weightSteps;
 
-/// The chip nearest to [estimateGrams]; the smaller one on a tie.
-double nearestWeightStep(double estimateGrams) {
-  final steps = weightStepsFor(estimateGrams);
-  var best = steps.first;
-  for (final step in steps.skip(1)) {
-    if ((step - estimateGrams).abs() < (best - estimateGrams).abs()) {
-      best = step;
-    }
-  }
-  return best;
+/// Steps within this share of the estimate are left out: they would look
+/// like the estimate itself.
+const double nearStepShare = 0.15;
+
+/// The chips after the estimate chip: the fixed steps for [estimateGrams]
+/// without those within [nearStepShare] of it.
+List<double> offeredWeightSteps(double estimateGrams) => [
+  for (final step in weightStepsFor(estimateGrams))
+    if ((step - estimateGrams).abs() > nearStepShare * estimateGrams) step,
+];
+
+/// The grams the estimate chip shows ("~300 g").
+double estimateChipGrams(double estimateGrams) {
+  final rounded = estimateGrams.roundToDouble();
+  return rounded < 1 ? 1 : rounded;
 }
 
-/// Total weight of [dish] in g (ml counts as g), or null when it cannot be
-/// told: no ingredients, or any counted or spoon-measured ingredient.
-/// 0 when all amounts are 0.
+/// Grams of the chip that is selected while the dish weighs [totalGrams]:
+/// the estimate chip or a step that equals the total, else null. A typed
+/// weight is selected on its own, so then no chip is.
+double? selectedWeight(WeightCheckState state, double totalGrams) {
+  if (state.source == WeightSource.typed) return null;
+  final chips = [
+    estimateChipGrams(state.estimatedGrams),
+    ...offeredWeightSteps(state.estimatedGrams),
+  ];
+  return chips.where((g) => (g - totalGrams).abs() < 0.5).firstOrNull;
+}
+
+/// Total weight of [dish] in g, with every ingredient counted by the grams
+/// the calories of a chat dish use ([ingredientGrams]): ml as g, spoons, cups
+/// and pieces by household size. Null only when no weight can be derived: no
+/// ingredients, or an amount that is not a number.
 double? dishWeightGrams(ProcessedDish dish) {
-  final total = totalDishWeight(
-    dish.ingredients.map((i) => (amount: i.amount, unit: i.unit)),
-  );
-  if (total != null) return total.amount;
   if (dish.ingredients.isEmpty) return null;
-  final allZero = dish.ingredients.every((i) => i.amount == 0);
-  if (!allZero) return null;
-  final probe = totalDishWeight(
-    dish.ingredients.map((i) => (amount: 1.0, unit: i.unit)),
-  );
-  return probe == null ? null : 0;
+  var total = 0.0;
+  for (final i in dish.ingredients) {
+    if (!i.amount.isFinite || i.amount < 0) return null;
+    total += ingredientGrams(i.amount, i.unit);
+  }
+  return total;
 }
-
-/// Weight in g of one [unit] of an ingredient.
-double _gramsPerUnit(String unit) => nutritionMultiplier(1, unit) * 100;
 
 double _round(double value) => (value * 1000).round() / 1000;
 
@@ -92,7 +103,7 @@ ProcessedDish? withIngredientAmount(
   final before = dishWeightGrams(dish);
   if (before == null) return null;
   final ingredient = dish.ingredients[index];
-  final perUnit = _gramsPerUnit(ingredient.unit);
+  final perUnit = ingredientGrams(1, ingredient.unit);
   final limit = maxDishGrams / perUnit;
   final next = _round(amount > limit ? limit : amount);
   final deltaGrams = (next - ingredient.amount) * perUnit;
@@ -126,15 +137,39 @@ ProcessedDish? withIngredientAmount(
 /// Amount change of the minus and plus buttons for [unit].
 double ingredientStep(String unit) {
   switch (unit.toLowerCase().trim()) {
+    case 'g':
+    case 'gram':
+    case 'grams':
+    case 'ml':
+      return 10;
     case 'oz':
+    case 'ounce':
+    case 'ounces':
+    case 'tbsp':
+    case 'tablespoon':
+    case 'tablespoons':
+    case 'tsp':
+    case 'teaspoon':
+    case 'teaspoons':
       return 0.5;
     case 'kg':
     case 'l':
       return 0.1;
+    case 'cup':
+    case 'cups':
+    case 'lb':
+      return 0.25;
     default:
-      return 10;
+      return 1;
   }
 }
+
+/// The rule that keeps the card from overwriting anybody's edit: a saved copy
+/// of a dish may be replaced by the card's adjusted dish only while it still
+/// carries the card's own update time. Any save on the dish screen sets a new
+/// one, and from then on the saved dish is left alone.
+bool isUntouchedCopy(DateTime savedUpdatedAt, DateTime cardUpdatedAt) =>
+    savedUpdatedAt.isAtSameMomentAs(cardUpdatedAt);
 
 /// A typed weight, with comma or dot; null unless it is a positive number.
 double? parseWeightInput(String input) {
@@ -170,11 +205,24 @@ class WeightCheckState {
   /// How the amount was settled; null while untouched.
   final WeightSource? source;
 
+  /// The dish as estimated. Chips and typed weights scale this one, so the
+  /// proportions survive an ingredient set to 0 g and nothing drifts.
+  final ProcessedDish? original;
+
   const WeightCheckState({
     required this.estimatedGrams,
     this.confirmedGrams,
     this.source,
+    this.original,
   });
+
+  WeightCheckState copyWith({double? confirmedGrams, WeightSource? source}) =>
+      WeightCheckState(
+        estimatedGrams: estimatedGrams,
+        confirmedGrams: confirmedGrams,
+        source: source ?? this.source,
+        original: original,
+      );
 
   /// The calories lose their "~": the user settled the amount, or logged it.
   bool get isConfirmed => source != null;
@@ -186,6 +234,7 @@ class WeightCheckState {
     'estimatedGrams': estimatedGrams,
     if (confirmedGrams != null) 'confirmedGrams': confirmedGrams,
     if (source != null) 'source': source!.name,
+    if (original != null) 'original': original!.toJson(),
   };
 
   factory WeightCheckState.fromJson(Map<String, dynamic> json) =>
@@ -198,11 +247,21 @@ class WeightCheckState {
     if (estimated is! num || !estimated.isFinite) return null;
     final confirmed = raw['confirmedGrams'];
     final name = raw['source'];
+    ProcessedDish? original;
+    try {
+      final stored = raw['original'];
+      if (stored is Map) {
+        original = ProcessedDish.fromJson(Map<String, dynamic>.from(stored));
+      }
+    } catch (_) {
+      original = null;
+    }
     return WeightCheckState(
       estimatedGrams: estimated.toDouble(),
       confirmedGrams:
           confirmed is num && confirmed.isFinite ? confirmed.toDouble() : null,
       source: WeightSource.values.where((s) => s.name == name).firstOrNull,
+      original: original,
     );
   }
 }

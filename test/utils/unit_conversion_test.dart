@@ -68,4 +68,33 @@ void main() {
       expect(totalDishWeight([(amount: 0, unit: 'g')]), isNull);
     });
   });
+
+  test('ingredientGrams is the weight the chat dish calories are based on', () {
+    for (final entry
+        in {
+          'g': 2.0,
+          'grams': 2.0,
+          'ml': 2.0,
+          'kg': 2000.0,
+          'l': 2000.0,
+          'liter': 2000.0,
+          'oz': 56.7,
+          'lb': 907.184,
+          'cup': 480.0,
+          'cups': 480.0,
+          'tbsp': 30.0,
+          'tablespoon': 30.0,
+          'tsp': 10.0,
+          'piece': 200.0,
+          'item': 200.0,
+          ' Pieces ': 200.0,
+          'clove': 2.0,
+        }.entries) {
+      expect(
+        ingredientGrams(2, entry.key),
+        closeTo(entry.value, 0.001),
+        reason: entry.key,
+      );
+    }
+  });
 }
