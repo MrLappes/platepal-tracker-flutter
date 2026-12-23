@@ -12,6 +12,7 @@ import '../../models/user_ingredient.dart';
 import '../../services/storage/dish_service.dart';
 import '../../services/chat/openai_service.dart' show ChatErrorKind;
 import '../../utils/number_parsing.dart';
+import '../../utils/weight_check.dart';
 import '../ai/ai_notice.dart';
 import '../ai/report_ai_sheet.dart';
 import '../modals/dish_log_modal.dart';
@@ -34,6 +35,14 @@ class MessageBubble extends StatelessWidget {
   final void Function(int index, String status)?
   onMealPlanProposalStatusChanged;
 
+  /// Persists the adjusted dish [index] and how its weight was settled.
+  final void Function(
+    int index,
+    Map<String, dynamic> dish,
+    WeightCheckState state,
+  )?
+  onDishWeightCheckChanged;
+
   /// Opens the user's chat profile from their own avatar.
   final VoidCallback? onUserAvatarTap;
 
@@ -46,6 +55,7 @@ class MessageBubble extends StatelessWidget {
     this.onUserAvatarTap,
     this.onMealLogProposalStatusChanged,
     this.onMealPlanProposalStatusChanged,
+    this.onDishWeightCheckChanged,
   });
 
   @override
@@ -656,6 +666,11 @@ class MessageBubble extends StatelessWidget {
     return statuses is Map ? statuses['$index'] as String? : null;
   }
 
+  WeightCheckState? _weightCheckOf(int index) {
+    final checks = message.metadata?['weightCheck'];
+    return checks is Map ? WeightCheckState.tryParse(checks['$index']) : null;
+  }
+
   String? _mealLogProposalStatus(int index) {
     final statuses = message.metadata?['mealLogProposalStatus'];
     return statuses is Map ? statuses['$index'] as String? : null;
@@ -692,15 +707,34 @@ class MessageBubble extends StatelessWidget {
       return [];
     }
 
-    return validatedDishes.map((dishData) {
+    return validatedDishes.indexed.map((entry) {
+      final (index, dishData) = entry;
       try {
         // Convert the dish data back to ProcessedDish
         final dish = ProcessedDish.fromJson(dishData as Map<String, dynamic>);
+        final stored = _weightCheckOf(index);
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: DishSuggestionCard(
             dish: dish,
-            onLog: (dish) => _handleAddToMeals(context, dish),
+            // Only a dish made from the photo of this message; a dish that
+            // the assistant merely points to (`reference`) keeps its amount.
+            weightCheck:
+                message.metadata?['hasImage'] == true &&
+                dishData['reference'] != true,
+            initialWeightCheck: stored,
+            onWeightCheckChanged:
+                (adjusted, state) => onDishWeightCheckChanged?.call(
+                  index,
+                  adjusted.toJson(),
+                  state,
+                ),
+            onLog:
+                (dish) => _handleAddToMeals(
+                  context,
+                  dish,
+                  keepAdjusted: stored?.isUserConfirmed == true,
+                ),
             onInspect: (dish) => _handleViewDishDetailsAsync(context, dish),
           ),
         );
@@ -803,13 +837,15 @@ class MessageBubble extends StatelessWidget {
   /// Handle adding dish to meals by showing the dish log modal
   Future<void> _handleAddToMeals(
     BuildContext context,
-    ProcessedDish processedDish,
-  ) async {
+    ProcessedDish processedDish, {
+    bool keepAdjusted = false,
+  }) async {
     final dish = _convertToDish(processedDish);
     try {
       final dishService = DishService();
+      // A weight the user settled wins over an earlier saved copy.
       final storedDish =
-          await dishService.getDishById(dish.id) ??
+          (keepAdjusted ? null : await dishService.getDishById(dish.id)) ??
           await dishService.saveDish(dish);
       if (!context.mounted) return;
       showModalBottomSheet(

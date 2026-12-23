@@ -389,6 +389,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 index,
                 status,
               ),
+          onDishWeightCheckChanged:
+              (index, dish, state) => chatProvider.setDishWeightCheck(
+                message.id,
+                index,
+                dish,
+                state,
+              ),
         );
       },
     );
