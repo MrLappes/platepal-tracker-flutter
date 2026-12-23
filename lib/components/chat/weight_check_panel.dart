@@ -31,15 +31,10 @@ class WeightCheckPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final total = dishWeightGrams(dish) ?? 0;
-    final steps = weightStepsFor(state.estimatedGrams);
-    final nearest = nearestWeightStep(state.estimatedGrams);
+    final steps = offeredWeightSteps(state.estimatedGrams);
+    final estimate = estimateChipGrams(state.estimatedGrams);
     final typed = state.source == WeightSource.typed;
-    double? selected;
-    if (!state.isConfirmed) {
-      selected = nearest;
-    } else if (!typed) {
-      selected = steps.where((s) => (s - total).abs() < 0.5).firstOrNull;
-    }
+    final selected = selectedWeight(state, total);
     String grams(double g) => formatAmount(g, locale);
 
     return Column(
@@ -58,6 +53,21 @@ class WeightCheckPanel extends StatelessWidget {
         Wrap(
           spacing: 8,
           children: [
+            ChoiceChip(
+              key: const ValueKey('weight-chip-estimate'),
+              label: Text(
+                '~${grams(estimate)} g',
+                semanticsLabel: l10n
+                    .componentsChatDishSuggestionCardWeightCheckEstimateChipLabel(
+                      grams(estimate),
+                    ),
+              ),
+              selected: selected == estimate,
+              showCheckmark: false,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              onSelected:
+                  (_) => onTotal(state.estimatedGrams, WeightSource.chip),
+            ),
             for (final step in steps)
               ChoiceChip(
                 key: ValueKey('weight-chip-${step.round()}'),
@@ -76,9 +86,14 @@ class WeightCheckPanel extends StatelessWidget {
             // A button, not a chip: its text wraps at large text sizes.
             (typed ? FilledButton.tonal : OutlinedButton.new)(
               key: const ValueKey('weight-chip-typed'),
-              style: const ButtonStyle(
-                minimumSize: WidgetStatePropertyAll(
+              style: ButtonStyle(
+                minimumSize: const WidgetStatePropertyAll(
                   Size(_minTarget, _minTarget),
+                ),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               onPressed: () => _askWeight(context, total),

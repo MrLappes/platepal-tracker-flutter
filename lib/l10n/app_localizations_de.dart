@@ -733,6 +733,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String componentsChatDishSuggestionCardWeightCheckEstimateChipLabel(
+    String grams,
+  ) {
+    return 'etwa $grams Gramm';
+  }
+
+  @override
   String get componentsChatDishSuggestionCardWeightCheckFullPlateHint =>
       '400 g sind etwa ein voller Teller';
 

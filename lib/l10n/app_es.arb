@@ -769,6 +769,8 @@
   "@componentsChatDishSuggestionCardWeightCheckTitle": {"description": "¿Cuánto era?"},
   "componentsChatDishSuggestionCardWeightCheckChipLabel": "{grams} gramos",
   "@componentsChatDishSuggestionCardWeightCheckChipLabel": {"description": "{grams} gramos", "placeholders": {"grams": {"type": "String"}}},
+  "componentsChatDishSuggestionCardWeightCheckEstimateChipLabel": "unos {grams} gramos",
+  "@componentsChatDishSuggestionCardWeightCheckEstimateChipLabel": {"description": "unos {grams} gramos", "placeholders": {"grams": {"type": "String"}}},
   "componentsChatDishSuggestionCardWeightCheckFullPlateHint": "400 g es más o menos un plato lleno",
   "@componentsChatDishSuggestionCardWeightCheckFullPlateHint": {"description": "400 g es más o menos un plato lleno"},
   "componentsChatDishSuggestionCardWeightCheckEnterWeight": "Introducir peso",

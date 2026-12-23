@@ -53,9 +53,10 @@ void main() {
     );
     expect(saved.metadata!['mealLogProposalStatus'], {'0': 'logged'});
     expect(saved.metadata!['mealLogProposals'], hasLength(1));
-    expect(provider.messages.single.metadata!['mealLogProposalStatus'], {
-      '0': 'logged',
-    });
+    expect(
+      provider.messages.single.metadata!['mealLogProposalStatus'],
+      {'0': 'logged'},
+    );
   });
 
   test('an adjusted dish and its weight check survive a reload', () async {
@@ -236,88 +237,79 @@ void main() {
     ChatMessage onlyUserMessage(ChatProvider provider) =>
         provider.messages.singleWhere((m) => m.isFromUser);
 
-    test(
-      'a rejected key fails the message with a persisted kind; retry recovers',
-      () async {
-        SharedPreferences.setMockInitialValues({
-          ...aiConsentPrefs(),
-          'openai_api_key': 'sk-test',
-        });
-        var status = 401;
-        await withHttp(
-          (_) async => http.Response(
-            jsonEncode(
-              status == 200
-                  ? {
-                    'choices': [
-                      {
-                        'message': {'content': 'Hello again'},
-                      },
-                    ],
-                  }
-                  : {
-                    'error': {'message': 'bad key'},
-                  },
-            ),
-            status,
+    test('a rejected key fails the message with a persisted kind; retry recovers', () async {
+      SharedPreferences.setMockInitialValues({...aiConsentPrefs(), 'openai_api_key': 'sk-test'});
+      var status = 401;
+      await withHttp(
+        (_) async => http.Response(
+          jsonEncode(
+            status == 200
+                ? {
+                  'choices': [
+                    {
+                      'message': {'content': 'Hello again'},
+                    },
+                  ],
+                }
+                : {
+                  'error': {'message': 'bad key'},
+                },
           ),
-          () async {
-            final provider = await readyProvider();
-            await provider.sendMessage('Hi');
+          status,
+        ),
+        () async {
+          final provider = await readyProvider();
+          await provider.sendMessage('Hi');
 
-            final failed = onlyUserMessage(provider);
-            expect(failed.hasFailed, isTrue);
-            expect(failed.metadata?['errorKind'], ChatErrorKind.auth.name);
-            final prefs = await SharedPreferences.getInstance();
-            final stored = prefs.getStringList('chat_messages')!;
-            expect(jsonDecode(stored.single)['metadata']['errorKind'], 'auth');
+          final failed = onlyUserMessage(provider);
+          expect(failed.hasFailed, isTrue);
+          expect(failed.metadata?['errorKind'], ChatErrorKind.auth.name);
+          final prefs = await SharedPreferences.getInstance();
+          final stored = prefs.getStringList('chat_messages')!;
+          expect(jsonDecode(stored.single)['metadata']['errorKind'], 'auth');
 
-            status = 200;
-            await provider.retryMessage(failed.id);
-            final retried = onlyUserMessage(provider);
-            expect(retried.hasFailed, isFalse);
-            expect(retried.metadata?.containsKey('errorKind'), isFalse);
-            expect(provider.messages.last.content, 'Hello again');
-          },
-        );
-      },
-    );
+          status = 200;
+          await provider.retryMessage(failed.id);
+          final retried = onlyUserMessage(provider);
+          expect(retried.hasFailed, isFalse);
+          expect(retried.metadata?.containsKey('errorKind'), isFalse);
+          expect(provider.messages.last.content, 'Hello again');
+        },
+      );
+    });
 
     for (final (status, kind, fallsBack) in [
       (401, ChatErrorKind.auth, false),
       (429, ChatErrorKind.rateLimit, false),
       (503, ChatErrorKind.server, true),
     ]) {
-      test(
-        'agent pipeline HTTP $status -> $kind, fallback: $fallsBack',
-        () async {
-          SharedPreferences.setMockInitialValues({
-            ...aiConsentPrefs(),
-            'openai_api_key': 'sk-test',
-            'agent_mode_enabled': true,
-            'app_locale': 'en',
-          });
-          final bodies = <Map<String, dynamic>>[];
-          await withHttp(
-            (body) async {
-              bodies.add(body);
-              return http.Response('{"error": {"message": "x"}}', status);
-            },
-            () async {
-              final provider = await readyProvider();
-              await provider.sendMessage('Suggest a breakfast');
+      test('agent pipeline HTTP $status -> $kind, fallback: $fallsBack', () async {
+        SharedPreferences.setMockInitialValues({
+          ...aiConsentPrefs(),
+          'openai_api_key': 'sk-test',
+          'agent_mode_enabled': true,
+          'app_locale': 'en',
+        });
+        final bodies = <Map<String, dynamic>>[];
+        await withHttp(
+          (body) async {
+            bodies.add(body);
+            return http.Response('{"error": {"message": "x"}}', status);
+          },
+          () async {
+            final provider = await readyProvider();
+            await provider.sendMessage('Suggest a breakfast');
 
-              final failed = onlyUserMessage(provider);
-              expect(failed.hasFailed, isTrue);
-              expect(failed.metadata?['errorKind'], kind.name);
-              expect(
-                bodies.any((b) => systemPrompt(b) == plainSystemPrompt),
-                fallsBack,
-              );
-            },
-          );
-        },
-      );
+            final failed = onlyUserMessage(provider);
+            expect(failed.hasFailed, isTrue);
+            expect(failed.metadata?['errorKind'], kind.name);
+            expect(
+              bodies.any((b) => systemPrompt(b) == plainSystemPrompt),
+              fallsBack,
+            );
+          },
+        );
+      });
     }
 
     test('unreadable history entries are skipped and reported once', () async {

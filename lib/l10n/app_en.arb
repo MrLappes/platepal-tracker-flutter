@@ -769,6 +769,8 @@
   "@componentsChatDishSuggestionCardWeightCheckTitle": {"description": "Question above the weight chips on a dish card"},
   "componentsChatDishSuggestionCardWeightCheckChipLabel": "{grams} grams",
   "@componentsChatDishSuggestionCardWeightCheckChipLabel": {"description": "Screen reader label of a weight chip", "placeholders": {"grams": {"type": "String"}}},
+  "componentsChatDishSuggestionCardWeightCheckEstimateChipLabel": "about {grams} grams",
+  "@componentsChatDishSuggestionCardWeightCheckEstimateChipLabel": {"description": "Screen reader label of the chip with the estimated weight", "placeholders": {"grams": {"type": "String"}}},
   "componentsChatDishSuggestionCardWeightCheckFullPlateHint": "400 g is about a full plate",
   "@componentsChatDishSuggestionCardWeightCheckFullPlateHint": {"description": "Hint for the 400 g chip"},
   "componentsChatDishSuggestionCardWeightCheckEnterWeight": "Enter weight",

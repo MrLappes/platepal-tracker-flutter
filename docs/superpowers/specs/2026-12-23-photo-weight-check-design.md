@@ -9,18 +9,41 @@ be corrected in the log sheet, behind the "Weight" switch, so most people never 
 **Not a goal:** new AI calls, prompt changes, camera or depth features, changes to dishes without a photo.
 
 ## Behaviour
-- Shown on the suggestion card of a dish the assistant created from a message with a photo, if its total weight is known
-  in g (ml counts as g for drinks and soups). Otherwise the card stays as it is.
-- "How much was it?" with four chips in real grams plus "Enter weight". The chip nearest to the estimate is
-  preselected but the estimate itself stays in force until the user taps something.
-- Steps: 150 / 250 / 400 / 600 g. Estimates below 100 g use 25 / 50 / 100 / 150 g. The 400 g chip has the hint
-  "about a full plate". The steps live in one constant so that they can be tuned after a user test.
-- "Adjust ingredients" (closed by default) lists every ingredient with minus / plus and an editable amount.
-- Choosing a total scales all ingredients in proportion. Changing one ingredient changes only that one, and the total
-  follows. Calories and macros update at once, computed on the device.
+- Shown on the suggestion card of a dish the assistant created from a message with a photo, if a total weight can be
+  derived. Every ingredient counts with the grams the calories of the dish are computed with (`ingredientGrams`): g, kg,
+  ml and l as they are (ml counts as g for drinks and soups), oz, lb, cup, tbsp and tsp by household size, a piece or
+  item as 100 g and an unknown unit as g. A guessed weight such as "1 piece = 100 g" still counts, because the calories
+  use the same number. Only a dish without ingredients, or with an amount that is not a number, has no weight and keeps
+  the card as it is.
+- "How much was it?" with a first chip that is the estimate itself ("~320 g", selected at the start) followed by chips
+  in real grams and "Enter weight". The estimate stays in force until the user taps something.
+- Steps: 150 / 250 / 400 / 600 g. Estimates below 100 g use 25 / 50 / 100 / 150 g. A step within 15 % of the estimate is
+  left out, so it cannot be mistaken for the estimate. The 400 g chip has the hint "about a full plate". The steps live
+  in one constant so that they can be tuned after a user test. Above 600 g the estimate chip comes first and all steps
+  stay.
+- The selected chip, or the typed weight, always equals the weight the calories are for. After an ingredient change that
+  hits no chip, no chip is selected and the total is shown instead. The estimate chip stays available to go back, and
+  tapping it counts as confirmed.
+- "Adjust ingredients" (closed by default) lists every ingredient with minus / plus and an editable amount, in the unit
+  of that ingredient (for example 1 tbsp, step 0.5).
+- Choosing a total scales all ingredients of the original estimate in proportion. The original is kept with the stored
+  state, so the chips work again after every ingredient was set to 0 g and nothing drifts. Changing one ingredient changes
+  only that one, and the total follows. Calories and macros update at once, computed on the device.
 - Calories carry "~" until the amount was confirmed (chip, typed weight, ingredient change or logging).
-- Log and Details use the adjusted dish. The amount of an existing saved dish is never changed by this.
-- The adjusted amount survives scrolling and reopening the chat.
+- Log and Details use the adjusted dish. The adjusted amount survives scrolling and reopening the chat.
+- What is stored per dish: the estimated total, the amount the user confirmed (only for chip, typed weight or ingredient
+  change) and how it was settled, so that logging without touching anything stays distinguishable from a real
+  confirmation.
+
+### Saved dishes and edits
+One rule keeps the card from losing anybody's edit: the card may replace the saved copy of a dish only while that copy
+still carries the card's own update time (`isUntouchedCopy`). Saving on the dish screen sets a new update time.
+- Log refreshes the saved copy with the adjusted dish while the copy is untouched, so a weight set after cancelling the
+  log sheet takes effect.
+- Once the dish was edited on the dish screen (a rename, new amounts), Log and Details use the saved dish as it is and
+  the weight check disappears from the card.
+- A dish that was saved before the card saw it (a reference to an existing dish) is never offered the check and never
+  changed.
 
 ## Approaches considered
 1. On the card, total first, ingredients optional (chosen): one tap, visible, no extra step.

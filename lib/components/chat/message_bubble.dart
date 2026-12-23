@@ -730,10 +730,10 @@ class MessageBubble extends StatelessWidget {
                   state,
                 ),
             onLog:
-                (dish) => _handleAddToMeals(
+                (dish, weightChecked) => _handleAddToMeals(
                   context,
                   dish,
-                  keepAdjusted: stored?.isUserConfirmed == true,
+                  weightChecked: weightChecked,
                 ),
             onInspect: (dish) => _handleViewDishDetailsAsync(context, dish),
           ),
@@ -838,15 +838,19 @@ class MessageBubble extends StatelessWidget {
   Future<void> _handleAddToMeals(
     BuildContext context,
     ProcessedDish processedDish, {
-    bool keepAdjusted = false,
+    bool weightChecked = false,
   }) async {
     final dish = _convertToDish(processedDish);
     try {
       final dishService = DishService();
-      // A weight the user settled wins over an earlier saved copy.
-      final storedDish =
-          (keepAdjusted ? null : await dishService.getDishById(dish.id)) ??
-          await dishService.saveDish(dish);
+      // A saved dish is used as it is, except the card's own copy of a
+      // weight-checked dish while nobody has edited it: that one is refreshed
+      // with the adjusted amount.
+      final saved = await dishService.getDishById(dish.id);
+      final keepSaved =
+          saved != null &&
+          !(weightChecked && isUntouchedCopy(saved.updatedAt, dish.updatedAt));
+      final storedDish = keepSaved ? saved : await dishService.saveDish(dish);
       if (!context.mounted) return;
       showModalBottomSheet(
         context: context,

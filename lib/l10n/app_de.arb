@@ -769,6 +769,8 @@
   "@componentsChatDishSuggestionCardWeightCheckTitle": {"description": "Wie viel war es?"},
   "componentsChatDishSuggestionCardWeightCheckChipLabel": "{grams} Gramm",
   "@componentsChatDishSuggestionCardWeightCheckChipLabel": {"description": "{grams} Gramm", "placeholders": {"grams": {"type": "String"}}},
+  "componentsChatDishSuggestionCardWeightCheckEstimateChipLabel": "etwa {grams} Gramm",
+  "@componentsChatDishSuggestionCardWeightCheckEstimateChipLabel": {"description": "etwa {grams} Gramm", "placeholders": {"grams": {"type": "String"}}},
   "componentsChatDishSuggestionCardWeightCheckFullPlateHint": "400 g sind etwa ein voller Teller",
   "@componentsChatDishSuggestionCardWeightCheckFullPlateHint": {"description": "400 g sind etwa ein voller Teller"},
   "componentsChatDishSuggestionCardWeightCheckEnterWeight": "Gewicht eingeben",

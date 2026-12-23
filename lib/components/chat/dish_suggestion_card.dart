@@ -83,7 +83,10 @@ class DishSuggestionCard extends StatefulWidget {
   final ProcessedDish dish;
   final bool isReferenced;
   final VoidCallback? onPress;
-  final Function(ProcessedDish) onLog;
+
+  /// Logs [dish]; [weightChecked] tells that the weight check owns this copy
+  /// of the dish, so the saved copy may be refreshed (see [isUntouchedCopy]).
+  final void Function(ProcessedDish dish, bool weightChecked) onLog;
   final Future<ProcessedDish?> Function(ProcessedDish) onInspect;
 
   /// Offers the weight check: the dish was estimated from a photo and does
@@ -188,15 +191,16 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
     if (weight == null) return null;
     final stored = widget.initialWeightCheck;
     if (stored != null) return stored;
-    return weight > 0 ? WeightCheckState(estimatedGrams: weight) : null;
+    return weight > 0
+        ? WeightCheckState(estimatedGrams: weight, original: widget.dish)
+        : null;
   }
 
   /// Takes over [dish] after the user settled the amount.
   void _settle(ProcessedDish? dish, WeightSource source) {
     final check = _check;
     if (dish == null || check == null) return;
-    final next = WeightCheckState(
-      estimatedGrams: check.estimatedGrams,
+    final next = check.copyWith(
       confirmedGrams: dishWeightGrams(dish),
       source: source,
     );
@@ -212,14 +216,11 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
     final check = _check;
     if (check != null && !check.isConfirmed) {
       // Accepting the estimate by logging it is not a confirmed amount.
-      final next = WeightCheckState(
-        estimatedGrams: check.estimatedGrams,
-        source: WeightSource.logged,
-      );
+      final next = check.copyWith(source: WeightSource.logged);
       setState(() => _check = next);
       widget.onWeightCheckChanged?.call(_dish, next);
     }
-    widget.onLog(_dish);
+    widget.onLog(_dish, _check != null);
   }
 
   @override
@@ -329,12 +330,17 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
             existingDish.name.toLowerCase() == _dish.name.toLowerCase(),
       );
       if (!mounted) return false;
-      final saved = existingDishes.any((d) => d.id == _dish.id);
+      final saved = existingDishes.where((d) => d.id == _dish.id).firstOrNull;
       setState(() {
         _dishExists = exists;
         _lookupFailed = false;
-        // A saved dish keeps its amount: the check is only for new dishes.
-        if (!saved) _check ??= _initialWeightCheck();
+        // A saved dish keeps its amount. The check stays only for the card's
+        // own copy of a dish, until somebody edits it on the dish screen.
+        final own =
+            saved == null ||
+            ((_check != null || widget.initialWeightCheck != null) &&
+                isUntouchedCopy(saved.updatedAt, _dish.updatedAt));
+        _check = own ? (_check ?? _initialWeightCheck()) : null;
       });
       return true;
     } catch (error) {
@@ -378,10 +384,15 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
     setState(() => _loading = true);
     try {
       // A stored dish is edited as stored: the card shows one serving only.
+      final saved = await _dishService.getDishById(_dish.id);
+      // The card's own copy is stale next to its adjusted dish; an edited
+      // copy is the user's and wins.
       final stored =
-          _check?.isUserConfirmed == true
+          _check != null &&
+                  saved != null &&
+                  isUntouchedCopy(saved.updatedAt, _dish.updatedAt)
               ? null
-              : await _dishService.getDishById(_dish.id);
+              : saved;
       if (!mounted) return;
       // Navigate to dish creation screen with pre-filled data
       final result = await Navigator.of(context).push<bool>(
@@ -393,6 +404,8 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
         // Dish was created/updated successfully
         final wasExisting = _dishExists;
         setState(() => _dishExists = true);
+        // An edit on the dish screen ends the weight check for this dish.
+        await _checkDishExists();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -899,7 +912,10 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                           state: _check!,
                           onTotal:
                               (grams, source) => _settle(
-                                scaleDishToWeight(_dish, grams),
+                                scaleDishToWeight(
+                                  _check!.original ?? _dish,
+                                  grams,
+                                ),
                                 source,
                               ),
                           onIngredient:
@@ -962,7 +978,11 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            Icon(AppIcons.info, size: 14, color: Colors.blue),
+                            Icon(
+                              AppIcons.info,
+                              size: 14,
+                              color: Colors.blue,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               l10n.screensMealsNoDishesCreated,

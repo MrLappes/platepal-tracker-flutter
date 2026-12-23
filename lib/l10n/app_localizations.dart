@@ -1277,6 +1277,14 @@ abstract class AppLocalizations {
   /// **'{grams} grams'**
   String componentsChatDishSuggestionCardWeightCheckChipLabel(String grams);
 
+  /// Screen reader label of the chip with the estimated weight
+  ///
+  /// In en, this message translates to:
+  /// **'about {grams} grams'**
+  String componentsChatDishSuggestionCardWeightCheckEstimateChipLabel(
+    String grams,
+  );
+
   /// Hint for the 400 g chip
   ///
   /// In en, this message translates to:

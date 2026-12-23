@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platepal_tracker/components/chat/message_bubble.dart';
@@ -57,6 +59,49 @@ ProcessedDish bowl({String id = 'ai-bowl', String name = 'Chicken bowl'}) {
       carbs: 42,
       fat: 5.85,
     ),
+    createdAt: at,
+    updatedAt: at,
+  );
+}
+
+/// 150 g rice, 155 g chicken and one tablespoon of oil: 320 g, 583 kcal.
+ProcessedDish oilBowl() {
+  final at = DateTime(2026, 12, 23);
+  const rice = BasicNutrition(calories: 130, protein: 2.7, carbs: 28, fat: 0.3);
+  const chicken = BasicNutrition(
+    calories: 165,
+    protein: 31,
+    carbs: 0,
+    fat: 3.6,
+  );
+  const oil = BasicNutrition(calories: 884, protein: 0, carbs: 0, fat: 100);
+  return ProcessedDish(
+    id: 'ai-oil-bowl',
+    name: 'Chicken bowl',
+    ingredients: const [
+      FoodIngredient(
+        id: 'rice',
+        name: 'Rice',
+        amount: 150,
+        unit: 'g',
+        nutrition: rice,
+      ),
+      FoodIngredient(
+        id: 'chicken',
+        name: 'Chicken breast',
+        amount: 155,
+        unit: 'g',
+        nutrition: chicken,
+      ),
+      FoodIngredient(
+        id: 'oil',
+        name: 'Olive oil',
+        amount: 1,
+        unit: 'tbsp',
+        nutrition: oil,
+      ),
+    ],
+    totalNutrition: rice * 1.5 + chicken * 1.55 + oil * 0.15,
     createdAt: at,
     updatedAt: at,
   );
@@ -172,6 +217,14 @@ void onlyOwnErrors() {
   };
 }
 
+final pixels = GlobalKey();
+
+double contrast(Color a, Color b) {
+  final hi = a.computeLuminance() > b.computeLuminance() ? a : b;
+  final lo = identical(hi, a) ? b : a;
+  return (hi.computeLuminance() + 0.05) / (lo.computeLuminance() + 0.05);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
@@ -204,12 +257,26 @@ void main() {
     addTearDown(tester.view.reset);
     onlyOwnErrors();
     await tester.pumpWidget(
-      app(Harness(message), dark: dark, textScale: textScale, locale: locale),
+      RepaintBoundary(
+        key: pixels,
+        child: app(
+          Harness(message),
+          dark: dark,
+          textScale: textScale,
+          locale: locale,
+        ),
+      ),
     );
     await settle(tester);
   }
 
   Finder chip(int grams) => find.byKey(ValueKey('weight-chip-$grams'));
+  final estimate = find.byKey(const ValueKey('weight-chip-estimate'));
+  // The chips that look selected, by their text.
+  List<String> selectedChips(WidgetTester t) => [
+    for (final c in t.widgetList<ChoiceChip>(find.byType(ChoiceChip)))
+      if (c.selected) (c.label as Text).data!,
+  ];
   HarnessState harness(WidgetTester t) =>
       t.state<HarnessState>(find.byType(Harness));
   WeightCheckState? stored(WidgetTester t) => WeightCheckState.tryParse(
@@ -222,16 +289,21 @@ void main() {
     await show(tester, botMessage([bowl()]));
 
     expect(find.text('How much was it?'), findsOneWidget);
+    // The first chip is the estimate itself and is selected: the calories
+    // are for 300 g, not for a nearby step.
+    expect(
+      find.descendant(of: estimate, matching: find.text('~300 g')),
+      findsOneWidget,
+    );
     for (final g in [150, 250, 400, 600]) {
       expect(
         find.descendant(of: chip(g), matching: find.text('$g g')),
         findsOneWidget,
       );
     }
+    expect(selectedChips(tester), ['~300 g']);
     expect(find.text('Enter weight'), findsOneWidget);
     expect(find.text('400 g is about a full plate'), findsOneWidget);
-    expect(tester.widget<ChoiceChip>(chip(250)).selected, isTrue);
-    expect(tester.widget<ChoiceChip>(chip(400)).selected, isFalse);
     expect(find.text('~443 kcal'), findsOneWidget);
     // Nothing was stored yet: the estimate stays in force.
     expect(stored(tester), isNull);
@@ -244,17 +316,23 @@ void main() {
     expect(find.text('443 kcal'), findsOneWidget);
   });
 
-  testWidgets('a dish without a known weight keeps the plain card', (
+  testWidgets('a dish without ingredients has no weight and keeps the card', (
     tester,
   ) async {
-    final pieces = bowl().copyWith(
+    await show(tester, botMessage([bowl().copyWith(ingredients: const [])]));
+
+    expect(find.text('How much was it?'), findsNothing);
+  });
+
+  testWidgets('pieces count with 100 g each', (tester) async {
+    final eggs = bowl().copyWith(
       ingredients: const [
         FoodIngredient(id: 'egg', name: 'Egg', amount: 2, unit: 'piece'),
       ],
     );
-    await show(tester, botMessage([pieces]));
+    await show(tester, botMessage([eggs]));
 
-    expect(find.text('How much was it?'), findsNothing);
+    expect(find.text('~200 g'), findsOneWidget);
   });
 
   testWidgets('a saved dish is never offered the check', (tester) async {
@@ -303,8 +381,7 @@ void main() {
     // 442.5 kcal for 300 g, so 590 kcal for 400 g.
     expect(find.text('590 kcal'), findsOneWidget);
     expect(find.text('~443 kcal'), findsNothing);
-    expect(tester.widget<ChoiceChip>(chip(400)).selected, isTrue);
-    expect(tester.widget<ChoiceChip>(chip(250)).selected, isFalse);
+    expect(selectedChips(tester), ['400 g']);
     final s = stored(tester)!;
     expect(s.estimatedGrams, 300);
     expect(s.confirmedGrams, closeTo(400, 0.1));
@@ -339,9 +416,7 @@ void main() {
     expect(stored(tester)!.confirmedGrams, closeTo(450.5, 0.1));
     expect(find.text('664 kcal'), findsOneWidget);
     expect(find.text('451 g (yours)'), findsOneWidget);
-    for (final g in [150, 250, 400, 600]) {
-      expect(tester.widget<ChoiceChip>(chip(g)).selected, isFalse);
-    }
+    expect(selectedChips(tester), isEmpty);
   });
 
   testWidgets('an ingredient change moves only that ingredient', (
@@ -362,6 +437,8 @@ void main() {
     // +10 g rice at 130 kcal per 100 g.
     expect(find.text('310 g in total'), findsOneWidget);
     expect(find.text('456 kcal'), findsOneWidget);
+    // 310 g is no chip: none is selected, the total is shown instead.
+    expect(selectedChips(tester), isEmpty);
     final s = stored(tester)!;
     expect(s.source, WeightSource.ingredient);
     expect(s.confirmedGrams, closeTo(310, 0.1));
@@ -372,6 +449,8 @@ void main() {
     await tester.tap(find.byTooltip('Less Chicken breast'));
     await settle(tester);
     expect(find.text('300 g in total'), findsOneWidget);
+    // Back on the estimate: its chip is selected again.
+    expect(selectedChips(tester), ['~300 g']);
   });
 
   testWidgets('typing an ingredient amount applies on submit, 0 g is fine', (
@@ -396,13 +475,13 @@ void main() {
     tester,
   ) async {
     await show(tester, botMessage([bowl()]));
-    expect(find.textContaining('~'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'~\d+ kcal')), findsOneWidget);
 
     await tester.ensureVisible(chip(250));
     await tester.tap(chip(250));
     await settle(tester);
 
-    expect(find.textContaining('~'), findsNothing);
+    expect(find.textContaining(RegExp(r'~\d+ kcal')), findsNothing);
     expect(find.text('369 kcal'), findsOneWidget);
   });
 
@@ -420,8 +499,8 @@ void main() {
     await show(tester, saved);
 
     expect(find.text('885 kcal'), findsOneWidget);
-    expect(find.textContaining('~'), findsNothing);
-    expect(tester.widget<ChoiceChip>(chip(600)).selected, isTrue);
+    expect(find.textContaining(RegExp(r'~\d+ kcal')), findsNothing);
+    expect(selectedChips(tester), ['600 g']);
     // The estimate is kept, so the preselection logic still knows it.
     expect(stored(tester)!.estimatedGrams, 300);
   });
@@ -512,7 +591,7 @@ void main() {
     expect(s.isUserConfirmed, isFalse);
     expect(s.confirmedGrams, isNull);
     expect(s.estimatedGrams, 300);
-    expect(find.textContaining('~'), findsNothing);
+    expect(find.textContaining(RegExp(r'~\d+ kcal')), findsNothing);
     final logged = tester.widget<DishLogModal>(find.byType(DishLogModal)).dish;
     expect(logged.nutrition.calories, closeTo(442.5, 0.01));
   });
@@ -534,7 +613,7 @@ void main() {
     for (final g in [25, 50, 100, 150]) {
       expect(chip(g), findsOneWidget);
     }
-    expect(tester.widget<ChoiceChip>(chip(50)).selected, isTrue);
+    expect(selectedChips(tester), ['~40 g']);
     expect(find.text('400 g is about a full plate'), findsNothing);
   });
 
@@ -572,6 +651,339 @@ void main() {
     );
   }
 
+  Future<void> closeLogSheet(WidgetTester tester) async {
+    Navigator.of(tester.element(find.byType(DishLogModal))).pop();
+    await settle(tester);
+  }
+
+  DishLogModal loggedSheet(WidgetTester tester) =>
+      tester.widget<DishLogModal>(find.byType(DishLogModal));
+
+  Future<void> seedSameName(WidgetTester tester) =>
+      tester.runAsync(
+            () => DishService().saveDish(
+              Dish(
+                id: 'older',
+                name: 'Chicken bowl',
+                ingredients: const [],
+                nutrition: const NutritionInfo(
+                  calories: 1,
+                  protein: 1,
+                  carbs: 1,
+                  fat: 1,
+                ),
+                createdAt: DateTime(2026, 12, 1),
+                updatedAt: DateTime(2026, 12, 1),
+              ),
+            ),
+          )
+          as Future<void>;
+
+  /// What saving on the dish screen does to the saved dish.
+  Future<void> editOnDishScreen(WidgetTester tester, String name) async {
+    await tester.runAsync(() async {
+      final saved = (await DishService().getDishById('ai-bowl'))!;
+      await DishService().saveDish(
+        saved.copyWith(name: name, updatedAt: DateTime.now()),
+      );
+    });
+  }
+
+  testWidgets('a spoon of oil counts with its grams and shows in tbsp', (
+    tester,
+  ) async {
+    await show(tester, botMessage([oilBowl()]));
+
+    expect(find.text('How much was it?'), findsOneWidget);
+    expect(find.text('~320 g'), findsOneWidget);
+    expect(selectedChips(tester), ['~320 g']);
+    expect(find.text('~583 kcal'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Adjust ingredients'));
+    await tester.tap(find.text('Adjust ingredients'));
+    await tester.pumpAndSettle();
+    expect(find.text('320 g in total'), findsOneWidget);
+    expect(find.text('tbsp'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '1'), findsOneWidget);
+
+    final more = find.byTooltip('More Olive oil');
+    await tester.ensureVisible(more);
+    await tester.tap(more);
+    await settle(tester);
+
+    // Half a tablespoon more oil is 7.5 g and 66 kcal.
+    expect(find.widgetWithText(TextField, '1.5'), findsOneWidget);
+    expect(find.text('328 g in total'), findsOneWidget);
+    expect(find.text('650 kcal'), findsOneWidget);
+    expect(selectedChips(tester), isEmpty);
+  });
+
+  testWidgets('the estimate chip goes back and counts as confirmed', (
+    tester,
+  ) async {
+    await show(tester, botMessage([bowl()]));
+    await tester.ensureVisible(chip(400));
+    await tester.tap(chip(400));
+    await settle(tester);
+    expect(find.text('590 kcal'), findsOneWidget);
+
+    await tester.ensureVisible(estimate);
+    await tester.tap(estimate);
+    await settle(tester);
+
+    expect(find.text('443 kcal'), findsOneWidget);
+    expect(find.textContaining('~443'), findsNothing);
+    expect(selectedChips(tester), ['~300 g']);
+    final s = stored(tester)!;
+    expect(s.source, WeightSource.chip);
+    expect(s.confirmedGrams, closeTo(300, 0.01));
+  });
+
+  testWidgets('the estimate chip is also first above 600 g', (tester) async {
+    final big = scaleDishToWeight(bowl(), 800)!;
+    await show(tester, botMessage([big]));
+
+    expect(find.text('~800 g'), findsOneWidget);
+    for (final g in [150, 250, 400, 600]) {
+      expect(chip(g), findsOneWidget);
+    }
+    expect(selectedChips(tester), ['~800 g']);
+  });
+
+  testWidgets('steps within 15 % of the estimate are left out', (tester) async {
+    await show(tester, botMessage([scaleDishToWeight(bowl(), 280)!]));
+
+    expect(find.text('~280 g'), findsOneWidget);
+    expect(chip(250), findsNothing);
+    expect(chip(150), findsOneWidget);
+    expect(chip(400), findsOneWidget);
+  });
+
+  testWidgets('chips work again after every ingredient was set to 0 g', (
+    tester,
+  ) async {
+    await show(tester, botMessage([bowl()]));
+    await tester.ensureVisible(find.text('Adjust ingredients'));
+    await tester.tap(find.text('Adjust ingredients'));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 2; i++) {
+      final field = find.widgetWithText(TextField, '150').first;
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '0');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+    }
+    expect(find.text('0 g in total'), findsOneWidget);
+    expect(find.text('0 kcal'), findsOneWidget);
+
+    await tester.ensureVisible(chip(250));
+    await tester.tap(chip(250));
+    await settle(tester);
+
+    expect(find.text('250 g in total'), findsOneWidget);
+    expect(find.text('369 kcal'), findsOneWidget);
+    expect(selectedChips(tester), ['250 g']);
+    final dish = ProcessedDish.fromJson(
+      (harness(tester).message.metadata!['dishesProcessed']
+              as Map)['validatedDishes'][0]
+          as Map<String, dynamic>,
+    );
+    expect(dish.ingredients.map((i) => i.amount), [125, 125]);
+  });
+
+  testWidgets('an older stored check without the original still works', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      botMessage(
+        [scaleDishToWeight(bowl(), 400)!],
+        weightCheck: {
+          '0': {'estimatedGrams': 300, 'confirmedGrams': 400, 'source': 'chip'},
+        },
+      ),
+    );
+    expect(selectedChips(tester), ['400 g']);
+
+    await tester.ensureVisible(chip(150));
+    await tester.tap(chip(150));
+    await settle(tester);
+    expect(find.text('221 kcal'), findsOneWidget);
+    expect(selectedChips(tester), ['150 g']);
+  });
+
+  group('edits are never lost', () {
+    testWidgets('a rename on the dish screen survives Log', (tester) async {
+      await seedSameName(tester);
+      await show(tester, botMessage([bowl()]));
+      await tester.ensureVisible(chip(400));
+      await tester.tap(chip(400));
+      await settle(tester);
+      await tester.ensureVisible(find.textContaining('Log Dish'));
+      await tester.tap(find.textContaining('Log Dish'));
+      await settle(tester);
+      expect(loggedSheet(tester).dish.nutrition.calories, closeTo(590, 0.01));
+      await closeLogSheet(tester);
+
+      await editOnDishScreen(tester, 'My own bowl');
+      await tester.tap(find.textContaining('Log Dish'));
+      await settle(tester);
+
+      expect(loggedSheet(tester).dish.name, 'My own bowl');
+      final saved = await tester.runAsync(
+        () => DishService().getDishById('ai-bowl'),
+      );
+      expect(saved!.name, 'My own bowl');
+      expect(saved.nutrition.calories, closeTo(590, 0.01));
+    });
+
+    testWidgets('a weight set after cancelling the log sheet takes effect', (
+      tester,
+    ) async {
+      await seedSameName(tester);
+      await show(tester, botMessage([bowl()]));
+      await tester.ensureVisible(find.textContaining('Log Dish'));
+      await tester.tap(find.textContaining('Log Dish'));
+      await settle(tester);
+      expect(loggedSheet(tester).dish.nutrition.calories, closeTo(442.5, 0.01));
+      await closeLogSheet(tester);
+
+      await tester.ensureVisible(chip(600));
+      await tester.tap(chip(600));
+      await settle(tester);
+      await tester.tap(find.textContaining('Log Dish'));
+      await settle(tester);
+
+      expect(loggedSheet(tester).dish.nutrition.calories, closeTo(885, 0.01));
+      final saved = await tester.runAsync(
+        () => DishService().getDishById('ai-bowl'),
+      );
+      expect(saved!.nutrition.calories, closeTo(885, 0.01));
+    });
+
+    testWidgets('the card never changes a saved dish it did not write', (
+      tester,
+    ) async {
+      final at = bowl().updatedAt;
+      await tester.runAsync(
+        () => DishService().saveDish(
+          Dish(
+            id: 'ai-bowl',
+            name: 'Chicken bowl',
+            ingredients: const [],
+            nutrition: const NutritionInfo(
+              calories: 111,
+              protein: 1,
+              carbs: 1,
+              fat: 1,
+            ),
+            createdAt: at,
+            updatedAt: at,
+          ),
+        ),
+      );
+      await show(tester, botMessage([bowl()]));
+      expect(find.text('How much was it?'), findsNothing);
+
+      await tester.ensureVisible(find.textContaining('Log Dish'));
+      await tester.tap(find.textContaining('Log Dish'));
+      await settle(tester);
+
+      expect(loggedSheet(tester).dish.nutrition.calories, 111);
+      final saved = await tester.runAsync(
+        () => DishService().getDishById('ai-bowl'),
+      );
+      expect(saved!.nutrition.calories, 111);
+    });
+
+    testWidgets('after an edit on the dish screen the check is gone', (
+      tester,
+    ) async {
+      await seedSameName(tester);
+      await show(tester, botMessage([bowl()]));
+      await tester.ensureVisible(chip(400));
+      await tester.tap(chip(400));
+      await settle(tester);
+      await tester.tap(find.textContaining('Log Dish'));
+      await settle(tester);
+      await closeLogSheet(tester);
+      expect(find.text('How much was it?'), findsOneWidget);
+
+      await editOnDishScreen(tester, 'My own bowl');
+      final message = harness(tester).message;
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, message);
+
+      expect(find.text('How much was it?'), findsNothing);
+    });
+  });
+
+  group('text contrast on the card', () {
+    for (final (dark, oil) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      testWidgets('hint and chips reach 4.5:1 (${dark ? 'dark' : 'light'}, '
+          '${oil ? 'balanced blue' : 'high protein green'} card)', (
+        tester,
+      ) async {
+        await show(tester, botMessage([oil ? oilBowl() : bowl()]), dark: dark);
+        final boundary =
+            pixels.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final bytes =
+            (await tester.runAsync(() async {
+              final image = await boundary.toImage();
+              final data = await image.toByteData(
+                format: ui.ImageByteFormat.rawRgba,
+              );
+              return (image.width, data!);
+            }))!;
+        Color pixel(Offset at) {
+          final i = ((at.dy.round()) * bytes.$1 + at.dx.round()) * 4;
+          final d = bytes.$2;
+          return Color.fromARGB(
+            255,
+            d.getUint8(i),
+            d.getUint8(i + 1),
+            d.getUint8(i + 2),
+          );
+        }
+
+        Color textColor(Finder f) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: f, matching: find.byType(RichText)).first,
+          );
+          return paragraph.text.style!.color!;
+        }
+
+        void check(String what, Finder text) {
+          final rect = tester.getRect(text);
+          final background = pixel(Offset(rect.left - 4, rect.center.dy));
+          final color = Color.alphaBlend(textColor(text), background);
+          expect(
+            contrast(color, background),
+            greaterThanOrEqualTo(4.5),
+            reason: what,
+          );
+        }
+
+        for (final g in [150, 250]) {
+          await tester.ensureVisible(chip(g));
+        }
+        await tester.pump();
+        check('hint', find.text('400 g is about a full plate'));
+        check('unselected chip', find.text('150 g'));
+        check('selected chip', find.text(oil ? '~320 g' : '~300 g'));
+        check('unselected chip 600', find.text('600 g'));
+        check('enter weight', find.text('Enter weight'));
+        check('total', find.text(oil ? '320 g in total' : '300 g in total'));
+      });
+    }
+  });
+
   testWidgets('screen reader labels', (tester) async {
     final handle = tester.ensureSemantics();
     await show(tester, botMessage([bowl()]));
@@ -599,11 +1011,13 @@ void main() {
     setUpAll(loadScreenshotFonts);
     final shot = GlobalKey();
 
-    for (final (name, dark, width, scale) in [
-      ('weight_check_light', false, 400.0, 1.0),
-      ('weight_check_dark', true, 400.0, 1.0),
-      ('weight_check_320_light', false, 320.0, 1.0),
-      ('weight_check_320_dark_text2', true, 320.0, 2.0),
+    for (final (name, dark, width, scale, oil) in [
+      ('weight_check_light', false, 400.0, 1.0, false),
+      ('weight_check_dark', true, 400.0, 1.0, false),
+      ('weight_check_320_light', false, 320.0, 1.0, false),
+      ('weight_check_320_dark_text2', true, 320.0, 2.0, false),
+      ('weight_check_oil_light', false, 400.0, 1.0, true),
+      ('weight_check_oil_320_dark', true, 320.0, 1.0, true),
     ]) {
       testWidgets('render $name', (tester) async {
         tester.view.devicePixelRatio = 2;
@@ -614,7 +1028,7 @@ void main() {
           RepaintBoundary(
             key: shot,
             child: app(
-              Harness(botMessage([bowl()])),
+              Harness(botMessage([oil ? oilBowl() : bowl()])),
               dark: dark,
               textScale: scale,
               fonts: true,
