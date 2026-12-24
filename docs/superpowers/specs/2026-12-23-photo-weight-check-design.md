@@ -1,7 +1,8 @@
 # Weight check after a meal photo
 
-**Why:** the amount is the largest error in a photo estimate. In a test on 150 weighed dishes, a user weight that is
-off by about 20 % cut the average calorie error from 56 % to 38 %; an exact weight gave 33 %. Today the weight can only
+**Why:** the amount is the largest error in a photo estimate. In a test on 507 weighed dishes (simulated users), the best
+chip or a weight off by about 20 % cut the average calorie error from 52 % to 38 %. An exact weight gave 32 %, a weight
+off by about 30 % only 45 %. Today the weight can only
 be corrected in the log sheet, behind the "Weight" switch, so most people never do it.
 
 **Goal:** one tap on the dish card is enough to correct the amount. Accepting a good estimate costs no extra tap.
