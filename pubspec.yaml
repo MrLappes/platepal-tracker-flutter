@@ -68,7 +68,7 @@ dependencies:
   mobile_scanner: ^7.5.0
     # Health data integration
   health: ^14.0.0
-  flutter_secure_storage: ^10.3.4
+  flutter_secure_storage: ^11.2.0
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   connectivity_plus: ^6.1.0
