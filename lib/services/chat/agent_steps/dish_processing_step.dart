@@ -6,6 +6,7 @@ import '../../../models/meal_type.dart';
 import '../../../models/user_ingredient.dart';
 import '../../../repositories/dish_repository.dart';
 import '../../../services/storage/dish_service.dart';
+import '../../../utils/unit_conversion.dart';
 
 const _uuid = Uuid();
 
@@ -703,56 +704,7 @@ class DishProcessingStep extends AgentStep {
       }
     }
 
-    // Convert common units to grams
-    switch (unit.toLowerCase()) {
-      case 'g':
-      case 'gram':
-      case 'grams':
-        return amount;
-      case 'kg':
-      case 'kilogram':
-      case 'kilograms':
-        return amount * 1000;
-      case 'ml':
-      case 'milliliter':
-      case 'milliliters':
-        // Assume density of water (1ml = 1g) for liquids
-        return amount;
-      case 'l':
-      case 'liter':
-      case 'liters':
-        return amount * 1000;
-      case 'oz':
-      case 'ounce':
-      case 'ounces':
-        return amount * 28.35; // 1 oz ≈ 28.35g
-      case 'lb':
-      case 'pound':
-      case 'pounds':
-        return amount * 453.592; // 1 lb ≈ 453.592g
-      case 'cup':
-      case 'cups':
-        return amount *
-            240; // 1 cup ≈ 240g (varies by ingredient, but good average)
-      case 'tbsp':
-      case 'tablespoon':
-      case 'tablespoons':
-        return amount * 15; // 1 tbsp ≈ 15g
-      case 'tsp':
-      case 'teaspoon':
-      case 'teaspoons':
-        return amount * 5; // 1 tsp ≈ 5g
-      case 'piece':
-      case 'pieces':
-      case 'item':
-      case 'items':
-        // For pieces, assume a reasonable weight (this is imprecise but better than nothing)
-        return amount * 100; // Assume 100g per piece as default
-      default:
-        // Unknown unit, assume grams
-        debugPrint('⚠️ Unknown unit "$unit", assuming grams');
-        return amount;
-    }
+    return ingredientGrams(amount, unit);
   }
 
   /// Attempts to load a dish from the database when the AI explicitly provided

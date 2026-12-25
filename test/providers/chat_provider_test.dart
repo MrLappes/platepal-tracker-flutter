@@ -11,6 +11,7 @@ import 'package:platepal_tracker/models/user_ingredient.dart';
 import 'package:platepal_tracker/providers/chat_provider.dart';
 import 'package:platepal_tracker/services/chat/openai_service.dart';
 import 'package:platepal_tracker/services/secure_key_store.dart';
+import 'package:platepal_tracker/utils/weight_check.dart';
 import 'package:platepal_tracker/services/storage/database_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -56,6 +57,80 @@ void main() {
       provider.messages.single.metadata!['mealLogProposalStatus'],
       {'0': 'logged'},
     );
+  });
+
+  test('an adjusted dish and its weight check survive a reload', () async {
+    final stored = ChatMessage(
+      id: 'bot-2',
+      content: 'Here is your plate.',
+      sender: MessageSender.assistant,
+      timestamp: DateTime(2026, 12, 23),
+      metadata: const {
+        'hasImage': true,
+        'dishesProcessed': {
+          'validatedDishes': [
+            {'id': 'a', 'name': 'Other'},
+            {'id': 'b', 'name': 'Bowl'},
+          ],
+          'count': 2,
+        },
+      },
+    );
+    SecureKeyStore.resetForTesting();
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      ...aiConsentPrefs(),
+      'chat_messages': [jsonEncode(stored.toJson())],
+    });
+    final provider = ChatProvider();
+    addTearDown(provider.dispose);
+    await pumpEventQueue(times: 200);
+
+    await provider.setDishWeightCheck('bot-2', 1, {
+      'id': 'b',
+      'name': 'Bowl',
+      'servings': 2.0,
+    }, const WeightCheckState(estimatedGrams: 300));
+    await provider.setDishWeightCheck(
+      'bot-2',
+      1,
+      {'id': 'b', 'name': 'Bowl', 'servings': 3.0},
+      const WeightCheckState(
+        estimatedGrams: 300,
+        confirmedGrams: 400,
+        source: WeightSource.chip,
+      ),
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    final saved = ChatMessage.fromJson(
+      jsonDecode(prefs.getStringList('chat_messages')!.single),
+    );
+    final dishes =
+        (saved.metadata!['dishesProcessed'] as Map)['validatedDishes'] as List;
+    expect(dishes[0], {'id': 'a', 'name': 'Other'});
+    expect((dishes[1] as Map)['servings'], 3.0);
+    expect(saved.metadata!['hasImage'], true);
+    final state =
+        WeightCheckState.tryParse(
+          (saved.metadata!['weightCheck'] as Map)['1'],
+        )!;
+    expect(state.confirmedGrams, 400);
+    expect(state.source, WeightSource.chip);
+
+    await provider.setDishWeightCheck(
+      'missing',
+      0,
+      const {},
+      const WeightCheckState(estimatedGrams: 1),
+    );
+    await provider.setDishWeightCheck(
+      'bot-2',
+      9,
+      const {},
+      const WeightCheckState(estimatedGrams: 1),
+    );
+    expect(provider.messages.single.metadata!['weightCheck'], hasLength(1));
   });
 
   testWidgets('concurrent sends add only one user message', (tester) async {

@@ -6,6 +6,9 @@ import '../../models/dish.dart';
 import '../../services/storage/dish_service.dart';
 import '../../screens/dish_create_screen.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
+import '../../utils/number_parsing.dart';
+import '../../utils/weight_check.dart';
+import 'weight_check_panel.dart';
 
 /// Nutrition profile types for dish analysis
 enum NutritionProfile {
@@ -80,8 +83,23 @@ class DishSuggestionCard extends StatefulWidget {
   final ProcessedDish dish;
   final bool isReferenced;
   final VoidCallback? onPress;
-  final Function(ProcessedDish) onLog;
+
+  /// Logs [dish]; [weightChecked] tells that the weight check owns this copy
+  /// of the dish, so the saved copy may be refreshed (see [isUntouchedCopy]).
+  final void Function(ProcessedDish dish, bool weightChecked) onLog;
   final Future<ProcessedDish?> Function(ProcessedDish) onInspect;
+
+  /// Offers the weight check: the dish was estimated from a photo and does
+  /// not belong to a saved dish. Needs a total weight in g (or ml).
+  final bool weightCheck;
+
+  /// What was stored about the weight check of this dish earlier.
+  final WeightCheckState? initialWeightCheck;
+
+  /// Called with the adjusted dish and how its weight was settled, so that it
+  /// can be stored with the message.
+  final void Function(ProcessedDish dish, WeightCheckState state)?
+  onWeightCheckChanged;
 
   const DishSuggestionCard({
     super.key,
@@ -90,6 +108,9 @@ class DishSuggestionCard extends StatefulWidget {
     this.onPress,
     required this.onLog,
     required this.onInspect,
+    this.weightCheck = false,
+    this.initialWeightCheck,
+    this.onWeightCheckChanged,
   });
 
   @override
@@ -107,6 +128,12 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
   late Animation<double> _pulseAnimation;
   late Animation<double> _shakeAnimation;
 
+  /// The dish as shown: the suggestion, or what the weight check made of it.
+  late ProcessedDish _dish = widget.dish;
+
+  /// Null when the weight check is not offered for this dish.
+  WeightCheckState? _check;
+
   bool _loading = false;
   bool _dishExists = false;
   bool _lookupFailed = false;
@@ -114,6 +141,9 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
   @override
   void initState() {
     super.initState();
+    // A stored check shows at once; a new one waits until the dish is known
+    // not to be a saved dish.
+    if (widget.initialWeightCheck != null) _check = _initialWeightCheck();
 
     // Initialize animations
     _animationController = AnimationController(
@@ -155,6 +185,44 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
     _analyzeNutrition();
   }
 
+  WeightCheckState? _initialWeightCheck() {
+    if (!widget.weightCheck) return null;
+    final weight = dishWeightGrams(widget.dish);
+    if (weight == null) return null;
+    final stored = widget.initialWeightCheck;
+    if (stored != null) return stored;
+    return weight > 0
+        ? WeightCheckState(estimatedGrams: weight, original: widget.dish)
+        : null;
+  }
+
+  /// Takes over [dish] after the user settled the amount.
+  void _settle(ProcessedDish? dish, WeightSource source) {
+    final check = _check;
+    if (dish == null || check == null) return;
+    final next = check.copyWith(
+      confirmedGrams: dishWeightGrams(dish),
+      source: source,
+    );
+    setState(() {
+      _dish = dish;
+      _check = next;
+    });
+    _analyzeNutrition();
+    widget.onWeightCheckChanged?.call(dish, next);
+  }
+
+  void _handleLog() {
+    final check = _check;
+    if (check != null && !check.isConfirmed) {
+      // Accepting the estimate by logging it is not a confirmed amount.
+      final next = check.copyWith(source: WeightSource.logged);
+      setState(() => _check = next);
+      widget.onWeightCheckChanged?.call(_dish, next);
+    }
+    widget.onLog(_dish, _check != null);
+  }
+
   @override
   void dispose() {
     _animationController.dispose();
@@ -165,7 +233,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
 
   /// Analyzes nutrition to detect dish profile and trigger appropriate animations
   void _analyzeNutrition() {
-    final nutrition = widget.dish.totalNutrition;
+    final nutrition = _dish.totalNutrition;
     final calories = nutrition.calories;
     final protein = nutrition.protein;
     final carbs = nutrition.carbs;
@@ -259,12 +327,20 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
       final existingDishes = await _dishService.getAllDishes();
       final exists = existingDishes.any(
         (existingDish) =>
-            existingDish.name.toLowerCase() == widget.dish.name.toLowerCase(),
+            existingDish.name.toLowerCase() == _dish.name.toLowerCase(),
       );
       if (!mounted) return false;
+      final saved = existingDishes.where((d) => d.id == _dish.id).firstOrNull;
       setState(() {
         _dishExists = exists;
         _lookupFailed = false;
+        // A saved dish keeps its amount. The check stays only for the card's
+        // own copy of a dish, until somebody edits it on the dish screen.
+        final own =
+            saved == null ||
+            ((_check != null || widget.initialWeightCheck != null) &&
+                isUntouchedCopy(saved.updatedAt, _dish.updatedAt));
+        _check = own ? (_check ?? _initialWeightCheck()) : null;
       });
       return true;
     } catch (error) {
@@ -308,7 +384,15 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
     setState(() => _loading = true);
     try {
       // A stored dish is edited as stored: the card shows one serving only.
-      final stored = await _dishService.getDishById(widget.dish.id);
+      final saved = await _dishService.getDishById(_dish.id);
+      // The card's own copy is stale next to its adjusted dish; an edited
+      // copy is the user's and wins.
+      final stored =
+          _check != null &&
+                  saved != null &&
+                  isUntouchedCopy(saved.updatedAt, _dish.updatedAt)
+              ? null
+              : saved;
       if (!mounted) return;
       // Navigate to dish creation screen with pre-filled data
       final result = await Navigator.of(context).push<bool>(
@@ -320,6 +404,8 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
         // Dish was created/updated successfully
         final wasExisting = _dishExists;
         setState(() => _dishExists = true);
+        // An edit on the dish screen ends the weight check for this dish.
+        await _checkDishExists();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -363,12 +449,12 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
     final dishData =
         stored ??
         Dish(
-          id: widget.dish.id,
-          name: widget.dish.name,
-          description: widget.dish.description,
-          imageUrl: widget.dish.imageUrl,
+          id: _dish.id,
+          name: _dish.name,
+          description: _dish.description,
+          imageUrl: _dish.imageUrl,
           ingredients:
-              widget.dish.ingredients.map((ingredient) {
+              _dish.ingredients.map((ingredient) {
                 return Ingredient(
                   id: ingredient.id,
                   name: ingredient.name,
@@ -390,22 +476,22 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                 );
               }).toList(),
           nutrition: NutritionInfo(
-            calories: widget.dish.totalNutrition.calories,
-            protein: widget.dish.totalNutrition.protein,
-            carbs: widget.dish.totalNutrition.carbs,
-            fat: widget.dish.totalNutrition.fat,
-            fiber: widget.dish.totalNutrition.fiber,
-            sugar: widget.dish.totalNutrition.sugar,
-            sodium: widget.dish.totalNutrition.sodium,
+            calories: _dish.totalNutrition.calories,
+            protein: _dish.totalNutrition.protein,
+            carbs: _dish.totalNutrition.carbs,
+            fat: _dish.totalNutrition.fat,
+            fiber: _dish.totalNutrition.fiber,
+            sugar: _dish.totalNutrition.sugar,
+            sodium: _dish.totalNutrition.sodium,
           ),
-          createdAt: widget.dish.createdAt,
-          updatedAt: widget.dish.updatedAt,
-          isFavorite: widget.dish.isFavorite,
-          category: widget.dish.mealType?.toJsonValue(),
-          servings: widget.dish.servings,
+          createdAt: _dish.createdAt,
+          updatedAt: _dish.updatedAt,
+          isFavorite: _dish.isFavorite,
+          category: _dish.mealType?.toJsonValue(),
+          servings: _dish.servings,
         );
     return DishCreateScreenAdvanced(
-      heroTag: "dish_create_fab_suggestion_${widget.dish.id}",
+      heroTag: "dish_create_fab_suggestion_${_dish.id}",
       dish: dishData,
       onDishCreated: (createdDish) {
         // The dish was successfully created/updated
@@ -699,12 +785,14 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                                 style: TextStyle(fontSize: 12),
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                _getProfileTitle(),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: profileColor,
-                                  fontSize: 10,
+                              Flexible(
+                                child: Text(
+                                  _getProfileTitle(),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: profileColor,
+                                    fontSize: 10,
+                                  ),
                                 ),
                               ),
                             ],
@@ -718,7 +806,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                         children: [
                           Expanded(
                             child: Text(
-                              widget.dish.name,
+                              _dish.name,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: colorScheme.onSurface,
@@ -728,45 +816,64 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: macroColors.calories.withValues(
-                                alpha: isSpecialProfile ? 0.2 : 0.15,
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
                               ),
-                              borderRadius: BorderRadius.circular(12),
-                              border:
-                                  isSpecialProfile
-                                      ? Border.all(
-                                        color: macroColors.calories.withValues(
-                                          alpha: 0.5,
-                                        ),
-                                        width: 1,
-                                      )
-                                      : null,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (isSpecialProfile) ...[
-                                  Icon(
-                                    AppIcons.flame,
-                                    size: 12,
-                                    color: macroColors.calories,
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
-                                Text(
-                                  '${widget.dish.totalNutrition.calories.round()} kcal',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: macroColors.calories,
-                                  ),
+                              decoration: BoxDecoration(
+                                color: macroColors.calories.withValues(
+                                  alpha: isSpecialProfile ? 0.2 : 0.15,
                                 ),
-                              ],
+                                borderRadius: BorderRadius.circular(12),
+                                border:
+                                    isSpecialProfile
+                                        ? Border.all(
+                                          color: macroColors.calories
+                                              .withValues(alpha: 0.5),
+                                          width: 1,
+                                        )
+                                        : null,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (isSpecialProfile) ...[
+                                    Icon(
+                                      AppIcons.flame,
+                                      size: 12,
+                                      color: macroColors.calories,
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      '${_check?.isConfirmed == false ? '~' : ''}'
+                                      '${_dish.totalNutrition.calories.round()} kcal',
+                                      semanticsLabel:
+                                          _check?.isConfirmed == false
+                                              ? l10n
+                                                  .componentsChatDishSuggestionCardWeightCheckCaloriesApprox(
+                                                    formatCount(
+                                                      _dish
+                                                          .totalNutrition
+                                                          .calories,
+                                                      Localizations.localeOf(
+                                                        context,
+                                                      ).toString(),
+                                                    ),
+                                                  )
+                                              : null,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: macroColors.calories,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -777,7 +884,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                       _buildNutritionBar(
                         _initial(l10n.componentsChatDishSuggestionCardProtein),
                         l10n.componentsChatDishSuggestionCardProtein,
-                        widget.dish.totalNutrition.protein,
+                        _dish.totalNutrition.protein,
                         50,
                         macroColors.protein,
                         isHighlight: _shouldHighlightBar('protein'),
@@ -785,7 +892,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                       _buildNutritionBar(
                         _initial(l10n.componentsChatDishSuggestionCardCarbs),
                         l10n.componentsChatDishSuggestionCardCarbs,
-                        widget.dish.totalNutrition.carbs,
+                        _dish.totalNutrition.carbs,
                         100,
                         macroColors.carbs,
                         isHighlight: _shouldHighlightBar('carbs'),
@@ -793,11 +900,28 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                       _buildNutritionBar(
                         _initial(l10n.componentsChatDishSuggestionCardFat),
                         l10n.componentsChatDishSuggestionCardFat,
-                        widget.dish.totalNutrition.fat,
+                        _dish.totalNutrition.fat,
                         40,
                         macroColors.fat,
                         isHighlight: _shouldHighlightBar('fat'),
                       ),
+                      if (_check != null) ...[
+                        const SizedBox(height: 12),
+                        WeightCheckPanel(
+                          dish: _dish,
+                          state: _check!,
+                          onTotal:
+                              (grams, source) => _settle(
+                                withTotalWeight(_dish, _check!, grams),
+                                source,
+                              ),
+                          onIngredient:
+                              (index, amount) => _settle(
+                                withIngredientAmount(_dish, index, amount),
+                                WeightSource.ingredient,
+                              ),
+                        ),
+                      ],
                       const SizedBox(height: 16), // Action buttons
                       SizedBox(
                         width: double.infinity,
@@ -960,7 +1084,7 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: () => widget.onLog(widget.dish),
+          onTap: _handleLog,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -970,13 +1094,15 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                 color: colorScheme.onPrimary,
               ),
               const SizedBox(width: 6),
-              Text(
-                isSpecialProfile
-                    ? '${l10n.componentsChatDishSuggestionCardLogDish} ${_nutritionProfile.emoji}'
-                    : l10n.componentsChatDishSuggestionCardLogDish,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onPrimary,
+              Flexible(
+                child: Text(
+                  isSpecialProfile
+                      ? '${l10n.componentsChatDishSuggestionCardLogDish} ${_nutritionProfile.emoji}'
+                      : l10n.componentsChatDishSuggestionCardLogDish,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onPrimary,
+                  ),
                 ),
               ),
             ],
@@ -1047,14 +1173,16 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                                   : colorScheme.onPrimaryContainer,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          _getButtonText(l10n, isSpecialProfile),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color:
-                                isSpecialProfile
-                                    ? profileColor
-                                    : colorScheme.onPrimaryContainer,
+                        Flexible(
+                          child: Text(
+                            _getButtonText(l10n, isSpecialProfile),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color:
+                                  isSpecialProfile
+                                      ? profileColor
+                                      : colorScheme.onPrimaryContainer,
+                            ),
                           ),
                         ),
                       ],
