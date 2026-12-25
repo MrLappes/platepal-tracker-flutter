@@ -79,7 +79,7 @@ dev_dependencies:
   sqflite_common_ffi: ^2.3.6
   url_launcher_platform_interface: ^2.3.2
   flutter_native_splash: ^2.4.0
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
