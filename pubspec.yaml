@@ -47,7 +47,7 @@ dependencies:
   shared_preferences: ^2.5.6
   sqflite: ^2.3.2
   path: ^1.8.3
-  dart_openai: ^5.1.0
+  dart_openai: ^8.0.0
     # Image handling
   image_picker: ^1.0.7
   # File handling and import/export
