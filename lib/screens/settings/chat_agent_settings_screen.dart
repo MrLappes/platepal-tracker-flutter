@@ -2,11 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:platepal_tracker/l10n/app_localizations.dart';
 import '../../providers/chat_provider.dart';
+import '../../services/account/platepal_account_service.dart';
+import '../../services/chat/food_photo_settings.dart';
 import '../../services/storage/storage_service_provider.dart';
 import 'package:platepal_tracker/themes/app_icons.dart';
 
 class ChatAgentSettingsScreen extends StatefulWidget {
-  const ChatAgentSettingsScreen({super.key});
+  const ChatAgentSettingsScreen({super.key, this.refreshFoodPhotoAccess});
+
+  /// Asks the account service whether this account may use the food photo
+  /// model; replaceable in tests.
+  final Future<void> Function()? refreshFoodPhotoAccess;
 
   @override
   State<ChatAgentSettingsScreen> createState() =>
@@ -19,6 +25,10 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
   bool recipeUrlConsentGranted = false;
   bool loading = false;
 
+  /// The account may use the food photo model; the switch shows only then.
+  bool foodPhotoAllowed = false;
+  bool foodPhotoEnabled = true;
+
   @override
   void initState() {
     super.initState();
@@ -26,6 +36,28 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
     agentModeEnabled = chatProvider.isAgentModeEnabled;
     deepSearchEnabled = chatProvider.isDeepSearchEnabled;
     _loadRecipeUrlConsentStatus();
+    _loadFoodPhoto();
+  }
+
+  /// Shows what is stored at once, then what the account says now, so an
+  /// account that was signed in before the flag existed gets the switch
+  /// without a new login.
+  Future<void> _loadFoodPhoto() async {
+    const settings = FoodPhotoSettings();
+    await _showFoodPhoto(settings);
+    await (widget.refreshFoodPhotoAccess ??
+        PlatePalAccountService().refreshFoodPhotoAccess)();
+    await _showFoodPhoto(settings);
+  }
+
+  Future<void> _showFoodPhoto(FoodPhotoSettings settings) async {
+    final allowed = await settings.allowed();
+    final enabled = await settings.enabled();
+    if (!mounted) return;
+    setState(() {
+      foodPhotoAllowed = allowed;
+      foodPhotoEnabled = enabled;
+    });
   }
 
   Future<void> _loadRecipeUrlConsentStatus() async {
@@ -51,6 +83,9 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
       await chatProvider.setAgentModeEnabled(agentModeEnabled);
       chatProvider.deepSearchEnabled = deepSearchEnabled;
       await chatProvider.reloadAgentSettings();
+      if (foodPhotoAllowed) {
+        await const FoodPhotoSettings().setEnabled(foodPhotoEnabled);
+      }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -171,6 +206,22 @@ class _ChatAgentSettingsScreenState extends State<ChatAgentSettingsScreen> {
                     : null,
             activeThumbColor: theme.colorScheme.primary,
           ),
+          if (foodPhotoAllowed) ...[
+            const SizedBox(height: 16),
+            SwitchListTile.adaptive(
+              key: const ValueKey('food-photo-switch'),
+              title: Text(
+                localizations.screensSettingsChatAgentSettingsFoodPhotoTitle,
+              ),
+              subtitle: Text(
+                localizations
+                    .screensSettingsChatAgentSettingsFoodPhotoSubtitle,
+              ),
+              value: foodPhotoEnabled,
+              onChanged: (value) => setState(() => foodPhotoEnabled = value),
+              activeThumbColor: theme.colorScheme.primary,
+            ),
+          ],
           const SizedBox(height: 32),
           ElevatedButton.icon(
             onPressed: loading ? null : _saveSettings,

@@ -410,6 +410,7 @@ class ChatProvider extends ChangeNotifier {
           messageContent,
           imageUrl,
           userIngredients,
+          messageId: currentMessage.id,
           localizedFallbacks:
               localizations != null
                   ? _buildLocalizedFallbacks(localizations)
@@ -659,6 +660,7 @@ class ChatProvider extends ChangeNotifier {
     String content,
     String? imageUrl,
     List<UserIngredient>? userIngredients, {
+    String? messageId,
     Map<String, String>? localizedFallbacks,
   }) async {
     try {
@@ -704,6 +706,12 @@ class ChatProvider extends ChangeNotifier {
         imageUri: imageUrl,
         userIngredients: userIngredients,
         localizedFallbacks: localizedFallbacks,
+        // A message the user dropped while it was processed (removed or the
+        // chat cleared) must not trigger or use a food photo analysis.
+        isCancelled:
+            messageId == null
+                ? null
+                : () => !_messages.any((m) => m.id == messageId),
         onThinkingStep: (step, details) {
           _currentAgentStep = step;
           _currentThinkingSteps.add(step);

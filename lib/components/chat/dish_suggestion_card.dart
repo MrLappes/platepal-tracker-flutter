@@ -101,6 +101,10 @@ class DishSuggestionCard extends StatefulWidget {
   final void Function(ProcessedDish dish, WeightCheckState state)?
   onWeightCheckChanged;
 
+  /// The ingredients and numbers come from the food photo model (a trial for
+  /// some accounts); the card then says so.
+  final bool fromFoodPhoto;
+
   const DishSuggestionCard({
     super.key,
     required this.dish,
@@ -111,6 +115,7 @@ class DishSuggestionCard extends StatefulWidget {
     this.weightCheck = false,
     this.initialWeightCheck,
     this.onWeightCheckChanged,
+    this.fromFoodPhoto = false,
   });
 
   @override
@@ -878,6 +883,16 @@ class _DishSuggestionCardState extends State<DishSuggestionCard>
                           ),
                         ],
                       ),
+                      if (widget.fromFoodPhoto) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.componentsChatDishSuggestionCardFoodPhotoSource,
+                          key: const ValueKey('dish-source-label'),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
 
                       // Nutrition indicators with profile-specific highlighting

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/dish.dart';
+import '../chat/food_photo_settings.dart';
 import '../chat/openai_service.dart' show ManagedUsage, OpenAIService;
 import '../integrity/play_integrity_service.dart';
 import '../secure_key_store.dart';
@@ -113,6 +114,7 @@ class AccountSession {
     required this.plan,
     this.createdAt,
     this.emailVerified,
+    this.foodPhoto = false,
   });
 
   final String email;
@@ -123,6 +125,9 @@ class AccountSession {
   /// report it (older servers), which is treated as verified.
   final bool? emailVerified;
 
+  /// The account may use the food photo model trial; missing means no.
+  final bool foodPhoto;
+
   bool get needsEmailVerification => emailVerified == false;
 
   factory AccountSession.fromJson(
@@ -131,6 +136,7 @@ class AccountSession {
   }) {
     final verified = json['email_verified'];
     return AccountSession(
+      foodPhoto: json['food_photo'] == true,
       email: '${json['email'] ?? ''}',
       plan: '${json['plan'] ?? 'free'}',
       createdAt: json['created_at']?.toString(),
@@ -451,6 +457,7 @@ class PlatePalAccountService {
     );
     final state = _parseAuth(data);
     await _storeSession(state.token!, state.session.email);
+    await const FoodPhotoSettings().rememberAllowed(state.session.foodPhoto);
     return state;
   }
 
@@ -465,6 +472,7 @@ class PlatePalAccountService {
     );
     final state = _parseAuth(data);
     await _storeSession(state.token!, state.session.email);
+    await const FoodPhotoSettings().rememberAllowed(state.session.foodPhoto);
     return state;
   }
 
@@ -535,7 +543,7 @@ class PlatePalAccountService {
     await SecureKeyStore.deleteAccountToken();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_emailKey);
-    await _forgetShowcasePreview(prefs);
+    await _forgetAccountFlags(prefs);
     if (email != null) {
       await prefs.remove(_cloudSyncKey(email));
     }
@@ -550,7 +558,7 @@ class PlatePalAccountService {
       await SecureKeyStore.deleteAccountToken();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_emailKey);
-      await _forgetShowcasePreview(prefs);
+      await _forgetAccountFlags(prefs);
       return null;
     }
     final data = _decodeObject(response, '/auth/me');
@@ -582,7 +590,29 @@ class PlatePalAccountService {
             );
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_emailKey, session.email);
+    // Accounts that were already signed in get the flag from this refresh.
+    await const FoodPhotoSettings().rememberAllowed(session.foodPhoto);
     return AccountState(session: session, usage: parsedUsage);
+  }
+
+  /// Reads what `/auth/me` says about this account's access to the food
+  /// photo model, so that accounts that were signed in before it existed see
+  /// the switch without a new login. Quiet: no token, no network, a failed
+  /// answer (also 401) change nothing, and the session is left alone.
+  Future<void> refreshFoodPhotoAccess() async {
+    try {
+      final token = await SecureKeyStore.readAccountToken();
+      if (token == null || token.isEmpty) return;
+      final response = await _send('GET', '/auth/me', token: token);
+      if (response.statusCode != 200) return;
+      final account = _decodeObject(response, '/auth/me')['account'];
+      if (account is! Map<String, dynamic>) return;
+      await const FoodPhotoSettings().rememberAllowed(
+        account['food_photo'] == true,
+      );
+    } catch (_) {
+      // Keeps what was stored.
+    }
   }
 
   /// Asks the backend to send a new verification email (code and link).
@@ -633,13 +663,15 @@ class PlatePalAccountService {
     await SecureKeyStore.deleteAccountToken();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_emailKey);
-    await _forgetShowcasePreview(prefs);
+    await _forgetAccountFlags(prefs);
     await OpenAIService().setIsManagedMode(false);
   }
 
-  /// What the server said about the preview belongs to the signed-in
-  /// account; it must not outlive the session.
-  Future<void> _forgetShowcasePreview(SharedPreferences prefs) async {
+  /// What the server said about the account (the showcase preview, the food
+  /// photo model) belongs to the signed-in account; it must not outlive the
+  /// session.
+  Future<void> _forgetAccountFlags(SharedPreferences prefs) async {
+    await FoodPhotoSettings.forget(prefs);
     // The keys of CommunitySettings, spelled out: the community code stays
     // out of this file (see community_silence_test).
     await prefs.remove('community_showcase_preview');

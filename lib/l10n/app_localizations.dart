@@ -10742,6 +10742,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The community feed is not open yet. We are still getting it ready, so check back in a little while.'**
   String get communitySoonText;
+
+  /// Switch in the chat agent settings for the food photo model trial (only for accounts that may use it)
+  ///
+  /// In en, this message translates to:
+  /// **'New food photo analysis (test)'**
+  String get screensSettingsChatAgentSettingsFoodPhotoTitle;
+
+  /// One-line explanation under the food photo switch
+  ///
+  /// In en, this message translates to:
+  /// **'A specialised model estimates ingredients and weights from your meal photos. Switch it off to return to the previous analysis, so you can compare both.'**
+  String get screensSettingsChatAgentSettingsFoodPhotoSubtitle;
+
+  /// Small source label on a dish card made by the food photo model
+  ///
+  /// In en, this message translates to:
+  /// **'Food photo model (test)'**
+  String get componentsChatDishSuggestionCardFoodPhotoSource;
+
+  /// Reply used when the written answer stated calories or weights that differ from the dish card
+  ///
+  /// In en, this message translates to:
+  /// **'I analysed your photo. The ingredients, weight and calories are on the dish card below. Check the weight there if it does not look right.'**
+  String get servicesChatAgentFoodPhotoNeutralReply;
 }
 
 class _AppLocalizationsDelegate

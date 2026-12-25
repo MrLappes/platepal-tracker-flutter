@@ -82,6 +82,57 @@ Operator steps, in order. The showcase stays dark until step 6.
 9. Erasure: deleting the account (or `DELETE /v1/social/profile` for the community only) removes the
    profile, posts, photos and statements at once; the decision log stays without the author link.
 
+## Food photo model (admin trial)
+
+A second, separate service runs the photo model (calorie-lens) on the CPU. The backend talks to it over
+`127.0.0.1:8093`; the unit has `IPAddressDeny=any` with `IPAddressAllow=localhost`, so it can reach nothing else.
+It is only used for admin accounts while `PLATEPAL_TRACKER_FOOD_PHOTO=admin`.
+
+Measured on the development PC (2 torch threads, CPU only): about 2.5 seconds per photo, peak resident memory
+1.76 GB (reached while loading the model, no higher for a 40 megapixel photo). The unit therefore has
+`MemoryHigh=2200M`, `MemoryMax=2500M`, `MemorySwapMax=0`, `CPUQuota=200%`, `CPUWeight=20` and `Nice=15`: at most two of
+four cores, lowest priority, so the website and the backend stay responsive. One photo is analysed at a time, two may
+wait, the next ones get 503 at once (the backend then answers 503 `platepal_food_photo_unavailable` and the app uses the
+previous flow). Check the numbers once on the VPS (`systemctl status platepal-food-model`, memory and CPU lines).
+
+Where things live. `deploy.sh` runs `rsync --delete` on the install directory, so the model files and the Python
+environment must stay OUTSIDE it (the code under `food_model/` is carried along with the rest of `ai_backend/`):
+
+- `/home/lappy/all_projects/platepal-tracker-ai/food_model/` - `service.py`, `names.json`, `requirements.txt` (deployed)
+- `/home/lappy/all_projects/platepal-food-model/venv/` - Python environment (not deployed)
+- `/home/lappy/all_projects/platepal-food-model/model/code/model.py` and `model/weights/{model.safetensors,config.json}`
+  (not in git; the service checks their SHA-256 sums against constants in `service.py` and refuses to start otherwise)
+
+Install:
+
+1. Python environment (CPU torch, about 1 GB on disk):
+   `python3 -m venv /home/lappy/all_projects/platepal-food-model/venv && /home/lappy/all_projects/platepal-food-model/venv/bin/pip install -r /home/lappy/all_projects/platepal-tracker-ai/food_model/requirements.txt`
+2. Model files from `huggingface.co/shalev396/calorie-lens` (MIT): `model.py` into `model/code/`, `model.safetensors` and
+   `config.json` into `model/weights/` (the file `nutritext_tokenizer.json` is not needed). Make them read-only
+   (`chmod -R a-w model`), the service re-reads them after the check.
+3. Copy `platepal-food-model.service` to `/etc/systemd/system/`, `sudo systemctl daemon-reload`,
+   `sudo systemctl enable --now platepal-food-model`, then `curl -s http://127.0.0.1:8093/healthz` (it answers after the
+   model is loaded, about 20 seconds) and `systemd-analyze security platepal-food-model`. If it fails to start,
+   `journalctl -u platepal-food-model -n 50`: a SIGSYS means `SystemCallFilter` needs relaxing (torch needs `sched_setaffinity`, `mbind` and `set_mempolicy`, already allowed in the unit; the blocked call shows up as `syscall=<number>` in `journalctl -k | grep type=1326`); the exit code 3 means
+   the model files do not match the expected sums.
+4. Switch on for admins: add `PLATEPAL_TRACKER_FOOD_PHOTO=admin` to the backend `.env` and
+   `sudo systemctl restart platepal-tracker-ai`. Check with an admin account: `/v1/auth/me` has `"food_photo": true`.
+
+Switch off (the previous flow takes over at once, no data to clean up): remove the line from `.env` (or set it to
+`off`) and restart `platepal-tracker-ai`; then `sudo systemctl disable --now platepal-food-model` to free the memory.
+
+Rollback of a bad release: deploy the previous commit with `deploy.sh` as usual (the new files vanish with
+`rsync --delete`, the route disappears); the model service can be stopped independently. Nothing is written to the
+database or to `data/` by this feature, so no database restore is involved.
+
+Credits (also needed in the app before this is opened to others):
+
+- calorie-lens by shalev396, MIT licence, `huggingface.co/shalev396/calorie-lens`
+- DINOv2 (with registers) by Meta AI, Apache-2.0, the backbone of calorie-lens
+- Nutrition5k by Google Research, CC BY 4.0, training data
+- the Finnish cafeteria dataset used to train calorie-lens, CC BY 4.0
+- USDA FoodData Central, nutrient values of the ingredients
+
 ## Deploying a new version
 
 ```

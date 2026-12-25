@@ -1,0 +1,13 @@
+# Python environment of the food photo model service (food_model/service.py), Python 3.12.
+# CPU build of torch: no CUDA libraries are installed.
+#   python3 -m venv venv
+#   venv/bin/pip install -r food_model/requirements.txt
+# The main backend does not need any of this: it stays on the standard library and cryptography.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0+cpu
+numpy==2.5.5
+pillow==13.0.0
+safetensors==0.8.0
+huggingface_hub==2.8.0
+tokenizers==0.23.3
+transformers==5.27.1

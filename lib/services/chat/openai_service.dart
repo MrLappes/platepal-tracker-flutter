@@ -503,6 +503,28 @@ class OpenAIService {
     );
   }
 
+  /// POSTs [body] as JSON to a managed PlatePal endpoint such as
+  /// `/food-photo`: same base URL, account bearer token and integrity header
+  /// as the managed chat calls. Throws [OpenAIServiceException] without an
+  /// account and [TimeoutException] after [timeout]. Never logs the body.
+  Future<http.Response> postManagedJson(
+    String path,
+    Map<String, dynamic> body, {
+    Duration timeout = _managedRequestTimeout,
+  }) async {
+    final token = await ensureManagedToken();
+    return _post(
+      Uri.parse('$managedBaseUrl$path'),
+      {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+      jsonEncode(body),
+      timeout,
+    );
+  }
+
   Future<String?> _getApiKey() => SecureKeyStore.readApiKey();
 
   Future<bool> getIsManagedMode() async {

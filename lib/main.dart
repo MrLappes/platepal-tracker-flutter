@@ -36,6 +36,7 @@ import 'screens/settings/legal_screen.dart';
 import 'screens/settings/privacy_policy_screen.dart';
 import 'screens/settings/backup_settings_screen.dart';
 import 'screens/settings/account_screen.dart';
+import 'services/account/platepal_account_service.dart';
 import 'screens/settings/cloud_dishes_screen.dart';
 import 'screens/settings/platepal_inbox_screen.dart';
 import 'screens/settings/platepal_link_screen.dart';
@@ -55,6 +56,7 @@ Future<void> main() async {
   DiagnosticLogService.instance.install();
   final prefs = await SharedPreferences.getInstance();
   _initHealthOnLaunch(); // fire-and-forget
+  PlatePalAccountService().refreshFoodPhotoAccess(); // fire-and-forget
 
   runApp(
     MultiProvider(

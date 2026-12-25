@@ -1,0 +1,70 @@
+[Unit]
+Description=PlatePal Tracker food photo model (local, loopback only, no network)
+Documentation=file:///home/lappy/all_projects/platepal-tracker-ai/deploy/README.md
+After=local-fs.target
+
+[Service]
+Type=simple
+User=lappy
+Group=lappy
+# The code is part of the deployed ai_backend/. The model files and the Python environment live
+# next to it, NOT inside it: deploy.sh runs rsync --delete on the install directory.
+WorkingDirectory=/home/lappy/all_projects/platepal-food-model
+Environment=FOOD_MODEL_DIR=/home/lappy/all_projects/platepal-food-model/model
+Environment=FOOD_MODEL_THREADS=2
+Environment=FOOD_MODEL_QUEUE=2
+Environment=OMP_NUM_THREADS=2
+Environment=MKL_NUM_THREADS=2
+Environment=HF_HUB_OFFLINE=1
+Environment=TRANSFORMERS_OFFLINE=1
+Environment=CUDA_VISIBLE_DEVICES=
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/lappy/all_projects/platepal-food-model/venv/bin/python -I -u /home/lappy/all_projects/platepal-tracker-ai/food_model/service.py
+Restart=on-failure
+RestartSec=5
+# Loading the model takes about 20 seconds on a slow disk.
+TimeoutStartSec=120
+TimeoutStopSec=15
+UMask=0077
+
+# Keep the website and the backend responsive on a 4-core server: at most two cores, lowest priority.
+Nice=15
+CPUQuota=200%
+CPUWeight=20
+# Measured peak resident memory: 1.76 GB while loading, the same afterwards, also for a 40 megapixel photo.
+MemoryHigh=2200M
+MemoryMax=2500M
+MemorySwapMax=0
+TasksMax=64
+LimitCORE=0
+
+# Sandboxing, in the style of platepal-tracker-ai.service
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# torch's thread pool pins threads and sets its memory policy; tested under this filter with a real photo.
+SystemCallFilter=sched_setaffinity mbind set_mempolicy
+# Nothing leaves this machine, and nothing but this machine may reach it.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

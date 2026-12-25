@@ -666,6 +666,12 @@ class MessageBubble extends StatelessWidget {
     return statuses is Map ? statuses['$index'] as String? : null;
   }
 
+  /// Dish [index] was made from the food photo model's analysis.
+  bool _isFoodPhotoDish(int index) {
+    final source = message.metadata?['foodPhoto'];
+    return source is Map && source['dishIndex'] == index;
+  }
+
   WeightCheckState? _weightCheckOf(int index) {
     final checks = message.metadata?['weightCheck'];
     return checks is Map ? WeightCheckState.tryParse(checks['$index']) : null;
@@ -723,6 +729,7 @@ class MessageBubble extends StatelessWidget {
                 message.metadata?['hasImage'] == true &&
                 dishData['reference'] != true,
             initialWeightCheck: stored,
+            fromFoodPhoto: _isFoodPhotoDish(index),
             onWeightCheckChanged:
                 (adjusted, state) => onDishWeightCheckChanged?.call(
                   index,

@@ -1,0 +1,1520 @@
+{
+ "cottage_cheese": {
+  "model": "cottage cheese",
+  "en": "cottage cheese",
+  "de": "Hüttenkäse",
+  "es": "requesón"
+ },
+ "strawberries": {
+  "model": "strawberries",
+  "en": "strawberries",
+  "de": "Erdbeeren",
+  "es": "fresas"
+ },
+ "garden_salad": {
+  "model": "garden salad",
+  "en": "garden salad",
+  "de": "gemischter Salat",
+  "es": "ensalada mixta"
+ },
+ "bacon": {
+  "model": "bacon",
+  "en": "bacon",
+  "de": "Speck",
+  "es": "beicon"
+ },
+ "potatoes": {
+  "model": "potatoes",
+  "en": "potatoes",
+  "de": "Kartoffeln",
+  "es": "patatas"
+ },
+ "caesar_salad": {
+  "model": "caesar salad",
+  "en": "Caesar salad",
+  "de": "Caesar Salad",
+  "es": "ensalada César"
+ },
+ "cauliflower": {
+  "model": "cauliflower",
+  "en": "cauliflower",
+  "de": "Blumenkohl",
+  "es": "coliflor"
+ },
+ "scrambled_eggs": {
+  "model": "scrambled eggs",
+  "en": "scrambled eggs",
+  "de": "Rührei",
+  "es": "huevos revueltos"
+ },
+ "wild_rice": {
+  "model": "wild rice",
+  "en": "wild rice",
+  "de": "Wildreis",
+  "es": "arroz salvaje"
+ },
+ "steak": {
+  "model": "steak",
+  "en": "steak",
+  "de": "Steak",
+  "es": "filete de ternera"
+ },
+ "cheese_pizza": {
+  "model": "cheese pizza",
+  "en": "cheese pizza",
+  "de": "Käsepizza",
+  "es": "pizza de queso"
+ },
+ "olives": {
+  "model": "olives",
+  "en": "olives",
+  "de": "Oliven",
+  "es": "aceitunas"
+ },
+ "berries": {
+  "model": "berries",
+  "en": "berries",
+  "de": "Beeren",
+  "es": "frutos rojos"
+ },
+ "asparagus": {
+  "model": "asparagus",
+  "en": "asparagus",
+  "de": "Spargel",
+  "es": "espárragos"
+ },
+ "hash_browns": {
+  "model": "hash browns",
+  "en": "hash browns",
+  "de": "Hash Browns",
+  "es": "hash browns"
+ },
+ "brussels_sprouts": {
+  "model": "brussels sprouts",
+  "en": "Brussels sprouts",
+  "de": "Rosenkohl",
+  "es": "coles de Bruselas"
+ },
+ "pasta_salad": {
+  "model": "pasta salad",
+  "en": "pasta salad",
+  "de": "Nudelsalat",
+  "es": "ensalada de pasta"
+ },
+ "turkey": {
+  "model": "turkey",
+  "en": "turkey",
+  "de": "Putenfleisch",
+  "es": "pavo"
+ },
+ "bread": {
+  "model": "bread",
+  "en": "bread",
+  "de": "Brot",
+  "es": "pan"
+ },
+ "squash": {
+  "model": "squash",
+  "en": "squash",
+  "de": "Kürbis",
+  "es": "calabaza"
+ },
+ "brown_rice": {
+  "model": "brown rice",
+  "en": "brown rice",
+  "de": "Naturreis",
+  "es": "arroz integral"
+ },
+ "beef": {
+  "model": "beef",
+  "en": "beef",
+  "de": "Rindfleisch",
+  "es": "carne de res"
+ },
+ "white_rice": {
+  "model": "white rice",
+  "en": "white rice",
+  "de": "weißer Reis",
+  "es": "arroz blanco"
+ },
+ "broccoli": {
+  "model": "broccoli",
+  "en": "broccoli",
+  "de": "Brokkoli",
+  "es": "brócoli"
+ },
+ "chicken": {
+  "model": "chicken",
+  "en": "chicken",
+  "de": "Hähnchen",
+  "es": "pollo"
+ },
+ "mixed_greens": {
+  "model": "mixed greens",
+  "en": "mixed greens",
+  "de": "Blattsalat-Mix",
+  "es": "lechugas variadas"
+ },
+ "lettuce": {
+  "model": "lettuce",
+  "en": "lettuce",
+  "de": "Salat",
+  "es": "lechuga"
+ },
+ "cucumbers": {
+  "model": "cucumbers",
+  "en": "cucumbers",
+  "de": "Gurken",
+  "es": "pepinos"
+ },
+ "tomatoes": {
+  "model": "tomatoes",
+  "en": "tomatoes",
+  "de": "Tomaten",
+  "es": "tomates"
+ },
+ "bell_peppers": {
+  "model": "bell peppers",
+  "en": "bell peppers",
+  "de": "Paprika",
+  "es": "pimientos"
+ },
+ "celery": {
+  "model": "celery",
+  "en": "celery",
+  "de": "Sellerie",
+  "es": "apio"
+ },
+ "blue_cheese": {
+  "model": "blue cheese",
+  "en": "blue cheese",
+  "de": "Blauschimmelkäse",
+  "es": "queso azul"
+ },
+ "spinach_raw": {
+  "model": "spinach (raw)",
+  "en": "raw spinach",
+  "de": "Spinat, roh",
+  "es": "espinacas crudas"
+ },
+ "cantaloupe": {
+  "model": "cantaloupe",
+  "en": "cantaloupe melon",
+  "de": "Cantaloupe-Melone",
+  "es": "melón cantalupo"
+ },
+ "pineapple": {
+  "model": "pineapple",
+  "en": "pineapple",
+  "de": "Ananas",
+  "es": "piña"
+ },
+ "sausage": {
+  "model": "sausage",
+  "en": "sausage",
+  "de": "Wurst",
+  "es": "salchicha"
+ },
+ "raspberries": {
+  "model": "raspberries",
+  "en": "raspberries",
+  "de": "Himbeeren",
+  "es": "frambuesas"
+ },
+ "blackberries": {
+  "model": "blackberries",
+  "en": "blackberries",
+  "de": "Brombeeren",
+  "es": "moras"
+ },
+ "avocado": {
+  "model": "avocado",
+  "en": "avocado",
+  "de": "Avocado",
+  "es": "aguacate"
+ },
+ "green_beans": {
+  "model": "green beans",
+  "en": "green beans",
+  "de": "grüne Bohnen",
+  "es": "judías verdes"
+ },
+ "carrot": {
+  "model": "carrot",
+  "en": "carrot",
+  "de": "Karotte",
+  "es": "zanahoria"
+ },
+ "mushroom": {
+  "model": "mushroom",
+  "en": "mushrooms",
+  "de": "Pilze",
+  "es": "champiñones"
+ },
+ "corn": {
+  "model": "corn",
+  "en": "corn",
+  "de": "Mais",
+  "es": "maíz"
+ },
+ "ham": {
+  "model": "ham",
+  "en": "ham",
+  "de": "Schinken",
+  "es": "jamón"
+ },
+ "fish": {
+  "model": "fish",
+  "en": "fish",
+  "de": "Fisch",
+  "es": "pescado"
+ },
+ "tofu": {
+  "model": "tofu",
+  "en": "tofu",
+  "de": "Tofu",
+  "es": "tofu"
+ },
+ "shrimp": {
+  "model": "shrimp",
+  "en": "shrimp",
+  "de": "Garnelen",
+  "es": "gambas"
+ },
+ "cheese": {
+  "model": "cheese",
+  "en": "cheese",
+  "de": "Käse",
+  "es": "queso"
+ },
+ "nuts": {
+  "model": "nuts",
+  "en": "nuts",
+  "de": "Nüsse",
+  "es": "frutos secos"
+ },
+ "apple": {
+  "model": "apple",
+  "en": "apple",
+  "de": "Apfel",
+  "es": "manzana"
+ },
+ "banana": {
+  "model": "banana",
+  "en": "banana",
+  "de": "Banane",
+  "es": "plátano"
+ },
+ "kiwi": {
+  "model": "kiwi",
+  "en": "kiwi",
+  "de": "Kiwi",
+  "es": "kiwi"
+ },
+ "lemon": {
+  "model": "lemon",
+  "en": "lemon",
+  "de": "Zitrone",
+  "es": "limón"
+ },
+ "orange": {
+  "model": "orange",
+  "en": "orange",
+  "de": "Orange",
+  "es": "naranja"
+ },
+ "oatmeal": {
+  "model": "oatmeal",
+  "en": "oatmeal",
+  "de": "Haferbrei",
+  "es": "gachas de avena"
+ },
+ "tortilla": {
+  "model": "tortilla",
+  "en": "tortilla",
+  "de": "Tortilla",
+  "es": "tortilla"
+ },
+ "potato_chips": {
+  "model": "potato chips",
+  "en": "potato chips",
+  "de": "Kartoffelchips",
+  "es": "patatas fritas de bolsa"
+ },
+ "noodles": {
+  "model": "noodles",
+  "en": "noodles",
+  "de": "Nudeln",
+  "es": "fideos"
+ },
+ "bean_seed": {
+  "model": "bean(seed)",
+  "en": "beans",
+  "de": "Bohnen",
+  "es": "alubias"
+ },
+ "syrup": {
+  "model": "syrup",
+  "en": "syrup",
+  "de": "Sirup",
+  "es": "sirope"
+ },
+ "figs": {
+  "model": "figs",
+  "en": "figs",
+  "de": "Feigen",
+  "es": "higos"
+ },
+ "kale": {
+  "model": "kale",
+  "en": "kale",
+  "de": "Grünkohl",
+  "es": "col rizada"
+ },
+ "radishes": {
+  "model": "radishes",
+  "en": "radishes",
+  "de": "Radieschen",
+  "es": "rábanos"
+ },
+ "pasta": {
+  "model": "pasta",
+  "en": "pasta",
+  "de": "Pasta",
+  "es": "pasta"
+ },
+ "brisket": {
+  "model": "brisket",
+  "en": "brisket",
+  "de": "Rinderbrust",
+  "es": "falda de ternera"
+ },
+ "almonds": {
+  "model": "almonds",
+  "en": "almonds",
+  "de": "Mandeln",
+  "es": "almendras"
+ },
+ "turkey_bacon": {
+  "model": "turkey bacon",
+  "en": "turkey bacon",
+  "de": "Putenspeck",
+  "es": "beicon de pavo"
+ },
+ "pickles": {
+  "model": "pickles",
+  "en": "pickles",
+  "de": "Gewürzgurken",
+  "es": "pepinillos"
+ },
+ "pecans": {
+  "model": "pecans",
+  "en": "pecans",
+  "de": "Pekannüsse",
+  "es": "nueces pecanas"
+ },
+ "coleslaw": {
+  "model": "coleslaw",
+  "en": "coleslaw",
+  "de": "Krautsalat",
+  "es": "ensalada de col"
+ },
+ "spaghetti": {
+  "model": "spaghetti",
+  "en": "spaghetti",
+  "de": "Spaghetti",
+  "es": "espaguetis"
+ },
+ "wine": {
+  "model": "wine",
+  "en": "wine",
+  "de": "Wein",
+  "es": "vino"
+ },
+ "onions": {
+  "model": "onions",
+  "en": "onions",
+  "de": "Zwiebeln",
+  "es": "cebollas"
+ },
+ "artichokes": {
+  "model": "artichokes",
+  "en": "artichokes",
+  "de": "Artischocken",
+  "es": "alcachofas"
+ },
+ "multigrain_bread": {
+  "model": "multigrain bread",
+  "en": "multigrain bread",
+  "de": "Mehrkornbrot",
+  "es": "pan multicereales"
+ },
+ "oats": {
+  "model": "oats",
+  "en": "oats",
+  "de": "Haferflocken",
+  "es": "copos de avena"
+ },
+ "leeks": {
+  "model": "leeks",
+  "en": "leeks",
+  "de": "Lauch",
+  "es": "puerros"
+ },
+ "snow_peas": {
+  "model": "snow peas",
+  "en": "snow peas",
+  "de": "Zuckerschoten",
+  "es": "guisantes mollares"
+ },
+ "grilled_chicken": {
+  "model": "grilled chicken",
+  "en": "grilled chicken",
+  "de": "gegrilltes Hähnchen",
+  "es": "pollo a la plancha"
+ },
+ "barbecue_sauce": {
+  "model": "barbecue sauce",
+  "en": "barbecue sauce",
+  "de": "Barbecuesauce",
+  "es": "salsa barbacoa"
+ },
+ "honeydew_melons": {
+  "model": "honeydew melons",
+  "en": "honeydew melon",
+  "de": "Honigmelone",
+  "es": "melón verde"
+ },
+ "ketchup": {
+  "model": "ketchup",
+  "en": "ketchup",
+  "de": "Ketchup",
+  "es": "kétchup"
+ },
+ "mayonnaise": {
+  "model": "mayonnaise",
+  "en": "mayonnaise",
+  "de": "Mayonnaise",
+  "es": "mayonesa"
+ },
+ "tacos": {
+  "model": "tacos",
+  "en": "tacos",
+  "de": "Tacos",
+  "es": "tacos"
+ },
+ "watermelon": {
+  "model": "watermelon",
+  "en": "watermelon",
+  "de": "Wassermelone",
+  "es": "sandía"
+ },
+ "garlic": {
+  "model": "garlic",
+  "en": "garlic",
+  "de": "Knoblauch",
+  "es": "ajo"
+ },
+ "walnuts": {
+  "model": "walnuts",
+  "en": "walnuts",
+  "de": "Walnüsse",
+  "es": "nueces"
+ },
+ "mustard": {
+  "model": "mustard",
+  "en": "mustard",
+  "de": "Senf",
+  "es": "mostaza"
+ },
+ "egg_whites": {
+  "model": "egg whites",
+  "en": "egg whites",
+  "de": "Eiweiß",
+  "es": "claras de huevo"
+ },
+ "raisins": {
+  "model": "raisins",
+  "en": "raisins",
+  "de": "Rosinen",
+  "es": "pasas"
+ },
+ "shallots": {
+  "model": "shallots",
+  "en": "shallots",
+  "de": "Schalotten",
+  "es": "chalotas"
+ },
+ "biscuits": {
+  "model": "biscuits",
+  "en": "biscuits",
+  "de": "Buttermilchbrötchen",
+  "es": "bollos de mantequilla"
+ },
+ "poached_eggs": {
+  "model": "poached eggs",
+  "en": "poached eggs",
+  "de": "pochierte Eier",
+  "es": "huevos escalfados"
+ },
+ "succotash": {
+  "model": "succotash",
+  "en": "succotash",
+  "de": "Mais-Bohnen-Gemüse",
+  "es": "succotash"
+ },
+ "caesar_dressing": {
+  "model": "caesar dressing",
+  "en": "Caesar dressing",
+  "de": "Caesar-Dressing",
+  "es": "aderezo César"
+ },
+ "tuna_salad": {
+  "model": "tuna salad",
+  "en": "tuna salad",
+  "de": "Thunfischsalat",
+  "es": "ensalada de atún"
+ },
+ "parmesan_cheese": {
+  "model": "parmesan cheese",
+  "en": "Parmesan",
+  "de": "Parmesan",
+  "es": "parmesano"
+ },
+ "cabbage": {
+  "model": "cabbage",
+  "en": "cabbage",
+  "de": "Kohl",
+  "es": "repollo"
+ },
+ "bulgur": {
+  "model": "bulgur",
+  "en": "bulgur",
+  "de": "Bulgur",
+  "es": "bulgur"
+ },
+ "brown_sugar": {
+  "model": "brown sugar",
+  "en": "brown sugar",
+  "de": "brauner Zucker",
+  "es": "azúcar moreno"
+ },
+ "chicken_thighs": {
+  "model": "chicken thighs",
+  "en": "chicken thighs",
+  "de": "Hähnchenschenkel",
+  "es": "muslos de pollo"
+ },
+ "apple_cider": {
+  "model": "apple cider",
+  "en": "apple cider",
+  "de": "naturtrüber Apfelsaft",
+  "es": "sidra de manzana sin alcohol"
+ },
+ "olive_oil": {
+  "model": "olive oil",
+  "en": "olive oil",
+  "de": "Olivenöl",
+  "es": "aceite de oliva"
+ },
+ "parsnips": {
+  "model": "parsnips",
+  "en": "parsnips",
+  "de": "Pastinaken",
+  "es": "chirivías"
+ },
+ "grapefruit_juice": {
+  "model": "grapefruit juice",
+  "en": "grapefruit juice",
+  "de": "Grapefruitsaft",
+  "es": "zumo de pomelo"
+ },
+ "lasagna": {
+  "model": "lasagna",
+  "en": "lasagna",
+  "de": "Lasagne",
+  "es": "lasaña"
+ },
+ "bread_crumbs": {
+  "model": "bread crumbs",
+  "en": "bread crumbs",
+  "de": "Paniermehl",
+  "es": "pan rallado"
+ },
+ "tempeh": {
+  "model": "tempeh",
+  "en": "tempeh",
+  "de": "Tempeh",
+  "es": "tempeh"
+ },
+ "eggs": {
+  "model": "eggs",
+  "en": "eggs",
+  "de": "Eier",
+  "es": "huevos"
+ },
+ "rice_noodles": {
+  "model": "rice noodles",
+  "en": "rice noodles",
+  "de": "Reisnudeln",
+  "es": "fideos de arroz"
+ },
+ "collards": {
+  "model": "collards",
+  "en": "collard greens",
+  "de": "Collard Greens",
+  "es": "berza"
+ },
+ "chickpeas": {
+  "model": "chickpeas",
+  "en": "chickpeas",
+  "de": "Kichererbsen",
+  "es": "garbanzos"
+ },
+ "vinegar": {
+  "model": "vinegar",
+  "en": "vinegar",
+  "de": "Essig",
+  "es": "vinagre"
+ },
+ "yam": {
+  "model": "yam",
+  "en": "yam",
+  "de": "Yamswurzel",
+  "es": "ñame"
+ },
+ "fried_rice": {
+  "model": "fried rice",
+  "en": "fried rice",
+  "de": "gebratener Reis",
+  "es": "arroz frito"
+ },
+ "cod": {
+  "model": "cod",
+  "en": "cod",
+  "de": "Kabeljau",
+  "es": "bacalao"
+ },
+ "buttermilk": {
+  "model": "buttermilk",
+  "en": "buttermilk",
+  "de": "Buttermilch",
+  "es": "suero de mantequilla"
+ },
+ "blueberries": {
+  "model": "blueberries",
+  "en": "blueberries",
+  "de": "Heidelbeeren",
+  "es": "arándanos"
+ },
+ "chili": {
+  "model": "chili",
+  "en": "chili",
+  "de": "Chili con Carne",
+  "es": "chile con carne"
+ },
+ "corn_on_the_cob": {
+  "model": "corn on the cob",
+  "en": "corn on the cob",
+  "de": "Maiskolben",
+  "es": "mazorca de maíz"
+ },
+ "ice_cream_cones": {
+  "model": "ice cream cones",
+  "en": "ice cream cones",
+  "de": "Eistüten",
+  "es": "conos de helado"
+ },
+ "pears": {
+  "model": "pears",
+  "en": "pears",
+  "de": "Birnen",
+  "es": "peras"
+ },
+ "seeds": {
+  "model": "seeds",
+  "en": "seeds",
+  "de": "Samen und Kerne",
+  "es": "semillas"
+ },
+ "lamb": {
+  "model": "lamb",
+  "en": "lamb",
+  "de": "Lammfleisch",
+  "es": "cordero"
+ },
+ "pita_bread": {
+  "model": "pita bread",
+  "en": "pita bread",
+  "de": "Fladenbrot",
+  "es": "pan de pita"
+ },
+ "vegetable_oil": {
+  "model": "vegetable oil",
+  "en": "vegetable oil",
+  "de": "Pflanzenöl",
+  "es": "aceite vegetal"
+ },
+ "cornmeal": {
+  "model": "cornmeal",
+  "en": "cornmeal",
+  "de": "Maismehl",
+  "es": "harina de maíz"
+ },
+ "hominy": {
+  "model": "hominy",
+  "en": "hominy",
+  "de": "Maiskörner (Hominy)",
+  "es": "maíz pozolero"
+ },
+ "mozzarella_cheese": {
+  "model": "mozzarella cheese",
+  "en": "mozzarella",
+  "de": "Mozzarella",
+  "es": "mozzarella"
+ },
+ "chicken_breast": {
+  "model": "chicken breast",
+  "en": "chicken breast",
+  "de": "Hähnchenbrust",
+  "es": "pechuga de pollo"
+ },
+ "wheat_bread": {
+  "model": "wheat bread",
+  "en": "wheat bread",
+  "de": "Weizenbrot",
+  "es": "pan de trigo"
+ },
+ "cashews": {
+  "model": "cashews",
+  "en": "cashews",
+  "de": "Cashewnüsse",
+  "es": "anacardos"
+ },
+ "tortilla_chips": {
+  "model": "tortilla chips",
+  "en": "tortilla chips",
+  "de": "Tortillachips",
+  "es": "nachos"
+ },
+ "broth": {
+  "model": "broth",
+  "en": "broth",
+  "de": "Brühe",
+  "es": "caldo"
+ },
+ "mashed_potatoes": {
+  "model": "mashed potatoes",
+  "en": "mashed potatoes",
+  "de": "Kartoffelpüree",
+  "es": "puré de patatas"
+ },
+ "brownies": {
+  "model": "brownies",
+  "en": "brownies",
+  "de": "Brownies",
+  "es": "brownies"
+ },
+ "yogurt": {
+  "model": "yogurt",
+  "en": "yogurt",
+  "de": "Joghurt",
+  "es": "yogur"
+ },
+ "bagels": {
+  "model": "bagels",
+  "en": "bagels",
+  "de": "Bagels",
+  "es": "bagels"
+ },
+ "sandwiches": {
+  "model": "sandwiches",
+  "en": "sandwich",
+  "de": "Sandwich",
+  "es": "sándwich"
+ },
+ "frozen_yogurt": {
+  "model": "frozen yogurt",
+  "en": "frozen yogurt",
+  "de": "Frozen Yogurt",
+  "es": "yogur helado"
+ },
+ "omelets": {
+  "model": "omelets",
+  "en": "omelet",
+  "de": "Omelett",
+  "es": "tortilla francesa"
+ },
+ "edamame": {
+  "model": "edamame",
+  "en": "edamame",
+  "de": "Edamame",
+  "es": "edamame"
+ },
+ "toast": {
+  "model": "toast",
+  "en": "toast",
+  "de": "Toast",
+  "es": "tostada"
+ },
+ "cheddar_cheese": {
+  "model": "cheddar cheese",
+  "en": "cheddar",
+  "de": "Cheddar",
+  "es": "queso cheddar"
+ },
+ "salt": {
+  "model": "salt",
+  "en": "salt",
+  "de": "Salz",
+  "es": "sal"
+ },
+ "granola": {
+  "model": "granola",
+  "en": "granola",
+  "de": "Granola",
+  "es": "granola"
+ },
+ "pepperoni": {
+  "model": "pepperoni",
+  "en": "pepperoni",
+  "de": "Peperoniwurst",
+  "es": "pepperoni"
+ },
+ "croutons": {
+  "model": "croutons",
+  "en": "croutons",
+  "de": "Croutons",
+  "es": "picatostes"
+ },
+ "pepper": {
+  "model": "pepper",
+  "en": "pepper",
+  "de": "Pfeffer",
+  "es": "pimienta"
+ },
+ "sourdough_bread": {
+  "model": "sourdough bread",
+  "en": "sourdough bread",
+  "de": "Sauerteigbrot",
+  "es": "pan de masa madre"
+ },
+ "roast_chicken": {
+  "model": "roast chicken",
+  "en": "roast chicken",
+  "de": "Brathähnchen",
+  "es": "pollo asado"
+ },
+ "flour": {
+  "model": "flour",
+  "en": "flour",
+  "de": "Mehl",
+  "es": "harina"
+ },
+ "feta_cheese": {
+  "model": "feta cheese",
+  "en": "feta",
+  "de": "Feta",
+  "es": "queso feta"
+ },
+ "black_beans": {
+  "model": "black beans",
+  "en": "black beans",
+  "de": "schwarze Bohnen",
+  "es": "frijoles negros"
+ },
+ "water": {
+  "model": "water",
+  "en": "water",
+  "de": "Wasser",
+  "es": "agua"
+ },
+ "sugar": {
+  "model": "sugar",
+  "en": "sugar",
+  "de": "Zucker",
+  "es": "azúcar"
+ },
+ "salmon": {
+  "model": "salmon",
+  "en": "salmon",
+  "de": "Lachs",
+  "es": "salmón"
+ },
+ "eggplant": {
+  "model": "eggplant",
+  "en": "eggplant",
+  "de": "Aubergine",
+  "es": "berenjena"
+ },
+ "waffles": {
+  "model": "waffles",
+  "en": "waffles",
+  "de": "Waffeln",
+  "es": "gofres"
+ },
+ "vinaigrette": {
+  "model": "vinaigrette",
+  "en": "vinaigrette",
+  "de": "Vinaigrette",
+  "es": "vinagreta"
+ },
+ "cream": {
+  "model": "cream",
+  "en": "cream",
+  "de": "Sahne",
+  "es": "nata"
+ },
+ "turnips": {
+  "model": "turnips",
+  "en": "turnips",
+  "de": "Rüben",
+  "es": "nabos"
+ },
+ "baby_carrots": {
+  "model": "baby carrots",
+  "en": "baby carrots",
+  "de": "Babykarotten",
+  "es": "zanahorias baby"
+ },
+ "mangos": {
+  "model": "mangos",
+  "en": "mango",
+  "de": "Mango",
+  "es": "mango"
+ },
+ "lentils": {
+  "model": "lentils",
+  "en": "lentils",
+  "de": "Linsen",
+  "es": "lentejas"
+ },
+ "honey": {
+  "model": "honey",
+  "en": "honey",
+  "de": "Honig",
+  "es": "miel"
+ },
+ "sunflower_seeds": {
+  "model": "sunflower seeds",
+  "en": "sunflower seeds",
+  "de": "Sonnenblumenkerne",
+  "es": "pipas de girasol"
+ },
+ "lime": {
+  "model": "lime",
+  "en": "lime",
+  "de": "Limette",
+  "es": "lima"
+ },
+ "dumplings": {
+  "model": "dumplings",
+  "en": "dumplings",
+  "de": "Teigtaschen",
+  "es": "empanadillas"
+ },
+ "chilaquiles": {
+  "model": "chilaquiles",
+  "en": "chilaquiles",
+  "de": "Chilaquiles",
+  "es": "chilaquiles"
+ },
+ "fruit_salad": {
+  "model": "fruit salad",
+  "en": "fruit salad",
+  "de": "Obstsalat",
+  "es": "macedonia de frutas"
+ },
+ "quinoa": {
+  "model": "quinoa",
+  "en": "quinoa",
+  "de": "Quinoa",
+  "es": "quinoa"
+ },
+ "pizza": {
+  "model": "pizza",
+  "en": "pizza",
+  "de": "Pizza",
+  "es": "pizza"
+ },
+ "curries": {
+  "model": "curries",
+  "en": "curry",
+  "de": "Curry",
+  "es": "curry"
+ },
+ "pepperoni_pizza": {
+  "model": "pepperoni pizza",
+  "en": "pepperoni pizza",
+  "de": "Salamipizza",
+  "es": "pizza de pepperoni"
+ },
+ "teriyaki_sauce": {
+  "model": "teriyaki sauce",
+  "en": "teriyaki sauce",
+  "de": "Teriyakisauce",
+  "es": "salsa teriyaki"
+ },
+ "tuna": {
+  "model": "tuna",
+  "en": "tuna",
+  "de": "Thunfisch",
+  "es": "atún"
+ },
+ "greek_salad": {
+  "model": "greek salad",
+  "en": "Greek salad",
+  "de": "griechischer Salat",
+  "es": "ensalada griega"
+ },
+ "pilaf": {
+  "model": "pilaf",
+  "en": "pilaf",
+  "de": "Pilaw",
+  "es": "pilaf"
+ },
+ "cereal": {
+  "model": "cereal",
+  "en": "cereal",
+  "de": "Frühstücksflocken",
+  "es": "cereales de desayuno"
+ },
+ "ground_turkey": {
+  "model": "ground turkey",
+  "en": "ground turkey",
+  "de": "Putenhackfleisch",
+  "es": "carne picada de pavo"
+ },
+ "goat_cheese": {
+  "model": "goat cheese",
+  "en": "goat cheese",
+  "de": "Ziegenkäse",
+  "es": "queso de cabra"
+ },
+ "white_wine": {
+  "model": "white wine",
+  "en": "white wine",
+  "de": "Weißwein",
+  "es": "vino blanco"
+ },
+ "roasted_potatoes": {
+  "model": "roasted potatoes",
+  "en": "roasted potatoes",
+  "de": "Ofenkartoffeln",
+  "es": "patatas asadas"
+ },
+ "sour_cream": {
+  "model": "sour cream",
+  "en": "sour cream",
+  "de": "saure Sahne",
+  "es": "crema agria"
+ },
+ "sweet_potato": {
+  "model": "sweet potato",
+  "en": "sweet potato",
+  "de": "Süßkartoffel",
+  "es": "batata"
+ },
+ "grapes": {
+  "model": "grapes",
+  "en": "grapes",
+  "de": "Weintrauben",
+  "es": "uvas"
+ },
+ "butter": {
+  "model": "butter",
+  "en": "butter",
+  "de": "Butter",
+  "es": "mantequilla"
+ },
+ "hummus": {
+  "model": "hummus",
+  "en": "hummus",
+  "de": "Hummus",
+  "es": "hummus"
+ },
+ "dates": {
+  "model": "dates",
+  "en": "dates",
+  "de": "Datteln",
+  "es": "dátiles"
+ },
+ "jalapenos": {
+  "model": "jalapenos",
+  "en": "jalapeños",
+  "de": "Jalapeños",
+  "es": "jalapeños"
+ },
+ "cookies": {
+  "model": "cookies",
+  "en": "cookies",
+  "de": "Kekse",
+  "es": "galletas"
+ },
+ "barley": {
+  "model": "barley",
+  "en": "barley",
+  "de": "Gerste",
+  "es": "cebada"
+ },
+ "sun_dried_tomatoes": {
+  "model": "sun dried tomatoes",
+  "en": "sun-dried tomatoes",
+  "de": "getrocknete Tomaten",
+  "es": "tomates secos"
+ },
+ "pork": {
+  "model": "pork",
+  "en": "pork",
+  "de": "Schweinefleisch",
+  "es": "cerdo"
+ },
+ "beets": {
+  "model": "beets",
+  "en": "beets",
+  "de": "Rote Bete",
+  "es": "remolachas"
+ },
+ "pistachios": {
+  "model": "pistachios",
+  "en": "pistachios",
+  "de": "Pistazien",
+  "es": "pistachos"
+ },
+ "cherry_tomatoes": {
+  "model": "cherry tomatoes",
+  "en": "cherry tomatoes",
+  "de": "Kirschtomaten",
+  "es": "tomates cherry"
+ },
+ "couscous": {
+  "model": "couscous",
+  "en": "couscous",
+  "de": "Couscous",
+  "es": "cuscús"
+ },
+ "cranberries": {
+  "model": "cranberries",
+  "en": "cranberries",
+  "de": "Cranberrys",
+  "es": "arándanos rojos"
+ },
+ "salsa": {
+  "model": "salsa",
+  "en": "salsa",
+  "de": "Salsa",
+  "es": "salsa"
+ },
+ "almond_milk": {
+  "model": "almond milk",
+  "en": "almond milk",
+  "de": "Mandelmilch",
+  "es": "leche de almendras"
+ },
+ "flatbread": {
+  "model": "flatbread",
+  "en": "flatbread",
+  "de": "Fladenbrot",
+  "es": "pan plano"
+ },
+ "chicken_salad": {
+  "model": "chicken salad",
+  "en": "chicken salad",
+  "de": "Hähnchensalat",
+  "es": "ensalada de pollo"
+ },
+ "zucchini": {
+  "model": "zucchini",
+  "en": "zucchini",
+  "de": "Zucchini",
+  "es": "calabacín"
+ },
+ "crepes": {
+  "model": "crepes",
+  "en": "crepes",
+  "de": "Crêpes",
+  "es": "crepes"
+ },
+ "jams": {
+  "model": "jams",
+  "en": "jam",
+  "de": "Marmelade",
+  "es": "mermelada"
+ },
+ "cream_cheese": {
+  "model": "cream cheese",
+  "en": "cream cheese",
+  "de": "Frischkäse",
+  "es": "queso crema"
+ },
+ "orange_juice": {
+  "model": "orange juice",
+  "en": "orange juice",
+  "de": "Orangensaft",
+  "es": "zumo de naranja"
+ },
+ "milk": {
+  "model": "milk",
+  "en": "milk",
+  "de": "Milch",
+  "es": "leche"
+ },
+ "pinto_beans": {
+  "model": "pinto beans",
+  "en": "pinto beans",
+  "de": "Pintobohnen",
+  "es": "alubias pintas"
+ },
+ "mandarin_oranges": {
+  "model": "mandarin oranges",
+  "en": "mandarin oranges",
+  "de": "Mandarinen",
+  "es": "mandarinas"
+ },
+ "soy_sauce": {
+  "model": "soy sauce",
+  "en": "soy sauce",
+  "de": "Sojasauce",
+  "es": "salsa de soja"
+ },
+ "chicken_apple_sausage": {
+  "model": "chicken apple sausage",
+  "en": "chicken apple sausage",
+  "de": "Hähnchenwurst mit Apfel",
+  "es": "salchicha de pollo con manzana"
+ },
+ "spinach_cooked": {
+  "model": "spinach (cooked)",
+  "en": "cooked spinach",
+  "de": "Spinat, gekocht",
+  "es": "espinacas cocidas"
+ },
+ "kimchi": {
+  "model": "kimchi",
+  "en": "kimchi",
+  "de": "Kimchi",
+  "es": "kimchi"
+ },
+ "millet": {
+  "model": "millet",
+  "en": "millet",
+  "de": "Hirse",
+  "es": "mijo"
+ },
+ "wheat_berry": {
+  "model": "wheat berry",
+  "en": "wheat berries",
+  "de": "Weizenkörner",
+  "es": "granos de trigo"
+ },
+ "arugula": {
+  "model": "arugula",
+  "en": "arugula",
+  "de": "Rucola",
+  "es": "rúcula"
+ },
+ "rosemary": {
+  "model": "rosemary",
+  "en": "rosemary",
+  "de": "Rosmarin",
+  "es": "romero"
+ },
+ "chard": {
+  "model": "chard",
+  "en": "chard",
+  "de": "Mangold",
+  "es": "acelga"
+ },
+ "thyme": {
+  "model": "thyme",
+  "en": "thyme",
+  "de": "Thymian",
+  "es": "tomillo"
+ },
+ "oregano": {
+  "model": "oregano",
+  "en": "oregano",
+  "de": "Oregano",
+  "es": "orégano"
+ },
+ "lemon_juice": {
+  "model": "lemon juice",
+  "en": "lemon juice",
+  "de": "Zitronensaft",
+  "es": "zumo de limón"
+ },
+ "basil": {
+  "model": "basil",
+  "en": "basil",
+  "de": "Basilikum",
+  "es": "albahaca"
+ },
+ "tatsoi": {
+  "model": "tatsoi",
+  "en": "tatsoi",
+  "de": "Tatsoi",
+  "es": "tatsoi"
+ },
+ "cilantro": {
+  "model": "cilantro",
+  "en": "cilantro",
+  "de": "Koriander",
+  "es": "cilantro"
+ },
+ "parsley": {
+  "model": "parsley",
+  "en": "parsley",
+  "de": "Petersilie",
+  "es": "perejil"
+ },
+ "bok_choy": {
+  "model": "bok choy",
+  "en": "bok choy",
+  "de": "Pak Choi",
+  "es": "pak choi"
+ },
+ "mustard_greens": {
+  "model": "mustard greens",
+  "en": "mustard greens",
+  "de": "Senfblätter",
+  "es": "hojas de mostaza"
+ },
+ "chive": {
+  "model": "chive",
+  "en": "chives",
+  "de": "Schnittlauch",
+  "es": "cebollino"
+ },
+ "celery_root": {
+  "model": "celery root",
+  "en": "celery root",
+  "de": "Knollensellerie",
+  "es": "apio nabo"
+ },
+ "chayote_squash": {
+  "model": "chayote squash",
+  "en": "chayote",
+  "de": "Chayote",
+  "es": "chayote"
+ },
+ "endive": {
+  "model": "endive",
+  "en": "endive",
+  "de": "Chicorée",
+  "es": "endibia"
+ },
+ "pumpkin_seeds": {
+  "model": "pumpkin seeds",
+  "en": "pumpkin seeds",
+  "de": "Kürbiskerne",
+  "es": "pipas de calabaza"
+ },
+ "pesto": {
+  "model": "pesto",
+  "en": "pesto",
+  "de": "Pesto",
+  "es": "pesto"
+ },
+ "country_rice": {
+  "model": "country rice",
+  "en": "country-style rice",
+  "de": "Reis nach Landesart",
+  "es": "arroz campestre"
+ },
+ "green_onions": {
+  "model": "green onions",
+  "en": "green onions",
+  "de": "Frühlingszwiebeln",
+  "es": "cebolletas"
+ },
+ "banana_with_peel": {
+  "model": "banana with peel",
+  "en": "banana with peel",
+  "de": "Banane mit Schale",
+  "es": "plátano con piel"
+ },
+ "orange_with_peel": {
+  "model": "orange with peel",
+  "en": "orange with peel",
+  "de": "Orange mit Schale",
+  "es": "naranja con piel"
+ },
+ "jicama": {
+  "model": "jicama",
+  "en": "jicama",
+  "de": "Jicama",
+  "es": "jícama"
+ },
+ "nopales": {
+  "model": "nopales",
+  "en": "nopales",
+  "de": "Nopales",
+  "es": "nopales"
+ },
+ "ginger": {
+  "model": "ginger",
+  "en": "ginger",
+  "de": "Ingwer",
+  "es": "jengibre"
+ },
+ "tomatillo": {
+  "model": "tomatillo",
+  "en": "tomatillo",
+  "de": "Tomatillo",
+  "es": "tomatillo"
+ },
+ "white_beans": {
+  "model": "white beans",
+  "en": "white beans",
+  "de": "weiße Bohnen",
+  "es": "alubias blancas"
+ },
+ "chia_seeds": {
+  "model": "chia seeds",
+  "en": "chia seeds",
+  "de": "Chiasamen",
+  "es": "semillas de chía"
+ },
+ "greek_yogurt": {
+  "model": "greek yogurt",
+  "en": "Greek yogurt",
+  "de": "griechischer Joghurt",
+  "es": "yogur griego"
+ },
+ "balsamic_vinegar": {
+  "model": "balsamic vinegar",
+  "en": "balsamic vinegar",
+  "de": "Balsamico",
+  "es": "vinagre balsámico"
+ },
+ "pizza_dough": {
+  "model": "pizza dough",
+  "en": "pizza dough",
+  "de": "Pizzateig",
+  "es": "masa de pizza"
+ },
+ "fennel": {
+  "model": "fennel",
+  "en": "fennel",
+  "de": "Fenchel",
+  "es": "hinojo"
+ },
+ "pizza_sauce": {
+  "model": "pizza sauce",
+  "en": "pizza sauce",
+  "de": "Pizzasauce",
+  "es": "salsa para pizza"
+ },
+ "nut_cheese": {
+  "model": "nut cheese",
+  "en": "nut cheese",
+  "de": "veganer Nusskäse",
+  "es": "queso de frutos secos"
+ },
+ "oil": {
+  "model": "oil",
+  "en": "oil",
+  "de": "Öl",
+  "es": "aceite"
+ }
+}

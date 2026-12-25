@@ -767,6 +767,12 @@ class ResponseGenerationStep extends AgentStep {
       fullSystemPrompt += '\n\n[Context Information]\n${contextSummary.trim()}';
     }
 
+    // What the food photo model found: fixed facts, not up for estimation.
+    final foodPhotoFacts = input.metadata?['foodPhotoFacts'];
+    if (foodPhotoFacts is String && foodPhotoFacts.trim().isNotEmpty) {
+      fullSystemPrompt += '\n\n${foodPhotoFacts.trim()}';
+    }
+
     // Add verification feedback if this is a retry attempt
     if (isRetryAttempt &&
         (missingRequirements?.isNotEmpty == true ||

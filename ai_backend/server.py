@@ -52,6 +52,7 @@ from integrity import (DisabledIntegrityVerifier, IntegrityError, IntegrityVerif
                        PlayIntegrityVerifier, request_hash_for)
 from admin import AdminMixin
 from media import MediaMixin
+from food_photo import FoodPhotoMixin
 from moderation import ModerationMixin
 from notices import NoticesMixin
 from platepal_link import PlatePalLinkMixin
@@ -479,7 +480,7 @@ class Mailer:
 
 
 class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, ShowcaseMixin, ModerationMixin,
-                   NoticesMixin):
+                   FoodPhotoMixin, NoticesMixin):
     APIError = APIError
     ConfigError = ConfigError
     _iso = staticmethod(iso)
@@ -616,6 +617,7 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
         self._init_social(env)
         self._init_media(env)
         self._init_moderation(env, moderation_client)
+        self._init_food_photo(env)
         self._init_db()
 
     # -- web access policy -------------------------------------------------
@@ -1043,12 +1045,15 @@ class TrackerAIApp(PlatePalLinkMixin, SocialMixin, AdminMixin, MediaMixin, Showc
         return self._account_for_token(token, touch=True)
 
     def _account_data(self, user: sqlite3.Row) -> dict:
-        return {
+        data = {
             "email": user["email"],
             "plan": user["plan"] or "free",
             "created_at": user["created_at"],
             "email_verified": bool(user["email_verified_at"]),
         }
+        if self._food_photo_permitted(user):  # the key is absent for everyone else
+            data["food_photo"] = True
+        return data
 
     def _auth_payload(self, user: sqlite3.Row, token: str) -> dict:
         return {

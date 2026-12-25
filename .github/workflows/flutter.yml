@@ -39,8 +39,8 @@ jobs:
           python-version: "3.12"
 
       - name: Backend dependencies
-        # Production uses the distro package python3-cryptography (41.0.7 on the VPS).
-        run: python3 -m pip install --disable-pip-version-check 'cryptography==41.0.7'
+        # Production uses the distro packages python3-cryptography (41.0.7) and python3-pil (10.2.0).
+        run: python3 -m pip install --disable-pip-version-check 'cryptography==41.0.7' 'pillow==10.2.0'
 
       - name: Backend unit tests
         working-directory: ai_backend

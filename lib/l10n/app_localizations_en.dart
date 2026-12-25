@@ -6496,4 +6496,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get communitySoonText =>
       'The community feed is not open yet. We are still getting it ready, so check back in a little while.';
+
+  @override
+  String get screensSettingsChatAgentSettingsFoodPhotoTitle =>
+      'New food photo analysis (test)';
+
+  @override
+  String get screensSettingsChatAgentSettingsFoodPhotoSubtitle =>
+      'A specialised model estimates ingredients and weights from your meal photos. Switch it off to return to the previous analysis, so you can compare both.';
+
+  @override
+  String get componentsChatDishSuggestionCardFoodPhotoSource =>
+      'Food photo model (test)';
+
+  @override
+  String get servicesChatAgentFoodPhotoNeutralReply =>
+      'I analysed your photo. The ingredients, weight and calories are on the dish card below. Check the weight there if it does not look right.';
 }

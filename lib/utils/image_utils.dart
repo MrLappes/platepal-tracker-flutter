@@ -177,3 +177,55 @@ Uint8List prepareShowcaseJpeg(Uint8List source) {
   }
   throw const FormatException('The photo is too large.');
 }
+
+/// Long edge of a photo sent to the food photo model, and the size the
+/// server accepts after decoding.
+const int foodPhotoMaxEdge = 1280;
+const int foodPhotoMaxBytes = 5 * 1024 * 1024;
+
+/// Re-encodes [source] as an upright JPEG with its long edge at most
+/// [foodPhotoMaxEdge] px, below [foodPhotoMaxBytes]. Re-encoding drops all
+/// metadata (GPS position, camera, time).
+///
+/// Throws [FormatException] when [source] cannot be decoded. Synchronous and
+/// heavy: run it with `compute` for real photos.
+Uint8List prepareFoodPhotoJpeg(Uint8List source) {
+  img.Image? decoded;
+  try {
+    decoded = img.decodeImage(source);
+  } on Object {
+    decoded = null;
+  }
+  if (decoded == null || decoded.width < 1 || decoded.height < 1) {
+    throw const FormatException('The photo cannot be read.');
+  }
+  var image = img.bakeOrientation(decoded);
+  final longEdge = image.width > image.height ? image.width : image.height;
+  if (longEdge > foodPhotoMaxEdge) {
+    final scale = foodPhotoMaxEdge / longEdge;
+    image = img.copyResize(
+      image,
+      width: (image.width * scale).round().clamp(1, foodPhotoMaxEdge),
+      height: (image.height * scale).round().clamp(1, foodPhotoMaxEdge),
+      interpolation: img.Interpolation.average,
+    );
+  }
+  image.exif.clear();
+  for (final quality in const [85, 75, 65, 55, 45]) {
+    final bytes = Uint8List.fromList(img.encodeJpg(image, quality: quality));
+    if (bytes.length < foodPhotoMaxBytes) return bytes;
+  }
+  throw const FormatException('The photo is too large.');
+}
+
+/// `data:image/jpeg;base64,...` of the photo at [imagePath], ready for the
+/// food photo request.
+Future<String> foodPhotoDataUrl(String imagePath) async {
+  final file = File(imagePath);
+  if (!await file.exists()) {
+    throw const FormatException('The photo does not exist.');
+  }
+  final bytes = await file.readAsBytes();
+  final jpeg = await compute(prepareFoodPhotoJpeg, bytes);
+  return 'data:image/jpeg;base64,${base64Encode(jpeg)}';
+}

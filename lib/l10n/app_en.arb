@@ -4820,5 +4820,13 @@
   "communitySoonTitle": "Community opens soon",
   "@communitySoonTitle": {"description": "Community tab headline while the showcase is not open to this account yet"},
   "communitySoonText": "The community feed is not open yet. We are still getting it ready, so check back in a little while.",
-  "@communitySoonText": {"description": "Community tab text while the showcase is not open to this account yet"}
+  "@communitySoonText": {"description": "Community tab text while the showcase is not open to this account yet"},
+  "screensSettingsChatAgentSettingsFoodPhotoTitle": "New food photo analysis (test)",
+  "@screensSettingsChatAgentSettingsFoodPhotoTitle": {"description": "Switch in the chat agent settings for the food photo model trial (only for accounts that may use it)"},
+  "screensSettingsChatAgentSettingsFoodPhotoSubtitle": "A specialised model estimates ingredients and weights from your meal photos. Switch it off to return to the previous analysis, so you can compare both.",
+  "@screensSettingsChatAgentSettingsFoodPhotoSubtitle": {"description": "One-line explanation under the food photo switch"},
+  "componentsChatDishSuggestionCardFoodPhotoSource": "Food photo model (test)",
+  "@componentsChatDishSuggestionCardFoodPhotoSource": {"description": "Small source label on a dish card made by the food photo model"},
+  "servicesChatAgentFoodPhotoNeutralReply": "I analysed your photo. The ingredients, weight and calories are on the dish card below. Check the weight there if it does not look right.",
+  "@servicesChatAgentFoodPhotoNeutralReply": {"description": "Reply used when the written answer stated calories or weights that differ from the dish card"}
 }

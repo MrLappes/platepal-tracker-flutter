@@ -164,6 +164,21 @@ Any other value stops the start-up. The pre-screen reads
   statements; the decision log keeps no author link. Retention: unattached uploads 24 hours, rejected or
   removed content 6 months, notices 12 months (reporter cleared after 6), decision log 3 years.
 
+### Food photo model (optional, `PLATEPAL_TRACKER_FOOD_PHOTO=admin`)
+
+Off by default. `POST /v1/food-photo` takes `{"image": "<data URL>", "total_grams": 350}` (JPEG, PNG or WebP, at
+most 5 MB decoded and 40 megapixels; `total_grams` optional, 1 to 5000) and answers with ingredients, grams, calories
+and macros from a local model service (`food_model/service.py`, calorie-lens on the CPU, loopback only). Same checks as chat,
+in the same order: token, e-mail verification, integrity (with the request hash), account and IP rate limits, the
+one-request-at-a-time rule (always released); then, before the photo is decoded or forwarded, the admin check
+(403 `platepal_food_photo_off` for everyone else, and for everyone when switched off). Errors: 400
+`platepal_food_photo_invalid`, 503 `platepal_food_photo_unavailable` (service down, slow, full or an answer that
+fails validation). Nothing is charged against the quota. The photo lives in memory only; neither it nor any ingredient
+name is logged. `account` data carries `"food_photo": true` only for accounts that may use it.
+Settings: `PLATEPAL_TRACKER_FOOD_PHOTO`, `_FOOD_PHOTO_URL` (loopback `http` only), `_FOOD_PHOTO_TIMEOUT` (25 s).
+The main server stays standard library plus `cryptography`; torch lives only in the separate service. Install, switch
+off, rollback and credits: `deploy/README.md`.
+
 ### Trusted proxy
 
 Forwarding headers are honored only when the TCP peer is in
@@ -178,6 +193,8 @@ bucketed by /64.
 - `tools/evaluate_models.py` — upload meal photos to candidate LLMs, compare
   quality/latency/cost and write `results.json` + `report.md`
 - `tools/usage_report.py` — read-only monthly usage summary from SQLite
+- `food_photo.py` — `POST /v1/food-photo` (stdlib only); `food_model/service.py` — the local model service
+  (needs torch, see `food_model/requirements.txt`), `food_model/names.json` — en, de and es ingredient names
 - `guard.py` — server-side request composition (guard prompt, allowlists, limits)
 - `pages.py` — localized HTML pages and mail texts (no external assets)
 - `tools/reports.py` — list/export AI reports; `tools/usage_report.py` — usage summary

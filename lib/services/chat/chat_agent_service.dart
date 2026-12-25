@@ -11,6 +11,10 @@ import '../../models/user_ingredient.dart';
 import '../../repositories/dish_repository.dart';
 import '../../repositories/meal_repository.dart';
 import '../../repositories/user_profile_repository.dart';
+import '../../models/meal_type.dart';
+import 'food_photo_dish.dart';
+import 'food_photo_service.dart';
+import 'food_photo_settings.dart';
 import 'openai_service.dart';
 import 'system_prompts.dart';
 import '../storage/dish_service.dart';
@@ -35,6 +39,8 @@ class ChatAgentService {
   final MealRepository _mealRepository;
   final UserProfileRepository _userProfileRepository;
   final DishService _dishService;
+  final FoodPhotoService _foodPhotoService;
+  final FoodPhotoSettings _foodPhotoSettings;
   // Agent steps
   late final ThinkingStep _thinkingStep;
   late final ContextGatheringStep _contextGatheringStep;
@@ -62,7 +68,12 @@ class ChatAgentService {
     required MealRepository mealRepository,
     required UserProfileRepository userProfileRepository,
     required DishService dishService,
+    FoodPhotoService? foodPhotoService,
+    FoodPhotoSettings foodPhotoSettings = const FoodPhotoSettings(),
   }) : _openaiService = openaiService,
+       _foodPhotoService =
+           foodPhotoService ?? FoodPhotoService(openaiService: openaiService),
+       _foodPhotoSettings = foodPhotoSettings,
        _dishRepository = dishRepository,
        _mealRepository = mealRepository,
        _userProfileRepository = userProfileRepository,
@@ -158,6 +169,10 @@ class ChatAgentService {
     List<UserIngredient>? userIngredients,
     ThinkingStepCallback? onThinkingStep,
 
+    /// Tells that the user dropped this message while it was processed; the
+    /// food photo analysis is then not used.
+    bool Function()? isCancelled,
+
     /// Pre-built localised fallback strings keyed by identifier.
     /// Build from AppLocalizations in chat_provider and pass here so the
     /// service layer can show translated error messages without BuildContext.
@@ -197,9 +212,14 @@ class ChatAgentService {
 
     final startTime = DateTime.now();
 
+    // The food photo model is asked once per photo message, here, before any
+    // pipeline step: restarts and retries inside a pipeline reuse the result.
+    final foodPhoto = await _analyzeFoodPhoto(imageUri, isCancelled);
+
     // Use autonomous verification pipeline if deep search is enabled
+    final ChatResponse response;
     if (_deepSearchEnabled && pipelineConfig.deepSearchEnabled) {
-      return _processWithAutonomousVerification(
+      response = await _processWithAutonomousVerification(
         userMessage: userMessage,
         conversationHistory: conversationHistory,
         botConfig: botConfig,
@@ -208,21 +228,129 @@ class ChatAgentService {
         startTime: startTime,
         languageCode: languageCode,
         localizedFallbacks: localizedFallbacks,
+        foodPhoto: foodPhoto,
+      );
+    } else {
+      // Fall back to original pipeline for non-deep search mode
+      response = await _processWithOriginalPipeline(
+        userMessage: userMessage,
+        conversationHistory: conversationHistory,
+        botConfig: botConfig,
+        imageUri: imageUri,
+        userIngredients: userIngredients,
+        startTime: startTime,
+        pipelineConfig: pipelineConfig,
+        languageCode: languageCode,
+        localizedFallbacks: localizedFallbacks,
+        foodPhoto: foodPhoto,
       );
     }
 
-    // Fall back to original pipeline for non-deep search mode
-    return _processWithOriginalPipeline(
-      userMessage: userMessage,
-      conversationHistory: conversationHistory,
-      botConfig: botConfig,
-      imageUri: imageUri,
-      userIngredients: userIngredients,
-      startTime: startTime,
-      pipelineConfig: pipelineConfig,
+    // Last step of every path, after validation, verification and any
+    // modification: nothing can change the photographed dish afterwards.
+    if (foodPhoto == null || isCancelled?.call() == true) return response;
+    return _applyFoodPhoto(
+      response,
+      foodPhoto,
       languageCode: languageCode,
-      localizedFallbacks: localizedFallbacks,
+      imageUri: imageUri,
     );
+  }
+
+  /// What the food photo model found on [imageUri], or null whenever the
+  /// previous analysis must run as it always did: no photo, own-key mode, no
+  /// access or switched off, nothing recognised, any error or timeout, or a
+  /// message that was dropped in the meantime.
+  Future<FoodPhotoAnalysis?> _analyzeFoodPhoto(
+    String? imageUri,
+    bool Function()? isCancelled,
+  ) async {
+    if (imageUri == null || isCancelled?.call() == true) return null;
+    try {
+      if (!await _openaiService.getIsManagedMode() ||
+          !await _foodPhotoSettings.active()) {
+        return null;
+      }
+      final analysis = await _foodPhotoService.analyze(imageUri);
+      if (isCancelled?.call() == true) return null;
+      return analysis;
+    } catch (e) {
+      debugPrint('🍽️ ChatAgentService: food photo skipped (${e.runtimeType})');
+      return null;
+    }
+  }
+
+  /// Puts the food photo model's meal into [response]: exactly one dish with
+  /// its ingredients and nutrition, whatever the chat model returned (no
+  /// dish, several, or a reference to a saved dish). The chat model only
+  /// contributes the dish name; the dish is a new one, so a saved dish is
+  /// never touched. A written reply that states calories or weights other
+  /// than the dish's is replaced by a neutral sentence.
+  ChatResponse _applyFoodPhoto(
+    ChatResponse response,
+    FoodPhotoAnalysis analysis, {
+    required String languageCode,
+    required String? imageUri,
+  }) {
+    final mode = response.metadata?['mode'];
+    if (mode != 'full_agent_pipeline' &&
+        mode != 'autonomous_verification_pipeline') {
+      return response;
+    }
+    final suggested = _firstSuggestedDish(response);
+    final dish = buildFoodPhotoDish(
+      analysis,
+      languageCode: languageCode,
+      name: suggested?.name,
+      imageUrl: suggested?.imageUrl ?? imageUri,
+      mealType: suggested?.mealType,
+    );
+    final l10n = lookupAppLocalizations(Locale(languageCode));
+    final reply =
+        replyContradicts(response.replyText, analysis)
+            ? l10n.servicesChatAgentFoodPhotoNeutralReply
+            : response.replyText;
+    final recommendation = response.recommendation;
+    return ChatResponse(
+      replyText: reply,
+      recommendation:
+          recommendation == null || replyContradicts(recommendation, analysis)
+              ? null
+              : recommendation,
+      dishes: [_processedToDish(dish)],
+      error: response.error,
+      metadata: {
+        ...?response.metadata,
+        'hasImage': true,
+        'dishesProcessed': {
+          'validatedDishes': [dish.toJson()],
+          'count': 1,
+        },
+        'foodPhoto': {'model': analysis.model, 'dishIndex': 0},
+      },
+    );
+  }
+
+  /// Name, picture and meal type of the first dish the chat model suggested.
+  ({String? name, String? imageUrl, MealType? mealType})? _firstSuggestedDish(
+    ChatResponse response,
+  ) {
+    final processed = response.metadata?['dishesProcessed'];
+    final stored = processed is Map ? processed['validatedDishes'] : null;
+    if (stored is List && stored.isNotEmpty && stored.first is Map) {
+      final first = stored.first as Map;
+      final name = first['name'];
+      final imageUrl = first['imageUrl'];
+      final mealType = first['mealType'];
+      return (
+        name: name is String ? name : null,
+        imageUrl: imageUrl is String ? imageUrl : null,
+        mealType: mealType is String ? MealType.fromString(mealType) : null,
+      );
+    }
+    final dish = response.dishes?.firstOrNull;
+    if (dish == null) return null;
+    return (name: dish.name, imageUrl: dish.imageUrl, mealType: null);
   }
 
   /// Process message with autonomous verification checkpoints
@@ -241,6 +369,7 @@ class ChatAgentService {
     List<String>? previousThinkingSteps,
     List<String>? previousCompletedSteps,
     int previousTotalStepsExecuted = 0,
+    FoodPhotoAnalysis? foodPhoto,
   }) async {
     final l10n = lookupAppLocalizations(Locale(languageCode));
     // Preserve history from previous attempts for continuity and learning
@@ -295,6 +424,8 @@ class ChatAgentService {
         'languageCode': languageCode,
         if (localizedFallbacks != null)
           'localizedFallbacks': localizedFallbacks,
+        if (foodPhoto != null)
+          'foodPhotoFacts': foodPhotoFacts(foodPhoto, languageCode),
       },
     );
 
@@ -489,6 +620,7 @@ class ChatAgentService {
                 previousTotalStepsExecuted: totalStepsExecuted,
                 languageCode: languageCode,
                 localizedFallbacks: localizedFallbacks,
+                foodPhoto: foodPhoto,
               );
             } else {
               debugPrint(
@@ -668,6 +800,7 @@ class ChatAgentService {
     required AgentPipelineConfig pipelineConfig,
     String languageCode = 'en',
     Map<String, String>? localizedFallbacks,
+    FoodPhotoAnalysis? foodPhoto,
   }) async {
     final l10n = lookupAppLocalizations(Locale(languageCode));
     final List<ChatStepResult> stepResults = [];
@@ -691,6 +824,8 @@ class ChatAgentService {
         'languageCode': languageCode,
         if (localizedFallbacks != null)
           'localizedFallbacks': localizedFallbacks,
+        if (foodPhoto != null)
+          'foodPhotoFacts': foodPhotoFacts(foodPhoto, languageCode),
       },
     );
 
