@@ -32,7 +32,7 @@ void main() {
       databaseFile.path,
     );
     addTearDown(database.close);
-    expect(await database.getVersion(), 7);
+    expect(await database.getVersion(), DatabaseService.databaseVersion);
 
     Future<int> count(String table) async {
       final rows = await database.rawQuery(

@@ -10,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 /// and `dish_logs` is a self-contained ledger that must outlive its dish.
 class DatabaseService {
   static const String _databaseName = 'platepal.db';
-  static const int _databaseVersion = 8;
+  static const int databaseVersion = 8;
 
   // Private constructor for singleton pattern
   DatabaseService._();
@@ -40,7 +40,7 @@ class DatabaseService {
 
   Future<Database> _initDatabase() async {
     final options = OpenDatabaseOptions(
-      version: _databaseVersion,
+      version: databaseVersion,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
