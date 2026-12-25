@@ -4,8 +4,11 @@ Notable changes to PlatePal Tracker are documented here, following [Keep a Chang
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-25
+
 ### Added
 
+- Quick weight check on the dish card after a meal photo: "How much was it?" with chips in real grams (the estimate itself, 150 / 250 / 400 / 600 g, or a typed weight), and an "Adjust ingredients" list with minus and plus. Calories and macros update at once, show a "~" until you confirm the amount, and the adjusted dish is what you log. The amount survives scrolling and reopening the chat; dishes you edited or saved yourself are never changed. Spoons, cups and pieces count with household sizes.
 - App icon picker in the menu under Appearance (Android): besides the classic icon there are five Tilli icons – Neon, Beast mode, Ninja, Heavy lifter and 8-bit – each with a themed-icon version.
 
 ## [1.19.0] - 2026-12-21

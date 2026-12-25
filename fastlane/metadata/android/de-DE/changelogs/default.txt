@@ -1,5 +1,3 @@
-- Neuer Chat-Look: Tilli ist dein Assistent, mit eigener Pose für jede Persona
-- Wähle einen von zehn Food-Buddys als Chat-Avatar oder nimm dein eigenes Foto (bleibt auf deinem Gerät)
-- Tilli begrüßt dich im Ton der gewählten Persona
-- Behoben: Chat-Antworten zeigten manchmal rohen Code statt Text
-- Neue Kontaktadresse: info@plate-pal.de
+- Neu: Nach einem Essensfoto korrigierst du die Menge mit einem Tipp auf "Wie viel war es?", die Kalorien passen sich sofort an
+- Einzelne Zutaten mit Minus und Plus anpassen
+- App-Symbol unter Darstellung wählen: fünf neue Tilli-Symbole, jeweils auch als Themed Icon (Android)
